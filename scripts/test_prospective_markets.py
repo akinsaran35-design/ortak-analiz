@@ -63,4 +63,15 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(x["periods"]["7"],dict(tested=2,correct=1,incorrect=1))
         self.assertEqual(x["periods"]["30"],dict(tested=3,correct=2,incorrect=1))
         self.assertEqual(out["KG Var"]["classification"]["tested"],0)
+    def test_turkey_day_boundary_independent_of_report_timezone(self):
+        now=datetime(2026,11,29,22,tzinfo=timezone.utc)
+        row=dict(date="2026-11-29",recordedAt="2026-11-28T19:00:00Z",result=[2,1],old=.6,candidate=.55,baseline=.5)
+        late=dict(row,recordedAt="2026-11-28T22:30:00Z")
+        records={"valid":row,"late":late}
+        expected=summarize(records,now,include_calibration=True)
+        self.assertEqual(expected["2.5 Üst"]["tested"],1)
+        self.assertEqual(expected["2.5 Üst"]["invalid"],1)
+        self.assertEqual(expected["2.5 Üst"]["classification"]["periods"]["1"]["tested"],1)
+        self.assertEqual(expected,summarize(records,now.astimezone(timezone(timedelta(hours=3))),include_calibration=True))
+        with self.assertRaises(ValueError):summarize({},now.replace(tzinfo=None))
 if __name__=="__main__": unittest.main()
