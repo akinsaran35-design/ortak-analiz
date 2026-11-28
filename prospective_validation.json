@@ -2,31 +2,249 @@
   "version": "4.4",
   "market": "2.5 Ust",
   "candidate": "weightedBrier",
-  "updatedAt": "2026-11-26T19:12:35.316488+03:00",
-  "recorded": 90,
+  "updatedAt": "2026-11-28T21:55:57.441965+03:00",
+  "recorded": 222,
   "verifiedFallbackSettled": 0,
   "calendarDuplicatePrevented": 0,
+  "captureWindowDays": 14,
+  "captureCounts": {
+    "already_recorded": 174,
+    "insufficient_history": 10
+  },
+  "missingHistory": [
+    {
+      "league": "en.1",
+      "date": "2026-12-02",
+      "home": "Hull City AFC",
+      "away": "Nottingham Forest FC",
+      "sourceSamples": {
+        "home": 4,
+        "away": 39
+      },
+      "canonicalSamples": {
+        "home": 4,
+        "away": 39
+      }
+    },
+    {
+      "league": "en.1",
+      "date": "2026-12-05",
+      "home": "AFC Bournemouth",
+      "away": "Hull City AFC",
+      "sourceSamples": {
+        "home": 38,
+        "away": 4
+      },
+      "canonicalSamples": {
+        "home": 38,
+        "away": 4
+      }
+    },
+    {
+      "league": "en.1",
+      "date": "2026-12-12",
+      "home": "Hull City AFC",
+      "away": "Tottenham Hotspur FC",
+      "sourceSamples": {
+        "home": 4,
+        "away": 40
+      },
+      "canonicalSamples": {
+        "home": 4,
+        "away": 40
+      }
+    },
+    {
+      "league": "de.1",
+      "date": "2026-12-05",
+      "home": "FC Bayern München",
+      "away": "SC Paderborn 07",
+      "sourceSamples": {
+        "home": 37,
+        "away": 3
+      },
+      "canonicalSamples": {
+        "home": 37,
+        "away": 3
+      }
+    },
+    {
+      "league": "de.1",
+      "date": "2026-12-05",
+      "home": "FC Schalke 04",
+      "away": "Borussia Dortmund",
+      "sourceSamples": {
+        "home": 2,
+        "away": 38
+      },
+      "canonicalSamples": {
+        "home": 2,
+        "away": 38
+      }
+    },
+    {
+      "league": "de.1",
+      "date": "2026-12-05",
+      "home": "SV 07 Elversberg",
+      "away": "VfB Stuttgart",
+      "sourceSamples": {
+        "home": 3,
+        "away": 37
+      },
+      "canonicalSamples": {
+        "home": 3,
+        "away": 37
+      }
+    },
+    {
+      "league": "de.1",
+      "date": "2026-12-12",
+      "home": "Hamburger SV",
+      "away": "FC Schalke 04",
+      "sourceSamples": {
+        "home": 34,
+        "away": 2
+      },
+      "canonicalSamples": {
+        "home": 34,
+        "away": 2
+      }
+    },
+    {
+      "league": "de.1",
+      "date": "2026-12-12",
+      "home": "SC Paderborn 07",
+      "away": "SV 07 Elversberg",
+      "sourceSamples": {
+        "home": 3,
+        "away": 3
+      },
+      "canonicalSamples": {
+        "home": 3,
+        "away": 3
+      }
+    },
+    {
+      "league": "fr.1",
+      "date": "2026-12-05",
+      "home": "ES Troyes AC",
+      "away": "Olympique Lyonnais",
+      "sourceSamples": {
+        "home": 4,
+        "away": 34
+      },
+      "canonicalSamples": {
+        "home": 4,
+        "away": 34
+      }
+    },
+    {
+      "league": "fr.1",
+      "date": "2026-12-12",
+      "home": "Stade Brestois 29",
+      "away": "ES Troyes AC",
+      "sourceSamples": {
+        "home": 37,
+        "away": 4
+      },
+      "canonicalSamples": {
+        "home": 37,
+        "away": 4
+      }
+    }
+  ],
+  "historyIdentityAudit": {
+    "en.1": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "en.2": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "de.1": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "es.1": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "it.1": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "fr.1": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "nl.1": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "pt.1": {
+      "conflicts": 0,
+      "invalid": 0
+    },
+    "tr.1": {
+      "conflicts": 0,
+      "invalid": 0
+    }
+  },
   "tested": 4,
-  "pending": 86,
+  "pending": 218,
+  "pendingDateStatus": {
+    "future": 177,
+    "today": 35,
+    "past": 6,
+    "invalidDate": 0
+  },
+  "pendingDateStatusAsOf": "2026-11-28",
   "minimumMatches": 500,
   "liveEnabled": false,
   "status": "collecting_data",
   "errors": [],
   "marketResearchVersion": "4.85",
+  "classificationVersion": "6.19",
   "marketResearch": {
     "1.5 Üst": {
       "tested": 0,
-      "pending": 0,
+      "pending": 132,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {},
       "minimumMatches": 500,
       "status": "research_only",
-      "liveEnabled": false
+      "liveEnabled": false,
+      "classification": {
+        "threshold": 0.5,
+        "model": "candidate",
+        "descriptiveOnly": true,
+        "tested": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "periods": {
+          "1": {
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
+          },
+          "7": {
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
+          },
+          "30": {
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
+          }
+        }
+      }
     },
     "2.5 Üst": {
       "tested": 4,
-      "pending": 86,
+      "pending": 218,
       "legacyWithoutForecast": 0,
       "invalid": 0,
       "scores": {
@@ -36,17 +254,67 @@
       },
       "minimumMatches": 500,
       "status": "research_only",
-      "liveEnabled": false
+      "liveEnabled": false,
+      "classification": {
+        "threshold": 0.5,
+        "model": "candidate",
+        "descriptiveOnly": true,
+        "tested": 4,
+        "correct": 2,
+        "incorrect": 2,
+        "periods": {
+          "1": {
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
+          },
+          "7": {
+            "tested": 4,
+            "correct": 2,
+            "incorrect": 2
+          },
+          "30": {
+            "tested": 4,
+            "correct": 2,
+            "incorrect": 2
+          }
+        }
+      }
     },
     "KG Var": {
       "tested": 0,
-      "pending": 0,
+      "pending": 132,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {},
       "minimumMatches": 500,
       "status": "research_only",
-      "liveEnabled": false
+      "liveEnabled": false,
+      "classification": {
+        "threshold": 0.5,
+        "model": "candidate",
+        "descriptiveOnly": true,
+        "tested": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "periods": {
+          "1": {
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
+          },
+          "7": {
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
+          },
+          "30": {
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
+          }
+        }
+      }
     }
   },
   "scores": {

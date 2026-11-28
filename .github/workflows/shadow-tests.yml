@@ -141,6 +141,9 @@ jobs:
       - name: V4.48 fixture coverage tests
         run: python scripts/test_daily_coverage.py
 
+      - name: V6.99 offline multi-stage continuity regression
+        run: python scripts/test_continuity_integration.py
+
       - name: V4.50 league configuration tests
         run: |
           python -m py_compile scripts/league_config.py scripts/daily_analysis.py scripts/fetch_odds.py scripts/match_odds.py scripts/backtest.py scripts/track_performance.py scripts/shadow_results.py
@@ -261,6 +264,11 @@ jobs:
           python scripts/fixture_coverage_audit.py
           python scripts/test_kickoff_confirmation.py
           python scripts/kickoff_confirmation.py
+          python scripts/model_research.py
+          python scripts/test_football_statistics_pilot.py
+          python scripts/test_football_coverage_pilot.py
+          python scripts/football_statistics_pilot.py --allow-empty
+          python scripts/football_coverage_pilot.py --allow-empty
           python scripts/snapshot_integrity.py
 
       - name: V4.85 prospective three-market research
@@ -274,4 +282,7 @@ jobs:
           node scripts/test_mobile_v487.js
           node --check money-v497.js
           node scripts/test_money_v497.js
-          grep -F 'src="./mobile-v487.js"' index.html
+          grep -E 'src="\./mobile-v487\.js(\?ui=[0-9]+)?"' index.html
+
+      - name: V5.06 football historical form tests
+        run: python scripts/test_football_form.py

@@ -5,6 +5,9 @@ from pathlib import Path
 
 from backtest import LEAGUES, fetch, team, predict, weighted_predict
 from prospective_markets import capture, summarize
+from prospective_capture_window import HORIZON_DAYS, identity, existing_identities, capture_status
+from collections import Counter
+from prospective_history import canonical_history, team_counts
 
 ROOT = Path(__file__).resolve().parent.parent
 NOW = datetime.now(timezone(timedelta(hours=3)))
@@ -18,6 +21,10 @@ records = json.loads(
 from calendar_duplicate_guard import load_guard
 blocked = load_guard(ROOT, records, "prospective", NOW)
 calendar_duplicate_prevented = 0
+existing = existing_identities(records)
+capture_counts = Counter()
+missing_history = []
+history_audit = {}
 errors = []
 
 year = TODAY.year if TODAY.month >= 7 else TODAY.year - 1
@@ -73,41 +80,49 @@ for league in LEAGUES:
         if d < TODAY and ft is not None
     )
 
+    normalized, history_audit[league] = canonical_history(league,history,TODAY)
+
     for (d, h, a), ft in sorted(fixtures.items()):
         key = json.dumps(
             [d.isoformat(), league, h, a],
             ensure_ascii=False
         )
 
-        if key in records:
-            # New outcomes are written only through verified_results below.
+        try:
+            status = capture_status(league,d,h,a,ft,TODAY,existing,blocked)
+        except (KeyError,ValueError,TypeError):
+            capture_counts["invalid_identity"] += 1
+            continue
+        if status != "eligible":
+            if status == "calendar_blocked": calendar_duplicate_prevented += 1
+            if status != "outside_future_window": capture_counts[status] += 1
             continue
 
-        if d <= TODAY or ft is not None:
-            continue
+        training = history
+        normalization = "source_names"
+        old = predict(training, h, a)
+        new = weighted_predict(training, h, a)
 
-        if d > TODAY + timedelta(days=7):
-            continue
-
-        if (league,h,a,d.isoformat()) in blocked:
-            calendar_duplicate_prevented += 1
-            continue
-
-        old = predict(history, h, a)
-        new = weighted_predict(history, h, a)
-
-        if old is None or new is None or not history:
-            continue
+        if old is None or new is None or not training:
+            _,_,hk,ak = identity(league,d.isoformat(),h,a)
+            training = normalized
+            old = predict(training,hk,ak)
+            new = weighted_predict(training,hk,ak)
+            normalization = "canonical_exact"
+            if old is None or new is None or not training:
+                capture_counts["insufficient_history"] += 1
+                missing_history.append(dict(league=league,date=d.isoformat(),home=h,away=a,sourceSamples=team_counts(history,h,a),canonicalSamples=team_counts(normalized,hk,ak)))
+                continue
 
         baseline = sum(
             int(x[3] + x[4] >= 3)
-            for x in history
-        ) / len(history)
+            for x in training
+        ) / len(training)
 
         try:
-            market_forecasts = capture(history,old,new)
-        except (ValueError,TypeError,ArithmeticError) as exc:
-            errors.append(f"{league}/{d}/{h}/{a}: invalid prospective forecast ({type(exc).__name__})")
+            markets = capture(training,old,new)
+        except ValueError:
+            errors.append(f"{league}/{d}/{h}/{a}: inconsistent model probabilities")
             continue
 
         records[key] = {
@@ -117,12 +132,16 @@ for league in LEAGUES:
             "away": a,
             "recordedAt": NOW.isoformat(),
             "modelVersion": "4.4",
+            "historyNormalization": normalization,
             "old": old[1],
             "candidate": new[1],
             "baseline": baseline,
-            "prospectiveMarkets": market_forecasts,
+            "prospectiveMarkets": markets,
             "result": None
         }
+        existing.add(identity(league,d.isoformat(),h,a))
+        capture_counts["new"] += 1
+        if normalization == "canonical_exact":capture_counts["recovered_identity"] += 1
 
 from verified_results import load_verified, settle_verified
 try:
@@ -137,6 +156,19 @@ settled = [
 ]
 
 n = len(settled)
+# Date-based research status, not a claim about individual kickoff or completion.
+pending_dates = Counter()
+for record in records.values():
+    if record["result"] is not None:
+        continue
+    try:
+        fixture_date = date.fromisoformat(record["date"])
+    except (KeyError, TypeError, ValueError):
+        pending_dates["invalidDate"] += 1
+        continue
+    pending_dates["future" if fixture_date > TODAY else "today" if fixture_date == TODAY else "past"] += 1
+pending_date_status = {k: pending_dates[k] for k in ("future", "today", "past", "invalidDate")}
+assert sum(pending_date_status.values()) == len(records) - n
 
 report = {
     "version": "4.4",
@@ -146,31 +178,32 @@ report = {
     "recorded": len(records),
     "verifiedFallbackSettled": verified_count,
     "calendarDuplicatePrevented": calendar_duplicate_prevented,
+    "captureWindowDays": HORIZON_DAYS,
+    "captureCounts": dict(capture_counts),
+    "missingHistory": missing_history,
+    "historyIdentityAudit": history_audit,
     "tested": n,
     "pending": len(records) - n,
+    "pendingDateStatus": pending_date_status,
+    "pendingDateStatusAsOf": TODAY.isoformat(),
     "minimumMatches": 500,
     "liveEnabled": False,
     "status": "collecting_data",
     "errors": errors,
     "marketResearchVersion": "4.85",
+    "classificationVersion": "6.19",
     "marketResearch": summarize(records,NOW)
 }
 
-if n:
-    scores = {
-        k: sum(
-            (r[k] - int(sum(r["result"]) >= 3)) ** 2
-            for r in settled
-        ) / n
-        for k in ("old", "candidate", "baseline")
-    }
+if report["marketResearch"]["2.5 Üst"]["tested"]:
+    scores = report["marketResearch"]["2.5 Üst"]["scores"]
 
     report["scores"] = scores
     report["improvement"] = (
         scores["baseline"] - scores["candidate"]
     )
 
-    if n >= 500 and not errors and all(x["invalid"]==0 for x in report["marketResearch"].values()):
+    if report["marketResearch"]["2.5 Üst"]["tested"] >= 500 and not errors and all(x["invalid"]==0 for x in report["marketResearch"].values()):
         eligible = (
             scores["candidate"] < scores["old"]
             and report["improvement"] >= 0.001

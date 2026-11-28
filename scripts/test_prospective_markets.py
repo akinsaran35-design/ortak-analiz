@@ -52,13 +52,26 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(enriched["KG Var"]["calibration"]["meanPrediction"],{})
         for m in MARKETS:
             self.assertEqual({k:v for k,v in enriched[m].items() if k!="calibration"},normal[m])
+    def test_classification_counts_and_periods(self):
+        now=datetime(2026,11,30,18,tzinfo=timezone.utc)
+        r=dict(date="2026-11-29",recordedAt="2026-11-20T12:00:00+00:00",result=[2,1],old=.6,candidate=.5,baseline=.5)
+        records={"a":r,"b":dict(r,date="2026-11-25",result=[0,0],candidate=.8),"c":dict(r,date="2026-11-21",result=[0,0],candidate=.4),"p":dict(r,date="2026-12-01",result=None)}
+        out=summarize(records,now)
+        x=out["2.5 Üst"]["classification"]
+        self.assertEqual((x["tested"],x["correct"],x["incorrect"]),(3,2,1))
+        self.assertEqual(x["periods"]["1"],dict(tested=1,correct=1,incorrect=0))
+        self.assertEqual(x["periods"]["7"],dict(tested=2,correct=1,incorrect=1))
+        self.assertEqual(x["periods"]["30"],dict(tested=3,correct=2,incorrect=1))
+        self.assertEqual(out["KG Var"]["classification"]["tested"],0)
     def test_turkey_day_boundary_independent_of_report_timezone(self):
         now=datetime(2026,11,29,22,tzinfo=timezone.utc)
         row=dict(date="2026-11-29",recordedAt="2026-11-28T19:00:00Z",result=[2,1],old=.6,candidate=.55,baseline=.5)
         late=dict(row,recordedAt="2026-11-28T22:30:00Z")
-        expected=summarize({"valid":row,"late":late},now,include_calibration=True)
+        records={"valid":row,"late":late}
+        expected=summarize(records,now,include_calibration=True)
         self.assertEqual(expected["2.5 Üst"]["tested"],1)
         self.assertEqual(expected["2.5 Üst"]["invalid"],1)
-        self.assertEqual(expected,summarize({"valid":row,"late":late},now.astimezone(timezone(timedelta(hours=3))),include_calibration=True))
+        self.assertEqual(expected["2.5 Üst"]["classification"]["periods"]["1"]["tested"],1)
+        self.assertEqual(expected,summarize(records,now.astimezone(timezone(timedelta(hours=3))),include_calibration=True))
         with self.assertRaises(ValueError):summarize({},now.replace(tzinfo=None))
 if __name__=="__main__": unittest.main()
