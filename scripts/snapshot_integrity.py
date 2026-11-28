@@ -19,9 +19,16 @@ def audit(data):
         check((v["recorded"],v["tested"],v["pending"])==(len(a),n,len(a)-n),"prospective_count")
         from prospective_markets import summarize
         reference=summarize(a,datetime.fromisoformat(v["updatedAt"]))
-        check(v["marketResearchVersion"]=="4.85" and v["marketResearch"]==reference,"prospective_market_recompute")
         from prospective_leagues import build
-        check(league_report==build(a,datetime.fromisoformat(v["updatedAt"])),"prospective_league_recompute")
+        league_reference=build(a,datetime.fromisoformat(v["updatedAt"]))
+        # Old published snapshots predate classification; verify exactly the old schema.
+        # New snapshots must include and exactly reproduce classification counts.
+        if v.get("classificationVersion") is None:
+            for x in reference.values():x.pop("classification",None)
+            for entry in league_reference["leagues"].values():
+                for x in entry["markets"].values():x.pop("classification",None)
+        check(v.get("classificationVersion") in (None,"6.19") and v["marketResearchVersion"]=="4.85" and v["marketResearch"]==reference,"prospective_market_recompute")
+        check(league_report==league_reference,"prospective_league_recompute")
         check((q["archiveRecords"],q["settled"],q["pending"])==(len(a),n,len(a)-n),"quality_count")
         k=sum(x["result"] is not None for x in p.values())
         overall=f["overall"]
@@ -69,6 +76,9 @@ def audit(data):
     except (KeyError,TypeError,ValueError,AttributeError) as exc:
         errors.append("invalid_schema:"+type(exc).__name__)
     timestamps={name+".json":data[name]["updatedAt"] for name in FILES if isinstance(data.get(name),dict) and isinstance(data[name].get("updatedAt"),str)}
+    for name in ("extra_markets","extra_market_archive","odds_continuity"):
+        if isinstance(data.get(name),dict) and isinstance(data[name].get("updatedAt"),str):
+            timestamps[name+".json"]=data[name]["updatedAt"]
     return {"version":"4.81","updatedAt":datetime.now(timezone.utc).isoformat(),"status":"PASS" if not errors else "FAIL","errors":errors,"mode":"research_only","reportTimestamps":timestamps}
 
 def main():
@@ -76,6 +86,9 @@ def main():
     try:
         for k in FILES:
             data[k]=json.loads(Path(k+".json").read_text(encoding="utf-8"))
+        for k in ("extra_markets","extra_market_archive","odds_continuity"):
+            try:data[k]=json.loads(Path(k+".json").read_text(encoding="utf-8"))
+            except (OSError,ValueError):pass
         report=audit(data)
     except (OSError,ValueError) as exc:
         report={"version":"4.81","updatedAt":datetime.now(timezone.utc).isoformat(),"status":"FAIL","errors":[type(exc).__name__],"mode":"research_only"}
