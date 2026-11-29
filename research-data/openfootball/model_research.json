@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "mode": "historical_research_only",
+  "source": "https://github.com/openfootball/football.json",
+  "license": "CC0-1.0",
+  "sourceRevision": "e6744429ee395bc86f247348c6184bb08d4eb361",
+  "warehouseRows": 63059,
+  "historicalForecasts": 54343,
+  "competitions": 46,
+  "selectionStart": "2024-07-01",
+  "testStart": "2025-07-01",
+  "comparison": {
+    "status": "research_only",
+    "counts": {
+      "training": 40741,
+      "selection": 8239,
+      "test": 5363
+    },
+    "markets": {
+      "over15": {
+        "selected": "logistic",
+        "classicalSelected": "opponent_blend_calibrated",
+        "selection": {
+          "constant": {
+            "tested": 8239,
+            "brier": 0.19013886466308758,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.751208855943644
+          },
+          "legacy_calibrated": {
+            "tested": 8239,
+            "brier": 0.18816175181950237,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7485945274557453
+          },
+          "league_prior_calibrated": {
+            "tested": 8239,
+            "brier": 0.19010163646672182,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7551738545397207
+          },
+          "team_strength_calibrated": {
+            "tested": 8239,
+            "brier": 0.18804403050319096,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7482545004332117
+          },
+          "weighted_strength_calibrated": {
+            "tested": 8239,
+            "brier": 0.1878421767248227,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7483679886133979
+          },
+          "opponent_adjusted_calibrated": {
+            "tested": 8239,
+            "brier": 0.18832436225802515,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7480697318316455
+          },
+          "opponent_blend_calibrated": {
+            "tested": 8239,
+            "brier": 0.18765970826088865,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7482938514259678
+          },
+          "logistic": {
+            "tested": 8239,
+            "brier": 0.18758777801835141,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.744813026227002
+          },
+          "logistic_blend": {
+            "tested": 8239,
+            "brier": 0.18768092577158427,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7464413790293237
+          },
+          "hist_gradient": {
+            "tested": 8239,
+            "brier": 0.18805723866870533,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7476500960013229
+          },
+          "hist_gradient_blend": {
+            "tested": 8239,
+            "brier": 0.1877122805177532,
+            "accuracy": 0.7447505765262774,
+            "eventRate": 0.7447505765262774,
+            "averageProbability": 0.7478599139164842
+          }
+        },
+        "final": {
+          "constant": {
+            "tested": 5363,
+            "brier": 0.156516069162877,
+            "accuracy": 0.8116725713220213,
+            "eventRate": 0.8116725713220213,
+            "averageProbability": 0.751208855943644
+          },
+          "opponent_blend_calibrated": {
+            "tested": 5363,
+            "brier": 0.15426438008647098,
+            "accuracy": 0.8116725713220213,
+            "eventRate": 0.8116725713220213,
+            "averageProbability": 0.7675152499653374
+          },
+          "logistic": {
+            "tested": 5363,
+            "brier": 0.15342770856520704,
+            "accuracy": 0.8116725713220213,
+            "eventRate": 0.8116725713220213,
+            "averageProbability": 0.772849875722729
+          },
+          "legacy": {
+            "tested": 5363,
+            "brier": 0.15690110326758902,
+            "accuracy": 0.8105537945179937,
+            "eventRate": 0.8116725713220213,
+            "averageProbability": 0.7632390374311916
+          }
+        }
+      },
+      "over25": {
+        "selected": "logistic_blend",
+        "classicalSelected": "opponent_adjusted_calibrated",
+        "selection": {
+          "constant": {
+            "tested": 8239,
+            "brier": 0.24994245473116458,
+            "accuracy": 0.5075858720718534,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5075722245403893
+          },
+          "legacy_calibrated": {
+            "tested": 8239,
+            "brier": 0.24692221140125242,
+            "accuracy": 0.5429056924384027,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5047657035147003
+          },
+          "league_prior_calibrated": {
+            "tested": 8239,
+            "brier": 0.24824825395126515,
+            "accuracy": 0.5353805073431241,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5059992388926337
+          },
+          "team_strength_calibrated": {
+            "tested": 8239,
+            "brier": 0.24639121671968975,
+            "accuracy": 0.5499453817210826,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5031413891692206
+          },
+          "weighted_strength_calibrated": {
+            "tested": 8239,
+            "brier": 0.24597561001362073,
+            "accuracy": 0.5512804952057289,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5039792323267116
+          },
+          "opponent_adjusted_calibrated": {
+            "tested": 8239,
+            "brier": 0.24547395681387377,
+            "accuracy": 0.5540720961281709,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5032302184050012
+          },
+          "opponent_blend_calibrated": {
+            "tested": 8239,
+            "brier": 0.2457057938597123,
+            "accuracy": 0.5516446170651779,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.503047424263151
+          },
+          "logistic": {
+            "tested": 8239,
+            "brier": 0.24491536194861538,
+            "accuracy": 0.5556499575191164,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5005080072760127
+          },
+          "logistic_blend": {
+            "tested": 8239,
+            "brier": 0.24485142326589687,
+            "accuracy": 0.5552858356596674,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.501869112840507
+          },
+          "hist_gradient": {
+            "tested": 8239,
+            "brier": 0.24606263198581077,
+            "accuracy": 0.5523728607840758,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5035344692859473
+          },
+          "hist_gradient_blend": {
+            "tested": 8239,
+            "brier": 0.24509563219549443,
+            "accuracy": 0.5584415584415584,
+            "eventRate": 0.5075858720718534,
+            "averageProbability": 0.5033823438454742
+          }
+        },
+        "final": {
+          "constant": {
+            "tested": 5363,
+            "brier": 0.24930759940288527,
+            "accuracy": 0.5495058735782211,
+            "eventRate": 0.5495058735782211,
+            "averageProbability": 0.5075722245403893
+          },
+          "opponent_adjusted_calibrated": {
+            "tested": 5363,
+            "brier": 0.24580461553628885,
+            "accuracy": 0.540928584747343,
+            "eventRate": 0.5495058735782211,
+            "averageProbability": 0.531279009635975
+          },
+          "logistic_blend": {
+            "tested": 5363,
+            "brier": 0.24507969914307692,
+            "accuracy": 0.5489464851762074,
+            "eventRate": 0.5495058735782211,
+            "averageProbability": 0.5330649666412611
+          },
+          "legacy": {
+            "tested": 5363,
+            "brier": 0.24968202912666565,
+            "accuracy": 0.5440984523587544,
+            "eventRate": 0.5495058735782211,
+            "averageProbability": 0.5300690402674615
+          }
+        }
+      },
+      "btts": {
+        "selected": "hist_gradient_blend",
+        "classicalSelected": "opponent_adjusted_calibrated",
+        "selection": {
+          "constant": {
+            "tested": 8239,
+            "brier": 0.24924258580139216,
+            "accuracy": 0.5276125743415463,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5253675658427628
+          },
+          "legacy_calibrated": {
+            "tested": 8239,
+            "brier": 0.2479293388861372,
+            "accuracy": 0.5382934822187159,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5238052150226542
+          },
+          "league_prior_calibrated": {
+            "tested": 8239,
+            "brier": 0.2489275678493765,
+            "accuracy": 0.5282194441072946,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5251230476172981
+          },
+          "team_strength_calibrated": {
+            "tested": 8239,
+            "brier": 0.24755126612483191,
+            "accuracy": 0.5420560747663551,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5232197062075703
+          },
+          "weighted_strength_calibrated": {
+            "tested": 8239,
+            "brier": 0.24750421733943412,
+            "accuracy": 0.5389003519844642,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5236039405158767
+          },
+          "opponent_adjusted_calibrated": {
+            "tested": 8239,
+            "brier": 0.24732311761212072,
+            "accuracy": 0.5397499696565117,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5231400766659609
+          },
+          "opponent_blend_calibrated": {
+            "tested": 8239,
+            "brier": 0.24738976162823242,
+            "accuracy": 0.5345308896710765,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5226884905081406
+          },
+          "logistic": {
+            "tested": 8239,
+            "brier": 0.24760382171203332,
+            "accuracy": 0.5385362301250152,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5214781967605119
+          },
+          "logistic_blend": {
+            "tested": 8239,
+            "brier": 0.24723421055261724,
+            "accuracy": 0.539992717562811,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5223091367132364
+          },
+          "hist_gradient": {
+            "tested": 8239,
+            "brier": 0.2477114488966168,
+            "accuracy": 0.5376866124529676,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5210588957319422
+          },
+          "hist_gradient_blend": {
+            "tested": 8239,
+            "brier": 0.2470934729749737,
+            "accuracy": 0.5418133268600558,
+            "eventRate": 0.5276125743415463,
+            "averageProbability": 0.5220994861989515
+          }
+        },
+        "final": {
+          "constant": {
+            "tested": 5363,
+            "brier": 0.24678847588758465,
+            "accuracy": 0.5759835912735409,
+            "eventRate": 0.5759835912735409,
+            "averageProbability": 0.5253675658427628
+          },
+          "opponent_adjusted_calibrated": {
+            "tested": 5363,
+            "brier": 0.24471605129364138,
+            "accuracy": 0.5793399216856238,
+            "eventRate": 0.5759835912735409,
+            "averageProbability": 0.5395680967391998
+          },
+          "hist_gradient_blend": {
+            "tested": 5363,
+            "brier": 0.24439263473381662,
+            "accuracy": 0.5769159052768973,
+            "eventRate": 0.5759835912735409,
+            "averageProbability": 0.5422123146106589
+          },
+          "legacy": {
+            "tested": 5363,
+            "brier": 0.2476207885802841,
+            "accuracy": 0.5467089315681521,
+            "eventRate": 0.5759835912735409,
+            "averageProbability": 0.5439213141602391
+          }
+        }
+      }
+    },
+    "exactScore": {
+      "selected": "hist_goal_regression_blend",
+      "classicalSelected": "opponent_blend",
+      "selection": {
+        "legacy": {
+          "tested": 8239,
+          "top1Correct": 1015,
+          "top3Correct": 2697,
+          "top1Rate": 12.319,
+          "top3Rate": 32.735,
+          "meanTop3Probability": 0.336655,
+          "logLoss": 2.927345
+        },
+        "league_prior": {
+          "tested": 8239,
+          "top1Correct": 986,
+          "top3Correct": 2603,
+          "top1Rate": 11.967,
+          "top3Rate": 31.594,
+          "meanTop3Probability": 0.320053,
+          "logLoss": 2.965338
+        },
+        "team_strength": {
+          "tested": 8239,
+          "top1Correct": 990,
+          "top3Correct": 2729,
+          "top1Rate": 12.016,
+          "top3Rate": 33.123,
+          "meanTop3Probability": 0.341812,
+          "logLoss": 2.917467
+        },
+        "weighted_strength": {
+          "tested": 8239,
+          "top1Correct": 1020,
+          "top3Correct": 2748,
+          "top1Rate": 12.38,
+          "top3Rate": 33.354,
+          "meanTop3Probability": 0.336009,
+          "logLoss": 2.909511
+        },
+        "opponent_adjusted": {
+          "tested": 8239,
+          "top1Correct": 1028,
+          "top3Correct": 2780,
+          "top1Rate": 12.477,
+          "top3Rate": 33.742,
+          "meanTop3Probability": 0.341835,
+          "logLoss": 2.899259
+        },
+        "opponent_blend": {
+          "tested": 8239,
+          "top1Correct": 1037,
+          "top3Correct": 2786,
+          "top1Rate": 12.586,
+          "top3Rate": 33.815,
+          "meanTop3Probability": 0.336853,
+          "logLoss": 2.894131
+        },
+        "poisson_regression": {
+          "tested": 8239,
+          "top1Correct": 1045,
+          "top3Correct": 2801,
+          "top1Rate": 12.684,
+          "top3Rate": 33.997,
+          "meanTop3Probability": 0.325652,
+          "logLoss": 2.888184
+        },
+        "poisson_regression_blend": {
+          "tested": 8239,
+          "top1Correct": 1041,
+          "top3Correct": 2781,
+          "top1Rate": 12.635,
+          "top3Rate": 33.754,
+          "meanTop3Probability": 0.330285,
+          "logLoss": 2.887883
+        },
+        "hist_goal_regression": {
+          "tested": 8239,
+          "top1Correct": 1042,
+          "top3Correct": 2775,
+          "top1Rate": 12.647,
+          "top3Rate": 33.681,
+          "meanTop3Probability": 0.328579,
+          "logLoss": 2.888174
+        },
+        "hist_goal_regression_blend": {
+          "tested": 8239,
+          "top1Correct": 1046,
+          "top3Correct": 2785,
+          "top1Rate": 12.696,
+          "top3Rate": 33.803,
+          "meanTop3Probability": 0.331602,
+          "logLoss": 2.886552
+        }
+      },
+      "final": {
+        "legacy": {
+          "tested": 5363,
+          "top1Correct": 688,
+          "top3Correct": 1793,
+          "top1Rate": 12.829,
+          "top3Rate": 33.433,
+          "meanTop3Probability": 0.314278,
+          "logLoss": 2.928663
+        },
+        "opponent_blend": {
+          "tested": 5363,
+          "top1Correct": 735,
+          "top3Correct": 1849,
+          "top1Rate": 13.705,
+          "top3Rate": 34.477,
+          "meanTop3Probability": 0.313351,
+          "logLoss": 2.897643
+        },
+        "hist_goal_regression_blend": {
+          "tested": 5363,
+          "top1Correct": 745,
+          "top3Correct": 1881,
+          "top1Rate": 13.891,
+          "top3Rate": 35.074,
+          "meanTop3Probability": 0.313408,
+          "logLoss": 2.890666
+        }
+      }
+    }
+  },
+  "liveEnabled": false,
+  "modelCalibrated": false,
+  "crossProviderMerged": false,
+  "limitation": "Same-source retrospective research, no independent prospective validation; pooled performance is not evidence of individual competition accuracy."
+}
