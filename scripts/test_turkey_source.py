@@ -19,6 +19,7 @@ class TurkeySourceTest(unittest.TestCase):
         self.assertEqual(team_key("Gazişehir Gaziantep"),team_key("Gaziantep FK"))
         self.assertEqual(team_key("Gazişehir Gaziantep FK"),team_key("Gaziantep"))
         self.assertNotEqual(team_key("Gaziantepspor"),team_key("Gaziantep FK"))
+        self.assertEqual(team_key("Amed SFK"),team_key("Amed SK"))
     def test_csv_aliases_match_fixture_identity(self):
         data="Date,HomeTeam,AwayTeam,FTHG,FTAG\n15/08/2026,Eyupspor,Buyuksehyr,1,2\n16/08/2026,Erzurum BB,Goztep,0,0\n"
         rows=parse_results(data.encode(),"2026-27")
