@@ -19,7 +19,7 @@ def team_key(name):
     aliases={
         "besiktas jk":"besiktas","fenerbahce sk":"fenerbahce","galatasaray sk":"galatasaray",
         "kasimpasa sk":"kasimpasa","kasimpasa as":"kasimpasa","istanbul basaksehir":"basaksehir",
-        "istanbul basaksehir fk":"basaksehir","basaksehir fk":"basaksehir","buyuksehyr":"basaksehir","buyuksehir":"basaksehir","buyuksehir belediye erzurumspor":"erzurumspor",
+        "istanbul basaksehir fk":"basaksehir","basaksehir fk":"basaksehir","buyuksehyr":"basaksehir","buyuksehir belediye erzurumspor":"erzurumspor",
         "bb erzurumspor":"erzurumspor","erzurum bb":"erzurumspor","erzurumspor fk":"erzurumspor","gaziantep fk":"gaziantep",
         "gaziantep bb":"gaziantep","gazisehir gaziantep":"gaziantep","gazisehir gaziantep fk":"gaziantep",
         "torku konyaspor":"konyaspor","atiker konyaspor":"konyaspor","aytemiz alanyaspor":"alanyaspor",
