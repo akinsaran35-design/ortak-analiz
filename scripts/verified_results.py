@@ -20,10 +20,10 @@ def load_verified(root,now=None):
         rows=rows+multi_verified_rows(report,now)
         from multi_league_results import APPROVED,source_urls
         blocked=set()
-        if report.get("version")=="4.69" and timedelta(0)<=now-datetime.fromisoformat(report["updatedAt"])<=timedelta(minutes=30):
+        if report.get("version") in ("4.69","4.70") and timedelta(0)<=now-datetime.fromisoformat(report["updatedAt"])<=timedelta(minutes=30):
             for g in report["groups"]:
                 code,day=g["league"],g["date"]
-                if code not in APPROVED or g["errors"] or g["sources"]!=list(source_urls(code,day)): continue
+                if code not in APPROVED or g["sources"]!=list(source_urls(code,day)): continue
                 for item in g["rows"]:
                     if item["date"]==day and item["status"] in ("conflict","archive_conflict","ambiguous"):
                         blocked.add((day,code,item["home"],item["away"]))
