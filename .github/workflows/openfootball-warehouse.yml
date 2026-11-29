@@ -25,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     permissions:
       contents: read
     env:
@@ -48,7 +48,7 @@ jobs:
       - run: python -m pip install numpy==2.2.6 scikit-learn==1.6.1
       - run: python scripts/test_warehouse_league_validation.py
       - run: |
-          python scripts/openfootball_warehouse.py _upstream_openfootball research-data/openfootball "$(git -C _upstream_openfootball rev-parse HEAD)"
+          python scripts/openfootball_warehouse.py _upstream_openfootball research-data/openfootball "$(git -C _upstream_openfootball rev-parse HEAD)" --years 15
           python scripts/warehouse_model_research.py research-data/openfootball
       - uses: actions/upload-artifact@v4
         with:
