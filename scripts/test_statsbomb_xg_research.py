@@ -1,6 +1,6 @@
 import unittest
 from datetime import date,timedelta
-from statsbomb_xg_research import shot_xg,replay,evaluate
+from statsbomb_xg_research import shot_xg,replay,evaluate,build,MIN_TEST,MAX_EVENTS
 class XGTests(unittest.TestCase):
     def test_xg_validation(self):
         def shot(i,team,v,period=1):return dict(id=i,type={"name":"Shot"},team={"id":team},period=period,shot={"statsbomb_xg":v})
@@ -17,4 +17,18 @@ class XGTests(unittest.TestCase):
         changed=rows[:-1]+[(*rows[-1][:-1],(9.,9.))]
         self.assertEqual(a,replay(changed))
         self.assertEqual(evaluate(a)["status"],"insufficient_data")
+    def test_budget_and_cross_season_duplicates(self):
+        def getter(url):
+            if url.endswith("competitions.json"):
+                return [dict(competition_id=i,season_id=1,season_name="2025",competition_gender="male") for i in (1,2)]
+            if "/matches/" in url:
+                return [dict(match_date=(date(2024,1,1)+timedelta(days=j)).isoformat(),match_id=j+1,home_team={"home_team_id":1},away_team={"away_team_id":2},home_score=1,away_score=0) for j in range(100)]
+            return [dict(id="s",type={"name":"Shot"},team={"id":1},period=1,shot={"statsbomb_xg":.5})]
+        report=build(getter)
+        self.assertEqual(len(report["coverage"]),1)
+        self.assertEqual(sum(c["matches"] for c in report["coverage"]),100)
+        self.assertEqual(report["eventRequestLimit"],MAX_EVENTS)
+        self.assertEqual(report["minimumTestMatches"],MIN_TEST)
+        self.assertEqual(report["comparison"]["status"],"insufficient_data")
 if __name__=="__main__":unittest.main()
+

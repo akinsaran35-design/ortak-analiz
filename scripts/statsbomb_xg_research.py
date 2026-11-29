@@ -9,7 +9,8 @@ from team_strength_research import cap,probability
 from league_calibration_research import summarize
 from score_backtest import score_metrics
 BASE="https://raw.githubusercontent.com/hudl/open-data/master/data/"
-MAX_EVENTS=450
+MAX_EVENTS=1600
+MIN_TEST=250
 
 def match_row(m):
     try:
@@ -48,7 +49,7 @@ def replay(rows):
     return out
 
 def evaluate(rows):
-    if len(rows)<100:return dict(status="insufficient_data",tested=len(rows))
+    if len(rows)<MIN_TEST:return dict(status="insufficient_data",tested=len(rows))
     report={}
     for name,index in (("goals_only",1),("prior_xg",2),("fixed_blend",3)):
         markets={}
@@ -63,28 +64,31 @@ def build(getter=get):
     # A predetermined bounded pilot: latest listed domestic league seasons, no event-score selection.
     choices=sorted({(c["competition_id"],c["season_id"]):c for c in comps if not c.get("competition_international")}.values(),key=lambda c:(str(c.get("season_name","")),c["competition_id"],c["season_id"]),reverse=True)
     remaining=MAX_EVENTS
-    for c in choices[:30]:
+    seen_ids=set()
+    for c in choices:
         if remaining<80:break
         cid,sid=c["competition_id"],c["season_id"]
         try: raw=getter(BASE+f"matches/{cid}/{sid}.json")
         except (OSError,ValueError,TypeError):continue
         rows=[r for m in raw if (r:=match_row(m)) is not None]
         # Complete group only; exclude duplicates rather than truncating a league season.
-        if not 100<=len(rows)<=remaining or len({r[1] for r in rows})!=len(rows):continue
+        ids={r[1] for r in rows}
+        if not 100<=len(rows)<=remaining or len(ids)!=len(rows) or ids&seen_ids:continue
+        seen_ids.update(ids)
         remaining-=len(rows);groups.append((c,rows))
     coverage=[];all_test=[]
     for c,rows in groups:
         def load(r):
             try:return (*r,shot_xg(getter(BASE+f"events/{r[1]}.json"),r[2],r[3]))
             except (OSError,ValueError,TypeError,AttributeError):return (*r,None)
-        with ThreadPoolExecutor(max_workers=4) as pool:loaded=list(pool.map(load,rows))
+        with ThreadPoolExecutor(max_workers=6) as pool:loaded=list(pool.map(load,rows))
         predictions=replay(loaded)
         dates=sorted({r[0] for r in predictions})
         cutoff=dates[int(.7*len(dates))] if dates else None
         test=[r for r in predictions if cutoff and r[0]>=cutoff]
         all_test.extend(test)
-        coverage.append(dict(competition=c.get("competition_name"),season=c.get("season_name"),matches=len(rows),xgMatches=sum(r[-1] is not None for r in loaded),forecastRows=len(predictions),testRows=len(test),testStart=cutoff.isoformat() if cutoff else None))
-    return dict(mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,coverage=coverage,comparison=evaluate(all_test),addedToCombinedCohort=0,limitation="Limited selected domestic seasons; prior xG and goals use identical available history, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
+        coverage.append(dict(competition=c.get("competition_name"),season=c.get("season_name"),gender=c.get("competition_gender"),competitionId=c["competition_id"],seasonId=c["season_id"],matches=len(rows),xgMatches=sum(r[-1] is not None for r in loaded),forecastRows=len(predictions),testRows=len(test),testStart=cutoff.isoformat() if cutoff else None))
+    return dict(mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,minimumTestMatches=MIN_TEST,coverage=coverage,comparison=evaluate(all_test),addedToCombinedCohort=0,limitation="Selected domestic seasons; pooled estimates are not evidence for an individual league or gender; prior xG and goals use identical available history, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
 def main():
     report=build();report["updatedAt"]=datetime.now(timezone.utc).isoformat()
     Path("statsbomb_xg_research.json").write_text(json.dumps(report,indent=2)+"\n")
