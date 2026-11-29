@@ -24,5 +24,9 @@ def capture_status(league,day,home,away,score,today,existing,blocked):
     if score is not None or not today<day<=today+timedelta(days=HORIZON_DAYS):return "outside_future_window"
     k=identity(league,day.isoformat(),home,away)
     if k in existing:return "already_recorded"
-    if (league,home,away,day.isoformat()) in blocked:return "calendar_blocked"
+    for code,h,a,d in blocked:
+        if code==league and d==day.isoformat():
+            try:
+                if identity(code,d,h,a)==k:return "calendar_blocked"
+            except (ValueError,TypeError,KeyError):continue
     return "eligible"
