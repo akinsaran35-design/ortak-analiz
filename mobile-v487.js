@@ -117,7 +117,7 @@ function verifiedFixtureRows(data,now){
        if(group.length!==1)continue;
        const x=group[0],match=x.home+" – "+x.away;
        if(x.state!=="pre"||x.status!=="STATUS_SCHEDULED"||!/^\d+$/.test(x.eventId))continue;
-       const same=originals.filter(r=>r.league===g.leagueName&&r.date===today&&norm(r.match)===norm(match));
+       const same=originals.filter(r=>r.league===g.leagueName&&r.date===today&&(r.fixtureEventId===x.eventId||norm(r.match)===norm(match)));
        add(g.leagueName,today,match,x.kickoff,board.updatedAt,same.length===1?same[0]:null);
      }
    }
@@ -130,7 +130,7 @@ function verifiedFixtureRows(data,now){
      if(!["same_date","date_difference","espn_only"].includes(x.status)||arr(x.espn).length!==1)continue;
      const e=x.espn[0],league=names[x.league];
      if(!league||e.date<=today||!arr(audit.dates).includes(e.date)||!/^\d+$/.test(e.eventId))continue;
-     const p=arr(x.published),same=x.status==="same_date"&&p.length===1?originals.filter(r=>key(r)===key(p[0])):[];
+     const p=arr(x.published),same=x.status==="same_date"&&p.length===1?originals.filter(r=>key(r)===key(p[0])):x.status==="espn_only"?originals.filter(r=>r.league===league&&r.date===e.date&&r.fixtureEventId===e.eventId&&r.fixtureSource==="ESPN"):[];
      add(league,e.date,e.match,e.kickoff,audit.updatedAt,same.length===1?same[0]:null);
    }
  }

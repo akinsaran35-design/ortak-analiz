@@ -53,6 +53,16 @@ class ContinuityIntegration(unittest.TestCase):
             if "site.api.espn.com" in url:
                 return io.BytesIO(json.dumps({"events":[event] if url.endswith(target.strftime("%Y%m%d")) else []}).encode())
             raise AssertionError("unexpected Turkey URL")
+        def scheduled(clock):
+            result=[]
+            for offset in range(4):
+                day=clock.date()+timedelta(days=offset)
+                groups=[]
+                for idx,code in enumerate(FIXTURE_CODES.values()):
+                    home,away=("Galatasaray","Fenerbahce") if code=="tr.1" else ("A "+code,"B "+code)
+                    groups.append(dict(league=code,error=None,invalid=0,rows=[dict(eventId=str(100+idx),home=home,away=away,kickoff=kickoff.isoformat(),state="pre",status="STATUS_SCHEDULED")] if day==target else []))
+                result.append(dict(date=day.isoformat(),groups=groups))
+            return result
         cwd=Path.cwd()
         with tempfile.TemporaryDirectory() as temp:
             try:
@@ -72,7 +82,7 @@ class ContinuityIntegration(unittest.TestCase):
                         run("fetch_extra_markets")
                         blocked.assert_not_called()
                     self.assertEqual(load("extra_markets")["paidRequestsAttempted"],0)
-                    with patch("urllib.request.urlopen",side_effect=openfootball),patch.object(turkey_source,"urlopen",side_effect=turkey_reader),patch.object(turkey_source,"ROOT",Path(temp)):
+                    with patch("urllib.request.urlopen",side_effect=openfootball),patch.object(turkey_source,"urlopen",side_effect=turkey_reader),patch.object(turkey_source,"ROOT",Path(temp)),patch("schedule_first.boards",side_effect=scheduled):
                         run("daily_analysis")
                     daily=load("daily")
                     self.assertGreater(daily["candidateCount"],0)

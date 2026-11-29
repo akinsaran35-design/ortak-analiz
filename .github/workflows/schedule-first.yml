@@ -1,0 +1,39 @@
+name: Schedule first model integration
+on:
+  pull_request:
+    paths:
+      - 'scripts/schedule_first.py'
+      - 'scripts/daily_analysis.py'
+      - 'scripts/test_schedule_first.py'
+      - '.github/workflows/schedule-first.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_schedule_first.py
+      - run: python scripts/daily_analysis.py
+      - run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          d=json.load(open("daily.json"))
+          assert d["upcomingCount"]>0, "No schedule rows available"
+          assert d["candidateCount"]>0, "No model probabilities available"
+          assert all(r["fixtureSource"]=="ESPN" and r["fixtureEventId"].isdigit() and datetime.fromisoformat(r["fixtureKickoff"])>datetime.fromisoformat(d["updatedAt"]) for r in d["upcoming"])
+          assert all((r["date"],r["league"],r["match"]) in {(x["date"],x["league"],x["match"]) for x in d["upcoming"]} for r in d["candidates"])
+          print("SCHEDULE FIRST:",d["upcomingCount"],"fixtures;",d["candidateCount"],"forecasts")
+          for r in d["candidates"]:
+              if r["league"]=="İspanya La Liga":print(r["date"],r["match"],r["markets"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schedule-first-daily
+          path: daily.json
+          retention-days: 7

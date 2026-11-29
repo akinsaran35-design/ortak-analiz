@@ -107,16 +107,20 @@ report = {
     "date": today.isoformat(), "decision": "PAS", "picks": [],
     "version": "1.6", "updatedAt": now.isoformat(timespec="seconds"),
     "source": "https://github.com/openfootball/football.json",
+    "fixtureSource": "ESPN",
     "additionalSources": {"tr.1": {"results": "https://football-data.co.uk/turkeym.php", "fixtures": "The Odds API UK snapshot or independent ESPN scheduled fixtures; incomplete coverage possible"}},
     "method": "Son 10 maç; önce iç/dış saha, eksikse tüm sahalar; basit Poisson. Kalibrasyon yok.",
     "leaguesChecked": len(LEAGUES), "leaguesLoaded": 0,
     "fixturesToday": 0, "fixturesNext7Days": 0,
     "leagueDiagnostics": [], "upcoming": [], "candidates": [], "candidateCount": 0,
-    "fixtureWindowDays": 7, "upcomingCount": 0, "upcomingCountsByDate": {},
+    "fixtureWindowDays": 3, "upcomingCount": 0, "upcomingCountsByDate": {},
     "dataQuality": {"verifiedOdds": False, "verifiedKickoffTimes": False,
                     "modelCalibrated": False, "bettingRecommendation": False},
 }
 
+from schedule_first import boards,select
+from league_config import ODDS_CODES
+schedule_boards=boards(now)
 history_archive=history_cache.read()
 for league, code in LEAGUES.items():
     diagnostic = {"league": league, "status": "unavailable", "today": 0,
@@ -136,9 +140,6 @@ for league, code in LEAGUES.items():
             if cached:
                 all_matches.extend(cached)
                 diagnostic["cachedHistoricalSeasons"][season]=stamp
-    if not diagnostic["seasonsLoaded"] and not diagnostic["cachedHistoricalSeasons"]:
-        report["leagueDiagnostics"].append(diagnostic)
-        continue
     if diagnostic["seasonsLoaded"]:report["leaguesLoaded"] += 1
     diagnostic["status"] = "ok" if len(diagnostic["seasonsLoaded"]) == len(seasons) else "partial"
     history = []
@@ -172,13 +173,13 @@ for league, code in LEAGUES.items():
         if d < today and score is not None:
             history.append((d, home, away, score[0], score[1]))
             form_history.append((d, home, away, score[0], score[1]))
-        if today <= d <= today + timedelta(days=7):
-            fixtures.append((d, home, away, score))
-            diagnostic["next7"] += 1
-            report["fixturesNext7Days"] += 1
-            if d == today:
-                diagnostic["today"] += 1
-                report["fixturesToday"] += 1
+    # Upcoming dates come exclusively from positively observed scheduled fixtures.
+    fixtures,fixture_metadata,healthy_days=select(code,ODDS_CODES[league],history,schedule_boards,now)
+    diagnostic["scheduleHealthyDays"]=healthy_days
+    diagnostic["next7"]=len(fixtures)
+    diagnostic["today"]=sum(d==today for d,h,a,s in fixtures)
+    report["fixturesNext7Days"]+=diagnostic["next7"]
+    report["fixturesToday"]+=diagnostic["today"]
     if code == "tr.1":
         sources=sorted({m.get("fixtureSource") for m in all_matches if isinstance(m,dict) and m.get("fixtureSource") in ("ESPN","The Odds API")})
         diagnostic["fixtureSources"]=sources
@@ -245,14 +246,14 @@ report["upcomingCount"] = len(report["upcoming"])
 for fixture in report["upcoming"]:
     day = fixture["date"]
     report["upcomingCountsByDate"][day] = report["upcomingCountsByDate"].get(day, 0) + 1
-report["fixtureCoverageComplete"] = all(d["status"] == "ok" for d in report["leagueDiagnostics"])
+report["fixtureCoverageComplete"] = all(d["status"] == "ok" and d.get("scheduleHealthyDays")==4 for d in report["leagueDiagnostics"])
 report["candidateListLimit"] = None
 report["candidates"].sort(key=lambda item: (item["date"], -item["markets"]["1.5 Üst"], item["match"]))
 report["candidateCount"] = len(report["candidates"])
 report["candidateListComplete"] = True
 report["reason"] = (
     f"PAS — {report['leaguesLoaded']}/{report['leaguesChecked']} lig okundu; "
-    f"bugün {report['fixturesToday']}, 7 günde {report['fixturesNext7Days']} fikstür; "
+    f"bugün {report['fixturesToday']}, 4 günlük pencerede {report['fixturesNext7Days']} fikstür; "
     f"{report['candidateCount']} istatistiksel aday. "
     "Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından "
     "otomatik bahis seçimi yapılmadı."
