@@ -1,0 +1,27 @@
+name: Performance archive identity integrity
+on:
+  pull_request:
+    paths:
+      - 'scripts/performance_capture_guard.py'
+      - 'scripts/track_performance.py'
+      - 'scripts/test_performance_capture_guard.py'
+      - '.github/workflows/performance-identity.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_performance_capture_guard.py
+      - run: python scripts/test_track_performance.py
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from performance_capture_guard import audit
+          with open("prediction_archive.json",encoding="utf-8") as f:
+              print("PERFORMANCE IDENTITY AUDIT:",json.dumps(audit(json.load(f))))
+          PY
