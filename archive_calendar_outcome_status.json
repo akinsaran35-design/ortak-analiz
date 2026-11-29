@@ -1,17 +1,45 @@
 {
   "version": "4.83",
-  "updatedAt": "2026-11-29T16:10:00.919686+03:00",
+  "updatedAt": "2026-11-29T16:19:58.170233+03:00",
   "mode": "research_only",
-  "observations": 0,
-  "newObservations": 0,
+  "observations": 16,
+  "newObservations": 16,
   "conflictObservations": 0,
   "quarantinedIdentities": 0,
-  "archiveIdentities": 0,
-  "uniqueEligibleEvents": 0,
-  "counts": {},
+  "archiveIdentities": 16,
+  "uniqueEligibleEvents": 8,
+  "counts": {
+    "eligible_research": 16
+  },
   "metrics": {
-    "prospective": {},
-    "performance": {}
+    "prospective": {
+      "old": {
+        "tested": 8,
+        "brier": 0.2220561718517189
+      },
+      "candidate": {
+        "tested": 8,
+        "brier": 0.22851278008160003
+      },
+      "baseline": {
+        "tested": 8,
+        "brier": 0.2334330936124728
+      }
+    },
+    "performance": {
+      "1.5 Üst": {
+        "tested": 8,
+        "brier": 0.18167975
+      },
+      "2.5 Üst": {
+        "tested": 8,
+        "brier": 0.22197675000000003
+      },
+      "KG Var": {
+        "tested": 8,
+        "brier": 0.217673
+      }
+    }
   },
   "decision": "PAS",
   "includedInMainValidation": false
