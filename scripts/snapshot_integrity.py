@@ -50,7 +50,7 @@ def audit(data):
         check(expected==actual and prov["settledArchiveRecords"]==n+k,"score_provenance_identity")
         check(prov["uniqueSettledMatches"]==len({x[1:5] for x in expected}),"score_provenance_unique_count")
         check(all(prov["counts"][kind]==dict(Counter(x["status"] for x in prov["rows"] if x["archive"]==kind)) for kind in ("prospective","performance")),"score_provenance_status_count")
-        check(prov["version"]=="4.80" and feeds["version"]=="4.69","score_report_version")
+        check(prov["version"]=="4.80" and feeds["version"]=="4.70","score_report_version")
         check(calendar.get("status")!="research_only" or (calendar["dailyUpdatedAt"]==d["updatedAt"] and calendar["oddsUpdatedAt"]==o["updatedAt"]),"calendar_snapshot_identity")
         score_rows=[x for x in outcomes.values() if x.get("observationType")!="conflict"]
         conflict_rows=[x for x in outcomes.values() if x.get("observationType")=="conflict"]

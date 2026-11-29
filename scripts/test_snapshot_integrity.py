@@ -18,7 +18,7 @@ class SnapshotTests(unittest.TestCase):
             "archive_calendar_evidence_status":dict(observations=1,archiveIdentities=1),
             "archive_calendar_result_replay":dict(rows=[dict(ident,status="awaiting_match")],counts={"awaiting_match":1}),
             "score_provenance":dict(version="4.80",settledArchiveRecords=0,uniqueSettledMatches=0,rows=[],counts={"prospective":{},"performance":{}}),
-            "multi_league_results":dict(version="4.69"),
+            "multi_league_results":dict(version="4.70"),
             "fixture_reconciliation":dict(status="unavailable"),
             "archive_calendar_outcomes":{},
             "archive_calendar_outcome_status":dict(version="4.83",observations=0,conflictObservations=0,archiveIdentities=0,quarantinedIdentities=0,counts={},uniqueEligibleEvents=0,includedInMainValidation=False,decision="PAS"),
