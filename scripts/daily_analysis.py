@@ -186,6 +186,9 @@ for league, code in LEAGUES.items():
         diagnostic["status"] = "partial"
     diagnostic["completedMatches"] = len(history)
     history_through = max((r[0] for r in history), default=None)
+    fallback_history=None
+    fallback_source=None
+    diagnostic["fallbackCandidates"]=0
     for d, home, away, score in fixtures:
         if score is not None:
             diagnostic["excluded"]["alreadyScored"] += 1
@@ -196,9 +199,27 @@ for league, code in LEAGUES.items():
                                     **fixture_metadata.get((d,home,away),{})})
         home_stats, home_error = recent_stats(history, home, True)
         away_stats, away_error = recent_stats(history, away, False)
+        candidate_history_through=history_through
+        candidate_source="primary"
         if home_error or away_error:
-            diagnostic["excluded"]["insufficientHistory"] += 1
-            continue
+            from forecast_history_fallback import history_fallback, fixture_keys
+            if fallback_history is None:
+                try:
+                    fallback_history,fallback_source=history_fallback(league,code,today)
+                except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
+                    fallback_history=[]
+                    diagnostic["fallbackError"]=type(exc).__name__
+            hk,ak=fixture_keys(home,away,league,code)
+            if hk and ak and hk!=ak:
+                home_stats,home_error=recent_stats(fallback_history,hk,True)
+                away_stats,away_error=recent_stats(fallback_history,ak,False)
+                if not home_error and not away_error:
+                    candidate_history_through=max(r[0] for r in fallback_history)
+                    candidate_source=fallback_source
+                    diagnostic["fallbackCandidates"]+=1
+            if home_error or away_error:
+                diagnostic["excluded"]["insufficientHistory"] += 1
+                continue
         home_expected = max(0.15, min(4.0, (home_stats["gf"] + away_stats["ga"]) / 2))
         away_expected = max(0.15, min(4.0, (away_stats["gf"] + home_stats["ga"]) / 2))
         markets = {
@@ -208,7 +229,7 @@ for league, code in LEAGUES.items():
         }
         report["candidates"].append({
             "date": d.isoformat(), "league": league, "match": f"{home} – {away}",
-            "markets": markets, "historyThrough": history_through.isoformat() if history_through else None, "sample": {"home": home_stats["n"], "away": away_stats["n"]},
+            "markets": markets, "historyThrough": candidate_history_through.isoformat() if candidate_history_through else None, "historySource": candidate_source, "sample": {"home": home_stats["n"], "away": away_stats["n"]},
             "sampleMode": {"home": home_stats["mode"], "away": away_stats["mode"]},
             "expectedGoals": {"home": round(home_expected, 2), "away": round(away_expected, 2)},
             "historyCacheUsed": bool(diagnostic["cachedHistoricalSeasons"]),
