@@ -113,7 +113,7 @@ for league in LEAGUES:
             new = weighted_predict(training,hk,ak)
             normalization = "canonical_exact"
             if old is None or new is None or not training:
-                recovered = recover(league,h,a,TODAY,fallback_cache)
+                recovered = recover(league,h,a,TODAY,fallback_cache,primary_history=normalized) if not any(history_audit[league].values()) else None
                 if recovered is None:
                     capture_counts["insufficient_history"] += 1
                     missing_history.append(dict(league=league,date=d.isoformat(),home=h,away=a,sourceSamples=team_counts(history,h,a),canonicalSamples=team_counts(normalized,hk,ak)))
