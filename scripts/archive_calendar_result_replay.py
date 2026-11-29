@@ -4,7 +4,7 @@ from collections import Counter,defaultdict
 from datetime import datetime,date,timedelta
 from pathlib import Path
 from archive_calendar_audit import stamp
-from multi_league_results import build_report,APPROVED,SPORTS,TR,read
+from multi_league_results import build_report,APPROVED,SPORTS,TR,read,observed_sources
 from nine_league_results_pilot import result_key
 from league_config import FIXTURE_CODES
 
@@ -55,8 +55,14 @@ def replay(ledger,archives,now,reader=read):
         for r in g["rows"]:
             q=(code,r["date"],result_key(r["home"],code,SPORTS[code]),result_key(r["away"],code,SPORTS[code]))
             for row in pending.get(q,[]):
-                row["status"]="research_score_verified" if r["status"]=="corroborated" and not g["errors"] else r["status"]
-                row.update(csv=r["csv"],espn=r["espn"],sources=g["sources"])
+                pairs=observed_sources(g,r)
+                agreed=len(pairs)>=2 and len({tuple(score) for _,score in pairs})==1
+                row["status"]="research_score_verified" if r["status"]=="corroborated" and agreed else "incomplete" if r["status"]=="corroborated" else r["status"]
+                row.update(csv=r["csv"],espn=r["espn"],openMatchday=r.get("openMatchday"),
+                    openMatchdayProvider=r.get("openMatchdayProvider"),openMatchdayIndependent=r.get("openMatchdayIndependent"),
+                    openLigaDB=r.get("openLigaDB"),openMatchdaySource=g.get("openMatchdaySource"),
+                    openLigaDBSource=g.get("openLigaDBSource"),sources=[u for u,_ in pairs])
+                if row["status"]=="research_score_verified":row["verifiedScore"]=pairs[0][1]
     return {"version":"4.72","updatedAt":now.isoformat(),"mode":"research_only","counts":dict(Counter(r["status"] for r in rows)),"rows":rows,"sourceErrors":[{"league":g["league"],"date":g["date"],"errors":g["errors"]} for g in feed["groups"] if g["errors"]],"decision":"PAS"}
 
 def main():

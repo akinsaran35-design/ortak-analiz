@@ -15,6 +15,20 @@ class ReplayTests(unittest.TestCase):
         a={"prospective":{"a":rec}}
         self.assertEqual(replay({"e":e},a,now,read)["counts"],{"research_score_verified":1})
         self.assertIsNone(rec["result"])
+        from open_matchday_coverage import url as open_url
+        def alternate(u):
+            if u.endswith("/E0.csv"):return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n"
+            if u==open_url("en.1","2026-11-29"):return b"date,home,away,ft_home,ft_away,source\n2026-11-29,Arsenal,Manchester City,2,1,soccerway\n"
+            return json.dumps({"events":[event]}).encode()
+        row=replay({"e":e},a,now,alternate)["rows"][0]
+        self.assertEqual(row["status"],"research_score_verified")
+        self.assertEqual(row["verifiedScore"],[2,1])
+        self.assertEqual(len(row["sources"]),2)
+        self.assertFalse(any("football-data.co.uk" in u for u in row["sources"]))
+        def single(u):
+            if u==open_url("en.1","2026-11-29"):return b"date,home,away,ft_home,ft_away,source\n"
+            return alternate(u)
+        self.assertEqual(replay({"e":e},a,now,single)["counts"],{"incomplete":1})
         self.assertEqual(replay({"e":e},a,datetime(2026,11,27,17,tzinfo=TR),read)["counts"],{"awaiting_match":1})
         self.assertEqual(replay({"e":e,"f":dict(e,eventId="other")},a,now,read)["counts"],{"schedule_conflict":1})
         self.assertEqual(replay({"e":e},{"prospective":{"a":rec,"b":dict(rec,date="2026-11-29")}},now,read)["counts"],{"duplicate_risk":1})

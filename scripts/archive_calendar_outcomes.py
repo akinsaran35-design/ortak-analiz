@@ -4,7 +4,7 @@ from collections import defaultdict,Counter
 from datetime import datetime,date,timedelta
 from pathlib import Path
 from archive_calendar_audit import stamp,TR
-from multi_league_results import APPROVED,source_urls
+from multi_league_results import APPROVED,source_urls,observed_sources
 from league_config import FIXTURE_CODES
 
 FIELDS=("archive","league","home","away","archivedDate","recordedAt")
@@ -39,17 +39,23 @@ def collect(ledger,replay,archives,now):
                     continue
                 if row["status"]!="research_score_verified": continue
                 new=row["corroboratedDate"];kick=stamp(row["kickoff"])
-                if code not in APPROVED or row["sources"]!=list(source_urls(code,new)): continue
-                if not score_valid(row["csv"]) or row["csv"]!=row["espn"]: continue
+                if code not in APPROVED: continue
+                group=dict(league=code,date=new,sources=list(source_urls(code,new)),
+                    openMatchdaySource=row.get("openMatchdaySource"),openLigaDBSource=row.get("openLigaDBSource"))
+                pairs=observed_sources(group,row)
+                if len(pairs)<2 or len({tuple(score) for _,score in pairs})!=1:continue
+                if row["sources"]!=[u for u,_ in pairs]:continue
+                result=pairs[0][1]
+                if "verifiedScore" in row and row["verifiedScore"]!=result:continue
                 if not row["eventId"] or old==new or abs((date.fromisoformat(new)-date.fromisoformat(old)).days)>2: continue
                 if kick.astimezone(TR).date()!=date.fromisoformat(new) or not stamp(recorded)<kick<now: continue
                 if date.fromisoformat(new)>=now.astimezone(TR).date(): continue
                 if len(index[ident])!=1 or dates[ident[:4]+(new,)]: continue
                 rec=index[ident][0]
                 if rec["result"] is not None: continue
-                key=json.dumps(list(ident)+[row["eventId"],new,row["kickoff"],row["csv"]],ensure_ascii=False)
+                key=json.dumps(list(ident)+[row["eventId"],new,row["kickoff"],result],ensure_ascii=False)
                 if key not in out:
-                    out[key]={**{k:row[k] for k in FIELDS},"eventId":row["eventId"],"corroboratedDate":new,"kickoff":row["kickoff"],"result":list(row["csv"]),"sources":list(row["sources"]),"observedAt":now.isoformat(),"replayUpdatedAt":replay["updatedAt"]}
+                    out[key]={**{k:row[k] for k in FIELDS},"eventId":row["eventId"],"corroboratedDate":new,"kickoff":row["kickoff"],"result":list(result),"sources":list(row["sources"]),"observedAt":now.isoformat(),"replayUpdatedAt":replay["updatedAt"]}
             except (KeyError,TypeError,ValueError,AttributeError): continue
     groups=defaultdict(list)
     quarantine={identity(e) for e in out.values() if e.get("observationType")=="conflict"}
