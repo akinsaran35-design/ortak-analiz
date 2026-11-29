@@ -99,6 +99,7 @@ def main():
 
     results = {m: [] for m in MARKETS}
     diagnostics = []
+    score_rows = {league: [] for league in LEAGUES}
 
     for league in LEAGUES:
         matches = {}
@@ -135,6 +136,11 @@ def main():
             probabilities = predict(past, h, a)
             if probabilities is None:
                 continue
+            hs, aws = stats(past, h, True), stats(past, a, False)
+            if hs is not None and aws is not None:
+                x = max(.15, min(4, (hs[0]+aws[1])/2))
+                y = max(.15, min(4, (aws[0]+hs[1])/2))
+                score_rows[league].append((d,x,y,hg,ag))
             actual = [
                 int(hg+ag >= 2),
                 int(hg+ag >= 3),
@@ -235,6 +241,8 @@ def main():
                     "baselineBrier":round(sum((base-x[4])**2 for x in test)/len(test),6)})
         report["experimentalV41"][market]={"folds":folds,"status":"research_only"}
 
+    from score_backtest import build as build_score_backtest
+    report["exactScoreResearch"] = build_score_backtest(score_rows)
     output = Path(__file__).resolve().parent.parent / "backtest.json"
     output.write_text(
         json.dumps(report, ensure_ascii=False, indent=2),

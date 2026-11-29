@@ -1,0 +1,22 @@
+name: Exact score historical validation
+on:
+  pull_request:
+    paths:
+      - 'scripts/backtest.py'
+      - 'scripts/score_backtest.py'
+      - 'scripts/test_score_backtest.py'
+      - '.github/workflows/score-backtest.yml'
+permissions:
+  contents: read
+jobs:
+  score-backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m py_compile scripts/backtest.py scripts/score_backtest.py
+          python scripts/test_score_backtest.py
