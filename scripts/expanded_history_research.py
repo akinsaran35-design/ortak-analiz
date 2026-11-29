@@ -111,6 +111,11 @@ def main():
     local.update(version="1.0",mode="historical_research_only",liveEnabled=False,modelCalibrated=False,sourceVerification="single_source_historical",selectionStart=date(years[-2],7,1).isoformat(),testStart=date(years[-1],7,1).isoformat())
     Path("league_calibration_research.json").write_text(json.dumps(local,indent=2)+"\n")
     print(json.dumps({"leagueCalibrationOverall":{k:v for k,v in local.items() if k!="markets"},"markets":{k:v["overall"] for k,v in local.get("markets",{}).items()}},indent=2))
+    from ml_historical_research import compare as ml_compare
+    ml=ml_compare([row for _,_,rows in loaded for row in rows],date(years[-2],7,1),date(years[-1],7,1))
+    ml.update(version="1.0",mode="historical_research_only",modelCalibrated=False,liveEnabled=False,sourceVerification="single_source_historical",selectionStart=date(years[-2],7,1).isoformat(),testStart=date(years[-1],7,1).isoformat(),limitation="Previously researched historical seasons; not independent prospective validation.")
+    Path("ml_historical_research.json").write_text(json.dumps(ml,indent=2)+"\n")
+    print(json.dumps({"mlHistoricalResearch":ml},indent=2))
     Path("expanded_history_research.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({k:report[k] for k in ("configuredLeagues","respondingLeagues","historicalForecasts","evaluationSeasons","markets")},indent=2))
     if not pooled:raise SystemExit("No historical forecasts; no research result")
