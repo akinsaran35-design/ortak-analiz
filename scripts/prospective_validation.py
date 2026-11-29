@@ -27,6 +27,10 @@ capture_counts = Counter()
 missing_history = []
 history_audit = {}
 fallback_cache = {}
+from archive_fixture_gate import load as load_fixture_gate,evidence as fixture_evidence
+try: daily_stamp=json.loads((ROOT/"daily.json").read_text())["updatedAt"]
+except (OSError,ValueError,KeyError): daily_stamp=None
+fixture_index=load_fixture_gate(ROOT,NOW,daily_stamp) if daily_stamp else {}
 errors = []
 
 year = TODAY.year if TODAY.month >= 7 else TODAY.year - 1
@@ -100,6 +104,10 @@ for league in LEAGUES:
             if status != "outside_future_window": capture_counts[status] += 1
             continue
 
+        ev=fixture_evidence(fixture_index,league,h,a,d.isoformat())
+        if ev is None:
+            capture_counts["fixture_unverified"] += 1
+            continue
         training = history
         normalization = "source_names"
         history_source = None
@@ -144,6 +152,7 @@ for league in LEAGUES:
             "candidate": new[1],
             "baseline": baseline,
             "prospectiveMarkets": markets,
+            "fixtureEvidence": ev,
             "result": None
         }
         if history_source:
