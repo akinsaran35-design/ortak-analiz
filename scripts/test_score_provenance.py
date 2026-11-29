@@ -32,6 +32,7 @@ class ProvenanceTests(unittest.TestCase):
         row=dict(date=r["date"],home="A",away="B",csv=[2,1],espn=[2,1],status="archive_conflict")
         feed=dict(version="4.69",updatedAt=now.isoformat(),groups=[dict(league="en.2",date=r["date"],sources=list(source_urls("en.2",r["date"])),errors=[],rows=[row])])
         self.assertEqual(audit(archives,feed,now)["counts"]["prospective"],{"source_conflict":1})
+        feed["version"]="4.70"
         row.update(espn=[3,1],status="conflict")
         out=audit(archives,feed,now)
         self.assertEqual(out["counts"]["prospective"],{"feed_disagreement":1})
