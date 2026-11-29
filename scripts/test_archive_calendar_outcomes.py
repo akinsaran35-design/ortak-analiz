@@ -17,6 +17,15 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(out["uniqueEligibleEvents"],1)
         self.assertAlmostEqual(out["metrics"]["prospective"]["candidate"]["brier"],.09)
         self.assertEqual(archives,original)
+        from open_matchday_coverage import url as open_url
+        extra=open_url("en.1","2026-11-29")
+        alternate=dict(row,csv=None,openMatchday=[2,1],openMatchdayIndependent=True,
+                       openMatchdayProvider="soccerway",openMatchdaySource=extra,
+                       verifiedScore=[2,1],sources=[source_urls("en.1","2026-11-29")[1],extra])
+        _,alternative=collect({},dict(replay,rows=[alternate]),archives,now)
+        self.assertEqual(alternative["uniqueEligibleEvents"],1)
+        alternate["verifiedScore"]=[9,9]
+        self.assertEqual(collect({},dict(replay,rows=[alternate]),archives,now)[1]["observations"],0)
         self.assertFalse(out["includedInMainValidation"])
         self.assertEqual(collect(ledger,replay,archives,now)[1]["newObservations"],0)
         self.assertEqual(collect({},replay,archives,now+timedelta(hours=1))[1]["observations"],0)
