@@ -1,0 +1,25 @@
+name: Free score provider connectivity probe
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/free-score-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Probe three free public score APIs
+        run: python scripts/free_score_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: free-score-provider-probe
+          path: free_score_probe.json
+          if-no-files-found: warn
