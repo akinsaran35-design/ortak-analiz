@@ -11,7 +11,7 @@ from score_backtest import score_metrics
 def features(rows):
     return np.asarray([[v for model in MODELS for v in row[1][model]] for row in rows],dtype=float)
 
-def compare(rows,selection_start,test_start):
+def compare(rows,selection_start,test_start,cohort_by_row=None):
     if selection_start>=test_start:raise ValueError("invalid chronological boundaries")
     train=[r for r in rows if r[0]<selection_start]
     val=[r for r in rows if selection_start<=r[0]<test_start]
@@ -19,6 +19,12 @@ def compare(rows,selection_start,test_start):
     counts=dict(training=len(train),selection=len(val),test=len(test))
     if min(counts.values())<100:return dict(status="insufficient_data",counts=counts)
     X,V,T=map(features,(train,val,test))
+    cohorts={}
+    if cohort_by_row is not None:
+        for code in sorted(set(cohort_by_row.values())):
+            indices=np.asarray([i for i,r in enumerate(test) if cohort_by_row[id(r)]==code],dtype=int)
+            cohorts[code]=dict(tested=len(indices),status="descriptive" if len(indices)>=100 else "insufficient_sample",markets={},exactScore={})
+        cohort_indices={code:np.asarray([i for i,r in enumerate(test) if cohort_by_row[id(r)]==code],dtype=int) for code in cohorts}
     markets={}
     for i,name in enumerate(MARKETS):
         y=np.asarray([event(r,i) for r in train])
@@ -52,6 +58,9 @@ def compare(rows,selection_start,test_start):
         final={k:metrics(tp[k],actual) for k in dict.fromkeys(("constant",classical,chosen))}
         final["legacy"]=metrics(old(test,"legacy"),actual)
         markets[name]=dict(selected=chosen,classicalSelected=classical,selection=selection,final=final)
+        for code,group in cohorts.items():
+            ix=cohort_indices[code]
+            if len(ix):group["markets"][name]=dict(selected=chosen,legacy=metrics(old(test,"legacy")[ix],actual[ix]),candidate=metrics(tp[chosen][ix],actual[ix]),constant=metrics(tp["constant"][ix],actual[ix]))
     models={}
     for idx in (2,3):
         y=np.asarray([r[idx] for r in train])
@@ -74,4 +83,11 @@ def compare(rows,selection_start,test_start):
     classical=min(MODELS,key=lambda k:(sv[k]["logLoss"],k))
     st=score_options(test,T)
     final={k:score_eval(test,st[k]) for k in dict.fromkeys(("legacy",classical,chosen))}
-    return dict(status="research_only",counts=counts,markets=markets,exactScore=dict(selected=chosen,classicalSelected=classical,selection=sv,final=final))
+    for code,group in cohorts.items():
+        ix=cohort_indices[code]
+        if len(ix):
+            part=[test[i] for i in ix]
+            group["exactScore"]=dict(selected=chosen,legacy=score_eval(part,st["legacy"][ix]),candidate=score_eval(part,st[chosen][ix]))
+    result=dict(status="research_only",counts=counts,markets=markets,exactScore=dict(selected=chosen,classicalSelected=classical,selection=sv,final=final))
+    if cohort_by_row is not None:result["cohorts"]=cohorts
+    return result
