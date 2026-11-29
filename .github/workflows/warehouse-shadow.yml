@@ -1,0 +1,27 @@
+name: Warehouse prospective shadow integration
+on:
+  pull_request:
+    paths:
+      - 'scripts/warehouse_shadow_forecasts.py'
+      - 'scripts/test_warehouse_shadow_forecasts.py'
+      - 'scripts/team_strength_research.py'
+      - '.github/workflows/warehouse-shadow.yml'
+      - '.github/workflows/daily.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_warehouse_shadow_forecasts.py
+      - run: python scripts/warehouse_shadow_forecasts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warehouse-shadow-forecast
+          path: warehouse_shadow_forecasts.json
+          if-no-files-found: error
+          retention-days: 14
