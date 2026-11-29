@@ -344,6 +344,446 @@
       "status": "research_only"
     }
   },
+  "exactScoreResearch": {
+    "version": "1.0",
+    "mode": "historical_research_only",
+    "modelCalibrated": false,
+    "liveEnabled": false,
+    "method": "Chronological 70/30 split by distinct match dates. Rates use only earlier match dates. Rho fitted on training only; all models evaluated on identical held-out matches.",
+    "sourceVerification": "single_source_historical",
+    "overall": {
+      "train": 1976,
+      "test": 426,
+      "cutoff": "2026-08-07",
+      "testStart": "2026-08-07",
+      "trainEnd": "2026-05-24",
+      "status": "research_only",
+      "fittedRho": 0.05,
+      "rhoGrid": [
+        -0.15,
+        -0.1,
+        -0.05,
+        0.0,
+        0.05
+      ],
+      "poisson": {
+        "tested": 426,
+        "top1Correct": 45,
+        "top3Correct": 126,
+        "top1Rate": 10.563,
+        "top3Rate": 29.577,
+        "meanTop3Probability": 0.299413,
+        "logLoss": 3.098107
+      },
+      "fixedDixonColes": {
+        "tested": 426,
+        "top1Correct": 44,
+        "top3Correct": 120,
+        "top1Rate": 10.329,
+        "top3Rate": 28.169,
+        "meanTop3Probability": 0.300954,
+        "logLoss": 3.104451
+      },
+      "fittedDixonColes": {
+        "tested": 426,
+        "top1Correct": 51,
+        "top3Correct": 128,
+        "top1Rate": 11.972,
+        "top3Rate": 30.047,
+        "meanTop3Probability": 0.299307,
+        "logLoss": 3.092825
+      }
+    },
+    "leagues": {
+      "en.1": {
+        "train": 200,
+        "test": 72,
+        "cutoff": "2026-05-01",
+        "testStart": "2026-05-01",
+        "trainEnd": "2026-04-27",
+        "status": "research_only",
+        "fittedRho": 0.05,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 72,
+          "top1Correct": 14,
+          "top3Correct": 25,
+          "top1Rate": 19.444,
+          "top3Rate": 34.722,
+          "meanTop3Probability": 0.291015,
+          "logLoss": 2.921079
+        },
+        "fixedDixonColes": {
+          "tested": 72,
+          "top1Correct": 14,
+          "top3Correct": 25,
+          "top1Rate": 19.444,
+          "top3Rate": 34.722,
+          "meanTop3Probability": 0.292978,
+          "logLoss": 2.922252
+        },
+        "fittedDixonColes": {
+          "tested": 72,
+          "top1Correct": 12,
+          "top3Correct": 25,
+          "top1Rate": 16.667,
+          "top3Rate": 34.722,
+          "meanTop3Probability": 0.290717,
+          "logLoss": 2.921184
+        }
+      },
+      "en.2": {
+        "train": 290,
+        "test": 100,
+        "cutoff": "2026-04-19",
+        "testStart": "2026-04-19",
+        "trainEnd": "2026-04-18",
+        "status": "research_only",
+        "fittedRho": 0.05,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 100,
+          "top1Correct": 9,
+          "top3Correct": 24,
+          "top1Rate": 9.0,
+          "top3Rate": 24.0,
+          "meanTop3Probability": 0.311473,
+          "logLoss": 2.994252
+        },
+        "fixedDixonColes": {
+          "tested": 100,
+          "top1Correct": 9,
+          "top3Correct": 23,
+          "top1Rate": 9.0,
+          "top3Rate": 23.0,
+          "meanTop3Probability": 0.312355,
+          "logLoss": 2.998397
+        },
+        "fittedDixonColes": {
+          "tested": 100,
+          "top1Correct": 9,
+          "top3Correct": 22,
+          "top1Rate": 9.0,
+          "top3Rate": 22.0,
+          "meanTop3Probability": 0.311981,
+          "logLoss": 2.991225
+        }
+      },
+      "de.1": {
+        "train": 155,
+        "test": 69,
+        "cutoff": "2026-04-17",
+        "testStart": "2026-04-17",
+        "trainEnd": "2026-04-12",
+        "status": "research_only",
+        "fittedRho": 0.05,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 69,
+          "top1Correct": 6,
+          "top3Correct": 18,
+          "top1Rate": 8.696,
+          "top3Rate": 26.087,
+          "meanTop3Probability": 0.265169,
+          "logLoss": 3.170771
+        },
+        "fixedDixonColes": {
+          "tested": 69,
+          "top1Correct": 5,
+          "top3Correct": 18,
+          "top1Rate": 7.246,
+          "top3Rate": 26.087,
+          "meanTop3Probability": 0.268482,
+          "logLoss": 3.170151
+        },
+        "fittedDixonColes": {
+          "tested": 69,
+          "top1Correct": 7,
+          "top3Correct": 18,
+          "top1Rate": 10.145,
+          "top3Rate": 26.087,
+          "meanTop3Probability": 0.263246,
+          "logLoss": 3.171955
+        }
+      },
+      "es.1": {
+        "train": 202,
+        "test": 88,
+        "cutoff": "2026-05-09",
+        "testStart": "2026-05-09",
+        "trainEnd": "2026-05-08",
+        "status": "research_only",
+        "fittedRho": 0.05,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 88,
+          "top1Correct": 19,
+          "top3Correct": 38,
+          "top1Rate": 21.591,
+          "top3Rate": 43.182,
+          "meanTop3Probability": 0.300991,
+          "logLoss": 2.996132
+        },
+        "fixedDixonColes": {
+          "tested": 88,
+          "top1Correct": 19,
+          "top3Correct": 37,
+          "top1Rate": 21.591,
+          "top3Rate": 42.045,
+          "meanTop3Probability": 0.302077,
+          "logLoss": 3.002515
+        },
+        "fittedDixonColes": {
+          "tested": 88,
+          "top1Correct": 22,
+          "top3Correct": 38,
+          "top1Rate": 25.0,
+          "top3Rate": 43.182,
+          "meanTop3Probability": 0.301121,
+          "logLoss": 2.991065
+        }
+      },
+      "it.1": {
+        "train": 193,
+        "test": 83,
+        "cutoff": "2026-04-19",
+        "testStart": "2026-04-19",
+        "trainEnd": "2026-04-18",
+        "status": "research_only",
+        "fittedRho": 0.05,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 83,
+          "top1Correct": 10,
+          "top3Correct": 27,
+          "top1Rate": 12.048,
+          "top3Rate": 32.53,
+          "meanTop3Probability": 0.32492,
+          "logLoss": 2.815804
+        },
+        "fixedDixonColes": {
+          "tested": 83,
+          "top1Correct": 8,
+          "top3Correct": 27,
+          "top1Rate": 9.639,
+          "top3Rate": 32.53,
+          "meanTop3Probability": 0.325082,
+          "logLoss": 2.824989
+        },
+        "fittedDixonColes": {
+          "tested": 83,
+          "top1Correct": 12,
+          "top3Correct": 30,
+          "top1Rate": 14.458,
+          "top3Rate": 36.145,
+          "meanTop3Probability": 0.326294,
+          "logLoss": 2.807729
+        }
+      },
+      "fr.1": {
+        "train": 138,
+        "test": 64,
+        "cutoff": "2026-04-26",
+        "testStart": "2026-04-26",
+        "trainEnd": "2026-04-25",
+        "status": "research_only",
+        "fittedRho": 0.05,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 64,
+          "top1Correct": 5,
+          "top3Correct": 27,
+          "top1Rate": 7.812,
+          "top3Rate": 42.188,
+          "meanTop3Probability": 0.289453,
+          "logLoss": 3.058016
+        },
+        "fixedDixonColes": {
+          "tested": 64,
+          "top1Correct": 6,
+          "top3Correct": 25,
+          "top1Rate": 9.375,
+          "top3Rate": 39.062,
+          "meanTop3Probability": 0.291233,
+          "logLoss": 3.064719
+        },
+        "fittedDixonColes": {
+          "tested": 64,
+          "top1Correct": 5,
+          "top3Correct": 26,
+          "top1Rate": 7.812,
+          "top3Rate": 40.625,
+          "meanTop3Probability": 0.288318,
+          "logLoss": 3.052421
+        }
+      },
+      "nl.1": {
+        "train": 162,
+        "test": 63,
+        "cutoff": "2026-05-10",
+        "testStart": "2026-05-10",
+        "trainEnd": "2026-05-03",
+        "status": "research_only",
+        "fittedRho": 0.0,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 63,
+          "top1Correct": 2,
+          "top3Correct": 15,
+          "top1Rate": 3.175,
+          "top3Rate": 23.81,
+          "meanTop3Probability": 0.267877,
+          "logLoss": 3.349835
+        },
+        "fixedDixonColes": {
+          "tested": 63,
+          "top1Correct": 4,
+          "top3Correct": 16,
+          "top1Rate": 6.349,
+          "top3Rate": 25.397,
+          "meanTop3Probability": 0.271058,
+          "logLoss": 3.351513
+        },
+        "fittedDixonColes": {
+          "tested": 63,
+          "top1Correct": 2,
+          "top3Correct": 15,
+          "top1Rate": 3.175,
+          "top3Rate": 23.81,
+          "meanTop3Probability": 0.267877,
+          "logLoss": 3.349835
+        }
+      },
+      "pt.1": {
+        "train": 166,
+        "test": 75,
+        "cutoff": "2026-04-29",
+        "testStart": "2026-04-29",
+        "trainEnd": "2026-04-27",
+        "status": "research_only",
+        "fittedRho": 0.05,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 75,
+          "top1Correct": 12,
+          "top3Correct": 23,
+          "top1Rate": 16.0,
+          "top3Rate": 30.667,
+          "meanTop3Probability": 0.310917,
+          "logLoss": 2.924683
+        },
+        "fixedDixonColes": {
+          "tested": 75,
+          "top1Correct": 10,
+          "top3Correct": 21,
+          "top1Rate": 13.333,
+          "top3Rate": 28.0,
+          "meanTop3Probability": 0.311543,
+          "logLoss": 2.932333
+        },
+        "fittedDixonColes": {
+          "tested": 75,
+          "top1Correct": 14,
+          "top3Correct": 24,
+          "top1Rate": 18.667,
+          "top3Rate": 32.0,
+          "meanTop3Probability": 0.311895,
+          "logLoss": 2.918098
+        }
+      },
+      "tr.1": {
+        "train": 201,
+        "test": 81,
+        "cutoff": "2026-08-29",
+        "testStart": "2026-08-29",
+        "trainEnd": "2026-08-23",
+        "status": "research_only",
+        "fittedRho": -0.1,
+        "rhoGrid": [
+          -0.15,
+          -0.1,
+          -0.05,
+          0.0,
+          0.05
+        ],
+        "poisson": {
+          "tested": 81,
+          "top1Correct": 3,
+          "top3Correct": 19,
+          "top1Rate": 3.704,
+          "top3Rate": 23.457,
+          "meanTop3Probability": 0.312483,
+          "logLoss": 3.183565
+        },
+        "fixedDixonColes": {
+          "tested": 81,
+          "top1Correct": 2,
+          "top3Correct": 18,
+          "top1Rate": 2.469,
+          "top3Rate": 22.222,
+          "meanTop3Probability": 0.313617,
+          "logLoss": 3.1881
+        },
+        "fittedDixonColes": {
+          "tested": 81,
+          "top1Correct": 2,
+          "top3Correct": 16,
+          "top1Rate": 2.469,
+          "top3Rate": 19.753,
+          "meanTop3Probability": 0.316297,
+          "logLoss": 3.193776
+        }
+      }
+    }
+  },
   "modelSelectionV42": {
     "1.5 Üst": {
       "tested": 966,
