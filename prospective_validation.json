@@ -2,9 +2,9 @@
   "version": "4.4",
   "market": "2.5 Ust",
   "candidate": "weightedBrier",
-  "updatedAt": "2026-11-29T14:46:57.197874+03:00",
+  "updatedAt": "2026-11-29T14:53:57.412835+03:00",
   "recorded": 261,
-  "verifiedFallbackSettled": 3,
+  "verifiedFallbackSettled": 26,
   "calendarDuplicatePrevented": 0,
   "captureWindowDays": 14,
   "captureCounts": {
@@ -205,12 +205,12 @@
       "invalid": 0
     }
   },
-  "tested": 13,
-  "pending": 248,
+  "tested": 39,
+  "pending": 222,
   "pendingDateStatus": {
     "future": 179,
     "today": 37,
-    "past": 32,
+    "past": 6,
     "invalidDate": 0
   },
   "pendingDateStatusAsOf": "2026-11-29",
@@ -222,49 +222,14 @@
   "classificationVersion": "6.19",
   "marketResearch": {
     "1.5 Üst": {
-      "tested": 0,
-      "pending": 171,
+      "tested": 1,
+      "pending": 170,
       "legacyWithoutForecast": 90,
       "invalid": 0,
-      "scores": {},
-      "minimumMatches": 500,
-      "status": "research_only",
-      "liveEnabled": false,
-      "classification": {
-        "threshold": 0.5,
-        "model": "candidate",
-        "descriptiveOnly": true,
-        "tested": 0,
-        "correct": 0,
-        "incorrect": 0,
-        "periods": {
-          "1": {
-            "tested": 0,
-            "correct": 0,
-            "incorrect": 0
-          },
-          "7": {
-            "tested": 0,
-            "correct": 0,
-            "incorrect": 0
-          },
-          "30": {
-            "tested": 0,
-            "correct": 0,
-            "incorrect": 0
-          }
-        }
-      }
-    },
-    "2.5 Üst": {
-      "tested": 13,
-      "pending": 248,
-      "legacyWithoutForecast": 0,
-      "invalid": 0,
       "scores": {
-        "old": 0.24254341861107928,
-        "candidate": 0.2520916679711081,
-        "baseline": 0.2387731476623299
+        "old": 0.029309870298788204,
+        "candidate": 0.027086416674892866,
+        "baseline": 0.05377021634110483
       },
       "minimumMatches": 500,
       "status": "research_only",
@@ -273,34 +238,38 @@
         "threshold": 0.5,
         "model": "candidate",
         "descriptiveOnly": true,
-        "tested": 13,
-        "correct": 7,
-        "incorrect": 6,
+        "tested": 1,
+        "correct": 1,
+        "incorrect": 0,
         "periods": {
           "1": {
-            "tested": 5,
-            "correct": 3,
-            "incorrect": 2
+            "tested": 1,
+            "correct": 1,
+            "incorrect": 0
           },
           "7": {
-            "tested": 13,
-            "correct": 7,
-            "incorrect": 6
+            "tested": 1,
+            "correct": 1,
+            "incorrect": 0
           },
           "30": {
-            "tested": 13,
-            "correct": 7,
-            "incorrect": 6
+            "tested": 1,
+            "correct": 1,
+            "incorrect": 0
           }
         }
       }
     },
-    "KG Var": {
-      "tested": 0,
-      "pending": 171,
-      "legacyWithoutForecast": 90,
+    "2.5 Üst": {
+      "tested": 39,
+      "pending": 222,
+      "legacyWithoutForecast": 0,
       "invalid": 0,
-      "scores": {},
+      "scores": {
+        "old": 0.24763847166621902,
+        "candidate": 0.2548880088684884,
+        "baseline": 0.2539521577520877
+      },
       "minimumMatches": 500,
       "status": "research_only",
       "liveEnabled": false,
@@ -308,23 +277,62 @@
         "threshold": 0.5,
         "model": "candidate",
         "descriptiveOnly": true,
-        "tested": 0,
-        "correct": 0,
+        "tested": 39,
+        "correct": 19,
+        "incorrect": 20,
+        "periods": {
+          "1": {
+            "tested": 29,
+            "correct": 14,
+            "incorrect": 15
+          },
+          "7": {
+            "tested": 39,
+            "correct": 19,
+            "incorrect": 20
+          },
+          "30": {
+            "tested": 39,
+            "correct": 19,
+            "incorrect": 20
+          }
+        }
+      }
+    },
+    "KG Var": {
+      "tested": 1,
+      "pending": 170,
+      "legacyWithoutForecast": 90,
+      "invalid": 0,
+      "scores": {
+        "old": 0.13326258321285603,
+        "candidate": 0.14532700955408442,
+        "baseline": 0.22642885481574834
+      },
+      "minimumMatches": 500,
+      "status": "research_only",
+      "liveEnabled": false,
+      "classification": {
+        "threshold": 0.5,
+        "model": "candidate",
+        "descriptiveOnly": true,
+        "tested": 1,
+        "correct": 1,
         "incorrect": 0,
         "periods": {
           "1": {
-            "tested": 0,
-            "correct": 0,
+            "tested": 1,
+            "correct": 1,
             "incorrect": 0
           },
           "7": {
-            "tested": 0,
-            "correct": 0,
+            "tested": 1,
+            "correct": 1,
             "incorrect": 0
           },
           "30": {
-            "tested": 0,
-            "correct": 0,
+            "tested": 1,
+            "correct": 1,
             "incorrect": 0
           }
         }
@@ -332,9 +340,9 @@
     }
   },
   "scores": {
-    "old": 0.24254341861107928,
-    "candidate": 0.2520916679711081,
-    "baseline": 0.2387731476623299
+    "old": 0.24763847166621902,
+    "candidate": 0.2548880088684884,
+    "baseline": 0.2539521577520877
   },
-  "improvement": -0.013318520308778198
+  "improvement": -0.00093585111640071
 }
