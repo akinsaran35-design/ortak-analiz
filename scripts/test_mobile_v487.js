@@ -250,3 +250,7 @@ const archiveData={performance:{version:"2.4",updatedAt,errors:[],overall:{recor
 assert.equal(archivePerformance(archiveData,now).markets["KG Var"].accuracy.rate,50);
 assert.equal(archivePerformance(archiveData,now+86400001),null);
 assert.equal(archivePerformance({...archiveData,performance:{...archiveData.performance,overall:{...archiveData.performance.overall,pending:2}}},now),null);
+
+const {groupMatchesByLeague}=require("../mobile-v487.js");
+const leagueGroups=groupMatchesByLeague([{league:"Fransa Ligue 1",date:"2026-11-29"},{league:"Türkiye Süper Lig",date:"2026-11-29"},{league:"Fransa Ligue 1",date:"2026-11-30"}]);
+assert.equal(leagueGroups.length,2);assert.equal(leagueGroups[0][0],"Türkiye Süper Lig");assert.equal(leagueGroups[1][1].length,2);
