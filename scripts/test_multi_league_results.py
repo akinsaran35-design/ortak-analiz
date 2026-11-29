@@ -14,6 +14,7 @@ class MultiLeagueTests(unittest.TestCase):
         def reader(url):
             if url==source_urls("de.1",d)[0]: return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n25/11/26,A,B,2,1\n"
             if url==source_urls("pt.1",d)[0]: return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n25/11/26,A,B,0,2\n"
+            if "open-matchday" in url:return b"date,home,away,ft_home,ft_away,source\n"
             self.assertIn(url,{source_urls("de.1",d)[1],source_urls("pt.1",d)[1]})
             return json.dumps({"events":[event]}).encode()
         report=build_report(archive,now,reader)
@@ -48,6 +49,7 @@ class MultiLeagueTests(unittest.TestCase):
             if u==url("de.1",day):return b"date,home,away,ft_home,ft_away,source\\n2026-11-27,A,B,2,1,espn\\n"
             raise AssertionError(u)
         report=build_report({"a":row},now,reader)
+        self.assertEqual(report["groups"][0]["errors"],[],report)
         r=report["groups"][0]["rows"][0]
         self.assertEqual(r["openMatchday"],[2,1])
         self.assertFalse(r["openMatchdayIndependent"])
