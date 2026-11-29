@@ -63,10 +63,14 @@ function researchFor(row,data,now){
  const matches=arr(report.rows).filter(x=>key(x)===key(row));
  return matches.length===1?matches[0]:null;
 }
-function scheduleFor(r){return r.event?.kickoff||r.lastKnown?.kickoff||null;}
-function timeLabel(r){const t=scheduleFor(r);return t?hourTR(t)+" TSİ"+(r.event?"":" · Son bilinen"):"Saat belirsiz";}
+function scheduleFor(r){return r.event?.kickoff||r.lastKnown?.kickoff||r.singleSourceSchedule?.kickoff||null;}
+function timeLabel(r){const t=scheduleFor(r);return t?hourTR(t)+" TSİ"+(r.event?"":r.lastKnown?" · Son bilinen":" · ESPN (tek kaynak)"):"Saat belirsiz";}
+function singleSourceSchedule(row,data,now){
+ if(row.league!=="Türkiye Süper Lig"||!scheduleBound(data,"daily",now)||row.fixtureSource!=="ESPN"||typeof row.fixtureKickoff!=="string"||!/(Z|[+-]\d{2}:\d{2})$/.test(row.fixtureKickoff)||!Number.isFinite(Date.parse(row.fixtureKickoff))||Date.parse(row.fixtureKickoff)<=now||dateTR(row.fixtureKickoff)!==row.date)return null;
+ return {kickoff:row.fixtureKickoff,source:"ESPN"};
+}
 function eventFor(row,data,now){if(!["daily","matching","odds"].every(k=>bound(data,k,now)))return null;const m=arr(data.matching.matched).filter(x=>x.match===row.match&&Number.isFinite(Date.parse(x.kickoff))&&dateTR(x.kickoff)===row.date);if(m.length!==1)return null;const e=arr(data.odds.events).filter(x=>x.id===m[0].eventId&&x.kickoff===m[0].kickoff&&x.league===LEAGUES[row.league]);return e.length===1?e[0]:null;}
-function rowsFor(data,now){const candidates=new Map(arr(data.daily?.candidates).map(c=>[key(c),c])),unique=new Map();for(const r of arr(data.daily?.upcoming)){if(r&&typeof r.match==="string"&&typeof r.league==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!unique.has(key(r)))unique.set(key(r),{...r,candidate:candidates.get(key(r))||null,event:eventFor(r,data,now),lastKnown:lastKnownSchedule(r,data,now),fixtureCheck:fixtureCheck(r,data,now)});}return [...unique.values()].sort((a,b)=>a.date.localeCompare(b.date)||String(scheduleFor(a)||"z").localeCompare(String(scheduleFor(b)||"z"))||a.league.localeCompare(b.league,"tr"));}
+function rowsFor(data,now){const candidates=new Map(arr(data.daily?.candidates).map(c=>[key(c),c])),unique=new Map();for(const r of arr(data.daily?.upcoming)){if(r&&typeof r.match==="string"&&typeof r.league==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!unique.has(key(r)))unique.set(key(r),{...r,candidate:candidates.get(key(r))||null,event:eventFor(r,data,now),lastKnown:lastKnownSchedule(r,data,now),singleSourceSchedule:singleSourceSchedule(r,data,now),fixtureCheck:fixtureCheck(r,data,now)});}return [...unique.values()].sort((a,b)=>a.date.localeCompare(b.date)||String(scheduleFor(a)||"z").localeCompare(String(scheduleFor(b)||"z"))||a.league.localeCompare(b.league,"tr"));}
 function confirmedRows(data,now,allowLastKnown=false){
  const verify=allowLastKnown?scheduleBound:bound;
  const k=data.kickoff_confirmation;
@@ -324,7 +328,7 @@ function observedTotalsFor(row,data,now,point){
  if(pairs.length>=3){result.comparableCount=pairs.length;result.first=median(pairs.map(b=>b.firstObserved));result.current=median(pairs.map(b=>b.current));result.dropPct=median(pairs.map(b=>b.dropPct));}
  return result;
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,timeLabel,researchFor,historicalStatsFor};
+if(typeof module!=="undefined"&&module.exports)module.exports={continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
 if(typeof document==="undefined")return;
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let data={},rows=[],loadedAt=0,refreshing=false,opened=null,listScroll=0;
