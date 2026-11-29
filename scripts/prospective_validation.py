@@ -8,6 +8,7 @@ from prospective_markets import capture, summarize
 from prospective_capture_window import HORIZON_DAYS, identity, existing_identities, capture_status
 from collections import Counter
 from prospective_history import canonical_history, team_counts
+from prospective_fallback import recover
 
 ROOT = Path(__file__).resolve().parent.parent
 NOW = datetime.now(timezone(timedelta(hours=3)))
@@ -25,6 +26,7 @@ existing = existing_identities(records)
 capture_counts = Counter()
 missing_history = []
 history_audit = {}
+fallback_cache = {}
 errors = []
 
 year = TODAY.year if TODAY.month >= 7 else TODAY.year - 1
@@ -100,6 +102,7 @@ for league in LEAGUES:
 
         training = history
         normalization = "source_names"
+        history_source = None
         old = predict(training, h, a)
         new = weighted_predict(training, h, a)
 
@@ -110,9 +113,13 @@ for league in LEAGUES:
             new = weighted_predict(training,hk,ak)
             normalization = "canonical_exact"
             if old is None or new is None or not training:
-                capture_counts["insufficient_history"] += 1
-                missing_history.append(dict(league=league,date=d.isoformat(),home=h,away=a,sourceSamples=team_counts(history,h,a),canonicalSamples=team_counts(normalized,hk,ak)))
-                continue
+                recovered = recover(league,h,a,TODAY,fallback_cache)
+                if recovered is None:
+                    capture_counts["insufficient_history"] += 1
+                    missing_history.append(dict(league=league,date=d.isoformat(),home=h,away=a,sourceSamples=team_counts(history,h,a),canonicalSamples=team_counts(normalized,hk,ak)))
+                    continue
+                training,old,new,history_source = recovered
+                normalization = "same_league_csv_fallback"
 
         baseline = sum(
             int(x[3] + x[4] >= 3)
@@ -139,6 +146,9 @@ for league in LEAGUES:
             "prospectiveMarkets": markets,
             "result": None
         }
+        if history_source:
+            records[key]["historySource"] = history_source
+            capture_counts["recovered_csv_history"] += 1
         existing.add(identity(league,d.isoformat(),h,a))
         capture_counts["new"] += 1
         if normalization == "canonical_exact":capture_counts["recovered_identity"] += 1
