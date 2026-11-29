@@ -4,7 +4,7 @@ from collections import defaultdict,Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from football_statistics_pilot import parse,describe,integer
+from football_statistics_pilot import parse,describe,integer,decode_csv
 from nine_league_results_pilot import SOURCES,result_key
 from league_config import LEAGUES
 from results_source_pilot import read,TR
@@ -41,7 +41,7 @@ def referee_summary(raw,rows,code,sport):
     # Exact source labels only. No fuzzy referee identity or upcoming assignment.
     accepted={(r["date"],r["home"],r["away"]):r for r in rows}
     names=defaultdict(set)
-    for x in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+    for x in csv.DictReader(io.StringIO(decode_csv(raw))):
         d=None
         for fmt in ("%d/%m/%Y","%d/%m/%y"):
             try:d=datetime.strptime(x["Date"],fmt).date().isoformat();break

@@ -1,6 +1,6 @@
 """Historical match statistics from existing football-data CSV source; no forecasts."""
 import csv,io,json
-from datetime import datetime,timedelta
+from datetime import datetime,timedelta,date
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from results_source_pilot import read,TR
@@ -10,12 +10,19 @@ from league_config import LEAGUES
 METRICS={"corners":("HC","AC"),"yellowCards":("HY","AY"),"redCards":("HR","AR"),"shots":("HS","AS"),"shotsOnTarget":("HST","AST"),"halfTimeGoals":("HTHG","HTAG")}
 def integer(x):
     return int(x) if isinstance(x,str) and x.isascii() and x.isdigit() else None
-def parse(raw,code,sport,cutoff):
-    rows=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+def decode_csv(raw):
+    try:return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:return raw.decode("cp1252")
+
+def parse(raw,code,sport,cutoff,quality=None):
+    rows=csv.DictReader(io.StringIO(decode_csv(raw)))
     columns=set(rows.fieldnames or [])
     if not {"Date","HomeTeam","AwayTeam","FTHG","FTAG"}<=columns:raise ValueError("schema")
     available=[k for k,v in METRICS.items() if set(v)<=columns]
     unique={};blocked=set();invalid=0
+    start=date(cutoff.year-(cutoff.month<7),7,1)
+    diagnostics={k:{"observed":0,"missing":0,"invalid":0,"unsupported":k not in available} for k in METRICS}
+    outside=0;duplicate=0
     for row in rows:
         try:
             d=None
@@ -23,25 +30,40 @@ def parse(raw,code,sport,cutoff):
                 try:d=datetime.strptime(row["Date"],fmt).date();break
                 except (ValueError,TypeError):pass
             if d is None:raise ValueError("date")
-            if d>=cutoff:continue
+            if not start<=d<cutoff:
+                outside+=1;continue
             h,a=result_key(row["HomeTeam"],code,sport),result_key(row["AwayTeam"],code,sport)
             hg,ag=integer(row["FTHG"]),integer(row["FTAG"])
             if not h or not a or h==a or hg is None or ag is None:raise ValueError("identity or score")
             stats={}
             for name,(hc,ac) in METRICS.items():
+                if name not in available:continue
                 x,y=integer(row.get(hc)),integer(row.get(ac))
-                if x is None or y is None:continue
-                if name=="halfTimeGoals" and (x>hg or y>ag):continue
+                if x is None or y is None:
+                    field_values=(row.get(hc),row.get(ac))
+                    diagnostics[name]["invalid" if any(v not in (None,"") and integer(v) is None for v in field_values) else "missing"]+=1
+                    continue
+                if name=="halfTimeGoals" and (x>hg or y>ag):
+                    diagnostics[name]["invalid"]+=1;continue
                 stats[name]=[x,y]
             # Keep the match and valid metrics, but never expose contradictory shot counts.
             if "shotsOnTarget" in stats and "shots" in stats and any(t>s for t,s in zip(stats["shotsOnTarget"],stats["shots"])):
                 del stats["shotsOnTarget"]
+                diagnostics["shotsOnTarget"]["invalid"]+=1
             k=(d.isoformat(),h,a)
             item=dict(date=k[0],home=h,away=a,score=[hg,ag],stats=stats)
-            if k in unique and unique[k]!=item:blocked.add(k)
+            if k in unique:
+                duplicate+=1
+                if unique[k]!=item:blocked.add(k)
             unique[k]=item
         except (ValueError,TypeError,KeyError,AttributeError):invalid+=1
-    return [v for k,v in unique.items() if k not in blocked],available,invalid+len(blocked)
+    accepted=[v for k,v in unique.items() if k not in blocked]
+    if quality is not None:
+        for name in METRICS:
+            diagnostics[name]["observed"]=sum(name in r["stats"] for r in accepted)
+            diagnostics[name]["acceptedWithoutMetric"]=len(accepted)-diagnostics[name]["observed"]
+        quality.update(seasonStart=start.isoformat(),cutoffExclusive=cutoff.isoformat(),outsideSeasonOrCutoff=outside,duplicateRows=duplicate,conflictingFixtures=len(blocked),invalidFixtureRows=invalid,acceptedFixtures=len(accepted),metrics=diagnostics)
+    return accepted,available,invalid+len(blocked)
 
 def describe(rows,team):
     selected=sorted((r for r in rows if team in (r["home"],r["away"])),key=lambda r:r["date"],reverse=True)[:10]
@@ -61,8 +83,9 @@ def build(daily,now,reader=read):
         url=f"https://football-data.co.uk/mmz4281/{year%100:02d}{(year+1)%100:02d}/{csv_code}.csv"
         g=dict(league=code,leagueName=label,source=url,availableMetrics=[],historicalRows=0,invalid=0,error=None,rows=[])
         try:
-            rows,available,invalid=parse(reader(url),code,sport,cutoff)
-            g.update(availableMetrics=available,historicalRows=len(rows),invalid=invalid)
+            quality={}
+            rows,available,invalid=parse(reader(url),code,sport,cutoff,quality)
+            g.update(availableMetrics=available,historicalRows=len(rows),invalid=invalid,metricQuality=quality)
             for f in daily.get("upcoming",[]):
                 if f["league"]!=label:continue
                 h,a=f["match"].split(" – ")
