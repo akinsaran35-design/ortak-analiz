@@ -6,6 +6,7 @@ from pathlib import Path
 from results_source_pilot import csv_results, espn_results, read, TR
 from nine_league_results_pilot import SOURCES, result_key
 from league_config import LEAGUES, FIXTURE_CODES
+from open_matchday_coverage import url as open_matchday_url, parse as open_matchday_parse
 
 APPROVED=frozenset(("en.1","en.2","de.1","es.1","it.1","fr.1","nl.1","pt.1","tr.1"))
 SPORTS={code:sport for _,code,sport in LEAGUES}
@@ -63,20 +64,31 @@ def build_report(archive,now,reader=read):
     for (code,day),records in sorted(groups.items()):
         urls=source_urls(code,day)
         identify=lambda d,h,a:(d,result_key(h,code,SPORTS[code]),result_key(a,code,SPORTS[code]))
-        out={"league":code,"date":day,"sources":list(urls),"errors":[],"rows":[]}
+        out={"league":code,"date":day,"sources":list(urls),"openMatchdaySource":open_matchday_url(code,day),"openMatchdayErrors":[],"errors":[],"rows":[]}
         try:
             if urls[0] not in cache:
                 cache[urls[0]]=csv_results(reader(urls[0]),identify)
             primary=cache[urls[0]]
             secondary=espn_results(json.loads(reader(urls[1])),day,identify)
+            try:
+                extra_url=out["openMatchdaySource"]
+                if extra_url not in cache:
+                    cache[extra_url]=open_matchday_parse(reader(extra_url),day,identify)
+                extra=cache[extra_url]
+            except (OSError,ValueError,KeyError,TypeError,AttributeError,UnicodeError) as exc:
+                out["openMatchdayErrors"].append(type(exc).__name__)
+                extra={}
             ids=Counter(identify(day,r["home"],r["away"]) for r in records)
             for r in records:
                 k=identify(day,r["home"],r["away"])
                 a,b=primary.get(k),secondary.get(k)
+                extra_row=extra.get(k)
+                extra_score=extra_row["score"] if extra_row else None
+                extra_provider=extra_row["provider"] if extra_row else None
                 status="corroborated" if a is not None and a==b else "conflict" if a is not None and b is not None else "incomplete"
                 if not k[1] or not k[2] or k[1]==k[2] or ids[k]!=1: status="ambiguous"
                 if status=="corroborated" and r["result"] is not None and r["result"]!=a: status="archive_conflict"
-                out["rows"].append(dict(date=day,home=r["home"],away=r["away"],csv=a,espn=b,status=status))
+                out["rows"].append(dict(date=day,home=r["home"],away=r["away"],csv=a,espn=b,status=status,openMatchday=extra_score,openMatchdayProvider=extra_provider,openMatchdayIndependent=bool(extra_row and extra_row["independentOfEspn"])))
         except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
             out["errors"].append(type(exc).__name__)
         if day==now.date().isoformat():
