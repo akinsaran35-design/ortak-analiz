@@ -19,6 +19,13 @@ class TurkeySourceTest(unittest.TestCase):
         self.assertEqual(team_key("Gazişehir Gaziantep"),team_key("Gaziantep FK"))
         self.assertEqual(team_key("Gazişehir Gaziantep FK"),team_key("Gaziantep"))
         self.assertNotEqual(team_key("Gaziantepspor"),team_key("Gaziantep FK"))
+    def test_csv_aliases_match_fixture_identity(self):
+        data="Date,HomeTeam,AwayTeam,FTHG,FTAG\n15/08/2026,Eyupspor,Buyuksehyr,1,2\n16/08/2026,Erzurum BB,Goztep,0,0\n"
+        rows=parse_results(data.encode(),"2026-27")
+        self.assertEqual(rows[0]["team1"],team_key("Eyüpspor"))
+        self.assertEqual(rows[0]["team2"],team_key("Istanbul Basaksehir"))
+        self.assertEqual(rows[1]["team1"],team_key("Erzurumspor FK"))
+        self.assertEqual(rows[1]["team2"],team_key("Göztepe"))
     def test_fixtures(self):
         now=datetime(2026,11,26,13,tzinfo=timezone.utc)
         snapshot=dict(updatedAt=now.isoformat(),source="The Odds API",region="uk",queriedLeagues=[SPORT],events=[
