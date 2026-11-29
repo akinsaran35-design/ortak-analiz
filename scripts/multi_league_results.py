@@ -101,8 +101,8 @@ def build_report(archive,now,reader=read):
         except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc: out['errors'].append('espn:'+type(exc).__name__)
         try:
             extra_url=out['openMatchdaySource']
-            if extra_url not in cache: cache[extra_url]=open_matchday_parse(reader(extra_url),day,identify)
-            extra=cache[extra_url]
+            if extra_url not in cache: cache[extra_url]=reader(extra_url)
+            extra=open_matchday_parse(cache[extra_url],day,identify)
         except (OSError,ValueError,KeyError,TypeError,AttributeError,UnicodeError) as exc: out['openMatchdayErrors'].append(type(exc).__name__)
         if out["openLigaDBSource"]:
             try:

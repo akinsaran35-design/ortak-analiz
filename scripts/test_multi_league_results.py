@@ -105,4 +105,21 @@ class MultiLeagueTests(unittest.TestCase):
         self.assertIsNone(row["result"])
         next_report=build_report({"a":row},now+timedelta(minutes=20),reader)
         self.assertEqual(len(verified_rows(next_report,now+timedelta(minutes=20))),1)
+    def test_open_matchday_cache_is_date_scoped(self):
+        now=datetime(2026,11,29,17,tzinfo=TR)
+        days=("2026-11-27","2026-11-28")
+        archive={d:dict(date=d,home="A",away="B",league="fr.1",result=None) for d in days}
+        requests=[]
+        def reader(u):
+            if "open-matchday" in u:
+                requests.append(u)
+                return b"date,home,away,ft_home,ft_away,source\n2026-11-27,A,B,2,1,soccerway\n2026-11-28,A,B,0,3,soccerway\n"
+            if u.endswith(".csv"):
+                return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n27/11/26,A,B,2,1\n28/11/26,A,B,0,3\n"
+            return b'{"events":[]}'
+        report=build_report(archive,now,reader)
+        self.assertEqual(len(requests),1)
+        self.assertEqual([g["rows"][0]["openMatchday"] for g in report["groups"]],[[2,1],[0,3]])
+        self.assertEqual(len(verified_rows(report,now)),2)
+
 if __name__=="__main__": unittest.main()
