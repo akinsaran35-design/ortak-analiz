@@ -18,7 +18,7 @@ class StrengthTests(unittest.TestCase):
         self.assertTrue(all(0<=probability(rates,i)<=1 for rates in before[0][1].values() for i in range(3)))
     def test_model_selection_does_not_see_final_scores(self):
         start=date(2021,7,1)
-        rates=dict(legacy=(1.,1.),league_prior=(1.2,1.1),team_strength=(2.,1.),weighted_strength=(2.,2.))
+        rates=dict(legacy=(1.,1.),league_prior=(1.2,1.1),team_strength=(2.,1.),weighted_strength=(2.,2.),opponent_adjusted=(1.3,1.2),opponent_blend=(1.65,1.6))
         rows=[(start+timedelta(days=i),rates,i%3,(i+1)%3) for i in range(360)]
         validation=start+timedelta(days=120);test=start+timedelta(days=240)
         first=compare(rows,validation,test)
