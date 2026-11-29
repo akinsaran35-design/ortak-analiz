@@ -1,0 +1,80 @@
+name: Persistent open historical warehouse
+on:
+  pull_request:
+    paths:
+      - 'scripts/openfootball_warehouse.py'
+      - 'scripts/warehouse_model_research.py'
+      - 'scripts/test_openfootball_warehouse.py'
+      - '.github/workflows/openfootball-warehouse.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/openfootball_warehouse.py'
+      - 'scripts/warehouse_model_research.py'
+      - '.github/workflows/openfootball-warehouse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: openfootball-warehouse-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: openfootball/football.json
+          ref: master
+          path: _upstream_openfootball
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_openfootball_warehouse.py
+      - run: python -m pip install numpy==2.2.6 scikit-learn==1.6.1
+      - run: |
+          python scripts/openfootball_warehouse.py _upstream_openfootball research-data/openfootball "$(git -C _upstream_openfootball rev-parse HEAD)"
+          python scripts/warehouse_model_research.py research-data/openfootball
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openfootball-warehouse
+          path: research-data/openfootball/
+          retention-days: 30
+          if-no-files-found: error
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: openfootball-warehouse
+          path: /tmp/openfootball-warehouse
+      - run: |
+          mkdir -p research-data/openfootball
+          git rm -r --ignore-unmatch research-data/openfootball
+          mkdir -p research-data/openfootball
+          cp -a /tmp/openfootball-warehouse/. research-data/openfootball/
+          PYTHONPATH=scripts python -c 'from openfootball_warehouse import load; load("research-data/openfootball")'
+          git add research-data/openfootball
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: persist pinned CC0 historical score warehouse and research evaluation"
+          git pull --rebase origin main
+          git push origin HEAD:main
