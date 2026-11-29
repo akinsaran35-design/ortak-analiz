@@ -13,6 +13,7 @@ from warehouse_model_research import training_groups
 from team_strength_research import replay,probability,event,MARKETS
 from ml_historical_research import features
 from league_calibration_research import summarize
+from warehouse_logistic_inference import FEATURES,predict
 
 OPTIONS={"five_year":(5,None),"ten_year":(10,None),"fifteen_year":(15,None),"fifteen_recency":(15,3)}
 MIN_LEAGUE_SELECTION=150
@@ -48,7 +49,7 @@ def choose_window(validation,minimum=MIN_LEAGUE_SELECTION):
     if not validation or min(v["tested"] for v in validation.values())<minimum:return None
     return min(validation,key=lambda name:(validation[name]["brier"],name))
 
-def evaluate(groups,end):
+def evaluate(groups,end,frozen=None):
     selection=date(end.year-2,7,1);test=date(end.year-1,7,1)
     parts,common=prepare(groups,end,selection)
     val_keys=[k for k in common if k[1]<test];test_keys=[k for k in common if k[1]>=test]
@@ -66,12 +67,19 @@ def evaluate(groups,end):
         X,V,T=map(scaler.transform,(X,V,T))
         options[name]=dict(training=len(train),effectiveTraining=float(w.sum()**2/(w@w)),halfLifeYears=half_life,markets={})
         preds[name]={}
+        if frozen is not None:frozen[name]={}
         for i,market in enumerate(MARKETS):
             y=np.asarray([event(r,i) for r in train])
             if len(set(y))<2:raise ValueError("insufficient classes")
             model=LogisticRegression(C=.1,max_iter=500).fit(X,y,sample_weight=w)
             vp=model.predict_proba(V)[:,1];tp=model.predict_proba(T)[:,1]
             preds[name][market]=(vp,tp)
+            if frozen is not None:
+                params=dict(mean=scaler.mean_.tolist(),scale=scaler.scale_.tolist(),coef=model.coef_[0].tolist(),intercept=float(model.intercept_[0]))
+                # Verify every exported probability against the actual fitted estimator.
+                error=max(abs(predict(params,r[1])-float(p)) for r,p in zip(val+final,np.concatenate((vp,tp))))
+                if error>1e-10:raise ValueError("portable model parity")
+                frozen[name][market]=dict(parameters=params,maxParityError=error,trainingRows=len(train))
             options[name]["markets"][market]=dict(selection=metric(vp,[event(r,i) for r in val]),final=metric(tp,[event(r,i) for r in final]))
     base=parts["ten_year"]
     league_reports={};pooled={}
@@ -95,8 +103,12 @@ def main():
     import sys
     path=Path(sys.argv[1]);manifest,groups=load(path);groups,_=training_groups(groups)
     end=date.fromisoformat(manifest["endExclusive"])
-    report=evaluate(groups,end)
+    frozen={}
+    report=evaluate(groups,end,frozen)
     report.update(sourceRevision=manifest["revision"],warehouseRows=manifest["rows"],trainingSourceRows=sum(map(len,groups.values())))
     (path/"window_recency_research.json").write_text(json.dumps(report,indent=2)+"\n")
+    package=dict(version=1,mode="research_only",liveEnabled=False,sourceRevision=manifest["revision"],trainingCutoffExclusive=report["selectionStart"],selectionCutoffExclusive=report["testStart"],featureOrder=list(FEATURES),options=OPTIONS,models=frozen,pooledPolicy={m:v["selectedOnValidation"] for m,v in report["pooled"]["markets"].items()},leaguePolicy={k:{m:v["selectedOnValidation"] for m,v in group["markets"].items()} for k,group in report["leagues"].items()},limitation="Frozen retrospective model. No live deployment or prospective validation.")
+    (path/"frozen_logistic_models.json").write_text(json.dumps(package,indent=2)+"\n")
+    print("FROZEN MODELS:",json.dumps(dict(count=sum(map(len,frozen.values())),maxParityError=max(v["maxParityError"] for models in frozen.values() for v in models.values()))))
     print("WINDOW RECENCY:",json.dumps(dict(rows=report["warehouseRows"],selection=report["matchedSelection"],test=report["matchedTest"],options=report["options"],pooled=report["pooled"]["markets"])))
 if __name__=="__main__":main()
