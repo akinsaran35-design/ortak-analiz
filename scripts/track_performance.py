@@ -33,7 +33,10 @@ from exact_score_audit import capture as capture_score, summarize as score_summa
 from calendar_duplicate_guard import load_guard
 blocked=load_guard(root,records,"performance",now)
 calendar_duplicate_prevented=0
-# Only future calendar dates; kickoff times are not verified.
+from archive_fixture_gate import load as load_fixture_gate,evidence as fixture_evidence
+fixture_index=load_fixture_gate(root,now,daily.get('updatedAt'))
+fixture_unverified=0
+# Future dates must match independently observed scheduled kickoff.
 for c in daily.get("candidates",[]):
     if c["date"] <= today.isoformat() or c["league"] not in leagues:
         continue
@@ -41,10 +44,14 @@ for c in daily.get("candidates",[]):
     if k not in records and (leagues[c["league"]], *c["match"].split(" – "), c["date"]) in blocked:
         calendar_duplicate_prevented+=1
         continue
+    ev=fixture_evidence(fixture_index,leagues[c["league"]],*c["match"].split(" – "),c["date"])
+    if k not in records and ev is None:
+        fixture_unverified+=1
+        continue
     if k not in records and all(type(c["markets"].get(m)) in (int,float) and 0<=c["markets"][m]<=100 for m in markets):
         records[k] = {"date":c["date"],"league":c["league"],"match":c["match"],
                       "recordedAt":now.isoformat(),"modelVersion":daily.get("version"),
-                      "markets":c["markets"],"result":None}
+                      "markets":c["markets"],"result":None,"fixtureEvidence":ev}
         score=capture_score(c)
         if score is not None:records[k]["scoreForecast"]=score
         timing=forecast_timing(daily,c,now)
@@ -73,7 +80,7 @@ def metrics(rows):
         out["markets"][m]={"classification":{"threshold":0.5,"model":"archived_daily","descriptiveOnly":True,"tested":n,"correct":correct,"incorrect":n-correct},"tested":n,"brier":round(sum((p-y)**2 for p,y in pairs)/n,6) if n else None,"actualRate":round(100*sum(y for p,y in pairs)/n,2) if n else None}
     return out
 rows=list(records.values())
-report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new scores require corroborated sources; kickoff unverified; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"overall":metrics(rows),"exactScoreResearch":score_summary(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90)}}
+report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"fixtureUnverifiedExcluded":fixture_unverified,"overall":metrics(rows),"exactScoreResearch":score_summary(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90)}}
 archive.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
 (root/"performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False))
