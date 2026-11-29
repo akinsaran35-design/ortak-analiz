@@ -1,0 +1,21 @@
+name: Verified fixture calendar UI
+on:
+  pull_request:
+    paths:
+      - 'mobile-v487.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'scripts/test_verified_fixture_calendar.js'
+      - '.github/workflows/verified-fixture-calendar.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check mobile-v487.js
+      - run: node scripts/test_verified_fixture_calendar.js
