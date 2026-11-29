@@ -20,7 +20,7 @@ def collect(code,sport,cutoff,reader=read,csv_override=None):
     for y in range(year,year-SEASONS,-1):
         url=f"https://football-data.co.uk/mmz4281/{y%100:02d}{(y+1)%100:02d}/{csv_code}.csv"
         try:
-            records,_,bad=parse(reader(url),code,sport,cutoff)
+            records,_,bad=parse(reader(url),code,sport,cutoff,season_start=date(y,7,1))
             invalid+=bad
             valid=[r for r in records if date(y,7,1)<=date.fromisoformat(r["date"])<date(y+1,7,1)]
             if not valid:raise ValueError("no season rows")

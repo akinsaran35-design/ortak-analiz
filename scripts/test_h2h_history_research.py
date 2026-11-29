@@ -35,6 +35,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(rows),SEASONS)
         self.assertEqual(len(sources),SEASONS)
         self.assertEqual(errors,[])
+    def test_parser_explicit_season_and_current_default(self):
+        from football_statistics_pilot import parse
+        raw=b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n01/06/2021,A,B,9,9\n01/08/2021,A,B,2,1\n01/07/2022,A,B,9,9\n01/08/2026,A,B,1,0\n"
+        current,_,_=parse(raw,"en.1","soccer_epl",CUT)
+        historical,_,_=parse(raw,"en.1","soccer_epl",CUT,season_start=date(2021,7,1))
+        self.assertEqual([x["date"] for x in current],["2026-08-01"])
+        self.assertEqual([x["date"] for x in historical],["2021-08-01"])
     def test_refresh_form(self):
         f=fixture()["formResearch"]
         f["home"]=dict(rows=[dict(date="2026-09-01",opponent="C",gf=1,ga=0,venue="home",result="W")],sample=1)

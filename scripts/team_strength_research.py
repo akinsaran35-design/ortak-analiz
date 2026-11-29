@@ -8,9 +8,12 @@ from opponent_ratings import OpponentRatings
 MODELS=("legacy","league_prior","team_strength","weighted_strength","opponent_adjusted","opponent_blend")
 MARKETS=("over15","over25","btts")
 def cap(x):return max(.15,min(4.,x))
-def replay(rows,first_test_date,include_identity=False):
+def replay(rows,first_test_date,include_identity=False,targets=()):
     dates=defaultdict(list)
     for (d,h,a),(hg,ag) in rows.items():dates[d].append((h,a,hg,ag))
+    for d,h,a in targets:
+        if (d,h,a) in rows:raise ValueError("target already completed")
+        dates[d].append((h,a,None,None))
     general=defaultdict(list);venue=defaultdict(list);league=[];out=[]
     ratings=OpponentRatings()
     def mean(seq):
@@ -42,8 +45,9 @@ def replay(rows,first_test_date,include_identity=False):
                 predictions["opponent_blend"]=tuple(cap((u+v)/2) for u,v in zip(adjusted,predictions["weighted_strength"]))
                 out.append((d,predictions,hg,ag,h,a) if include_identity else (d,predictions,hg,ag))
         # Batch update ensures no same-day score leakage.
-        ratings.update_day(batch,lh,la)
-        for h,a,hg,ag in batch:
+        completed=[r for r in batch if r[2] is not None]
+        if completed:ratings.update_day(completed,lh,la)
+        for h,a,hg,ag in completed:
             general[h].append((hg,ag));general[a].append((ag,hg))
             venue[(h,True)].append((hg,ag));venue[(a,False)].append((ag,hg))
             league.append((hg,ag))
