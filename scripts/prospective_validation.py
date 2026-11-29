@@ -28,9 +28,12 @@ missing_history = []
 history_audit = {}
 fallback_cache = {}
 from archive_fixture_gate import load as load_fixture_gate,evidence as fixture_evidence
-try: daily_stamp=json.loads((ROOT/"daily.json").read_text())["updatedAt"]
-except (OSError,ValueError,KeyError): daily_stamp=None
+from prospective_schedule import scheduled_fixtures,safe_history
+try: daily=json.loads((ROOT/"daily.json").read_text())
+except (OSError,ValueError): daily={}
+daily_stamp=daily.get("updatedAt")
 fixture_index=load_fixture_gate(ROOT,NOW,daily_stamp) if daily_stamp else {}
+scheduled=scheduled_fixtures(daily,fixture_index,NOW)
 errors = []
 
 year = TODAY.year if TODAY.month >= 7 else TODAY.year - 1
@@ -47,7 +50,7 @@ seasons = [
 ]
 
 for league in LEAGUES:
-    fixtures = {}
+    history_rows = []
     failed = False
 
     for season in seasons:
@@ -68,7 +71,8 @@ for league in LEAGUES:
                         and all(type(x) is int and x >= 0 for x in ft)
                     )
 
-                    fixtures[(d, h, a)] = ft if valid else None
+                    if valid and d < TODAY:
+                        history_rows.append((d,h,a,ft[0],ft[1]))
 
                 except (ValueError, TypeError, KeyError, AttributeError):
                     continue
@@ -80,15 +84,11 @@ for league in LEAGUES:
     if failed:
         continue
 
-    history = sorted(
-        (d, h, a, ft[0], ft[1])
-        for (d, h, a), ft in fixtures.items()
-        if d < TODAY and ft is not None
-    )
+    normalized, history_audit[league] = safe_history(league,history_rows,TODAY)
+    history = normalized
 
-    normalized, history_audit[league] = canonical_history(league,history,TODAY)
-
-    for (d, h, a), ft in sorted(fixtures.items()):
+    for d,h,a,ev in scheduled.get(league,[]):
+        ft=None
         key = json.dumps(
             [d.isoformat(), league, h, a],
             ensure_ascii=False
@@ -104,15 +104,12 @@ for league in LEAGUES:
             if status != "outside_future_window": capture_counts[status] += 1
             continue
 
-        ev=fixture_evidence(fixture_index,league,h,a,d.isoformat())
-        if ev is None:
-            capture_counts["fixture_unverified"] += 1
-            continue
-        training = history
-        normalization = "source_names"
+        _,_,hk,ak = identity(league,d.isoformat(),h,a)
+        training = normalized
+        normalization = "canonical_exact"
         history_source = None
-        old = predict(training, h, a)
-        new = weighted_predict(training, h, a)
+        old = predict(training,hk,ak)
+        new = weighted_predict(training,hk,ak)
 
         if old is None or new is None or not training:
             _,_,hk,ak = identity(league,d.isoformat(),h,a)
@@ -198,6 +195,8 @@ report = {
     "verifiedFallbackSettled": verified_count,
     "calendarDuplicatePrevented": calendar_duplicate_prevented,
     "captureWindowDays": HORIZON_DAYS,
+    "captureFixtureSource": "ESPN",
+    "scheduleEligibleCount": sum(len(v) for v in scheduled.values()),
     "captureCounts": dict(capture_counts),
     "missingHistory": missing_history,
     "historyIdentityAudit": history_audit,
