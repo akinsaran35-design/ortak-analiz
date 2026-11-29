@@ -254,3 +254,11 @@ assert.equal(archivePerformance({...archiveData,performance:{...archiveData.perf
 const {groupMatchesByLeague}=require("../mobile-v487.js");
 const leagueGroups=groupMatchesByLeague([{league:"Fransa Ligue 1",date:"2026-11-29"},{league:"Türkiye Süper Lig",date:"2026-11-29"},{league:"Fransa Ligue 1",date:"2026-11-30"}]);
 assert.equal(leagueGroups.length,2);assert.equal(leagueGroups[0][0],"Türkiye Süper Lig");assert.equal(leagueGroups[1][1].length,2);
+
+const {singleSourceSchedule}=require("../mobile-v487.js");
+const turkeyRow={league:"Türkiye Süper Lig",date:"2026-11-27",match:"eyupspor – basaksehir",fixtureSource:"ESPN",fixtureKickoff:"2026-11-27T13:00:00Z"};
+const turkeyData={daily:{updatedAt,upcoming:[turkeyRow],candidates:[]},snapshot_integrity:{updatedAt,status:"PASS",errors:[],reportTimestamps:{"daily.json":updatedAt}}};
+assert.equal(timeLabel(rowsFor(turkeyData,now)[0]),"16:00 TSİ · ESPN (tek kaynak)");
+assert.equal(singleSourceSchedule({...turkeyRow,fixtureKickoff:"2026-11-28T13:00:00Z"},turkeyData,now),null);
+assert.equal(singleSourceSchedule({...turkeyRow,fixtureSource:"unknown"},turkeyData,now),null);
+assert.equal(singleSourceSchedule(turkeyRow,turkeyData,now+86400001),null);
