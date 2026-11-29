@@ -36,6 +36,30 @@ class MultiLeagueTests(unittest.TestCase):
         report["groups"][0]["sources"]=["https://example.org","https://example.net"]
         self.assertEqual(verified_rows(report,now),[])
         self.assertEqual(verified_rows(build_report(archive,now,lambda url:b"bad"),now),[])
+    def test_open_matchday_evidence_is_research_only(self):
+        now=datetime(2026,11,29,17,tzinfo=TR)
+        day="2026-11-27"
+        row=dict(date=day,home="A",away="B",league="de.1",result=None)
+        csv_url,espn_url=source_urls("de.1",day)
+        from open_matchday_coverage import url
+        def reader(u):
+            if u==csv_url:return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\\n27/11/26,A,B,2,1\\n"
+            if u==espn_url:return b'{"events":[]}'
+            if u==url("de.1",day):return b"date,home,away,ft_home,ft_away,source\\n2026-11-27,A,B,2,1,espn\\n"
+            raise AssertionError(u)
+        report=build_report({"a":row},now,reader)
+        r=report["groups"][0]["rows"][0]
+        self.assertEqual(r["openMatchday"],[2,1])
+        self.assertFalse(r["openMatchdayIndependent"])
+        self.assertEqual(r["status"],"incomplete")
+        self.assertEqual(verified_rows(report,now),[])
+        def missing(u):
+            if u==url("de.1",day):raise OSError("unavailable")
+            return reader(u)
+        report=build_report({"a":row},now,missing)
+        self.assertEqual(report["groups"][0]["openMatchdayErrors"],["OSError"])
+        self.assertEqual(verified_rows(report,now),[])
+
     def test_combined_archive_coverage(self):
         p=dict(date="2026-11-25",league="tr.1",home="A",away="B",result=None)
         f=dict(date=p["date"],league="Türkiye Süper Lig",match="A – B",result=[2,1])
