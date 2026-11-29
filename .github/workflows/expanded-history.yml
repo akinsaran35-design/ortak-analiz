@@ -7,6 +7,8 @@ on:
       - 'scripts/score_backtest.py'
       - 'scripts/team_strength_research.py'
       - 'scripts/test_team_strength_research.py'
+      - 'scripts/league_calibration_research.py'
+      - 'scripts/test_league_calibration_research.py'
       - '.github/workflows/expanded-history.yml'
   workflow_dispatch:
   schedule:
@@ -30,6 +32,7 @@ jobs:
           python scripts/test_expanded_history_research.py
           python scripts/test_score_backtest.py
           python scripts/test_team_strength_research.py
+          python scripts/test_league_calibration_research.py
       - name: Five-season historical source and holdout research
         run: python scripts/expanded_history_research.py
       - uses: actions/upload-artifact@v4
@@ -39,5 +42,6 @@ jobs:
           path: |
             expanded_history_research.json
             team_strength_research.json
+            league_calibration_research.json
           retention-days: 30
           if-no-files-found: ignore
