@@ -6,6 +6,8 @@ on:
       - 'scripts/test_expanded_history_research.py'
       - 'scripts/score_backtest.py'
       - 'scripts/team_strength_research.py'
+      - 'scripts/opponent_ratings.py'
+      - 'scripts/test_opponent_ratings.py'
       - 'scripts/test_team_strength_research.py'
       - 'scripts/league_calibration_research.py'
       - 'scripts/test_league_calibration_research.py'
@@ -32,6 +34,7 @@ jobs:
           python scripts/test_expanded_history_research.py
           python scripts/test_score_backtest.py
           python scripts/test_team_strength_research.py
+          python scripts/test_opponent_ratings.py
           python scripts/test_league_calibration_research.py
       - name: Five-season historical source and holdout research
         run: python scripts/expanded_history_research.py

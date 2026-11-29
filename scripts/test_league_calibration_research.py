@@ -4,7 +4,7 @@ from league_calibration_research import compare,fit
 class LeagueCalibrationTests(unittest.TestCase):
     def test_final_data_not_used_to_choose(self):
         d=date(2022,7,1)
-        p=dict(legacy=(1.,1.),league_prior=(1.2,1.1),team_strength=(1.4,1.),weighted_strength=(1.6,1.2))
+        p=dict(legacy=(1.,1.),league_prior=(1.2,1.1),team_strength=(1.4,1.),weighted_strength=(1.6,1.2),opponent_adjusted=(1.2,1.3),opponent_blend=(1.4,1.25))
         rows=[(d+timedelta(days=i),p,i%3,(i+1)%3) for i in range(420)]
         selection=d+timedelta(days=200);test=d+timedelta(days=310)
         a=compare({"a":rows,"b":rows},selection,test)

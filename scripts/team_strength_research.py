@@ -3,14 +3,16 @@ import math
 from collections import defaultdict
 from datetime import date
 from score_backtest import score_metrics
+from opponent_ratings import OpponentRatings
 
-MODELS=("legacy","league_prior","team_strength","weighted_strength")
+MODELS=("legacy","league_prior","team_strength","weighted_strength","opponent_adjusted","opponent_blend")
 MARKETS=("over15","over25","btts")
 def cap(x):return max(.15,min(4.,x))
 def replay(rows,first_test_date):
     dates=defaultdict(list)
     for (d,h,a),(hg,ag) in rows.items():dates[d].append((h,a,hg,ag))
     general=defaultdict(list);venue=defaultdict(list);league=[];out=[]
+    ratings=OpponentRatings()
     def mean(seq):
         return tuple(sum(r[i] for r in seq)/len(seq) for i in (0,1))
     def legacy(team,home):
@@ -24,8 +26,8 @@ def replay(rows,first_test_date):
         return tuple((sum(w*r[i] for w,r in zip(weights,seq))+8*prior[i])/(n+8) for i in (0,1))
     for d,batch in sorted(dates.items()):
         batch=sorted(batch)
+        lh,la=tuple(map(lambda v:max(.15,v),mean(league[-300:]))) if league else (1.4,1.1)
         if d>=first_test_date and len(league)>=50:
-            lh,la=map(lambda v:max(.15,v),mean(league[-300:]))
             for h,a,hg,ag in batch:
                 hs,aws=legacy(h,True),legacy(a,False)
                 if hs is None or aws is None:continue
@@ -35,8 +37,12 @@ def replay(rows,first_test_date):
                     hf,ha=shrink(h,True,(lh,la),weighted)
                     af,aa=shrink(a,False,(la,lh),weighted)
                     predictions[name]=(cap(hf*aa/lh),cap(af*ha/la))
+                adjusted=ratings.predict(h,a,lh,la)
+                predictions["opponent_adjusted"]=adjusted
+                predictions["opponent_blend"]=tuple(cap((u+v)/2) for u,v in zip(adjusted,predictions["weighted_strength"]))
                 out.append((d,predictions,hg,ag))
         # Batch update ensures no same-day score leakage.
+        ratings.update_day(batch,lh,la)
         for h,a,hg,ag in batch:
             general[h].append((hg,ag));general[a].append((ag,hg))
             venue[(h,True)].append((hg,ag));venue[(a,False)].append((ag,hg))
