@@ -109,7 +109,7 @@ def build_report(archive,now,reader=read):
                 u=out["openLigaDBSource"]
                 if u not in cache: cache[u]=json.loads(reader(u))
                 direct=openligadb_results(cache[u],day,identify)
-            except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
+            except (OSError,ValueError,KeyError,TypeError,AttributeError,AssertionError) as exc:
                 out["openLigaDBErrors"].append(type(exc).__name__)
         ids=Counter(identify(day,r['home'],r['away']) for r in records)
         for r in records:
