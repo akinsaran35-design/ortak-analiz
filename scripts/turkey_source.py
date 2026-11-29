@@ -19,11 +19,11 @@ def team_key(name):
     aliases={
         "besiktas jk":"besiktas","fenerbahce sk":"fenerbahce","galatasaray sk":"galatasaray",
         "kasimpasa sk":"kasimpasa","kasimpasa as":"kasimpasa","istanbul basaksehir":"basaksehir",
-        "istanbul basaksehir fk":"basaksehir","basaksehir fk":"basaksehir","buyuksehir belediye erzurumspor":"erzurumspor",
-        "bb erzurumspor":"erzurumspor","erzurumspor fk":"erzurumspor","gaziantep fk":"gaziantep",
+        "istanbul basaksehir fk":"basaksehir","basaksehir fk":"basaksehir","buyuksehyr":"basaksehir","buyuksehir":"basaksehir","buyuksehir belediye erzurumspor":"erzurumspor",
+        "bb erzurumspor":"erzurumspor","erzurum bb":"erzurumspor","erzurumspor fk":"erzurumspor","gaziantep fk":"gaziantep",
         "gaziantep bb":"gaziantep","gazisehir gaziantep":"gaziantep","gazisehir gaziantep fk":"gaziantep",
         "torku konyaspor":"konyaspor","atiker konyaspor":"konyaspor","aytemiz alanyaspor":"alanyaspor",
-        "caykur rizespor":"rizespor","goztepe sk":"goztepe","corum fk":"corum",
+        "caykur rizespor":"rizespor","goztepe sk":"goztepe","goztep":"goztepe","corum fk":"corum",
         "amed sk":"amed","amedspor":"amed","genclerbirligi sk":"genclerbirligi",
         "eyupspor fk":"eyupspor","trabzonspor as":"trabzonspor"
     }
