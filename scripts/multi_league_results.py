@@ -50,21 +50,26 @@ def source_urls(code,day):
     return (f"https://football-data.co.uk/mmz4281/{y%100:02d}{(y+1)%100:02d}/{csv_code}.csv",
             f"https://site.api.espn.com/apis/site/v2/sports/soccer/{espn_code}/scoreboard?dates={day.replace('-','')}")
 
+def archive_identity(code,day,home,away):
+    return (code,day,result_key(home,code,SPORTS[code]),result_key(away,code,SPORTS[code]))
+
 def combined_archive(prospective,performance):
     """Union both immutable forecast ledgers, without inventing forecasts or results."""
     groups=defaultdict(lambda: {"prospective":[],"performance":[]})
     for record in prospective.values():
         code=record["league"]
         if code in APPROVED:
-            groups[(code,record["date"],record["home"],record["away"])]["prospective"].append(record)
+            groups[archive_identity(code,record["date"],record["home"],record["away"])]["prospective"].append(record)
     for record in performance.values():
         code=FIXTURE_CODES.get(record["league"])
         if code not in APPROVED:continue
         home,away=record["match"].split(" – ")
-        groups[(code,record["date"],home,away)]["performance"].append(dict(record,league=code,home=home,away=away))
+        groups[archive_identity(code,record["date"],home,away)]["performance"].append(dict(record,league=code,home=home,away=away))
     out={};counts=Counter()
     for ident,group in groups.items():
         p,f=group["prospective"],group["performance"]
+        first=(p+f)[0]
+        ident=(first["league"],first["date"],first["home"],first["away"])
         if len(p)>1 or len(f)>1:
             # Preserve ambiguous rows for the existing canonical duplicate guard.
             counts["duplicateIdentities"]+=1
