@@ -14,13 +14,15 @@ def decode_csv(raw):
     try:return raw.decode("utf-8-sig")
     except UnicodeDecodeError:return raw.decode("cp1252")
 
-def parse(raw,code,sport,cutoff,quality=None):
+def parse(raw,code,sport,cutoff,quality=None,season_start=None):
     rows=csv.DictReader(io.StringIO(decode_csv(raw)))
     columns=set(rows.fieldnames or [])
     if not {"Date","HomeTeam","AwayTeam","FTHG","FTAG"}<=columns:raise ValueError("schema")
     available=[k for k,v in METRICS.items() if set(v)<=columns]
     unique={};blocked=set();invalid=0
-    start=date(cutoff.year-(cutoff.month<7),7,1)
+    start=season_start if season_start is not None else date(cutoff.year-(cutoff.month<7),7,1)
+    if start.month!=7 or start.day!=1 or start>cutoff:raise ValueError('season start')
+    end=min(cutoff,date(start.year+1,7,1))
     diagnostics={k:{"observed":0,"missing":0,"invalid":0,"unsupported":k not in available} for k in METRICS}
     outside=0;duplicate=0
     for row in rows:
@@ -30,7 +32,7 @@ def parse(raw,code,sport,cutoff,quality=None):
                 try:d=datetime.strptime(row["Date"],fmt).date();break
                 except (ValueError,TypeError):pass
             if d is None:raise ValueError("date")
-            if not start<=d<cutoff:
+            if not start<=d<end:
                 outside+=1;continue
             h,a=result_key(row["HomeTeam"],code,sport),result_key(row["AwayTeam"],code,sport)
             hg,ag=integer(row["FTHG"]),integer(row["FTAG"])
@@ -62,7 +64,7 @@ def parse(raw,code,sport,cutoff,quality=None):
         for name in METRICS:
             diagnostics[name]["observed"]=sum(name in r["stats"] for r in accepted)
             diagnostics[name]["acceptedWithoutMetric"]=len(accepted)-diagnostics[name]["observed"]
-        quality.update(seasonStart=start.isoformat(),cutoffExclusive=cutoff.isoformat(),outsideSeasonOrCutoff=outside,duplicateRows=duplicate,conflictingFixtures=len(blocked),invalidFixtureRows=invalid,acceptedFixtures=len(accepted),metrics=diagnostics)
+        quality.update(seasonStart=start.isoformat(),cutoffExclusive=end.isoformat(),outsideSeasonOrCutoff=outside,duplicateRows=duplicate,conflictingFixtures=len(blocked),invalidFixtureRows=invalid,acceptedFixtures=len(accepted),metrics=diagnostics)
     return accepted,available,invalid+len(blocked)
 
 def describe(rows,team):
