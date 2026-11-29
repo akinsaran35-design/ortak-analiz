@@ -1,6 +1,6 @@
 {
   "version": "4.88",
-  "updatedAt": "2026-11-29T11:44:26.127318+03:00",
+  "updatedAt": "2026-11-29T11:48:41.549422+03:00",
   "mode": "research_only",
   "decision": "PAS",
   "realBettingEnabled": false,
@@ -16,17 +16,17 @@
       "descriptiveOnly": true
     },
     "2.5 Üst": {
-      "sample": 4,
-      "observedRate": 0.5,
+      "sample": 10,
+      "observedRate": 0.6,
       "meanPrediction": {
-        "old": 0.5715031185022139,
-        "candidate": 0.550274520098406,
-        "baseline": 0.5599343185550082
+        "old": 0.5953055458656007,
+        "candidate": 0.5787827486995856,
+        "baseline": 0.5894401593055941
       },
       "gapPP": {
-        "old": 7.150311850221391,
-        "candidate": 5.027452009840605,
-        "baseline": 5.99343185550082
+        "old": -0.4694454134399284,
+        "candidate": -2.121725130041441,
+        "baseline": -1.0559840694405853
       },
       "sampleAdequate": false,
       "descriptiveOnly": true
@@ -91,11 +91,15 @@
           "candidateMinusBaseline": null
         },
         "2.5 Üst": {
-          "tested": 0,
-          "pending": 20,
+          "tested": 1,
+          "pending": 19,
           "legacyWithoutForecast": 0,
           "invalid": 0,
-          "scores": {},
+          "scores": {
+            "old": 0.1090282760017069,
+            "candidate": 0.10843347565509294,
+            "baseline": 0.10115123119079018
+          },
           "minimumMatches": 500,
           "status": "research_only",
           "liveEnabled": false,
@@ -103,8 +107,8 @@
             "threshold": 0.5,
             "model": "candidate",
             "descriptiveOnly": true,
-            "tested": 0,
-            "correct": 0,
+            "tested": 1,
+            "correct": 1,
             "incorrect": 0,
             "periods": {
               "1": {
@@ -113,28 +117,36 @@
                 "incorrect": 0
               },
               "7": {
-                "tested": 0,
-                "correct": 0,
+                "tested": 1,
+                "correct": 1,
                 "incorrect": 0
               },
               "30": {
-                "tested": 0,
-                "correct": 0,
+                "tested": 1,
+                "correct": 1,
                 "incorrect": 0
               }
             }
           },
           "calibration": {
-            "sample": 0,
-            "observedRate": null,
-            "meanPrediction": {},
-            "gapPP": {},
+            "sample": 1,
+            "observedRate": 1.0,
+            "meanPrediction": {
+              "old": 0.6698056996226208,
+              "candidate": 0.6707076137304524,
+              "baseline": 0.6819571865443425
+            },
+            "gapPP": {
+              "old": -33.01943003773792,
+              "candidate": -32.929238626954756,
+              "baseline": -31.804281345565755
+            },
             "sampleAdequate": false,
             "descriptiveOnly": true
           },
           "sampleAdequate": false,
-          "candidateMinusClassic": null,
-          "candidateMinusBaseline": null
+          "candidateMinusClassic": -0.0005948003466139662,
+          "candidateMinusBaseline": 0.007282244464302756
         },
         "KG Var": {
           "tested": 0,
@@ -234,11 +246,15 @@
           "candidateMinusBaseline": null
         },
         "2.5 Üst": {
-          "tested": 0,
-          "pending": 36,
+          "tested": 2,
+          "pending": 34,
           "legacyWithoutForecast": 0,
           "invalid": 0,
-          "scores": {},
+          "scores": {
+            "old": 0.23057378920373242,
+            "candidate": 0.22702852139407503,
+            "baseline": 0.16772935026893265
+          },
           "minimumMatches": 500,
           "status": "research_only",
           "liveEnabled": false,
@@ -246,38 +262,46 @@
             "threshold": 0.5,
             "model": "candidate",
             "descriptiveOnly": true,
-            "tested": 0,
-            "correct": 0,
-            "incorrect": 0,
+            "tested": 2,
+            "correct": 1,
+            "incorrect": 1,
             "periods": {
               "1": {
-                "tested": 0,
-                "correct": 0,
-                "incorrect": 0
+                "tested": 2,
+                "correct": 1,
+                "incorrect": 1
               },
               "7": {
-                "tested": 0,
-                "correct": 0,
-                "incorrect": 0
+                "tested": 2,
+                "correct": 1,
+                "incorrect": 1
               },
               "30": {
-                "tested": 0,
-                "correct": 0,
-                "incorrect": 0
+                "tested": 2,
+                "correct": 1,
+                "incorrect": 1
               }
             }
           },
           "calibration": {
-            "sample": 0,
-            "observedRate": null,
-            "meanPrediction": {},
-            "gapPP": {},
+            "sample": 2,
+            "observedRate": 1.0,
+            "meanPrediction": {
+              "old": 0.5303622924731946,
+              "candidate": 0.5342337611143045,
+              "baseline": 0.5904522613065326
+            },
+            "gapPP": {
+              "old": -46.963770752680546,
+              "candidate": -46.57662388856954,
+              "baseline": -40.95477386934674
+            },
             "sampleAdequate": false,
             "descriptiveOnly": true
           },
           "sampleAdequate": false,
-          "candidateMinusClassic": null,
-          "candidateMinusBaseline": null
+          "candidateMinusClassic": -0.0035452678096573875,
+          "candidateMinusBaseline": 0.05929917112514238
         },
         "KG Var": {
           "tested": 0,
@@ -675,11 +699,15 @@
           "candidateMinusBaseline": null
         },
         "2.5 Üst": {
-          "tested": 0,
-          "pending": 24,
+          "tested": 1,
+          "pending": 23,
           "legacyWithoutForecast": 0,
           "invalid": 0,
-          "scores": {},
+          "scores": {
+            "old": 0.35860557613411687,
+            "candidate": 0.35427184116344307,
+            "baseline": 0.3387744538910561
+          },
           "minimumMatches": 500,
           "status": "research_only",
           "liveEnabled": false,
@@ -687,9 +715,9 @@
             "threshold": 0.5,
             "model": "candidate",
             "descriptiveOnly": true,
-            "tested": 0,
+            "tested": 1,
             "correct": 0,
-            "incorrect": 0,
+            "incorrect": 1,
             "periods": {
               "1": {
                 "tested": 0,
@@ -697,28 +725,36 @@
                 "incorrect": 0
               },
               "7": {
-                "tested": 0,
+                "tested": 1,
                 "correct": 0,
-                "incorrect": 0
+                "incorrect": 1
               },
               "30": {
-                "tested": 0,
+                "tested": 1,
                 "correct": 0,
-                "incorrect": 0
+                "incorrect": 1
               }
             }
           },
           "calibration": {
-            "sample": 0,
-            "observedRate": null,
-            "meanPrediction": {},
-            "gapPP": {},
+            "sample": 1,
+            "observedRate": 0.0,
+            "meanPrediction": {
+              "old": 0.5988368526853678,
+              "candidate": 0.5952073934045536,
+              "baseline": 0.5820433436532507
+            },
+            "gapPP": {
+              "old": 59.88368526853678,
+              "candidate": 59.520739340455364,
+              "baseline": 58.204334365325074
+            },
             "sampleAdequate": false,
             "descriptiveOnly": true
           },
           "sampleAdequate": false,
-          "candidateMinusClassic": null,
-          "candidateMinusBaseline": null
+          "candidateMinusClassic": -0.004333734970673797,
+          "candidateMinusBaseline": 0.015497387272386975
         },
         "KG Var": {
           "tested": 0,
@@ -961,11 +997,15 @@
           "candidateMinusBaseline": null
         },
         "2.5 Üst": {
-          "tested": 0,
-          "pending": 26,
+          "tested": 1,
+          "pending": 25,
           "legacyWithoutForecast": 0,
           "invalid": 0,
-          "scores": {},
+          "scores": {
+            "old": 0.500191976139375,
+            "candidate": 0.4996371495152989,
+            "baseline": 0.44071746345597057
+          },
           "minimumMatches": 500,
           "status": "research_only",
           "liveEnabled": false,
@@ -973,9 +1013,9 @@
             "threshold": 0.5,
             "model": "candidate",
             "descriptiveOnly": true,
-            "tested": 0,
+            "tested": 1,
             "correct": 0,
-            "incorrect": 0,
+            "incorrect": 1,
             "periods": {
               "1": {
                 "tested": 0,
@@ -983,28 +1023,36 @@
                 "incorrect": 0
               },
               "7": {
-                "tested": 0,
+                "tested": 1,
                 "correct": 0,
-                "incorrect": 0
+                "incorrect": 1
               },
               "30": {
-                "tested": 0,
+                "tested": 1,
                 "correct": 0,
-                "incorrect": 0
+                "incorrect": 1
               }
             }
           },
           "calibration": {
-            "sample": 0,
-            "observedRate": null,
-            "meanPrediction": {},
-            "gapPP": {},
+            "sample": 1,
+            "observedRate": 0.0,
+            "meanPrediction": {
+              "old": 0.7072425157888735,
+              "candidate": 0.7068501605823535,
+              "baseline": 0.6638655462184874
+            },
+            "gapPP": {
+              "old": 70.72425157888735,
+              "candidate": 70.68501605823535,
+              "baseline": 66.38655462184873
+            },
             "sampleAdequate": false,
             "descriptiveOnly": true
           },
           "sampleAdequate": false,
-          "candidateMinusClassic": null,
-          "candidateMinusBaseline": null
+          "candidateMinusClassic": -0.0005548266240761324,
+          "candidateMinusBaseline": 0.05891968605932835
         },
         "KG Var": {
           "tested": 0,
@@ -1247,11 +1295,15 @@
           "candidateMinusBaseline": null
         },
         "2.5 Üst": {
-          "tested": 0,
-          "pending": 16,
+          "tested": 1,
+          "pending": 15,
           "legacyWithoutForecast": 0,
           "invalid": 0,
-          "scores": {},
+          "scores": {
+            "old": 0.13657952238939325,
+            "candidate": 0.2065732345702383,
+            "baseline": 0.20621251371093843
+          },
           "minimumMatches": 500,
           "status": "research_only",
           "liveEnabled": false,
@@ -1259,8 +1311,8 @@
             "threshold": 0.5,
             "model": "candidate",
             "descriptiveOnly": true,
-            "tested": 0,
-            "correct": 0,
+            "tested": 1,
+            "correct": 1,
             "incorrect": 0,
             "periods": {
               "1": {
@@ -1269,28 +1321,36 @@
                 "incorrect": 0
               },
               "7": {
-                "tested": 0,
-                "correct": 0,
+                "tested": 1,
+                "correct": 1,
                 "incorrect": 0
               },
               "30": {
-                "tested": 0,
-                "correct": 0,
+                "tested": 1,
+                "correct": 1,
                 "incorrect": 0
               }
             }
           },
           "calibration": {
-            "sample": 0,
-            "observedRate": null,
-            "meanPrediction": {},
-            "gapPP": {},
+            "sample": 1,
+            "observedRate": 1.0,
+            "meanPrediction": {
+              "old": 0.6304333316038996,
+              "candidate": 0.5454967166562619,
+              "baseline": 0.5458937198067633
+            },
+            "gapPP": {
+              "old": -36.956666839610044,
+              "candidate": -45.450328334373815,
+              "baseline": -45.410628019323674
+            },
             "sampleAdequate": false,
             "descriptiveOnly": true
           },
           "sampleAdequate": false,
-          "candidateMinusClassic": null,
-          "candidateMinusBaseline": null
+          "candidateMinusClassic": 0.06999371218084505,
+          "candidateMinusBaseline": 0.0003607208592998623
         },
         "KG Var": {
           "tested": 0,
