@@ -120,6 +120,12 @@ class MultiLeagueTests(unittest.TestCase):
         report=build_report(archive,now,reader)
         self.assertEqual(len(requests),1)
         self.assertEqual([g["rows"][0]["openMatchday"] for g in report["groups"]],[[2,1],[0,3]])
-        self.assertEqual(len(verified_rows(report,now)),2)
+        rows=verified_rows(report,now)
+        self.assertEqual(len(rows),2)
+        for row in rows:
+            self.assertEqual(len(row["sources"]),2)
+            self.assertFalse(any("espn.com" in u for u in row["sources"]))
+        report["groups"][0]["rows"][0]["espn"]=[9,9]
+        self.assertEqual(len(verified_rows(report,now)),1)
 
 if __name__=="__main__": unittest.main()
