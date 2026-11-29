@@ -42,7 +42,7 @@ const {chromium}=require("playwright");
     return route.fulfill({status:200,headers:{"access-control-allow-origin":"*"},json:{events}});
   });
   await page.goto("http://127.0.0.1:8765/index.html");
-  await page.locator("#match-count").filter({hasText:"1 maç"}).waitFor();
+  await page.locator("#match-count").filter({hasText:"2 maç"}).waitFor();
   await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.36",{exact:true}).waitFor();
   const leagueGroup=page.locator(".match-league-group:not(.extra-league-group)");
   assert.equal(await leagueGroup.count(),1);
