@@ -22,7 +22,7 @@ def model_package(path,manifest):
 
 def merge_history(code,base,cache,daily_stamp,now,archive_end):
     """Only fresh source scores; reject score conflicts rather than hide them."""
-    rows=dict(base);recent_names={};canonical={}
+    rows=dict(base);recent_names={};canonical={};recent_keys={}
     for key,score in rows.items():
         d,h,a=key
         k=identity(code,d.isoformat(),h,a)
@@ -42,7 +42,10 @@ def merge_history(code,base,cache,daily_stamp,now,archive_end):
             if k in canonical and canonical[k]!=score:raise ValueError("recent score conflict")
             canonical[k]=score
             if d<archive_end:continue
-            rows[(d,h,a)]=score
+            raw_key=(d,h,a)
+            if k in recent_keys and recent_keys[k]!=raw_key:raise ValueError('duplicate current identity')
+            recent_keys[k]=raw_key
+            rows[raw_key]=score
             for name,normalized in ((h,k[2]),(a,k[3])):recent_names.setdefault(normalized,set()).add(name)
     if not recent_names or max(d for d,_,_ in rows)<now.date()-timedelta(days=14):raise ValueError("insufficient recent coverage")
     return rows,recent_names
