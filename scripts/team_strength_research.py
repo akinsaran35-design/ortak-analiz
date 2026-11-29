@@ -8,7 +8,7 @@ from opponent_ratings import OpponentRatings
 MODELS=("legacy","league_prior","team_strength","weighted_strength","opponent_adjusted","opponent_blend")
 MARKETS=("over15","over25","btts")
 def cap(x):return max(.15,min(4.,x))
-def replay(rows,first_test_date):
+def replay(rows,first_test_date,include_identity=False):
     dates=defaultdict(list)
     for (d,h,a),(hg,ag) in rows.items():dates[d].append((h,a,hg,ag))
     general=defaultdict(list);venue=defaultdict(list);league=[];out=[]
@@ -40,7 +40,7 @@ def replay(rows,first_test_date):
                 adjusted=ratings.predict(h,a,lh,la)
                 predictions["opponent_adjusted"]=adjusted
                 predictions["opponent_blend"]=tuple(cap((u+v)/2) for u,v in zip(adjusted,predictions["weighted_strength"]))
-                out.append((d,predictions,hg,ag))
+                out.append((d,predictions,hg,ag,h,a) if include_identity else (d,predictions,hg,ag))
         # Batch update ensures no same-day score leakage.
         ratings.update_day(batch,lh,la)
         for h,a,hg,ag in batch:
