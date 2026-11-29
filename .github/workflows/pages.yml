@@ -1,0 +1,56 @@
+name: Free static site publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - '*.json'
+      - '*.webmanifest'
+      - '*.png'
+      - '.github/workflows/pages.yml'
+  schedule:
+    - cron: '25 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Stage public application files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          git ls-files -z -- '*.html' '*.js' '*.css' '*.json' '*.webmanifest' '*.png' '*.svg' '*.ico' | while IFS= read -r -d '' file; do
+            case "$file" in
+              */*|.*|*secret*|*credential*|*token*|*private*|football_history_cache.json|prediction_archive.json|prospective_archive.json) continue ;;
+            esac
+            test -f "$file" && test ! -L "$file" && cp -- "$file" _site/
+          done
+          test -s _site/index.html
+          test -s _site/mobile-v487.js
+          test -s _site/daily.json
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4
