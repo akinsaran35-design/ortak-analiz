@@ -119,6 +119,8 @@ report = {
 }
 
 from schedule_first import boards,select
+from daily_history_integrity import clean_history
+from historical_source_quality import compare_history
 from league_config import ODDS_CODES
 schedule_boards=boards(now)
 history_archive=history_cache.read()
@@ -143,9 +145,7 @@ for league, code in LEAGUES.items():
     if diagnostic["seasonsLoaded"]:report["leaguesLoaded"] += 1
     diagnostic["status"] = "ok" if len(diagnostic["seasonsLoaded"]) == len(seasons) else "partial"
     history = []
-    form_history = []
     fixtures = []
-    seen = set()
     fixture_metadata = {}
     for match in all_matches:
         if not isinstance(match, dict):
@@ -158,21 +158,11 @@ for league, code in LEAGUES.items():
             home, away = team_key(home), team_key(away)
         if not d or not home or not away or home == away:
             continue
-        identity = (d, home, away)
-        score = final_score(match)
-        if code == "tr.1" and score is None and match.get("fixtureSource")=="ESPN":
-            try:
-                kickoff=datetime.fromisoformat(match["fixtureKickoff"])
-                if kickoff.tzinfo is not None and kickoff>now and kickoff.astimezone(TR).date()==d:
-                    fixture_metadata[identity]={"fixtureSource":"ESPN","fixtureKickoff":kickoff.isoformat()}
-            except (KeyError,ValueError,TypeError):pass
-        if identity in seen:
-            continue
-        seen.add(identity)
         score = final_score(match)
         if d < today and score is not None:
             history.append((d, home, away, score[0], score[1]))
-            form_history.append((d, home, away, score[0], score[1]))
+    history,canonical_rows,diagnostic["historyIntegrity"]=clean_history(code,history,today)
+    form_history=history
     # Upcoming dates come exclusively from positively observed scheduled fixtures.
     fixtures,fixture_metadata,healthy_days=select(code,ODDS_CODES[league],history,schedule_boards,now)
     diagnostic["scheduleHealthyDays"]=healthy_days
@@ -207,6 +197,12 @@ for league, code in LEAGUES.items():
             if fallback_history is None:
                 try:
                     fallback_history,fallback_source=history_fallback(league,code,today)
+                    comparison=compare_history(canonical_rows,fallback_history,today)
+                    diagnostic["fallbackSourceComparison"]={k:v for k,v in comparison.items() if k!="conflicts"}
+                    diagnostic["fallbackSourceComparison"]["scoreConflicts"]=len(comparison["conflicts"])
+                    if not comparison["eligible"] or diagnostic["historyIntegrity"]["conflicts"] or diagnostic["historyIntegrity"]["invalid"]:
+                        fallback_history=[]
+                        diagnostic["fallbackError"]="historical_source_agreement_not_established"
                 except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
                     fallback_history=[]
                     diagnostic["fallbackError"]=type(exc).__name__
@@ -233,6 +229,7 @@ for league, code in LEAGUES.items():
             "markets": markets, "historyThrough": candidate_history_through.isoformat() if candidate_history_through else None, "historySource": candidate_source, "sample": {"home": home_stats["n"], "away": away_stats["n"]},
             "sampleMode": {"home": home_stats["mode"], "away": away_stats["mode"]},
             "expectedGoals": {"home": round(home_expected, 2), "away": round(away_expected, 2)},
+            "historyIntegrity": diagnostic["historyIntegrity"],
             "historyCacheUsed": bool(diagnostic["cachedHistoricalSeasons"]),
             "historyCachedSeasons": dict(diagnostic["cachedHistoricalSeasons"]),
             "status": "Kalibre edilmemiş istatistiksel aday; geçmiş veri yedeği kullanıldı; bahis önerisi değil" if diagnostic["cachedHistoricalSeasons"] else "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
