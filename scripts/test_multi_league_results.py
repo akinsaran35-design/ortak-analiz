@@ -44,9 +44,9 @@ class MultiLeagueTests(unittest.TestCase):
         csv_url,espn_url=source_urls("de.1",day)
         from open_matchday_coverage import url
         def reader(u):
-            if u==csv_url:return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\\n27/11/26,A,B,2,1\\n"
+            if u==csv_url:return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n27/11/26,A,B,2,1\n"
             if u==espn_url:return b'{"events":[]}'
-            if u==url("de.1",day):return b"date,home,away,ft_home,ft_away,source\\n2026-11-27,A,B,2,1,espn\\n"
+            if u==url("de.1",day):return b"date,home,away,ft_home,ft_away,source\n2026-11-27,A,B,2,1,espn\n"
             raise AssertionError(u)
         report=build_report({"a":row},now,reader)
         self.assertEqual(report["groups"][0]["errors"],[],report)
