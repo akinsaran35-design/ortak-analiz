@@ -3,7 +3,7 @@
   "decision": "PAS",
   "picks": [],
   "version": "1.6",
-  "updatedAt": "2026-11-29T15:41:19+03:00",
+  "updatedAt": "2026-11-29T15:58:16+03:00",
   "source": "https://github.com/openfootball/football.json",
   "additionalSources": {
     "tr.1": {
@@ -23,17 +23,18 @@
       "today": 0,
       "next7": 20,
       "completedMatches": 398,
-      "candidates": 18,
+      "candidates": 20,
       "excluded": {
         "alreadyScored": 0,
-        "insufficientHistory": 2
+        "insufficientHistory": 0
       },
       "seasonsLoaded": [
         "2026-27",
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 2
     },
     {
       "league": "İngiltere Championship",
@@ -51,7 +52,8 @@
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 0
     },
     {
       "league": "Almanya Bundesliga",
@@ -59,17 +61,18 @@
       "today": 3,
       "next7": 12,
       "completedMatches": 327,
-      "candidates": 9,
+      "candidates": 12,
       "excluded": {
         "alreadyScored": 0,
-        "insufficientHistory": 3
+        "insufficientHistory": 0
       },
       "seasonsLoaded": [
         "2026-27",
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 3
     },
     {
       "league": "İspanya La Liga",
@@ -87,7 +90,8 @@
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 0
     },
     {
       "league": "İtalya Serie A",
@@ -105,7 +109,8 @@
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 0
     },
     {
       "league": "Fransa Ligue 1",
@@ -113,17 +118,18 @@
       "today": 3,
       "next7": 12,
       "completedMatches": 323,
-      "candidates": 11,
+      "candidates": 12,
       "excluded": {
         "alreadyScored": 0,
-        "insufficientHistory": 1
+        "insufficientHistory": 0
       },
       "seasonsLoaded": [
         "2026-27",
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 1
     },
     {
       "league": "Hollanda Eredivisie",
@@ -141,7 +147,8 @@
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 0
     },
     {
       "league": "Portekiz Primeira Liga",
@@ -159,7 +166,8 @@
         "2025-26"
       ],
       "seasonErrors": {},
-      "cachedHistoricalSeasons": {}
+      "cachedHistoricalSeasons": {},
+      "fallbackCandidates": 0
     },
     {
       "league": "Türkiye Süper Lig",
@@ -167,10 +175,10 @@
       "today": 2,
       "next7": 12,
       "completedMatches": 414,
-      "candidates": 11,
+      "candidates": 12,
       "excluded": {
         "alreadyScored": 0,
-        "insufficientHistory": 1
+        "insufficientHistory": 0
       },
       "seasonsLoaded": [
         "2026-27",
@@ -181,7 +189,8 @@
       "fixtureSources": [
         "ESPN"
       ],
-      "fixtureScope": "independent_espn_fallback"
+      "fixtureScope": "independent_espn_fallback",
+      "fallbackCandidates": 0
     }
   ],
   "upcoming": [
@@ -30103,20 +30112,63 @@
     {
       "date": "2026-12-05",
       "league": "Türkiye Süper Lig",
-      "match": "amed sfk – alanyaspor",
+      "match": "amed – alanyaspor",
       "formResearch": {
         "version": "5.06",
         "asOfExclusive": "2026-11-29",
         "scope": "available_league_history_only",
         "sourceConflictsExcluded": 0,
         "home": {
-          "sample": 0,
-          "rows": [],
-          "wins": 0,
+          "sample": 5,
+          "rows": [
+            {
+              "date": "2026-11-21",
+              "opponent": "rizespor",
+              "gf": 0,
+              "ga": 2,
+              "venue": "home",
+              "result": "L"
+            },
+            {
+              "date": "2026-11-07",
+              "opponent": "galatasaray",
+              "gf": 3,
+              "ga": 4,
+              "venue": "away",
+              "result": "L"
+            },
+            {
+              "date": "2026-11-01",
+              "opponent": "eyupspor",
+              "gf": 5,
+              "ga": 1,
+              "venue": "home",
+              "result": "W"
+            },
+            {
+              "date": "2026-10-24",
+              "opponent": "samsunspor",
+              "gf": 2,
+              "ga": 1,
+              "venue": "away",
+              "result": "W"
+            },
+            {
+              "date": "2026-10-17",
+              "opponent": "konyaspor",
+              "gf": 1,
+              "ga": 0,
+              "venue": "home",
+              "result": "W"
+            }
+          ],
+          "wins": 3,
           "draws": 0,
-          "losses": 0,
-          "goalsFor": 0,
-          "goalsAgainst": 0
+          "losses": 2,
+          "goalsFor": 11,
+          "goalsAgainst": 8,
+          "source": "football-data.co.uk",
+          "latestCompletedDate": "2026-11-21"
         },
         "away": {
           "sample": 5,
@@ -51828,6 +51880,7 @@
         "KG Var": 69.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 7
@@ -51856,6 +51909,7 @@
         "KG Var": 71.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 7,
         "away": 10
@@ -51884,6 +51938,7 @@
         "KG Var": 70.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -51912,6 +51967,7 @@
         "KG Var": 70.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -51940,6 +51996,7 @@
         "KG Var": 62.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 5
@@ -51968,6 +52025,7 @@
         "KG Var": 64.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -51996,6 +52054,7 @@
         "KG Var": 69.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52024,6 +52083,7 @@
         "KG Var": 68.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52052,6 +52112,7 @@
         "KG Var": 67.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52080,6 +52141,7 @@
         "KG Var": 64.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52108,6 +52170,7 @@
         "KG Var": 67.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52136,6 +52199,7 @@
         "KG Var": 66.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52164,6 +52228,7 @@
         "KG Var": 66.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52192,6 +52257,7 @@
         "KG Var": 63.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52220,6 +52286,7 @@
         "KG Var": 59.2
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 6
@@ -52248,6 +52315,7 @@
         "KG Var": 58.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52276,6 +52344,7 @@
         "KG Var": 64.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52304,6 +52373,7 @@
         "KG Var": 64.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52332,6 +52402,7 @@
         "KG Var": 61.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52360,6 +52431,7 @@
         "KG Var": 62.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52388,6 +52460,7 @@
         "KG Var": 60.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52416,6 +52489,7 @@
         "KG Var": 57.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 7,
         "away": 10
@@ -52444,6 +52518,7 @@
         "KG Var": 58.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52472,6 +52547,7 @@
         "KG Var": 57.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 6,
         "away": 10
@@ -52500,6 +52576,7 @@
         "KG Var": 53.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52528,6 +52605,7 @@
         "KG Var": 52.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 5,
         "away": 10
@@ -52556,6 +52634,7 @@
         "KG Var": 55.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 8
@@ -52584,6 +52663,7 @@
         "KG Var": 55.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52612,6 +52692,7 @@
         "KG Var": 48.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52640,6 +52721,7 @@
         "KG Var": 52.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52668,6 +52750,7 @@
         "KG Var": 51.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52696,6 +52779,7 @@
         "KG Var": 49.0
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52724,6 +52808,7 @@
         "KG Var": 41.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 5,
         "away": 10
@@ -52752,6 +52837,7 @@
         "KG Var": 44.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52780,6 +52866,7 @@
         "KG Var": 45.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52808,6 +52895,7 @@
         "KG Var": 42.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52836,6 +52924,7 @@
         "KG Var": 63.5
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52864,6 +52953,7 @@
         "KG Var": 60.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52892,6 +52982,7 @@
         "KG Var": 61.6
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52920,6 +53011,7 @@
         "KG Var": 56.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52948,6 +53040,7 @@
         "KG Var": 65.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -52976,6 +53069,7 @@
         "KG Var": 64.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53004,6 +53098,7 @@
         "KG Var": 64.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53032,6 +53127,7 @@
         "KG Var": 60.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53060,6 +53156,7 @@
         "KG Var": 59.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53088,6 +53185,7 @@
         "KG Var": 58.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53116,6 +53214,7 @@
         "KG Var": 57.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 5,
         "away": 5
@@ -53144,6 +53243,7 @@
         "KG Var": 57.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53172,6 +53272,7 @@
         "KG Var": 54.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53191,6 +53292,35 @@
       "edge": null
     },
     {
+      "date": "2026-12-02",
+      "league": "İngiltere Premier Lig",
+      "match": "Hull City AFC – Nottingham Forest FC",
+      "markets": {
+        "1.5 Üst": 72.9,
+        "2.5 Üst": 47.7,
+        "KG Var": 48.7
+      },
+      "historyThrough": "2026-11-23",
+      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "sample": {
+        "home": 6,
+        "away": 6
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.67,
+        "away": 0.92
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
       "date": "2026-12-04",
       "league": "İngiltere Championship",
       "match": "Sheffield United FC – West Ham United FC",
@@ -53200,6 +53330,7 @@
         "KG Var": 69.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 8
@@ -53228,6 +53359,7 @@
         "KG Var": 64.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53256,6 +53388,7 @@
         "KG Var": 60.7
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53284,6 +53417,7 @@
         "KG Var": 69.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53312,6 +53446,7 @@
         "KG Var": 72.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53340,6 +53475,7 @@
         "KG Var": 72.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53360,6 +53496,35 @@
     },
     {
       "date": "2026-12-05",
+      "league": "Almanya Bundesliga",
+      "match": "FC Bayern München – SC Paderborn 07",
+      "markets": {
+        "1.5 Üst": 88.4,
+        "2.5 Üst": 71.5,
+        "KG Var": 47.8
+      },
+      "historyThrough": "2026-11-22",
+      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "sample": {
+        "home": 5,
+        "away": 5
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 3.0,
+        "away": 0.7
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-05",
       "league": "İngiltere Premier Lig",
       "match": "Newcastle United FC – Sunderland AFC",
       "markets": {
@@ -53368,6 +53533,7 @@
         "KG Var": 70.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53396,6 +53562,7 @@
         "KG Var": 56.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 7,
         "away": 10
@@ -53424,6 +53591,7 @@
         "KG Var": 53.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53444,6 +53612,35 @@
     },
     {
       "date": "2026-12-05",
+      "league": "Almanya Bundesliga",
+      "match": "SV 07 Elversberg – VfB Stuttgart",
+      "markets": {
+        "1.5 Üst": 87.4,
+        "2.5 Üst": 69.7,
+        "KG Var": 68.8
+      },
+      "historyThrough": "2026-11-22",
+      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "sample": {
+        "home": 5,
+        "away": 6
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 2.03,
+        "away": 1.57
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-05",
       "league": "Fransa Ligue 1",
       "match": "Paris FC – Le Mans FC",
       "markets": {
@@ -53452,6 +53649,7 @@
         "KG Var": 67.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 5
@@ -53480,6 +53678,7 @@
         "KG Var": 63.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53508,6 +53707,7 @@
         "KG Var": 66.6
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53536,6 +53736,7 @@
         "KG Var": 66.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53564,6 +53765,7 @@
         "KG Var": 66.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 7,
         "away": 10
@@ -53592,6 +53794,7 @@
         "KG Var": 65.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 7,
         "away": 10
@@ -53620,6 +53823,7 @@
         "KG Var": 64.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53648,6 +53852,7 @@
         "KG Var": 60.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53676,6 +53881,7 @@
         "KG Var": 61.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53704,6 +53910,7 @@
         "KG Var": 62.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53732,6 +53939,7 @@
         "KG Var": 62.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53760,6 +53968,7 @@
         "KG Var": 61.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53788,6 +53997,7 @@
         "KG Var": 61.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53816,6 +54026,7 @@
         "KG Var": 59.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 5
@@ -53844,6 +54055,7 @@
         "KG Var": 60.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53872,6 +54084,7 @@
         "KG Var": 49.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 5
@@ -53900,6 +54113,7 @@
         "KG Var": 59.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53928,6 +54142,7 @@
         "KG Var": 56.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53956,6 +54171,7 @@
         "KG Var": 59.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -53976,6 +54192,35 @@
     },
     {
       "date": "2026-12-05",
+      "league": "Türkiye Süper Lig",
+      "match": "amed – alanyaspor",
+      "markets": {
+        "1.5 Üst": 79.9,
+        "2.5 Üst": 57.4,
+        "KG Var": 48.1
+      },
+      "historyThrough": "2026-11-23",
+      "historySource": "primary",
+      "sample": {
+        "home": 7,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 2.21,
+        "away": 0.78
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-05",
       "league": "Almanya Bundesliga",
       "match": "Eintracht Frankfurt – SV Werder Bremen",
       "markets": {
@@ -53984,6 +54229,7 @@
         "KG Var": 59.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54012,6 +54258,7 @@
         "KG Var": 59.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54040,6 +54287,7 @@
         "KG Var": 54.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54068,6 +54316,7 @@
         "KG Var": 57.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54096,6 +54345,7 @@
         "KG Var": 52.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54124,6 +54374,7 @@
         "KG Var": 57.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54152,6 +54403,7 @@
         "KG Var": 55.0
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54180,6 +54432,7 @@
         "KG Var": 51.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54208,6 +54461,7 @@
         "KG Var": 51.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54236,6 +54490,7 @@
         "KG Var": 51.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54264,6 +54519,7 @@
         "KG Var": 51.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54284,6 +54540,35 @@
     },
     {
       "date": "2026-12-05",
+      "league": "Fransa Ligue 1",
+      "match": "ES Troyes AC – Olympique Lyonnais",
+      "markets": {
+        "1.5 Üst": 71.3,
+        "2.5 Üst": 45.6,
+        "KG Var": 50.7
+      },
+      "historyThrough": "2026-11-22",
+      "historySource": "https://football-data.co.uk/mmz4281/2627/F1.csv",
+      "sample": {
+        "home": 6,
+        "away": 6
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.17,
+        "away": 1.33
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-05",
       "league": "İngiltere Championship",
       "match": "Cardiff City FC – Lincoln City FC",
       "markets": {
@@ -54292,6 +54577,7 @@
         "KG Var": 49.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 8,
         "away": 7
@@ -54320,6 +54606,7 @@
         "KG Var": 48.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54348,6 +54635,7 @@
         "KG Var": 47.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54367,6 +54655,64 @@
       "edge": null
     },
     {
+      "date": "2026-12-05",
+      "league": "İngiltere Premier Lig",
+      "match": "AFC Bournemouth – Hull City AFC",
+      "markets": {
+        "1.5 Üst": 61.6,
+        "2.5 Üst": 34.6,
+        "KG Var": 38.5
+      },
+      "historyThrough": "2026-11-23",
+      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "sample": {
+        "home": 6,
+        "away": 5
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.35,
+        "away": 0.73
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-05",
+      "league": "Almanya Bundesliga",
+      "match": "FC Schalke 04 – Borussia Dortmund",
+      "markets": {
+        "1.5 Üst": 40.8,
+        "2.5 Üst": 16.7,
+        "KG Var": 20.8
+      },
+      "historyThrough": "2026-11-22",
+      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "sample": {
+        "home": 5,
+        "away": 5
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 0.4,
+        "away": 1.0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
       "date": "2026-12-06",
       "league": "Hollanda Eredivisie",
       "match": "AFC Ajax – FC Utrecht",
@@ -54376,6 +54722,7 @@
         "KG Var": 73.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54404,6 +54751,7 @@
         "KG Var": 73.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54432,6 +54780,7 @@
         "KG Var": 70.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54460,6 +54809,7 @@
         "KG Var": 69.8
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 7
@@ -54488,6 +54838,7 @@
         "KG Var": 67.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 7
@@ -54516,6 +54867,7 @@
         "KG Var": 64.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 7,
         "away": 10
@@ -54544,6 +54896,7 @@
         "KG Var": 66.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 7,
         "away": 7
@@ -54572,6 +54925,7 @@
         "KG Var": 60.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54600,6 +54954,7 @@
         "KG Var": 61.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 7
@@ -54628,6 +54983,7 @@
         "KG Var": 63.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 5,
         "away": 10
@@ -54656,6 +55012,7 @@
         "KG Var": 57.2
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54684,6 +55041,7 @@
         "KG Var": 58.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54712,6 +55070,7 @@
         "KG Var": 61.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54740,6 +55099,7 @@
         "KG Var": 63.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 8,
         "away": 10
@@ -54768,6 +55128,7 @@
         "KG Var": 61.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54796,6 +55157,7 @@
         "KG Var": 53.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54824,6 +55186,7 @@
         "KG Var": 59.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 5,
         "away": 10
@@ -54852,6 +55215,7 @@
         "KG Var": 53.1
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54880,6 +55244,7 @@
         "KG Var": 59.4
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54908,6 +55273,7 @@
         "KG Var": 62.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54936,6 +55302,7 @@
         "KG Var": 61.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 5,
         "away": 10
@@ -54964,6 +55331,7 @@
         "KG Var": 60.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -54992,6 +55360,7 @@
         "KG Var": 59.0
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55020,6 +55389,7 @@
         "KG Var": 59.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55048,6 +55418,7 @@
         "KG Var": 59.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55076,6 +55447,7 @@
         "KG Var": 56.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55104,6 +55476,7 @@
         "KG Var": 57.3
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55132,6 +55505,7 @@
         "KG Var": 55.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55160,6 +55534,7 @@
         "KG Var": 53.9
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55188,6 +55563,7 @@
         "KG Var": 53.2
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55216,6 +55592,7 @@
         "KG Var": 52.6
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55244,6 +55621,7 @@
         "KG Var": 46.7
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 6
@@ -55272,6 +55650,7 @@
         "KG Var": 48.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 7
@@ -55300,6 +55679,7 @@
         "KG Var": 46.1
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55328,6 +55708,7 @@
         "KG Var": 48.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55356,6 +55737,7 @@
         "KG Var": 48.8
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55384,6 +55766,7 @@
         "KG Var": 41.5
       },
       "historyThrough": "2026-09-20",
+      "historySource": "primary",
       "sample": {
         "home": 10,
         "away": 10
@@ -55412,6 +55795,7 @@
         "KG Var": 41.7
       },
       "historyThrough": "2026-11-23",
+      "historySource": "primary",
       "sample": {
         "home": 6,
         "away": 10
@@ -55431,7 +55815,7 @@
       "edge": null
     }
   ],
-  "candidateCount": 129,
+  "candidateCount": 136,
   "fixtureWindowDays": 7,
   "upcomingCount": 136,
   "upcomingCountsByDate": {
@@ -55451,8 +55835,8 @@
   "fixtureCoverageComplete": false,
   "candidateListLimit": null,
   "candidateListComplete": true,
-  "reason": "PAS — 9/9 lig okundu; bugün 36, 7 günde 136 fikstür; 129 istatistiksel aday. Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından otomatik bahis seçimi yapılmadı.",
+  "reason": "PAS — 9/9 lig okundu; bugün 36, 7 günde 136 fikstür; 136 istatistiksel aday. Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından otomatik bahis seçimi yapılmadı.",
   "forecastTimingVersion": "6.82",
   "historyCutoffExclusive": "2026-11-29",
-  "generationCompletedAt": "2026-11-29T15:41:23.155480+03:00"
+  "generationCompletedAt": "2026-11-29T15:58:20.647852+03:00"
 }
