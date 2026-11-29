@@ -32,6 +32,7 @@ class TrackingTest(unittest.TestCase):
             # The synthetic input uses the same date cutoff as the actual job.
             future_candidate=dict(candidate(future),historyThrough=past,expectedGoals={"home":1.65,"away":2.11})
             daily.write_text(json.dumps(dict(timing,version="test",candidates=[future_candidate,candidate(today.isoformat())])),encoding="utf-8")
+            (root/"fixture_coverage_audit.json").write_text(json.dumps(dict(version="4.92",mode="research_only",source="ESPN",archivesModified=False,dailyUpdatedAt=stamp.isoformat(),updatedAt=stamp.isoformat(),dates=[future],rows=[dict(league="en.2",status="same_date",espn=[dict(date=future,kickoff=future+"T18:00:00+03:00",match="A – B",eventId="123")])])),encoding="utf-8")
             payload=json.dumps([{"date":past,"team1":"C","team2":"D","score":[1,0]},{"date":past,"team1":"A","team2":"B","score":{"ft":[2,1]}}]).encode()
             with patch("urllib.request.urlopen",side_effect=lambda *a,**kw:BytesIO(payload)):
                 runpy.run_path(str(script))
@@ -45,6 +46,7 @@ class TrackingTest(unittest.TestCase):
                 self.assertNotIn("forecastTiming",initial[k])
                 new=next(r for r in initial.values() if r["date"]==future)
                 self.assertNotIn("scoreForecast",initial[k])
+                self.assertEqual(new["fixtureEvidence"]["eventId"],"123")
                 self.assertEqual(new["scoreForecast"]["topScores"][0]["score"],[1,2])
                 self.assertEqual(report["exactScoreResearch"]["recorded"],1)
                 self.assertEqual(report["exactScoreResearch"]["settled"],0)
