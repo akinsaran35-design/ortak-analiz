@@ -24,7 +24,7 @@ def team_key(name):
         "gaziantep bb":"gaziantep","gazisehir gaziantep":"gaziantep","gazisehir gaziantep fk":"gaziantep",
         "torku konyaspor":"konyaspor","atiker konyaspor":"konyaspor","aytemiz alanyaspor":"alanyaspor",
         "caykur rizespor":"rizespor","goztepe sk":"goztepe","goztep":"goztepe","corum fk":"corum",
-        "amed sk":"amed","amedspor":"amed","genclerbirligi sk":"genclerbirligi",
+        "amed sk":"amed","amed sfk":"amed","amedspor":"amed","genclerbirligi sk":"genclerbirligi",
         "eyupspor fk":"eyupspor","trabzonspor as":"trabzonspor"
     }
     return aliases.get(key,key)
