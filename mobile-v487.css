@@ -239,3 +239,12 @@ main{padding-inline:clamp(10px,3vw,20px)}
 .expectation-card.red .expectation-total{color:#e97480}
 .expectation-split{display:grid;gap:calc(4 * var(--ui));border-top:1px solid var(--line);padding-top:calc(6 * var(--ui));font-size:calc(11 * var(--ui));overflow-wrap:anywhere}
 #detail-content .expectation-card small{font-size:calc(10 * var(--ui))}
+
+/* V7.34: compact performance, technical reports remain accessible. */
+.simple-performance-market{padding:14px 0;border-top:1px solid var(--line)}
+.simple-performance-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.simple-performance-top h3{margin:0;min-width:0;font-size:clamp(14px,3.5vw,18px)}
+.simple-performance-rate{font-size:clamp(24px,6vw,34px);white-space:nowrap;color:var(--text);font-variant-numeric:tabular-nums}
+.simple-performance-market p{margin:5px 0 0;font-size:clamp(12px,3vw,15px)}
+.performance-technical>summary,#personal-performance-details>summary{font-weight:700;cursor:pointer}
+.performance-technical[open]>summary{margin-bottom:12px}
