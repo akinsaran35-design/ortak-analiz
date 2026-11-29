@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/schedule_first.py'
       - 'scripts/daily_analysis.py'
+      - 'scripts/daily_history_integrity.py'
+      - 'scripts/test_daily_history_integrity.py'
       - 'scripts/test_schedule_first.py'
       - '.github/workflows/schedule-first.yml'
 permissions:
@@ -18,6 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test_schedule_first.py
+      - run: python scripts/test_daily_history_integrity.py
       - run: python scripts/daily_analysis.py
       - run: |
           python - <<'PY'
@@ -29,6 +32,7 @@ jobs:
           assert all(r["fixtureSource"]=="ESPN" and r["fixtureEventId"].isdigit() and datetime.fromisoformat(r["fixtureKickoff"])>datetime.fromisoformat(d["updatedAt"]) for r in d["upcoming"])
           assert all((r["date"],r["league"],r["match"]) in {(x["date"],x["league"],x["match"]) for x in d["upcoming"]} for r in d["candidates"])
           print("SCHEDULE FIRST:",d["upcomingCount"],"fixtures;",d["candidateCount"],"forecasts")
+          print("HISTORY INTEGRITY:",json.dumps([dict(league=g["league"],**g["historyIntegrity"]) for g in d["leagueDiagnostics"]],ensure_ascii=False))
           for r in d["candidates"]:
               if r["league"]=="İspanya La Liga":print(r["date"],r["match"],r["markets"])
           PY
