@@ -1,0 +1,38 @@
+name: Expanded historical research
+on:
+  pull_request:
+    paths:
+      - 'scripts/expanded_history_research.py'
+      - 'scripts/test_expanded_history_research.py'
+      - 'scripts/score_backtest.py'
+      - '.github/workflows/expanded-history.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '25 4 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: expanded-history-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline regression checks
+        run: |
+          python scripts/test_expanded_history_research.py
+          python scripts/test_score_backtest.py
+      - name: Five-season historical source and holdout research
+        run: python scripts/expanded_history_research.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-history-research
+          path: expanded_history_research.json
+          retention-days: 30
+          if-no-files-found: ignore
