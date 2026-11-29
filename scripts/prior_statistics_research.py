@@ -54,7 +54,9 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:loaded=list(pool.map(lambda c:collect(c,years),LEAGUES))
     rows=[r for part,_ in loaded for r in part]
     report=dict(version="1.0",mode="historical_research_only",modelCalibrated=False,liveEnabled=False,updatedAt=now.isoformat(),historicalForecasts=len(rows),coverage=[m for _,m in loaded],comparison=compare(rows,date(current-2,7,1),date(current-1,7,1)),limitation="Single-source historical feature ablation, not prospective validation. Missing statistics remain missing.")
+    from score_statistics_research import compare_scores
+    report["exactScore"]=compare_scores(rows,date(current-2,7,1),date(current-1,7,1))
     Path("prior_statistics_research.json").write_text(json.dumps(report,indent=2)+"\n")
-    print(json.dumps({k:report[k] for k in ("historicalForecasts","comparison")},indent=2))
+    print(json.dumps({k:report[k] for k in ("historicalForecasts","comparison","exactScore")},indent=2))
     if not rows:raise SystemExit("No usable historical rows")
 if __name__=="__main__":main()
