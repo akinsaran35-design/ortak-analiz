@@ -106,6 +106,11 @@ def main():
     strength=strength_report({code:t for code,(r,s,t) in zip(LEAGUES,loaded)},date(years[-2],7,1),date(years[-1],7,1))
     Path("team_strength_research.json").write_text(json.dumps(strength,indent=2)+"\n")
     print(json.dumps({"teamStrengthOverall":strength["overall"]},indent=2))
+    from league_calibration_research import compare as league_compare
+    local=league_compare({code:t for code,(r,s,t) in zip(LEAGUES,loaded)},date(years[-2],7,1),date(years[-1],7,1))
+    local.update(version="1.0",mode="historical_research_only",liveEnabled=False,modelCalibrated=False,sourceVerification="single_source_historical",selectionStart=date(years[-2],7,1).isoformat(),testStart=date(years[-1],7,1).isoformat())
+    Path("league_calibration_research.json").write_text(json.dumps(local,indent=2)+"\n")
+    print(json.dumps({"leagueCalibrationOverall":{k:v for k,v in local.items() if k!="markets"},"markets":{k:v["overall"] for k,v in local.get("markets",{}).items()}},indent=2))
     Path("expanded_history_research.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({k:report[k] for k in ("configuredLeagues","respondingLeagues","historicalForecasts","evaluationSeasons","markets")},indent=2))
     if not pooled:raise SystemExit("No historical forecasts; no research result")
