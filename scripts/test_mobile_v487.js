@@ -243,3 +243,10 @@ assert.equal(continuitySummary(cFallback,covNow).current,false);
 assert.equal(continuitySummary({...cData,odds_continuity:{...cStatus,currentOddsAt:"wrong"}},covNow).mode,"unknown");
 assert.equal(continuitySummary({},covNow).mode,"unknown");
 console.log("V6.95 continuity display: normal, fallback, stale and missing passed");
+
+const {archivePerformance}=require("../mobile-v487.js");
+const archiveMarket={tested:2,actualRate:50,classification:{threshold:.5,model:"archived_daily",descriptiveOnly:true,tested:2,correct:1,incorrect:1}};
+const archiveData={performance:{version:"2.4",updatedAt,errors:[],overall:{recorded:3,settled:2,pending:1,markets:Object.fromEntries(["1.5 Üst","2.5 Üst","KG Var"].map(k=>[k,archiveMarket]))}},snapshot_integrity:{updatedAt,status:"PASS",errors:[],reportTimestamps:{"performance.json":updatedAt}}};
+assert.equal(archivePerformance(archiveData,now).markets["KG Var"].accuracy.rate,50);
+assert.equal(archivePerformance(archiveData,now+86400001),null);
+assert.equal(archivePerformance({...archiveData,performance:{...archiveData.performance,overall:{...archiveData.performance.overall,pending:2}}},now),null);

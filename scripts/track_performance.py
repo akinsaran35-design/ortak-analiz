@@ -66,7 +66,8 @@ def metrics(rows):
             y = [h+a>=2,h+a>=3,h>0 and a>0][i]
             pairs.append((r["markets"][m]/100,int(y)))
         n=len(pairs)
-        out["markets"][m]={"tested":n,"brier":round(sum((p-y)**2 for p,y in pairs)/n,6) if n else None,"actualRate":round(100*sum(y for p,y in pairs)/n,2) if n else None}
+        correct=sum((p>=0.5)==bool(y) for p,y in pairs)
+        out["markets"][m]={"classification":{"threshold":0.5,"model":"archived_daily","descriptiveOnly":True,"tested":n,"correct":correct,"incorrect":n-correct},"tested":n,"brier":round(sum((p-y)**2 for p,y in pairs)/n,6) if n else None,"actualRate":round(100*sum(y for p,y in pairs)/n,2) if n else None}
     return out
 rows=list(records.values())
 report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new scores require corroborated sources; kickoff unverified; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"overall":metrics(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90)}}
