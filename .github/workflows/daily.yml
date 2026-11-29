@@ -11,7 +11,7 @@ on:
   # Report-only commits do not match these paths.
   push:
     branches: [main]
-    paths: ['.github/workflows/daily.yml', 'scripts/league_config.py', 'scripts/fixture_schema.py', 'scripts/daily_analysis.py', 'scripts/forecast_history_fallback.py', 'scripts/test_forecast_history_fallback.py', 'scripts/turkey_source.py', 'scripts/nine_league_results_pilot.py', 'scripts/football_statistics_pilot.py', 'scripts/prospective_validation.py', 'scripts/prospective_capture_window.py', 'verified_results.json', 'scripts/verified_results.py', 'scripts/score_provenance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/multi_league_results.py', 'scripts/shadow_coupon.py', 'scripts/track_performance.py']
+    paths: ['.github/workflows/daily.yml', 'scripts/league_config.py', 'scripts/fixture_schema.py', 'scripts/daily_analysis.py', 'scripts/reliability_audit.py', 'scripts/test_reliability_audit.py', 'scripts/forecast_history_fallback.py', 'scripts/test_forecast_history_fallback.py', 'scripts/turkey_source.py', 'scripts/nine_league_results_pilot.py', 'scripts/football_statistics_pilot.py', 'scripts/prospective_validation.py', 'scripts/prospective_capture_window.py', 'verified_results.json', 'scripts/verified_results.py', 'scripts/score_provenance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/multi_league_results.py', 'scripts/shadow_coupon.py', 'scripts/track_performance.py']
 
 concurrency:
   group: ortak-analiz-${{ github.ref }}
@@ -301,6 +301,19 @@ jobs:
           name: publication-source-health
           path: market_data_health.json
           retention-days: 7
+      - name: Independent reliability gate before publication
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python scripts/test_reliability_audit.py
+          python scripts/reliability_audit.py --check-age --output /tmp/reliability-report.json
+      - name: Upload prepublication reliability evidence
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepublication-reliability
+          path: /tmp/reliability-report.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: V4.61 Publish complete snapshot
         if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ortak-analiz-v4-8')
         run: |
