@@ -145,24 +145,33 @@ for league, code in LEAGUES.items():
     form_history = []
     fixtures = []
     seen = set()
+    fixture_metadata = {}
     for match in all_matches:
         if not isinstance(match, dict):
             continue
         d = parse_date(match.get("date") or match.get("datetime"))
         home = team_name(match.get("team1") or match.get("home") or match.get("homeTeam"))
         away = team_name(match.get("team2") or match.get("away") or match.get("awayTeam"))
-        if not d or not home or not away:
+        if code == "tr.1":
+            from turkey_source import team_key
+            home, away = team_key(home), team_key(away)
+        if not d or not home or not away or home == away:
             continue
         identity = (d, home, away)
         score = final_score(match)
-        if d < today and score is not None:
-            form_history.append((d, home, away, score[0], score[1]))
+        if code == "tr.1" and score is None and match.get("fixtureSource")=="ESPN":
+            try:
+                kickoff=datetime.fromisoformat(match["fixtureKickoff"])
+                if kickoff.tzinfo is not None and kickoff>now and kickoff.astimezone(TR).date()==d:
+                    fixture_metadata[identity]={"fixtureSource":"ESPN","fixtureKickoff":kickoff.isoformat()}
+            except (KeyError,ValueError,TypeError):pass
         if identity in seen:
             continue
         seen.add(identity)
         score = final_score(match)
         if d < today and score is not None:
             history.append((d, home, away, score[0], score[1]))
+            form_history.append((d, home, away, score[0], score[1]))
         if today <= d <= today + timedelta(days=7):
             fixtures.append((d, home, away, score))
             diagnostic["next7"] += 1
@@ -183,7 +192,8 @@ for league, code in LEAGUES.items():
             continue
         report["upcoming"].append({"date": d.isoformat(), "league": league,
                                     "match": f"{home} – {away}",
-                                    "formResearch": form(form_history,home,away,today)})
+                                    "formResearch": form(form_history,home,away,today),
+                                    **fixture_metadata.get((d,home,away),{})})
         home_stats, home_error = recent_stats(history, home, True)
         away_stats, away_error = recent_stats(history, away, False)
         if home_error or away_error:
