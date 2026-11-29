@@ -1,0 +1,20 @@
+import unittest
+from datetime import date,timedelta
+from statsbomb_xg_research import shot_xg,replay,evaluate
+class XGTests(unittest.TestCase):
+    def test_xg_validation(self):
+        def shot(i,team,v,period=1):return dict(id=i,type={"name":"Shot"},team={"id":team},period=period,shot={"statsbomb_xg":v})
+        events=[shot("a",1,.3),shot("b",2,.4),shot("c",1,.9,5)]
+        self.assertEqual(shot_xg(events,1,2),(.3,.4))
+        self.assertIsNone(shot_xg(events+[shot("d",1,None)],1,2))
+        self.assertIsNone(shot_xg(events+[events[0]],1,2))
+        self.assertIsNone(shot_xg([],1,2))
+    def test_prior_only(self):
+        d=date(2022,1,1)
+        rows=[(d+timedelta(days=i),i,1,2,2,1,(1.5,.8)) for i in range(6)]
+        a=replay(rows)
+        self.assertEqual(len(a),1)
+        changed=rows[:-1]+[(*rows[-1][:-1],(9.,9.))]
+        self.assertEqual(a,replay(changed))
+        self.assertEqual(evaluate(a)["status"],"insufficient_data")
+if __name__=="__main__":unittest.main()
