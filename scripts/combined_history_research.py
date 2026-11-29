@@ -10,7 +10,7 @@ from additional_country_research import collect_extra
 from ml_historical_research import compare
 
 # Only additional divisions; do not overlap the existing 22 core competitions.
-ADDITIONAL=("SC4","D3","F3","I3","SP3","N2","B2","P2","T2","G2","A1","A2")
+ADDITIONAL=("SC4","D3","F3","I3","SP3","N2","B2","P2","T2","G2")
 METRIC_FIELDS={"shots":("HS","AS"),"shotsOnTarget":("HST","AST"),"corners":("HC","AC"),"yellowCards":("HY","AY"),"redCards":("HR","AR"),"halfTimeGoals":("HTHG","HTAG")}
 
 def metric_coverage(raw,year):
