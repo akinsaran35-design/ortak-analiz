@@ -27,3 +27,14 @@ assert.equal(verifiedFixtureRows({...data,scoreboard_snapshot:null},now).some(r=
 const invalid={...board,groups:[{...board.groups[0],invalid:1}]};
 assert.equal(verifiedFixtureRows({...data,scoreboard_snapshot:invalid},now).some(r=>r.date==="2026-11-29"),false);
 console.log("Verified fixture calendar tests passed");
+
+const {displayTeamName,teamLogo}=require("../mobile-v487.js");
+const catalog=require("../team_logos.json");
+const tr="Türkiye Süper Lig";
+for(const [key,label,id] of [["besiktas","Beşiktaş","1895"],["galatasaray","Galatasaray","432"],["goztepe","Göztepe","789"],["trabzonspor","Trabzonspor","997"],["fenerbahce","Fenerbahçe","436"]]){
+ assert.equal(displayTeamName(tr,key),label);
+ assert.equal(teamLogo(catalog,tr,key),"https://a.espncdn.com/i/teamlogos/soccer/500/"+id+".png");
+}
+assert.equal(displayTeamName(league,"besiktas"),"besiktas");
+assert.equal(teamLogo(catalog,league,"besiktas"),null);
+assert.equal(teamLogo({...catalog,leagues:{[tr]:{Besiktas:{id:"1",url:"https://a.espncdn.com/i/teamlogos/soccer/500/1.png"},"Beşiktaş":{id:"2",url:"https://a.espncdn.com/i/teamlogos/soccer/500/2.png"}}}},tr,"besiktas"),null);
