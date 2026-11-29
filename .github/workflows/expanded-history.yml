@@ -5,6 +5,8 @@ on:
       - 'scripts/expanded_history_research.py'
       - 'scripts/test_expanded_history_research.py'
       - 'scripts/score_backtest.py'
+      - 'scripts/team_strength_research.py'
+      - 'scripts/test_team_strength_research.py'
       - '.github/workflows/expanded-history.yml'
   workflow_dispatch:
   schedule:
@@ -27,12 +29,15 @@ jobs:
         run: |
           python scripts/test_expanded_history_research.py
           python scripts/test_score_backtest.py
+          python scripts/test_team_strength_research.py
       - name: Five-season historical source and holdout research
         run: python scripts/expanded_history_research.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: expanded-history-research
-          path: expanded_history_research.json
+          path: |
+            expanded_history_research.json
+            team_strength_research.json
           retention-days: 30
           if-no-files-found: ignore

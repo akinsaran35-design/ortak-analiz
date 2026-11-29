@@ -75,7 +75,7 @@ def market_report(rows,cutoff):
         out[name]={"tested":len(test),"accuracy":sum((p>=.5)==bool(y) for p,y in pairs)/len(test),"eventRate":sum(y for p,y in pairs)/len(test),"brier":sum((p-y)**2 for p,y in pairs)/len(test),"baselineBrier":sum((baseline-y)**2 for p,y in pairs)/len(test)}
     return out
 
-def collect(code,years,reader=read):
+def collect(code,years,reader=read,include_strength=False):
     rows={};sources=[]
     for year in years:
         url=f"https://football-data.co.uk/mmz4281/{year%100:02d}{(year+1)%100:02d}/{code}.csv"
@@ -84,7 +84,11 @@ def collect(code,years,reader=read):
             if not parsed:raise ValueError("empty season")
             rows.update(parsed);sources.append(dict(season=year,url=url,rows=len(parsed),invalid=invalid,conflicts=conflicts,status="loaded"))
         except (OSError,ValueError,TypeError) as exc:sources.append(dict(season=year,url=url,status="unavailable",error=type(exc).__name__))
-    return replay(rows,date(years[1],7,1)),sources
+    start=date(years[1],7,1)
+    if include_strength:
+        from team_strength_research import replay as strength_replay
+        return replay(rows,start),sources,strength_replay(rows,start)
+    return replay(rows,start),sources
 
 def main():
     now=datetime.now(timezone.utc)
@@ -92,12 +96,16 @@ def main():
     # Five completed seasons plus a preceding warm-up season, not counted as tests.
     years=list(range(current-6,current))
     with ThreadPoolExecutor(max_workers=4) as pool:
-        loaded=list(pool.map(lambda code:collect(code,years),LEAGUES))
-    by_league={code:r for code,(r,s) in zip(LEAGUES,loaded)}
+        loaded=list(pool.map(lambda code:collect(code,years,include_strength=True),LEAGUES))
+    by_league={code:r for code,(r,s,t) in zip(LEAGUES,loaded)}
     score=build(by_league);overall=score["overall"]
     pooled=[r for rows in by_league.values() for r in rows]
     markets=market_report(pooled,date.fromisoformat(overall["cutoff"])) if overall.get("status")=="research_only" else {}
-    report=dict(version="1.0",updatedAt=now.isoformat(),mode="historical_research_only",modelCalibrated=False,liveEnabled=False,sourceVerification="single_source_historical",configuredLeagues=len(LEAGUES),respondingLeagues=sum(bool(r) for r in by_league.values()),evaluationSeasons=years[1:],warmupSeason=years[0],historicalForecasts=len(pooled),markets=markets,scoreComparison=score,coverage=[dict(league=code,forecasts=len(r),sources=s) for code,(r,s) in zip(LEAGUES,loaded)])
+    report=dict(version="1.0",updatedAt=now.isoformat(),mode="historical_research_only",modelCalibrated=False,liveEnabled=False,sourceVerification="single_source_historical",configuredLeagues=len(LEAGUES),respondingLeagues=sum(bool(r) for r in by_league.values()),evaluationSeasons=years[1:],warmupSeason=years[0],historicalForecasts=len(pooled),markets=markets,scoreComparison=score,coverage=[dict(league=code,forecasts=len(r),sources=s) for code,(r,s,t) in zip(LEAGUES,loaded)])
+    from team_strength_research import build_report as strength_report
+    strength=strength_report({code:t for code,(r,s,t) in zip(LEAGUES,loaded)},date(years[-2],7,1),date(years[-1],7,1))
+    Path("team_strength_research.json").write_text(json.dumps(strength,indent=2)+"\n")
+    print(json.dumps({"teamStrengthOverall":strength["overall"]},indent=2))
     Path("expanded_history_research.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({k:report[k] for k in ("configuredLeagues","respondingLeagues","historicalForecasts","evaluationSeasons","markets")},indent=2))
     if not pooled:raise SystemExit("No historical forecasts; no research result")
