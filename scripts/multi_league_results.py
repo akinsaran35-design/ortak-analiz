@@ -136,6 +136,27 @@ def build_report(archive,now,reader=read):
             reports.append(out)
     return {"version":"4.70","updatedAt":now.isoformat(),"mode":"research_only","approvedLeagues":sorted(APPROVED),"excludedLeagues":[],"groups":reports,"todayObservations":observations,"observationDate":now.date().isoformat()}
 
+def observed_sources(group,row):
+    """Return only actual independent score observations from known source URLs."""
+    code,day=group["league"],group["date"]
+    urls=source_urls(code,day)
+    if group["sources"]!=list(urls):return []
+    pairs=[]
+    def add(url,score):
+        if url and isinstance(score,list) and len(score)==2 and all(type(n) is int and n>=0 for n in score):
+            pairs.append((url,score))
+    add(urls[0],row.get("csv"))
+    add(urls[1],row.get("espn"))
+    direct=group.get("openLigaDBSource")
+    if direct and direct==openligadb_url(code,day):add(direct,row.get("openLigaDB"))
+    extra=group.get("openMatchdaySource")
+    provider=row.get("openMatchdayProvider")
+    if extra==open_matchday_url(code,day) and row.get("openMatchdayIndependent") is True and provider in ("openligadb","fixturedl","soccerway"):
+        # A mirror of the direct OpenLigaDB feed is not a third source.
+        if not (provider=="openligadb" and any(u==direct for u,_ in pairs)):add(extra,row.get("openMatchday"))
+        elif row.get("openMatchday")!=row.get("openLigaDB"):return []
+    return pairs
+
 def verified_rows(report,now):
     try:
         stamp=datetime.fromisoformat(report["updatedAt"])
@@ -147,14 +168,11 @@ def verified_rows(report,now):
             urls=source_urls(code,day)
             if group["sources"]!=list(urls): continue
             for r in group["rows"]:
-                result=r["csv"] if r["csv"] is not None else r["espn"] if r["espn"] is not None else r.get("openMatchday") if r.get("openMatchday") is not None else r.get("openLigaDB")
                 if r["date"]!=day or r["status"]!="corroborated": continue
-                a,b,c=r["csv"],r["espn"],r.get("openMatchday")
-                d=r.get("openLigaDB")
-                direct_ok=(group.get("openLigaDBSource")==openligadb_url(code,day) and d is not None and ((a is not None and a==d) or (b is not None and b==d) or (r.get("openMatchdayIndependent") is True and r.get("openMatchdayProvider")!="openligadb" and c==d)))
-                if not ((a is not None and b is not None and a==b) or (r.get("openMatchdayIndependent") is True and c is not None and ((a is not None and a==c) or (b is not None and b==c)))) and not direct_ok: continue
-                if not isinstance(result,list) or len(result)!=2 or not all(type(x) is int and x>=0 for x in result): continue
-                out.append(dict(date=day,league=code,home=r["home"],away=r["away"],result=result,sources=list(urls)+([group["openMatchdaySource"]] if r.get("openMatchdayIndependent") else [])+([group["openLigaDBSource"]] if d is not None else [])))
+                pairs=observed_sources(group,r)
+                if len(pairs)<2 or len({tuple(score) for _,score in pairs})!=1:continue
+                result=pairs[0][1]
+                out.append(dict(date=day,league=code,home=r["home"],away=r["away"],result=result,sources=[url for url,_ in pairs]))
         return out
     except (ValueError,TypeError,KeyError,AttributeError): return []
 

@@ -42,5 +42,9 @@ class VerifiedResultsTests(unittest.TestCase):
             self.assertEqual(load_verified(p,self.now),[])
             self.assertEqual(settle_verified(archive,load_verified(p,self.now),self.now),0)
             self.assertIsNone(archive["key"]["result"])
+            feed["version"]="4.70"
+            feed["groups"][0]["errors"]=["csv:OSError"]
+            (p/"multi_league_results.json").write_text(json.dumps(feed))
+            self.assertEqual(load_verified(p,self.now),[])
 
 if __name__=="__main__": unittest.main()

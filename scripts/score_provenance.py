@@ -4,7 +4,7 @@ from collections import Counter,defaultdict
 from datetime import datetime,date,timedelta
 from pathlib import Path
 from urllib.parse import urlparse
-from multi_league_results import APPROVED,source_urls,TR,within_window
+from multi_league_results import APPROVED,source_urls,TR,within_window,observed_sources
 from league_config import FIXTURE_CODES
 
 def valid_score(x):
@@ -16,21 +16,24 @@ def comparisons(report,now):
     disagreements=set()
     try:
         age=now-datetime.fromisoformat(report["updatedAt"])
-        if report["version"]!="4.69" or not timedelta(0)<=age<=timedelta(minutes=30):
+        if report["version"] not in ("4.69","4.70") or not timedelta(0)<=age<=timedelta(minutes=30):
             return agreed,disagreements
         for g in report["groups"]:
             code,day=g["league"],g["date"]
-            if code not in APPROVED or g["errors"] or g["sources"]!=list(source_urls(code,day)):
+            if code not in APPROVED or g["sources"]!=list(source_urls(code,day)):
                 continue
             if not within_window(day,now): continue
             for r in g["rows"]:
                 if r["date"]!=day or not r["home"] or not r["away"] or r["home"]==r["away"]: continue
                 if r["status"] not in ("corroborated","archive_conflict","conflict"): continue
-                a,b=r["csv"],r["espn"]
-                if not valid_score(a) or not valid_score(b): continue
                 ident=(code,day,r["home"],r["away"])
-                if a!=b: disagreements.add(ident)
-                else: agreed[ident].add(tuple(a))
+                if r["status"]=="conflict":
+                    disagreements.add(ident)
+                    continue
+                pairs=observed_sources(g,r)
+                scores={tuple(score) for _,score in pairs}
+                if len(scores)>1:disagreements.add(ident)
+                elif len(pairs)>=2:agreed[ident].update(scores)
     except (KeyError,ValueError,TypeError,AttributeError):
         return defaultdict(set),set()
     return agreed,disagreements
