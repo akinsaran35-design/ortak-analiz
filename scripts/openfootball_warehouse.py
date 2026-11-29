@@ -6,11 +6,12 @@ from pathlib import Path
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 
-def build(source,destination,revision,current):
+def build(source,destination,revision,current,years=15):
+    if type(years) is not int or not 10<=years<=25:raise ValueError('history years')
     if not re.fullmatch(r"[0-9a-f]{40}",revision):raise ValueError("source revision")
     source,destination=Path(source),Path(destination)
-    start,end=date(current-10,7,1),date(current,7,1)
-    seasons={str(y) for y in range(current-10,current+1)}|{f"{y}-{str(y+1)[-2:]}" for y in range(current-10,current)}
+    start,end=date(current-years,7,1),date(current,7,1)
+    seasons={str(y) for y in range(current-years,current+1)}|{f"{y}-{str(y+1)[-2:]}" for y in range(current-years,current)}
     grouped=defaultdict(dict);blocked=defaultdict(set);sources=[];duplicate=Counter()
     for p in sorted(source.glob("*/*.json")):
         if p.parent.name not in seasons:continue
@@ -44,7 +45,7 @@ def build(source,destination,revision,current):
         (destination/filename).write_bytes(data)
         groups.append(dict(competition=competition,file=filename,sha256=digest(data),rows=len(clean),duplicateRows=duplicate[competition],conflictingIdentities=len(blocked[competition]),firstDate=clean[0][0],lastDate=clean[-1][0]))
     if not groups:raise ValueError("no usable history")
-    manifest=dict(version=1,source="https://github.com/openfootball/football.json",license="CC0-1.0",revision=revision,startInclusive=start.isoformat(),endExclusive=end.isoformat(),sourceFiles=sources,groups=groups,rows=sum(g["rows"] for g in groups),crossProviderMerged=False,limitations="Exact competition-file/date/source team identities only. Cross-provider and cross-competition aliases are not merged. Scores are single-source.")
+    manifest=dict(version=1,source="https://github.com/openfootball/football.json",license="CC0-1.0",revision=revision,requestedYears=years,startInclusive=start.isoformat(),endExclusive=end.isoformat(),sourceFiles=sources,groups=groups,rows=sum(g["rows"] for g in groups),crossProviderMerged=False,limitations="Exact competition-file/date/source team identities only. Cross-provider and cross-competition aliases are not merged. Scores are single-source.")
     (destination/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
     return manifest
 
@@ -74,8 +75,9 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("source");parser.add_argument("destination");parser.add_argument("revision")
     parser.add_argument("--current",type=int,default=datetime.now(timezone.utc).year-(datetime.now(timezone.utc).month<7))
+    parser.add_argument("--years",type=int,default=15)
     args=parser.parse_args()
-    manifest=build(args.source,args.destination,args.revision,args.current)
+    manifest=build(args.source,args.destination,args.revision,args.current,args.years)
     load(args.destination)
     print("WAREHOUSE:",json.dumps(dict(rows=manifest["rows"],competitions=len(manifest["groups"]),sourceFiles=len(manifest["sourceFiles"]),revision=manifest["revision"])))
 if __name__=="__main__":main()
