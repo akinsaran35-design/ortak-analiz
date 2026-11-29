@@ -17,6 +17,11 @@ class FixtureCoverageTest(unittest.TestCase):
         date = (datetime.now(tr).date()+timedelta(days=2)).isoformat()
         rows = [{"date":date,"team1":f"Home {i}","team2":f"Away {i}"} for i in range(12)]
         rows += [{"date":(datetime.now(tr).date()-timedelta(days=j+1)).isoformat(),"team1":f"Home {i}","team2":f"Away {i}","score":{"ft":[2,1]}} for i in range(12) for j in range(5)]
+        from league_config import LEAGUES
+        def scheduled(now):
+            return [dict(date=(now.date()+timedelta(days=j)).isoformat(),groups=[
+                dict(league=code,error=None,invalid=0,rows=[dict(eventId=str(100*idx+i+1),home=f"Home {i}",away=f"Away {i}",kickoff=date+"T20:00:00+03:00",state="pre",status="STATUS_SCHEDULED") for i in range(12)] if j==2 else [])
+                for idx,(_,code,_) in enumerate(LEAGUES)]) for j in range(4)]
         for partial in (False, True):
             def fake(req, timeout):
                 if partial and "/de.1.json" in req.full_url:
@@ -30,11 +35,12 @@ class FixtureCoverageTest(unittest.TestCase):
                 cwd=Path.cwd()
                 try:
                     os.chdir(d)
-                    with patch("urllib.request.urlopen", side_effect=fake), patch.object(Path,"write_text",write), patch("turkey_source.fetch",return_value=rows):
+                    with patch("urllib.request.urlopen", side_effect=fake), patch.object(Path,"write_text",write), patch("turkey_source.fetch",return_value=rows), patch("schedule_first.boards",side_effect=scheduled), patch("forecast_history_fallback.history_fallback",return_value=([],"test")), patch("football_history_cache.recover",return_value=([],None)):
                         runpy.run_path(str(SCRIPT))
                 finally:os.chdir(cwd)
                 report=json.loads(target.read_text())
-            self.assertEqual(report["upcomingCount"], 96 if partial else 108)
+            self.assertEqual(report["upcomingCount"],108)
+            self.assertTrue(all(r["fixtureSource"]=="ESPN" and r["fixtureEventId"].isdigit() for r in report["upcoming"]))
             self.assertEqual(report["upcomingCount"],len(report["upcoming"]))
             self.assertEqual(report["upcomingCountsByDate"][date],report["upcomingCount"])
             self.assertFalse(report["fixtureCoverageComplete"])
