@@ -32,18 +32,21 @@ jobs:
           python-version: '3.12'
       - name: Reliability regression tests
         run: python scripts/test_reliability_audit.py
+      - name: Audit committed real snapshot on PR
+        if: github.event_name == 'pull_request'
+        run: python scripts/reliability_audit.py --output reliability-report.json
       - name: Audit published snapshot
         if: github.event_name != 'pull_request'
         run: python scripts/reliability_audit.py --check-age --output reliability-report.json
       - name: Summary
-        if: always() && github.event_name != 'pull_request'
+        if: always()
         run: |
           if test -f reliability-report.json; then
             echo '## Reliability audit' >> "$GITHUB_STEP_SUMMARY"
             cat reliability-report.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name != 'pull_request'
+        if: always()
         with:
           name: reliability-report
           path: reliability-report.json

@@ -2,6 +2,8 @@
 import argparse
 import json
 import math
+from collections import Counter
+from league_config import FIXTURE_CODES
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -65,6 +67,18 @@ def audit(data,now=None,check_age=False):
             require(age>=timedelta(0),"future_timestamp:"+name)
             if check_age and age>timedelta(hours=18):errors.append("stale_report:"+name)
         require(not prov["crossArchiveConflicts"] and not prov["feedDisagreements"],"score_conflict")
+        provenance_rows=prov["rows"]
+        for kind in ("prospective","performance"):
+            statuses=Counter(x["status"] for x in provenance_rows if x["archive"]==kind)
+            require(dict(statuses)==prov["counts"][kind],"provenance_status_counts:"+kind)
+        require(all(x["archive"] in ("prospective","performance") for x in provenance_rows),"unknown_provenance_archive")
+        expected=Counter((FIXTURE_CODES[x["league"]],x["date"],*x["match"].split(" – "),tuple(x["result"])) for x in settled)
+        observed=Counter((x["league"],x["date"],x["home"],x["away"],tuple(x["result"])) for x in provenance_rows if x["archive"]=="performance")
+        require(expected==observed,"performance_provenance_identity")
+        require(not any(x["status"] in ("source_conflict","feed_disagreement","invalid_score") for x in provenance_rows),"unresolved_provenance_conflict")
+        weak=sum(x["status"] in ("single_recorded_domain","provenance_missing") for x in provenance_rows)
+        if weak:warnings.append("weak_recorded_score_provenance")
+        metrics["weak_provenance_rows"]=weak
         require(odds["archiveUsedForCurrentOdds"] is False,"stale_odds_as_current")
         if odds["mode"]!="normal":warnings.append("odds_fallback")
         if v["tested"]<v["minimumMatches"]:warnings.append("insufficient_prospective_sample")
