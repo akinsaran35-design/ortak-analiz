@@ -1,0 +1,30 @@
+name: Open historical data inventory
+on:
+  pull_request:
+    paths:
+      - 'scripts/open_data_inventory.py'
+      - 'scripts/test_open_data_inventory.py'
+      - '.github/workflows/open-data-inventory.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '15 4 * * 6'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_open_data_inventory.py
+      - run: python scripts/open_data_inventory.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: open-data-inventory
+          path: open_data_inventory.json
+          retention-days: 30
+          if-no-files-found: ignore
