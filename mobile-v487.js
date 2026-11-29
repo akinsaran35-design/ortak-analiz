@@ -87,6 +87,10 @@ function confirmedRows(data,now,allowLastKnown=false){
  return out.sort((a,b)=>Date.parse(scheduleFor(a))-Date.parse(scheduleFor(b))||a.league.localeCompare(b.league,"tr"));
 }
 function filterRows(rows,q,d,l,t){const s=String(q||"").trim().toLocaleLowerCase("tr");return rows.filter(r=>(!s||r.match.toLocaleLowerCase("tr").includes(s))&&(!d||r.date===d)&&(!l||r.league===l)&&(!t||(scheduleFor(r)&&((hourTR(scheduleFor(r))<"17:00")===(t==="day")))));}
+function groupMatchesByLeague(rows){
+ const groups=new Map();for(const row of rows){if(!groups.has(row.league))groups.set(row.league,[]);groups.get(row.league).push(row);}
+ return [...groups].sort(([a],[b])=>Number(b==="Türkiye Süper Lig")-Number(a==="Türkiye Süper Lig")||a.localeCompare(b,"tr"));
+}
 const LIVE_URL="https://raw.githubusercontent.com/akinsaran35-design/ortak-analiz/live-data/live_analysis_quality.json";
 function liveRows(report,now,maxAge=120000){
  const age=t=>Number.isFinite(Date.parse(t))&&Date.parse(t)<=now&&now-Date.parse(t)<=maxAge;
@@ -320,7 +324,7 @@ function observedTotalsFor(row,data,now,point){
  if(pairs.length>=3){result.comparableCount=pairs.length;result.first=median(pairs.map(b=>b.firstObserved));result.current=median(pairs.map(b=>b.current));result.dropPct=median(pairs.map(b=>b.dropPct));}
  return result;
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,timeLabel,researchFor,historicalStatsFor};
+if(typeof module!=="undefined"&&module.exports)module.exports={continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,timeLabel,researchFor,historicalStatsFor};
 if(typeof document==="undefined")return;
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let data={},rows=[],loadedAt=0,refreshing=false,opened=null,listScroll=0;
@@ -510,7 +514,21 @@ function renderExtraFixturePanel(box){
  if(!filtered.length)panel.append(node("p","Bu filtreye uygun ek lig maçı yok.","subtle"));
  box.append(panel);
 }
-function renderList(){renderDateRail();const result=filterRows(rows,by("search").value,by("date-filter").value,by("league-filter").value,by("time-filter").value),box=by("match-list");by("match-count").textContent=result.length+" maç";box.replaceChildren();let lastDate=null;for(const r of result){if(r.date!==lastDate){lastDate=r.date;const label=new Intl.DateTimeFormat("tr-TR",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Istanbul"}).format(new Date(r.date+"T12:00:00+03:00"));const group=node("div",undefined,"date-group");group.append(node("strong",label),node("small",result.filter(x=>x.date===r.date).length+" maç"));box.append(group);}const card=node("article",undefined,"match-card"),s=node("button",undefined,"match-open");s.type="button";s.append(node("span","⚽ "+r.league+(r.confirmed?(r.event?" · İki kaynak":" · Son eşleşme"):r.fixtureCheck?.status==="date_difference"?" · Tarih farkı":""),"match-meta"),teamTitle(r.match,r.league),node("span",r.date+" · "+timeLabel(r),"match-time"),node("span",r.confirmed?"Fikstür doğrulaması":r.candidate?"Model analizi • Kalibre edilmedi":"Tahmin verisi yok","match-summary-label"),quickMarkets(r),node("span","2.5 Üst oran aralığı: "+oddsRange(r.event,2.5,Date.now()),"odds-summary"));card.append(s);s.onclick=()=>showDetail(r);box.append(card);}if(!result.length)box.append(node("p",rows.length?"Filtreye uygun maç bulunamadı.":by("fixture-mode").value==="confirmed"?"Güncel çift kaynaklı saat kaydı yok. Genel listeyi seçebilirsin.":by("fixture-mode").value==="last-confirmed"?"Son 24 saatte eşleşen ileri tarihli fikstür yok.":"Yayımlanan maç listesi okunamadı.","subtle"));if(by("fixture-mode").value==="all")renderExtraFixturePanel(box);}
+const leagueOpenState=new Map();
+const LEAGUE_FLAGS={"Türkiye Süper Lig":"🇹🇷","İngiltere Premier Lig":"🏴","İngiltere Championship":"🏴","Almanya Bundesliga":"🇩🇪","İspanya La Liga":"🇪🇸","İtalya Serie A":"🇮🇹","Fransa Ligue 1":"🇫🇷","Hollanda Eredivisie":"🇳🇱","Portekiz Primeira Liga":"🇵🇹"};
+function renderList(){
+ renderDateRail();const result=filterRows(rows,by("search").value,by("date-filter").value,by("league-filter").value,by("time-filter").value),box=by("match-list");
+ const groups=groupMatchesByLeague(result);by("match-count").textContent=result.length+" maç";box.replaceChildren();
+ if(groups.length){box.append(node("p",groups.length+" lig · "+result.length+" maç","league-list-count"));}
+ for(const [league,matches] of groups){
+ const group=node("details",undefined,"match-league-group"),head=node("summary",undefined,"match-league-header"),body=node("div",undefined,"match-league-body stack");
+ group.dataset.league=league;head.append(node("span",LEAGUE_FLAGS[league]||"⚽","league-flag"),node("strong",league,"league-name"),node("span",matches.length+" maç","league-match-count"),node("span","⌄","league-chevron"));group.append(head,body);
+ const forced=groups.length===1||Boolean(by("search").value.trim())||Boolean(by("league-filter").value);
+ group.open=forced||leagueOpenState.get(league)===true;
+ head.addEventListener("click",()=>leagueOpenState.set(league,!group.open));
+ for(const r of matches){const card=node("article",undefined,"match-card"),s=node("button",undefined,"match-open");s.type="button";s.append(node("span","⚽ "+r.league+(r.confirmed?(r.event?" · İki kaynak":" · Son eşleşme"):r.fixtureCheck?.status==="date_difference"?" · Tarih farkı":""),"match-meta"),teamTitle(r.match,r.league),node("span",r.date+" · "+timeLabel(r),"match-time"),node("span",r.confirmed?"Fikstür doğrulaması":r.candidate?"Model analizi • Kalibre edilmedi":"Tahmin verisi yok","match-summary-label"),quickMarkets(r),node("span","2.5 Üst oran aralığı: "+oddsRange(r.event,2.5,Date.now()),"odds-summary"));card.append(s);s.onclick=()=>showDetail(r);body.append(card);}
+ box.append(group);}
+ if(!result.length)box.append(node("p",rows.length?"Filtreye uygun maç bulunamadı.":by("fixture-mode").value==="confirmed"?"Güncel çift kaynaklı saat kaydı yok. Genel listeyi seçebilirsin.":by("fixture-mode").value==="last-confirmed"?"Son 24 saatte eşleşen ileri tarihli fikstür yok.":"Yayımlanan maç listesi okunamadı.","subtle"));if(by("fixture-mode").value==="all")renderExtraFixturePanel(box);}
 function options(id,values,label){const e=by(id),old=e.value;e.replaceChildren(node("option",label));e.firstChild.value="";for(const v of values){const o=node("option",v);o.value=v;e.append(o);}if(values.includes(old))e.value=old;}
 function panel(root,title,body){const p=node("article",undefined,"panel");p.append(node("h3",title));for(const el of body)p.append(el);root.append(p);}
 function renderRadar(now=Date.now()){
