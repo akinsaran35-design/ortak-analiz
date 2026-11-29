@@ -1,0 +1,31 @@
+name: Historical source quality
+on:
+  pull_request:
+    paths:
+      - 'scripts/historical_source_quality.py'
+      - 'scripts/test_historical_source_quality.py'
+      - 'scripts/prospective_fallback.py'
+      - 'scripts/prospective_validation.py'
+      - '.github/workflows/historical-source-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_historical_source_quality.py
+      - run: python scripts/test_prospective_fallback.py
+      - run: python scripts/historical_source_quality.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-source-quality
+          path: historical_source_quality.json
+          retention-days: 30
+          if-no-files-found: ignore
