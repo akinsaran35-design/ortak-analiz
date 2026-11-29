@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/prior_match_statistics.py'
       - 'scripts/prior_statistics_research.py'
+      - 'scripts/score_statistics_research.py'
+      - 'scripts/test_score_statistics_research.py'
       - 'scripts/test_prior_match_statistics.py'
       - '.github/workflows/prior-statistics.yml'
   workflow_dispatch:
@@ -26,6 +28,7 @@ jobs:
       - run: python -m pip install numpy==2.2.6 scikit-learn==1.6.1
       - run: python scripts/test_prior_match_statistics.py
       - run: python scripts/test_team_strength_research.py
+      - run: python scripts/test_score_statistics_research.py
       - run: python scripts/prior_statistics_research.py
       - uses: actions/upload-artifact@v4
         if: always()
