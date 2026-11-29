@@ -3,6 +3,16 @@ import json
 from datetime import date,datetime,timedelta
 from urllib.parse import urlparse
 from pathlib import Path
+from collections import Counter
+from prospective_capture_window import identity
+
+def canonical_id(day,league,home,away):
+    return identity(league,day,home,away)
+
+def record_id(record,league_codes):
+    if league_codes is None:league,h,a=record["league"],record["home"],record["away"]
+    else:league=league_codes.get(record["league"]);h,a=record["match"].split(" – ")
+    return canonical_id(record["date"],league,h,a)
 
 def load_verified(root,now=None):
     p=Path(root)/"verified_results.json"
@@ -26,8 +36,14 @@ def load_verified(root,now=None):
                 if code not in APPROVED or g["sources"]!=list(source_urls(code,day)): continue
                 for item in g["rows"]:
                     if item["date"]==day and item["status"] in ("conflict","archive_conflict","ambiguous"):
-                        blocked.add((day,code,item["home"],item["away"]))
-        rows=[row for row in rows if (row["date"],row["league"],row["home"],row["away"]) not in blocked]
+                        try:blocked.add(canonical_id(day,code,item["home"],item["away"]))
+                        except (KeyError,ValueError,TypeError):continue
+        allowed=[]
+        for row in rows:
+            try:
+                if canonical_id(row["date"],row["league"],row["home"],row["away"]) not in blocked:allowed.append(row)
+            except (KeyError,ValueError,TypeError):continue
+        rows=allowed
     return rows
 
 def settle_verified(records,rows,now,league_codes=None):
@@ -36,8 +52,8 @@ def settle_verified(records,rows,now,league_codes=None):
     conflicts=set()
     for row in rows:
         try:
-            ident=(row["date"],row["league"],row["home"],row["away"])
-            if date.fromisoformat(ident[0])>=today: continue
+            ident=canonical_id(row["date"],row["league"],row["home"],row["away"])
+            if date.fromisoformat(row["date"])>=today: continue
             result=row["result"]
             sources=row["sources"]
             if not isinstance(result,list) or len(result)!=2 or not all(type(x) is int and x>=0 for x in result): continue
@@ -46,14 +62,15 @@ def settle_verified(records,rows,now,league_codes=None):
             if ident in found and found[ident]["result"]!=result: conflicts.add(ident)
             found[ident]=row
         except (ValueError,TypeError,KeyError,AttributeError): continue
+    counts=Counter()
+    for record in records.values():
+        try:counts[record_id(record,league_codes)]+=1
+        except (ValueError,TypeError,KeyError,AttributeError):continue
     settled=0
     for record in records.values():
         try:
-            if league_codes is None:
-                league=record["league"]; h,a=record["home"],record["away"]
-            else:
-                league=league_codes.get(record["league"]); h,a=record["match"].split(" – ")
-            ident=(record["date"],league,h,a)
+            ident=record_id(record,league_codes)
+            if counts[ident]!=1:continue
             if ident in conflicts or ident not in found or record["result"] is not None: continue
             recorded=datetime.fromisoformat(record["recordedAt"])
             if recorded.tzinfo is None or recorded>now or recorded.astimezone(now.tzinfo).date()>=date.fromisoformat(record["date"]): continue
