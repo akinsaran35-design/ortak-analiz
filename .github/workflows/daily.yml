@@ -67,6 +67,7 @@ jobs:
 
       - name: V4.84 dual-source settlement tests
         run: |
+          python scripts/test_archive_fixture_gate.py
           python scripts/test_track_performance.py
           python scripts/test_exact_score_audit.py
           python scripts/test_verified_results.py
@@ -111,6 +112,11 @@ jobs:
         run: |
           python scripts/test_multi_league_results.py
           python scripts/multi_league_results.py
+      - name: V4.92 upcoming fixture source comparison
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python scripts/test_fixture_coverage_audit.py
+          python scripts/fixture_coverage_audit.py
       - name: V4.4 Prospektif model dogrulama
         run: |
           python scripts/test_prospective_markets.py
@@ -241,11 +247,6 @@ jobs:
         run: |
           python scripts/test_scoreboard_snapshot.py
           python scripts/scoreboard_snapshot.py
-      - name: V4.92 upcoming fixture source comparison
-        if: github.ref == 'refs/heads/main'
-        run: |
-          python scripts/test_fixture_coverage_audit.py
-          python scripts/fixture_coverage_audit.py
       - name: V4.94 kickoff agreement research
         if: github.ref == 'refs/heads/main'
         run: |
