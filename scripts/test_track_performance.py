@@ -55,6 +55,8 @@ class TrackingTest(unittest.TestCase):
                 self.assertEqual(report["overall"]["pending"],1)
                 for market,expected in zip(probs,[0.04,0.16,0.25]):
                     self.assertAlmostEqual(report["overall"]["markets"][market]["brier"],expected)
+                for market in probs:
+                    self.assertEqual(report["overall"]["markets"][market]["classification"],dict(threshold=0.5,model="archived_daily",descriptiveOnly=True,tested=1,correct=1,incorrect=0))
                 changed=candidate(future)
                 changed["markets"]["1.5 Üst"]=10
                 daily.write_text(json.dumps({"candidates":[changed]}))
