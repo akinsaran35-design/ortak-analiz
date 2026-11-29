@@ -8,6 +8,8 @@ on:
       - 'scripts/team_strength_research.py'
       - 'scripts/opponent_ratings.py'
       - 'scripts/test_opponent_ratings.py'
+      - 'scripts/ml_historical_research.py'
+      - 'scripts/test_ml_historical_research.py'
       - 'scripts/test_team_strength_research.py'
       - 'scripts/league_calibration_research.py'
       - 'scripts/test_league_calibration_research.py'
@@ -29,6 +31,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install isolated ML research dependencies
+        run: python -m pip install numpy==2.2.6 scikit-learn==1.6.1
       - name: Offline regression checks
         run: |
           python scripts/test_expanded_history_research.py
@@ -36,6 +40,7 @@ jobs:
           python scripts/test_team_strength_research.py
           python scripts/test_opponent_ratings.py
           python scripts/test_league_calibration_research.py
+          python scripts/test_ml_historical_research.py
       - name: Five-season historical source and holdout research
         run: python scripts/expanded_history_research.py
       - uses: actions/upload-artifact@v4
@@ -46,5 +51,6 @@ jobs:
             expanded_history_research.json
             team_strength_research.json
             league_calibration_research.json
+            ml_historical_research.json
           retention-days: 30
           if-no-files-found: ignore
