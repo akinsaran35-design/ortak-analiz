@@ -57,6 +57,10 @@ def audit(data,now=None,check_age=False):
             x=o["markets"][k];c=x["classification"]
             require((x["tested"],x["brier"],x["actualRate"])==(n,brier,actual),"market_recompute:"+k)
             require(c==dict(threshold=.5,model="archived_daily",descriptiveOnly=True,tested=n,correct=hits,incorrect=n-hits),"classification_recompute:"+k)
+        if "exactScoreResearch" in p:
+            from exact_score_audit import summarize as summarize_scores
+            exact=summarize_scores(list(a.values()))
+            require(exact==p["exactScoreResearch"] and exact["invalid"]==0,"exact_score_audit")
         require(not v["errors"],"prospective_validation_error")
         require(u["decision"]=="PAS" and u["realBettingEnabled"] is False and u["selections"]==[] and v["liveEnabled"] is False and m["modelCalibrated"] is False,"research_lock")
         require(u["testedMatches"]==v["tested"],"validation_count")

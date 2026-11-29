@@ -30,7 +30,7 @@ class TrackingTest(unittest.TestCase):
             stamp=datetime.now(timezone(timedelta(hours=3)))-timedelta(seconds=1)
             timing=dict(forecastTimingVersion="6.82",updatedAt=stamp.isoformat(),generationCompletedAt=stamp.isoformat(),historyCutoffExclusive=today.isoformat())
             # The synthetic input uses the same date cutoff as the actual job.
-            future_candidate=dict(candidate(future),historyThrough=past)
+            future_candidate=dict(candidate(future),historyThrough=past,expectedGoals={"home":1.65,"away":2.11})
             daily.write_text(json.dumps(dict(timing,version="test",candidates=[future_candidate,candidate(today.isoformat())])),encoding="utf-8")
             payload=json.dumps([{"date":past,"team1":"C","team2":"D","score":[1,0]},{"date":past,"team1":"A","team2":"B","score":{"ft":[2,1]}}]).encode()
             with patch("urllib.request.urlopen",side_effect=lambda *a,**kw:BytesIO(payload)):
@@ -44,6 +44,11 @@ class TrackingTest(unittest.TestCase):
                 initial=json.loads(archive.read_text())
                 self.assertNotIn("forecastTiming",initial[k])
                 new=next(r for r in initial.values() if r["date"]==future)
+                self.assertNotIn("scoreForecast",initial[k])
+                self.assertEqual(new["scoreForecast"]["topScores"][0]["score"],[1,2])
+                self.assertEqual(report["exactScoreResearch"]["recorded"],1)
+                self.assertEqual(report["exactScoreResearch"]["settled"],0)
+                self.assertIsNone(report["exactScoreResearch"]["top1Rate"])
                 if stamp.date()==today:
                     self.assertEqual(new["forecastTiming"]["historyCutoffExclusive"],today.isoformat())
                     self.assertEqual(new["forecastTiming"]["historyThrough"],past)
@@ -57,12 +62,13 @@ class TrackingTest(unittest.TestCase):
                     self.assertAlmostEqual(report["overall"]["markets"][market]["brier"],expected)
                 for market in probs:
                     self.assertEqual(report["overall"]["markets"][market]["classification"],dict(threshold=0.5,model="archived_daily",descriptiveOnly=True,tested=1,correct=1,incorrect=0))
-                changed=candidate(future)
+                changed=dict(candidate(future),expectedGoals={"home":9,"away":9})
                 changed["markets"]["1.5 Üst"]=10
                 daily.write_text(json.dumps({"candidates":[changed]}))
                 runpy.run_path(str(script))
                 records=json.loads(archive.read_text())
                 self.assertEqual(len(records),2)
+                self.assertEqual(next(r for r in records.values() if r["date"]==future)["scoreForecast"],new["scoreForecast"])
                 self.assertEqual(records[k]["result"],[2,1])
                 self.assertEqual(next(r for r in records.values() if r["date"]==future)["markets"]["1.5 Üst"],80)
                 self.assertEqual(next(r for r in records.values() if r["date"]==future).get("forecastTiming"),new.get("forecastTiming"))

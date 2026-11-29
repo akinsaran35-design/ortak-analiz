@@ -29,6 +29,7 @@ def forecast_timing(report,candidate,recorded):
         return dict(version="6.82",generationStartedAt=report["updatedAt"],generationCompletedAt=report["generationCompletedAt"],
             historyCutoffExclusive=cutoff.isoformat(),historyThrough=latest.isoformat(),sameSourceDataEstablished=False)
     except (KeyError,TypeError,ValueError,AttributeError):return None
+from exact_score_audit import capture as capture_score, summarize as score_summary
 from calendar_duplicate_guard import load_guard
 blocked=load_guard(root,records,"performance",now)
 calendar_duplicate_prevented=0
@@ -44,6 +45,8 @@ for c in daily.get("candidates",[]):
         records[k] = {"date":c["date"],"league":c["league"],"match":c["match"],
                       "recordedAt":now.isoformat(),"modelVersion":daily.get("version"),
                       "markets":c["markets"],"result":None}
+        score=capture_score(c)
+        if score is not None:records[k]["scoreForecast"]=score
         timing=forecast_timing(daily,c,now)
         if timing is not None:records[k]["forecastTiming"]=timing
 def team(x):
@@ -70,7 +73,7 @@ def metrics(rows):
         out["markets"][m]={"classification":{"threshold":0.5,"model":"archived_daily","descriptiveOnly":True,"tested":n,"correct":correct,"incorrect":n-correct},"tested":n,"brier":round(sum((p-y)**2 for p,y in pairs)/n,6) if n else None,"actualRate":round(100*sum(y for p,y in pairs)/n,2) if n else None}
     return out
 rows=list(records.values())
-report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new scores require corroborated sources; kickoff unverified; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"overall":metrics(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90)}}
+report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new scores require corroborated sources; kickoff unverified; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"overall":metrics(rows),"exactScoreResearch":score_summary(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90)}}
 archive.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
 (root/"performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False))
