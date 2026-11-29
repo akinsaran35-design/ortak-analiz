@@ -1,0 +1,36 @@
+name: Prior match statistics research
+on:
+  pull_request:
+    paths:
+      - 'scripts/prior_match_statistics.py'
+      - 'scripts/prior_statistics_research.py'
+      - 'scripts/test_prior_match_statistics.py'
+      - '.github/workflows/prior-statistics.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '40 4 * * 5'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 scikit-learn==1.6.1
+      - run: python scripts/test_prior_match_statistics.py
+      - run: python scripts/test_team_strength_research.py
+      - run: python scripts/prior_statistics_research.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prior-statistics-research
+          path: prior_statistics_research.json
+          if-no-files-found: ignore
+          retention-days: 30
