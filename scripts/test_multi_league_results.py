@@ -79,6 +79,29 @@ class MultiLeagueTests(unittest.TestCase):
         report=build_report(conflicting,now,lambda url: b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n25/11/26,A,B,2,1\n" if url.endswith(".csv") else b'{"events":[]}')
         self.assertEqual(sum(r["status"]=="ambiguous" for g in report["groups"] for r in g["rows"]),2)
         self.assertEqual(verified_rows(report,now),[])
+    def test_cross_archive_aliases(self):
+        now=datetime(2026,11,29,17,tzinfo=TR)
+        day="2026-11-28"
+        p=dict(date=day,league="en.1",home="Manchester City FC",away="Arsenal FC",recordedAt="2026-11-27T17:00:00+03:00",result=None)
+        f=dict(date=day,league="İngiltere Premier Lig",match="Man City – Arsenal",recordedAt=p["recordedAt"],result=None)
+        combined,counts=combined_archive({"p":p},{"f":f})
+        self.assertEqual(counts,{"shared":1})
+        event={"date":"2026-11-28T18:00:00Z","competitions":[{"status":{"type":{"completed":True,"name":"STATUS_FULL_TIME"}},"competitors":[{"homeAway":"home","team":{"displayName":"Manchester City"},"score":"2"},{"homeAway":"away","team":{"displayName":"Arsenal"},"score":"1"}]}]}
+        def reader(u):
+            if u==source_urls("en.1",day)[0]:return b"Date,HomeTeam,AwayTeam,FTHG,FTAG\n28/11/26,Man City,Arsenal,2,1\n"
+            if u==source_urls("en.1",day)[1]:return json.dumps({"events":[event]}).encode()
+            return b"date,home,away,ft_home,ft_away,source\n"
+        verified=verified_rows(build_report(combined,now,reader),now)
+        self.assertEqual(len(verified),1)
+        self.assertEqual(settle_verified({"p":p},verified,now),1)
+        self.assertEqual(settle_verified({"f":f},verified,now,{"İngiltere Premier Lig":"en.1"}),1)
+        self.assertEqual(f["result"],[2,1])
+        duplicate=dict(p,result=None,home="Man City",away="Arsenal")
+        self.assertEqual(settle_verified({"p":p,"duplicate":duplicate},verified,now),0)
+        self.assertIsNone(duplicate["result"])
+        conflict=dict(verified[0],home="Man City",away="Arsenal",result=[0,0])
+        self.assertEqual(settle_verified({"d":duplicate},verified+[conflict],now),0)
+        self.assertIsNone(duplicate["result"])
     def test_retry_window(self):
         now=datetime(2026,11,26,17,tzinfo=TR)
         self.assertEqual(RETRY_DAYS,30)
