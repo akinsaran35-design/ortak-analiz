@@ -3,7 +3,6 @@ import gzip,hashlib,json,re
 from collections import defaultdict,Counter
 from datetime import date,datetime,timezone
 from pathlib import Path
-from open_data_inventory import football_rows
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 
@@ -19,13 +18,20 @@ def build(source,destination,revision,current):
         doc=json.loads(raw)
         if not isinstance(doc,dict) or not isinstance(doc.get("matches"),list):continue
         competition=p.stem
-        rows=football_rows(doc,start,end)
-        sources.append(dict(path=p.relative_to(source).as_posix(),sha256=digest(raw),rows=len(rows),competition=competition))
-        for key,score in rows.items():
+        count=0
+        for m in doc["matches"]:
+            try:
+                d=date.fromisoformat(m["date"])
+                h,a=(m[k].strip().casefold() for k in ("team1","team2"))
+                score=m["score"]["ft"]
+                if not start<=d<end or not h or not a or h==a or not isinstance(score,list) or len(score)!=2 or any(type(v) is not int or v<0 for v in score):continue
+                key=(d,h,a);score=tuple(score);count+=1
+            except (KeyError,TypeError,ValueError,AttributeError):continue
             if key in grouped[competition]:
                 duplicate[competition]+=1
                 if grouped[competition][key]!=score:blocked[competition].add(key)
             grouped[competition][key]=score
+        sources.append(dict(path=p.relative_to(source).as_posix(),sha256=digest(raw),rows=count,competition=competition))
     destination.mkdir(parents=True,exist_ok=True)
     groups=[]
     for competition,rows in sorted(grouped.items()):
