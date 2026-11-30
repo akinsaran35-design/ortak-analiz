@@ -1,5 +1,5 @@
 import unittest,json
-from training_score_openfootball_fallback import index,compare_unresolved,SEASON_URLS,alternative_key
+from training_score_openfootball_fallback import index,compare_unresolved,SEASON_URLS,alternative_key,historical_final_score
 class AlternativeTests(unittest.TestCase):
     def test_published_season_endpoints_and_alias(self):
         self.assertEqual(SEASON_URLS["ger.2"],"https://openfootball.github.io/deutschland/2023-24_2-bundesliga2.json")
@@ -17,6 +17,20 @@ class AlternativeTests(unittest.TestCase):
         agreed,r=compare_unresolved(rows,index(json.dumps(payload).encode(),"ger.2"),"ger.2")
         self.assertEqual(agreed,rows[:1])
         self.assertEqual(r["counts"],dict(corroborated=1,conflict=1,ambiguous=1,unmatched=1))
+    def test_reviewed_goalless_draw_format(self):
+        for code in ("ger.2","sco.1"):
+            self.assertEqual(historical_final_score({"score":[0,0]},code),[0,0])
+            self.assertEqual(historical_final_score({"score":{"ft":[2,1]}},code),[2,1])
+            for bad in ([1,0],[False,0],["0","0"],[0],None,{"ht":[0,0]}):
+                self.assertIsNone(historical_final_score({"score":bad},code))
+        self.assertIsNone(historical_final_score({"score":[0,0]},"en.1"))
+        raw={"matches":[dict(date="2023-08-05",team1="Livingston FC",team2="Aberdeen FC",score=[0,0])]}
+        candidate=dict(date="2023-08-05",home="livingston",away="aberdeen",observedScore=[0,0])
+        agreed,report=compare_unresolved([candidate],index(json.dumps(raw).encode(),"sco.1"),"sco.1")
+        self.assertEqual(agreed,[candidate])
+        self.assertEqual(report["counts"],{"corroborated":1})
+        candidate["observedScore"]=[1,0]
+        self.assertEqual(compare_unresolved([candidate],index(json.dumps(raw).encode(),"sco.1"),"sco.1")[1]["counts"],{"conflict":1})
     def test_exclude_non_full_time_and_wrong_date(self):
         raw={"matches":[dict(date="2024-07-01",team1="A",team2="B",score={"ft":[2,1]}),
                         dict(date="2023-08-05",team1="A",team2="B",score=[2,1])]}
