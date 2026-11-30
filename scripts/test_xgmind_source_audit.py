@@ -73,5 +73,8 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(r["leagues"][code]["nearbyScoreAgreesDiagnosticOnly"],1)
         self.assertEqual(r["leagues"][code]["teamNameNotInReference"],1)
         self.assertEqual(r["automaticMatchesAdded"],0)
+        self.assertEqual(r["unknownTeamNames"][code],{"unknown":1})
+        self.assertEqual(r["referenceTeamNames"][code],["arsenal","chelsea"])
+        self.assertTrue(r["identityEvidenceOnly"])
         self.assertFalse(r["usedForTraining"])
 if __name__=="__main__":unittest.main()
