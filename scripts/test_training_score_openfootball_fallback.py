@@ -8,6 +8,12 @@ class AlternativeTests(unittest.TestCase):
                          ("2023-07-28","hamburg sv","schalke 04"))
         self.assertEqual(alternative_key("sco.1","2023-08-05","Celtic FC","Ross County FC"),
                          ("2023-08-05","celtic","ross county"))
+    def test_reviewed_german_aliases(self):
+        for source,expected in (("SV 07 Elversberg","sv elversberg"),
+                                ("Hertha BSC","hertha berlin"),
+                                ("1. FC Kaiserslautern","kaiserslautern"),
+                                ("Eintracht Braunschweig","tsv eintracht braunschweig")):
+            self.assertEqual(alternative_key("ger.2","2023-08-05",source,"B")[1],expected)
     def test_agreement_conflict_duplicate_and_missing(self):
         day="2023-08-05"
         def row(h,a,s):return dict(league="ger.2",date=day,home=h,away=a,observedScore=s)
@@ -17,6 +23,9 @@ class AlternativeTests(unittest.TestCase):
         agreed,r=compare_unresolved(rows,index(json.dumps(payload).encode(),"ger.2"),"ger.2")
         self.assertEqual(agreed,rows[:1])
         self.assertEqual(r["counts"],dict(corroborated=1,conflict=1,ambiguous=1,unmatched=1))
+        self.assertEqual(len(r["residualFixtures"]),3)
+        self.assertEqual(r["residualFixtures"][-1]["missingReferenceTeams"],["g","h"])
+        self.assertFalse(r["residualFixtures"][-1]["exactIdentityPresent"])
     def test_exclude_non_full_time_and_wrong_date(self):
         raw={"matches":[dict(date="2024-07-01",team1="A",team2="B",score={"ft":[2,1]}),
                         dict(date="2023-08-05",team1="A",team2="B",score=[2,1])]}
