@@ -61,6 +61,15 @@ def validate_model_dates(package,today):
     if not training<=selection<today:
         raise ValueError("invalid model chronology")
 
+def history_coverage(rows, stamp, today):
+    # Capture time is not evidence that the underlying score coverage is current.
+    dates=[date.fromisoformat(row["date"]) for row in rows]
+    latest=max(dates,default=None)
+    age=(today-latest).days if latest is not None else None
+    return dict(completedRows=len(rows),latestCompletedDate=latest.isoformat() if latest else None,
+                daysSinceLatestCompleted=age,capturedAt=stamp,
+                coverageStatus="unavailable" if age is None else "stale" if age>21 else "recent")
+
 def build(root,now):
     root=Path(root);today=now.date()
     out=dict(version=1,mode="prospective_shadow_only",liveEnabled=False,modelCalibrated=False,updatedAt=now.isoformat(),forecasts=[],excluded={},status="unavailable")
@@ -76,6 +85,16 @@ def build(root,now):
         out.update(modelSha256=hashlib.sha256(raw).hexdigest(),warehouseRows=manifest["rows"],eligibleFixtures=sum(map(len,fixtures.values())),status="observed")
     except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
         out["reason"]=type(exc).__name__+": "+str(exc)[:160];return out
+    # Include all configured leagues, even when no eligible future fixture exists.
+    year=today.year-(today.month<7)
+    season=f"{year}-{str(year+1)[-2:]}"
+    out["historyCoverage"]={}
+    for code in FIXTURE_CODES.values():
+        rows,stamp=recover(cache,code,season,now)
+        out["historyCoverage"][code]=dict(
+            season=season,source="configured_turkey_source" if code=="tr.1" else "OpenFootball",
+            warehouseSourceApproved=code!="tr.1" and code in groups,
+            **history_coverage(rows,stamp,today))
     excluded=Counter()
     end=date.fromisoformat(manifest["endExclusive"])
     # Only OpenFootball-derived history; Turkey's daily cache has a different provider.
