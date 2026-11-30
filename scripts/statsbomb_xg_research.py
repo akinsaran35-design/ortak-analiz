@@ -8,6 +8,7 @@ from open_data_inventory import get
 from team_strength_research import cap,probability
 from league_calibration_research import summarize
 from score_backtest import score_metrics
+from extra_league_score_audit import paired_date_bootstrap
 BASE="https://raw.githubusercontent.com/hudl/open-data/master/data/"
 MAX_EVENTS=1600
 MIN_TEST=250
@@ -33,7 +34,7 @@ def shot_xg(events,h,a):
     return (sums[h],sums[a]) if n else None
 
 def replay(rows):
-    history=defaultdict(list);days=defaultdict(list);out=[]
+    history=defaultdict(list);all_goals=defaultdict(list);days=defaultdict(list);out=[]
     for d,mid,h,a,hg,ag,xg in rows:days[d].append((mid,h,a,hg,ag,xg))
     for d,batch in sorted(days.items()):
         for mid,h,a,hg,ag,xg in sorted(batch):
@@ -42,8 +43,11 @@ def replay(rows):
             def rates(seq,i):return sum(v[i] for v in seq)/len(seq)
             goals=(cap((rates(hh,0)+rates(aa,1))/2),cap((rates(aa,0)+rates(hh,1))/2))
             xgs=(cap((rates(hh,2)+rates(aa,3))/2),cap((rates(aa,2)+rates(hh,3))/2))
-            out.append((d,goals,xgs,tuple((u+v)/2 for u,v in zip(goals,xgs)),hg,ag))
+            gh,ga=all_goals[h][-10:],all_goals[a][-10:]
+            full_goals=(cap((rates(gh,0)+rates(ga,1))/2),cap((rates(ga,0)+rates(gh,1))/2))
+            out.append((d,goals,xgs,tuple((u+v)/2 for u,v in zip(goals,xgs)),hg,ag,full_goals))
         for mid,h,a,hg,ag,xg in sorted(batch):
+            all_goals[h].append((hg,ag));all_goals[a].append((ag,hg))
             if xg is None:continue
             history[h].append((hg,ag,*xg));history[a].append((ag,hg,xg[1],xg[0]))
     return out
@@ -51,12 +55,22 @@ def replay(rows):
 def evaluate(rows):
     if len(rows)<MIN_TEST:return dict(status="insufficient_data",tested=len(rows))
     report={}
-    for name,index in (("goals_only",1),("prior_xg",2),("fixed_blend",3)):
+    for name,index in (("goals_only",1),("prior_xg",2),("fixed_blend",3),("all_goals_baseline",6)):
         markets={}
         for i,m in enumerate(("over15","over25","btts")):
             markets[m]=summarize([(probability(r[index],i),int((r[4]+r[5]>=2,r[4]+r[5]>=3,r[4]>0 and r[5]>0)[i])) for r in rows])
         report[name]=dict(markets=markets,exactScore=score_metrics([(r[0],*r[index],r[4],r[5]) for r in rows],0.))
-    return dict(status="research_only",tested=len(rows),models=report)
+    paired={}
+    for name,index in (("prior_xg",2),("fixed_blend",3)):
+        paired[name]={}
+        for i,m in enumerate(("over15","over25","btts")):
+            by_day=defaultdict(list)
+            for r in rows:
+                y=int((r[4]+r[5]>=2,r[4]+r[5]>=3,r[4]>0 and r[5]>0)[i])
+                by_day[r[0].isoformat()].append((probability(r[6],i)-y)**2-(probability(r[index],i)-y)**2)
+            paired[name][m]=paired_date_bootstrap(by_day)
+    return dict(status="research_only",tested=len(rows),models=report,pairedAgainstAllGoals=paired,
+                automaticApproval=False,productionModelValidated=False)
 
 def build(getter=get):
     comps=getter(BASE+"competitions.json")
@@ -88,7 +102,7 @@ def build(getter=get):
         test=[r for r in predictions if cutoff and r[0]>=cutoff]
         all_test.extend(test)
         coverage.append(dict(competition=c.get("competition_name"),season=c.get("season_name"),gender=c.get("competition_gender"),competitionId=c["competition_id"],seasonId=c["season_id"],matches=len(rows),xgMatches=sum(r[-1] is not None for r in loaded),forecastRows=len(predictions),testRows=len(test),testStart=cutoff.isoformat() if cutoff else None))
-    return dict(mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,minimumTestMatches=MIN_TEST,coverage=coverage,comparison=evaluate(all_test),addedToCombinedCohort=0,limitation="Selected domestic seasons; pooled estimates are not evidence for an individual league or gender; prior xG and goals use identical available history, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
+    return dict(mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,minimumTestMatches=MIN_TEST,coverage=coverage,comparison=evaluate(all_test),addedToCombinedCohort=0,limitation="Selected domestic seasons; pooled estimates are not evidence for an individual league or gender; prior xG and matched goals use identical available history; additional all-goals baseline includes scores even when xG is missing. Date-block paired comparison, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
 def main():
     report=build();report["updatedAt"]=datetime.now(timezone.utc).isoformat()
     Path("statsbomb_xg_research.json").write_text(json.dumps(report,indent=2)+"\n")
