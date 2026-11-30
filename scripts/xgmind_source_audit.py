@@ -3,7 +3,7 @@ import csv,io,json,math,hashlib
 from collections import Counter,defaultdict
 from datetime import datetime,date
 from pathlib import Path
-from results_source_pilot import read,TR,score
+from results_source_pilot import read,TR,score,espn_results
 from nine_league_results_pilot import SOURCES,result_key
 from league_config import LEAGUES
 from extra_league_training_inventory import fetch_season
@@ -57,7 +57,7 @@ def audit(raw,cutoff):
 LABEL_CODES={"Premier League":"en.1","Championship":"en.2","Bundesliga":"de.1","La Liga":"es.1","Serie A":"it.1","Ligue 1":"fr.1","Eredivisie":"nl.1","Primeira Liga":"pt.1","Süper Lig":"tr.1"}
 SPORTS={code:sport for _,code,sport in LEAGUES}
 
-def crosscheck(raw,history,cutoff):
+def crosscheck(raw,history,cutoff,unmatched=None):
     """Exact canonical league, date, ordered team identity; no fuzzy date adjustment."""
     def key(code,day,h,a):
         return code,day,result_key(h,code,SPORTS[code]),result_key(a,code,SPORTS[code])
@@ -70,6 +70,7 @@ def crosscheck(raw,history,cutoff):
     for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
         ids[r["match_id"]]+=1
         try:
+            if not r["match_id"].isascii() or not r["match_id"].isdigit() or int(r["match_id"])<=0:continue
             code=LABEL_CODES[r["league"]]
             day=date.fromisoformat(r["match_date"])
             if day>=cutoff:continue
@@ -77,7 +78,8 @@ def crosscheck(raw,history,cutoff):
             if not k[2] or not k[3] or k[2]==k[3]:continue
             sc=score(r["home_score"],r["away_score"])
             values=[r["xg_home"],r["xg_away"]]
-            has_xg=all(v and math.isfinite(float(v)) and float(v)>=0 for v in values)
+            try:has_xg=all(v and math.isfinite(float(v)) and float(v)>=0 for v in values)
+            except (ValueError,TypeError):has_xg=False
             rows[k].append((r["match_id"],sc,has_xg))
         except (KeyError,ValueError,TypeError,AttributeError):continue
     counts=defaultdict(Counter)
@@ -87,7 +89,9 @@ def crosscheck(raw,history,cutoff):
         if len(items)!=1 or ids[items[0][0]]!=1 or len(primary[k])>1:
             g["ambiguous"]+=len(items);continue
         _,sc,has_xg=items[0]
-        if not primary[k]:g["unmatched"]+=1
+        if not primary[k]:
+            g["unmatched"]+=1
+            if unmatched is not None:unmatched.append((k,sc,has_xg))
         elif sc!=list(primary[k][0]):g["scoreConflict"]+=1
         else:
             g["scoreAgreed"]+=1
@@ -98,6 +102,44 @@ def crosscheck(raw,history,cutoff):
         independentlyVerifiedXg=0,scoreAgreementIsNotXgVerification=True,
         usedForTraining=False,automaticApproval=False)
 
+MAX_ESPN_REQUESTS=160
+
+def fallback_scores(unmatched,reader=read,limit=MAX_ESPN_REQUESTS):
+    """Use a second score feed only for unresolved exact identities, never override conflicts."""
+    grouped=defaultdict(list)
+    for key,score_value,has_xg in unmatched:
+        grouped[key[:2]].append((key,score_value,has_xg))
+    jobs=sorted(grouped,key=lambda k:(k[1],k[0]),reverse=True)
+    selected=jobs[:limit]
+    def fetch(job):
+        code,day=job
+        url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{SOURCES[code][1]}/scoreboard?dates={day.replace('-','')}"
+        identity=lambda d,h,a:(d,result_key(h,code,SPORTS[code]),result_key(a,code,SPORTS[code]))
+        try:return job,espn_results(json.loads(reader(url)),day,identity),None
+        except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:return job,{},type(exc).__name__
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results=list(pool.map(fetch,selected))
+    counts=defaultdict(Counter)
+    errors=[]
+    for job,found,error in results:
+        code,day=job
+        if error:errors.append(dict(league=code,date=day,error=error))
+        for key,sc,has_xg in grouped[job]:
+            g=counts[code]
+            g["checked"]+=1
+            if error:g["sourceError"]+=1
+            elif key[1:] not in found:g["unmatched"]+=1
+            elif list(found[key[1:]])!=list(sc):g["scoreConflict"]+=1
+            else:
+                g["scoreAgreed"]+=1
+                if has_xg:g["xgRowsWithScoreAgreement"]+=1
+    fields=("checked","sourceError","unmatched","scoreConflict","scoreAgreed","xgRowsWithScoreAgreement")
+    return dict(requestedDates=len(selected),eligibleDates=len(jobs),requestLimit=limit,
+        notChecked=sum(len(grouped[j]) for j in jobs[limit:]),sourceErrors=errors,
+        leagues={k:dict(v) for k,v in sorted(counts.items())},
+        **{field:sum(g[field] for g in counts.values()) for field in fields},
+        independentlyVerifiedXg=0,usedForTraining=False,automaticApproval=False)
+
 def compare_source(raw,cutoff,reader=read):
     jobs=[(code,SOURCES[code][0],year) for code in LABEL_CODES.values()
           if code!="tr.1" for year in (2025,2026)]
@@ -106,7 +148,13 @@ def compare_source(raw,cutoff,reader=read):
     errors=[s for _,s in results if s["error"]]
     blocked={s["league"] for s in errors}
     history=[r for rs,s in results if s["league"] not in blocked for r in rs]
-    result=crosscheck(raw,history,cutoff)
+    unmatched=[]
+    result=crosscheck(raw,history,cutoff,unmatched)
+    fallback=fallback_scores(unmatched,reader)
+    result['espnFallback']=fallback
+    result['totalScoreAgreed']=result['scoreAgreed']+fallback['scoreAgreed']
+    result['totalXgRowsWithScoreAgreement']=result['xgRowsWithScoreAgreement']+fallback['xgRowsWithScoreAgreement']
+    result['remainingWithoutScoreAgreement']=result['eligibleRows']-result['totalScoreAgreed']
     result.update(requestedSources=len(jobs),successfulSources=len(jobs)-len(errors),
                   sourceErrors=errors,excludedHistoricalLeagues=sorted(blocked))
     return result
