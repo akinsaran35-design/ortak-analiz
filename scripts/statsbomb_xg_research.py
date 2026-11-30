@@ -12,6 +12,8 @@ from extra_league_score_audit import paired_date_bootstrap
 BASE="https://raw.githubusercontent.com/hudl/open-data/master/data/"
 MAX_EVENTS=1600
 MIN_TEST=250
+# Predeclared large domestic league cohorts, not chosen by model outcomes.
+MALE_LEAGUE_SEASONS={(2,27),(7,27),(11,27),(12,27)}
 
 def match_row(m):
     try:
@@ -72,22 +74,29 @@ def evaluate(rows):
     return dict(status="research_only",tested=len(rows),models=report,pairedAgainstAllGoals=paired,
                 automaticApproval=False,productionModelValidated=False)
 
-def build(getter=get):
+def build(getter=get,male_only=False):
     comps=getter(BASE+"competitions.json")
     groups=[]
     # A predetermined bounded pilot: latest listed domestic league seasons, no event-score selection.
-    choices=sorted({(c["competition_id"],c["season_id"]):c for c in comps if not c.get("competition_international")}.values(),key=lambda c:(str(c.get("season_name","")),c["competition_id"],c["season_id"]),reverse=True)
+    choices=sorted({(c["competition_id"],c["season_id"]):c for c in comps if not c.get("competition_international") and (not male_only or (c.get("competition_gender")=="male" and (c["competition_id"],c["season_id"]) in MALE_LEAGUE_SEASONS))}.values(),key=lambda c:(str(c.get("season_name","")),c["competition_id"],c["season_id"]),reverse=True)
     remaining=MAX_EVENTS
     seen_ids=set()
+    excluded=[]
     for c in choices:
         if remaining<80:break
         cid,sid=c["competition_id"],c["season_id"]
         try: raw=getter(BASE+f"matches/{cid}/{sid}.json")
-        except (OSError,ValueError,TypeError):continue
+        except (OSError,ValueError,TypeError):
+            excluded.append(dict(competitionId=cid,seasonId=sid,reason='source_error'));continue
         rows=[r for m in raw if (r:=match_row(m)) is not None]
         # Complete group only; exclude duplicates rather than truncating a league season.
         ids={r[1] for r in rows}
         if not 100<=len(rows)<=remaining or len(ids)!=len(rows) or ids&seen_ids:continue
+        if male_only:
+            teams={t for r in rows for t in r[2:4]}
+            ordered={(r[2],r[3]) for r in rows}
+            if len(teams)!=20 or len(ordered)!=len(rows) or len(rows)<361:
+                excluded.append(dict(competitionId=cid,seasonId=sid,reason='incomplete_round_robin',matches=len(rows)));continue
         seen_ids.update(ids)
         remaining-=len(rows);groups.append((c,rows))
     coverage=[];all_test=[]
@@ -102,9 +111,17 @@ def build(getter=get):
         test=[r for r in predictions if cutoff and r[0]>=cutoff]
         all_test.extend(test)
         coverage.append(dict(competition=c.get("competition_name"),season=c.get("season_name"),gender=c.get("competition_gender"),competitionId=c["competition_id"],seasonId=c["season_id"],matches=len(rows),xgMatches=sum(r[-1] is not None for r in loaded),forecastRows=len(predictions),testRows=len(test),testStart=cutoff.isoformat() if cutoff else None))
-    return dict(mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,minimumTestMatches=MIN_TEST,coverage=coverage,comparison=evaluate(all_test),addedToCombinedCohort=0,limitation="Selected domestic seasons; pooled estimates are not evidence for an individual league or gender; prior xG and matched goals use identical available history; additional all-goals baseline includes scores even when xG is missing. Date-block paired comparison, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
+    return dict(cohort='male_domestic_2015_16' if male_only else 'mixed_domestic',
+        requestedMaleSeasonIds=sorted(MALE_LEAGUE_SEASONS) if male_only else [],excludedGroups=excluded,
+        expectedMaleSeasonCount=len(MALE_LEAGUE_SEASONS) if male_only else None,
+        completeMaleCohort=(len(coverage)==len(MALE_LEAGUE_SEASONS)) if male_only else None,
+        mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,minimumTestMatches=MIN_TEST,coverage=coverage,comparison=evaluate(all_test),addedToCombinedCohort=0,limitation="Selected domestic seasons; pooled estimates are not evidence for an individual league or gender; prior xG and matched goals use identical available history; additional all-goals baseline includes scores even when xG is missing. Date-block paired comparison, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
 def main():
-    report=build();report["updatedAt"]=datetime.now(timezone.utc).isoformat()
-    Path("statsbomb_xg_research.json").write_text(json.dumps(report,indent=2)+"\n")
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--male-only",action="store_true")
+    args=parser.parse_args()
+    report=build(male_only=args.male_only);report["updatedAt"]=datetime.now(timezone.utc).isoformat()
+    Path("statsbomb_male_xg_research.json" if args.male_only else "statsbomb_xg_research.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 if __name__=="__main__":main()

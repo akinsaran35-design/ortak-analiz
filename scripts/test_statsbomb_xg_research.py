@@ -32,6 +32,28 @@ class XGTests(unittest.TestCase):
         self.assertIn("all_goals_baseline",report["models"])
         self.assertIn("fixed_blend",report["pairedAgainstAllGoals"])
         self.assertFalse(report["automaticApproval"])
+    def test_male_cohort_excludes_partial_and_other_groups(self):
+        calls=[]
+        def getter(url):
+            calls.append(url)
+            if url.endswith("competitions.json"):
+                return [dict(competition_id=cid,season_id=27,season_name="2015/2016",competition_gender=gender)
+                        for cid,gender in ((2,"male"),(7,"female"),(11,"male"),(44,"male"))]
+            if "/matches/" in url:
+                cid=int(url.split("/")[-2])
+                pairs=[(h,a) for h in range(1,21) for a in range(1,21) if h!=a]
+                if cid==11:pairs=pairs[:100]
+                return [dict(match_date=(date(2015,8,1)+timedelta(days=j//10)).isoformat(),match_id=cid*1000+j,
+                             home_team={"home_team_id":h},away_team={"away_team_id":a},home_score=1,away_score=0)
+                        for j,(h,a) in enumerate(pairs)]
+            return []
+        report=build(getter,male_only=True)
+        self.assertEqual(report["cohort"],"male_domestic_2015_16")
+        self.assertEqual(len(report["coverage"]),1)
+        self.assertEqual(report["coverage"][0]["matches"],380)
+        self.assertFalse(report["completeMaleCohort"])
+        self.assertEqual(report["excludedGroups"][0]["reason"],"incomplete_round_robin")
+        self.assertFalse(any("/matches/7/" in u or "/matches/44/" in u for u in calls))
     def test_budget_and_cross_season_duplicates(self):
         def getter(url):
             if url.endswith("competitions.json"):
