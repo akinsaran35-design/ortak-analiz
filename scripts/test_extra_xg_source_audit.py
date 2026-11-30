@@ -1,5 +1,7 @@
-import unittest
-from extra_xg_source_audit import extract_xg,completed_events
+import unittest,json
+from datetime import datetime
+from results_source_pilot import TR
+from extra_xg_source_audit import extract_xg,completed_events,build
 
 class XgTests(unittest.TestCase):
     def setUp(self):
@@ -27,5 +29,21 @@ class XgTests(unittest.TestCase):
         self.assertEqual(completed_events(dict(events=[event,event]),"sco.1","2026-11-27"),[])
         self.status["type"]["completed"]=False
         self.assertEqual(completed_events(dict(events=[event]),"sco.1","2026-11-27"),[])
+    def test_main_and_extra_league_source_routing(self):
+        calls=[]
+        def reader(url):
+            calls.append(url)
+            return json.dumps({"events":[]}).encode()
+        report=build(datetime(2026,11,30,12,tzinfo=TR),reader)
+        self.assertEqual(report["mainLeaguesRequested"],9)
+        self.assertEqual(report["extraLeaguesRequested"],6)
+        self.assertEqual(len(report["leagues"]),15)
+        self.assertEqual(len(calls),105)
+        self.assertTrue(any("/tur.1/scoreboard" in u for u in calls))
+        self.assertTrue(any("/eng.1/scoreboard" in u for u in calls))
+        self.assertTrue(any("/esp.1/scoreboard" in u for u in calls))
+        self.assertFalse(any("/tr.1/scoreboard" in u for u in calls))
+        self.assertEqual(report["mainProviderXgPairs"],0)
+        self.assertFalse(report["usedForTraining"])
 if __name__=="__main__":
     unittest.main()
