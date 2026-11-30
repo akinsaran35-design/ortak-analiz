@@ -1,5 +1,5 @@
 import unittest
-from main_ml_weight_research import select,assess,market_blend,select_market_weights,assess_market_weights,team_prior,team_strength_trial
+from main_ml_weight_research import select,assess,market_blend,select_market_weights,assess_market_weights,team_prior,team_strength_trial,total_over25,over25_distribution_trial
 class WeightTests(unittest.TestCase):
     def test_select_tuning_only(self):
         sample=[("2025-01-01",(.5,.5,.5),(.9,.9,.9),(1,1,1))]
@@ -47,4 +47,21 @@ class WeightTests(unittest.TestCase):
         self.assertEqual(result["optionsTested"],17)
         self.assertFalse(result["automaticApproval"])
         self.assertEqual(result["markets"]["over25"]["reference"]["n"],1)
+    def test_distribution_selection_and_holdout(self):
+        import math
+        self.assertAlmostEqual(total_over25(2.5,0),1-math.exp(-2.5)*(1+2.5+2.5**2/2))
+        for shape in (2,5,10,20,-10,-20,-40):
+            self.assertTrue(0<total_over25(2.5,shape)<1)
+        with self.assertRaises(ValueError):total_over25(10,-10)
+        row=dict(date="2024-08-01",league="en.1",features=dict(leagueHomeGoals=1.5,leagueAwayGoals=1.),
+                 labels=dict(over15=1,over25=1,btts=1))
+        q=[(.8,.7,.6)]
+        test=[dict(row,date="2025-08-01")]
+        report=over25_distribution_trial([row],q,test,q)
+        self.assertEqual(report["optionsTested"],40)
+        self.assertEqual(report["overall"]["fixed"]["n"],1)
+        self.assertFalse(report["automaticApproval"])
+        changed=[dict(test[0],labels=dict(over15=0,over25=0,btts=0))]
+        self.assertEqual(report["globalChoice"],over25_distribution_trial([row],q,changed,q)["globalChoice"])
+        with self.assertRaises(ValueError):over25_distribution_trial([row],q,[row],q)
 if __name__=="__main__":unittest.main()
