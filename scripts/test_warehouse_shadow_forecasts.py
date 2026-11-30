@@ -1,7 +1,7 @@
 import unittest
 from datetime import date,datetime,timedelta,timezone
 from team_strength_research import replay
-from warehouse_shadow_forecasts import fixture_rates,canonical,fresh_history_stamp
+from warehouse_shadow_forecasts import fixture_rates,canonical,fresh_history_stamp,validate_model_dates
 class ShadowTests(unittest.TestCase):
     def test_targets_never_update_history(self):
         today=date(2026,11,29)
@@ -23,6 +23,13 @@ class ShadowTests(unittest.TestCase):
                 fresh_history_stamp(bad.isoformat(),daily.isoformat(),now)
         with self.assertRaises(ValueError):
             fresh_history_stamp(now.replace(tzinfo=None).isoformat(),daily.isoformat(),now)
+    def test_model_chronology(self):
+        today=date(2026,11,30)
+        package=dict(version=1,trainingCutoffExclusive="2024-07-01",selectionCutoffExclusive="2025-07-01")
+        validate_model_dates(package,today)
+        for changes in (dict(version=2),dict(selectionCutoffExclusive=today.isoformat()),dict(trainingCutoffExclusive="2026-07-01")):
+            with self.assertRaises(ValueError):
+                validate_model_dates(dict(package,**changes),today)
     def test_canonical_conflict(self):
         d=date(2026,11,20)
         with self.assertRaises(ValueError):
