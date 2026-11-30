@@ -9,7 +9,7 @@ from extra_league_retraining import (partition,label,vector,fit_predict,baseline
 from extra_league_score_audit import score_class,xgb_market_probabilities
 from results_source_pilot import TR
 
-def alternative_fit(train,tune,test,keys,name):
+def alternative_fit(train,tune,test,keys,name,diagnostics=None):
     import numpy as np
     y=np.array([score_class(label(r)) for r in train])
     if set(y)!=set(range(5)):
@@ -31,11 +31,17 @@ def alternative_fit(train,tune,test,keys,name):
         from sklearn.pipeline import make_pipeline
         # All preprocessing is fitted only on the chronological training partition.
         model=make_pipeline(SimpleImputer(strategy="median",keep_empty_features=True),
-            StandardScaler(),MLPClassifier(hidden_layer_sizes=(32,16),alpha=.01,
-                max_iter=250,random_state=653,early_stopping=False,shuffle=True))
+            StandardScaler(),MLPClassifier(hidden_layer_sizes=(16,),alpha=1.0,
+                max_iter=500,random_state=653,early_stopping=True,validation_fraction=.2,
+                n_iter_no_change=20,shuffle=True))
     else:
         raise ValueError("unknown model")
     model.fit(vector(train,keys),y)
+    if name=="neural_mlp" and diagnostics is not None:
+        mlp=model.steps[-1][1]
+        diagnostics.update(iterations=int(mlp.n_iter_),maxIterations=int(mlp.max_iter),
+            reachedIterationLimit=bool(mlp.n_iter_>=mlp.max_iter),
+            internalValidationAccuracy=float(mlp.best_validation_score_))
     if list(model.classes_)!=list(range(5)):
         raise ValueError("unexpected class order")
     return [[xgb_market_probabilities(p) for p in model.predict_proba(vector(group,keys))] for group in (tune,test)]
@@ -71,7 +77,7 @@ def compare(rows,fitters=None):
     report=dict(version="6.54",mode="historical_research_only",trainingMatches=len(train),
         tuningMatches=len(tune),testMatches=len(test),tuneStart=TUNE_START,testStart=TEST_START,
         repeatedHoldout=True,independentValidation=False,productionModelValidated=False,
-        candidateRevision="neural-ensemble-1",xgIncluded=False,
+        candidateRevision="neural-ensemble-2",xgIncluded=False,
         existingArchivesModified=False,trainingSourceVerification="single_source_only",
         status="insufficient_data")
     if len(train)<MIN_TRAIN or len(tune)<MIN_TUNE or len(test)<MIN_TEST:
@@ -79,17 +85,29 @@ def compare(rows,fitters=None):
     keys=sorted(train[0]["features"])
     if not all(set(r["features"])==set(keys) for r in train+tune+test):
         raise ValueError("feature schema mismatch")
+    neural_diagnostics={}
     if fitters is None:
         fitters={"xgboost":fit_predict,
             "lightgbm":lambda *a:alternative_fit(*a,"lightgbm"),
             "catboost":lambda *a:alternative_fit(*a,"catboost"),
-            "neural_mlp":lambda *a:alternative_fit(*a,"neural_mlp")}
+            "neural_mlp":lambda *a:alternative_fit(*a,"neural_mlp",diagnostics=neural_diagnostics)}
     results={name:fit(train,tune,test,keys) for name,fit in fitters.items()}
     if any(len(t)!=len(tune) or len(v)!=len(test) for t,v in results.values()):
         raise ValueError("prediction length")
     if len(results)>1:
         results["equal_ensemble"]=tuple(equal_ensemble({name:pair[i] for name,pair in results.items()}) for i in (0,1))
-    loss,selected,w=choose(tune,{name:t for name,(t,v) in results.items()})
+    tree_names=("xgboost","lightgbm","catboost")
+    if all(name in results for name in tree_names):
+        results["tree_ensemble"]=tuple(equal_ensemble({name:results[name][i] for name in tree_names}) for i in (0,1))
+    # Keep the neural candidate visible in research metrics, but do not select
+    # it or an ensemble containing it when the optimizer exhausted its budget.
+    eligible={name:t for name,(t,v) in results.items()}
+    if neural_diagnostics.get("reachedIterationLimit"):
+        eligible.pop("neural_mlp",None)
+        eligible.pop("equal_ensemble",None)
+    loss,selected,w=choose(tune,eligible)
+    report["neuralDiagnostics"]=neural_diagnostics
+    report["eligibleCandidates"]=sorted(eligible)
     # The test data cannot change selection. All comparisons are descriptive.
     comparisons={}
     for name,(_,pred) in results.items():
