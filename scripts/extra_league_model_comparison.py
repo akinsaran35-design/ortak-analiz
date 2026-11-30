@@ -24,12 +24,32 @@ def alternative_fit(train,tune,test,keys,name):
         model=CatBoostClassifier(loss_function="MultiClass",iterations=100,depth=3,
             learning_rate=.05,l2_leaf_reg=10,random_seed=653,thread_count=1,
             bootstrap_type="No",random_strength=0,allow_writing_files=False,verbose=False)
+    elif name=="neural_mlp":
+        from sklearn.impute import SimpleImputer
+        from sklearn.preprocessing import StandardScaler
+        from sklearn.neural_network import MLPClassifier
+        from sklearn.pipeline import make_pipeline
+        # All preprocessing is fitted only on the chronological training partition.
+        model=make_pipeline(SimpleImputer(strategy="median",keep_empty_features=True),
+            StandardScaler(),MLPClassifier(hidden_layer_sizes=(32,16),alpha=.01,
+                max_iter=250,random_state=653,early_stopping=False,shuffle=True))
     else:
         raise ValueError("unknown model")
     model.fit(vector(train,keys),y)
     if list(model.classes_)!=list(range(5)):
         raise ValueError("unexpected class order")
     return [[xgb_market_probabilities(p) for p in model.predict_proba(vector(group,keys))] for group in (tune,test)]
+
+def equal_ensemble(predictions):
+    """Fixed, equal weights; never fit on tuning or test labels."""
+    import math
+    if not predictions or len({len(p) for p in predictions.values()})!=1:
+        raise ValueError("invalid ensemble shape")
+    members=list(predictions.values())
+    if any(len(q)!=3 or any(not math.isfinite(v) or not 0<=v<=1 for v in q)
+           for group in members for q in group):
+        raise ValueError("invalid ensemble probability")
+    return [tuple(sum(q[i] for q in row)/len(row) for i in range(3)) for row in zip(*members)]
 
 def choose(tune,predictions):
     if not tune or any(len(q)!=len(tune) for q in predictions.values()):
@@ -51,6 +71,7 @@ def compare(rows,fitters=None):
     report=dict(version="6.54",mode="historical_research_only",trainingMatches=len(train),
         tuningMatches=len(tune),testMatches=len(test),tuneStart=TUNE_START,testStart=TEST_START,
         repeatedHoldout=True,independentValidation=False,productionModelValidated=False,
+        candidateRevision="neural-ensemble-1",xgIncluded=False,
         existingArchivesModified=False,trainingSourceVerification="single_source_only",
         status="insufficient_data")
     if len(train)<MIN_TRAIN or len(tune)<MIN_TUNE or len(test)<MIN_TEST:
@@ -61,10 +82,13 @@ def compare(rows,fitters=None):
     if fitters is None:
         fitters={"xgboost":fit_predict,
             "lightgbm":lambda *a:alternative_fit(*a,"lightgbm"),
-            "catboost":lambda *a:alternative_fit(*a,"catboost")}
+            "catboost":lambda *a:alternative_fit(*a,"catboost"),
+            "neural_mlp":lambda *a:alternative_fit(*a,"neural_mlp")}
     results={name:fit(train,tune,test,keys) for name,fit in fitters.items()}
     if any(len(t)!=len(tune) or len(v)!=len(test) for t,v in results.values()):
         raise ValueError("prediction length")
+    if len(results)>1:
+        results["equal_ensemble"]=tuple(equal_ensemble({name:pair[i] for name,pair in results.items()}) for i in (0,1))
     loss,selected,w=choose(tune,{name:t for name,(t,v) in results.items()})
     # The test data cannot change selection. All comparisons are descriptive.
     comparisons={}
