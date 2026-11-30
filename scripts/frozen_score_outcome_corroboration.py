@@ -40,7 +40,7 @@ def secondary(payload,code,day):
         for k,s in matches.items():grouped[k].append(s)
     return grouped
 
-def audit(test,reader=read):
+def audit(test,reader=read,unresolved=None):
     groups=defaultdict(list)
     for r in test:
         code=r["league"]
@@ -84,6 +84,7 @@ def audit(test,reader=read):
                 status="corroborated"
                 agreed.append(rows[0])
             if status=="unmatched":
+                if unresolved is not None:unresolved.extend(rows)
                 missing=sorted(set(k[1:])-reference_teams[code])
                 if not missing:unmatched_known[code]+=len(rows)
                 for name in missing:unknown[code][name]+=len(rows)

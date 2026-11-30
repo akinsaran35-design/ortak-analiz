@@ -1,0 +1,27 @@
+name: Training score OpenFootball fallback
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/training_score_openfootball_fallback.py'
+      - 'scripts/test_training_score_openfootball_fallback.py'
+      - 'scripts/frozen_score_outcome_corroboration.py'
+      - '.github/workflows/training-score-openfootball-fallback.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_training_score_openfootball_fallback.py
+      - run: python scripts/training_score_openfootball_fallback.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-score-openfootball-fallback
+          path: training_score_openfootball_fallback.json
+          if-no-files-found: error

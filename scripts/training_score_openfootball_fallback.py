@@ -1,0 +1,86 @@
+"""Alternative source evidence for unresolved 2023/24 training scores only."""
+import json,hashlib
+from collections import Counter,defaultdict
+from datetime import datetime,date
+from pathlib import Path
+from backtest import BASE,team
+from fixture_schema import matches_in,final_score
+from frozen_score_outcome_corroboration import audit,identity
+from openfootball_score_audit import ALIASES,normalize
+from training_history_score_corroboration import START,STOP,key
+from extra_league_training_inventory import fetch_season,deduplicate
+from exact_score_distribution_research import prepare
+from results_source_pilot import read,TR
+
+SOURCES={"sco.1":"SC0","ger.2":"D2"}
+def alternative_key(code,day,h,a):
+    aliases=ALIASES.get(code,{})
+    return identity(code,day,aliases.get(normalize(h),h),aliases.get(normalize(a),a))
+
+def index(raw,code):
+    out=defaultdict(list)
+    for r in matches_in(json.loads(raw)):
+        try:
+            day=date.fromisoformat(r["date"]).isoformat()
+            if not START.isoformat()<=day<STOP.isoformat():continue
+            k=alternative_key(code,day,team(r.get("team1")),team(r.get("team2")))
+            if not k[1] or not k[2] or k[1]==k[2]:continue
+            out[k].append(final_score(r))
+        except (ValueError,KeyError,TypeError,AttributeError):continue
+    return out
+
+def compare_unresolved(rows,reference,code):
+    groups=defaultdict(list)
+    for r in rows:groups[identity(code,r["date"],r["home"],r["away"])].append(r)
+    counts=Counter();agreed=[];unknown=Counter()
+    teams={x for k in reference for x in k[1:]}
+    for k,items in groups.items():
+        scores=reference.get(k,[])
+        if len(items)!=1 or len(scores)>1:status="ambiguous"
+        elif not scores or scores[0] is None:
+            status="unmatched"
+            for name in set(k[1:])-teams:unknown[name]+=len(items)
+        elif list(items[0]["observedScore"])!=scores[0]:status="conflict"
+        else:
+            status="corroborated"
+            agreed.append(items[0])
+        counts[status]+=len(items)
+    return agreed,dict(counts=dict(counts),unknownPrimaryTeams=dict(unknown),
+                        referenceTeamNames=sorted(teams),referenceIdentities=len(reference))
+
+def build(reader=read):
+    leagues={};total=Counter()
+    for code,csv_code in SOURCES.items():
+        rows,source=fetch_season((code,csv_code,START.year),reader,end=STOP)
+        if source["error"]:
+            leagues[code]=dict(csvError=source["error"]);continue
+        rows,dups,conflicts=deduplicate(rows)
+        labels={key(r) for r in prepare(rows)}
+        missing=[]
+        agreed,report=audit([dict(r,observedScore=r["score"]) for r in rows],reader,unresolved=missing)
+        url=f"{BASE}/2023-24/{code}.json"
+        extra=[];alt=dict(counts={},source=url,error=None)
+        try:
+            raw=reader(url)
+            extra,evidence=compare_unresolved(missing,index(raw,code),code)
+            alt.update(evidence,sha256=hashlib.sha256(raw).hexdigest())
+        except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+            alt["error"]=type(exc).__name__
+        initial={key(r) for r in agreed}
+        additional={key(r) for r in extra}-initial
+        result=dict(rawCandidates=len(rows),trainingLabels=len(labels),espnAgreed=len(initial),
+            espnUnmatched=len(missing),additionalScoreAgreements=len(additional),
+            espnTrainingLabels=len(labels&initial),additionalTrainingLabels=len(labels&additional),
+            combinedTrainingLabels=len(labels&(initial|additional)),alternative=alt,
+            espnCounts=report["counts"],duplicateIdentitiesExcluded=dups,conflictingIdentitiesExcluded=conflicts)
+        leagues[code]=result
+        total.update({k:v for k,v in result.items() if type(v) is int})
+    return dict(mode="historical_alternative_score_evidence_only",leagues=leagues,totals=dict(total),
+        alternativeUpstreamIndependenceEstablished=False,exactIdentityOnly=True,
+        noConflictOverride=True,refitted=False,productionModelValidated=False,existingArchivesModified=False)
+
+if __name__=="__main__":
+    r=build()
+    r["updatedAt"]=datetime.now(TR).isoformat()
+    Path("training_score_openfootball_fallback.json").write_text(json.dumps(r,indent=2)+"\n")
+    print("TRAINING_SCORE_OPENFOOTBALL",json.dumps(r))
