@@ -1,7 +1,17 @@
 import unittest
 from unittest.mock import patch
-from tuning_season_score_corroboration import compare,TUNE_START,TEST_START
+from tuning_season_score_corroboration import compare,TUNE_START,TEST_START,administrative_conflicts
 class TuningTests(unittest.TestCase):
+    def test_administrative_score_not_ordinary_agreement(self):
+        row=dict(date="2024-08-27",home="cittadella",away="pisa",csvScore=[1,1],espnScore=[0,3])
+        report={"identityDiagnostics":{"ita.2":{"conflictExamples":[row]}}}
+        found=administrative_conflicts("ita.2",report)
+        self.assertEqual(len(found),1)
+        self.assertFalse(found[0]["ordinaryScoreAgreement"])
+        self.assertFalse(found[0]["automaticOverride"])
+        row["espnScore"]=[0,2]
+        self.assertEqual(administrative_conflicts("ita.2",report),[])
+        self.assertEqual(administrative_conflicts("esp.2",report),[])
     def test_warmup_and_tuning_boundaries(self):
         def row(day,h):
             return dict(league="sco.1",date=day,home=h,away="b",score=[1,0])
