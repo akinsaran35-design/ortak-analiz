@@ -34,7 +34,7 @@ on:
       - 'scripts/test_main_leagues_ml_prospective.py'
       - '.github/workflows/main-leagues-ml-prospective.yml'
   schedule:
-    - cron: '55 5,15 * * *'
+    - cron: '55 5,9,15,21 * * *'
   workflow_dispatch:
 permissions:
   contents: read
