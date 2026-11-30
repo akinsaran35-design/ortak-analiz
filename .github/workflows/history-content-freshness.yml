@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/history_content_freshness.py'
       - 'scripts/test_history_content_freshness.py'
+      - 'scripts/recent_score_coverage.py'
+      - 'scripts/test_recent_score_coverage.py'
       - '.github/workflows/history-content-freshness.yml'
   workflow_dispatch:
   schedule:
@@ -20,9 +22,13 @@ jobs:
           python-version: '3.12'
       - run: python scripts/test_history_content_freshness.py
       - run: python scripts/history_content_freshness.py
+      - run: python scripts/test_recent_score_coverage.py
+      - run: python scripts/recent_score_coverage.py
       - uses: actions/upload-artifact@v4
         with:
           name: history-content-freshness
-          path: history_content_freshness.json
+          path: |
+            history_content_freshness.json
+            recent_score_coverage.json
           if-no-files-found: error
           retention-days: 14
