@@ -3,7 +3,7 @@ import json,hashlib
 from collections import Counter,defaultdict
 from datetime import datetime,date
 from pathlib import Path
-from backtest import BASE,team
+from backtest import team
 from fixture_schema import matches_in,final_score
 from frozen_score_outcome_corroboration import audit,identity
 from openfootball_score_audit import ALIASES,normalize
@@ -13,8 +13,14 @@ from exact_score_distribution_research import prepare
 from results_source_pilot import read,TR
 
 SOURCES={"sco.1":"SC0","ger.2":"D2"}
+# Published season JSON links verified against the OpenFootball country indexes.
+SEASON_URLS={
+    "ger.2":"https://openfootball.github.io/deutschland/2023-24_2-bundesliga2.json",
+    "sco.1":"https://openfootball.github.io/europe/scotland_2023-24_sco1.json",
+}
+SEASON_ALIASES={"ger.2":{"hamburger sv":"hamburg"}}
 def alternative_key(code,day,h,a):
-    aliases=ALIASES.get(code,{})
+    aliases={**ALIASES.get(code,{}),**SEASON_ALIASES.get(code,{})}
     return identity(code,day,aliases.get(normalize(h),h),aliases.get(normalize(a),a))
 
 def index(raw,code):
@@ -58,7 +64,7 @@ def build(reader=read):
         labels={key(r) for r in prepare(rows)}
         missing=[]
         agreed,report=audit([dict(r,observedScore=r["score"]) for r in rows],reader,unresolved=missing)
-        url=f"{BASE}/2023-24/{code}.json"
+        url=SEASON_URLS[code]
         extra=[];alt=dict(counts={},source=url,error=None)
         try:
             raw=reader(url)
