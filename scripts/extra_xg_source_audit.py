@@ -6,6 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from extra_league_score_audit import COMPETITIONS,team_key
 from results_source_pilot import TR,read
+from nine_league_results_pilot import SOURCES
+from league_config import LEAGUES
 
 BASE="https://site.api.espn.com/apis/site/v2/sports/soccer/"
 LOOKBACK=7
@@ -87,12 +89,13 @@ def extract_xg(payload,fixture):
     except (KeyError,ValueError,TypeError,AttributeError):
         return dict(status="summary_schema")
 
-def audit(league,now,reader):
+def audit(league,now,reader,provider_code=None):
+    provider_code=provider_code or league
     events=[]
     errors=[]
     for i in range(1,LOOKBACK+1):
         day=(now.date()-timedelta(days=i)).isoformat()
-        url=BASE+league+"/scoreboard?dates="+day.replace("-","")
+        url=BASE+provider_code+"/scoreboard?dates="+day.replace("-","")
         try:
             events.extend(completed_events(json.loads(reader(url)),league,day))
         except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
@@ -101,21 +104,29 @@ def audit(league,now,reader):
     selected=sorted((r for r in events if counts[r["eventId"]]==1),key=lambda r:(r["date"],r["eventId"]),reverse=True)[:PER_LEAGUE]
     rows=[]
     for r in selected:
-        url=BASE+league+"/summary?event="+r["eventId"]
+        url=BASE+provider_code+"/summary?event="+r["eventId"]
         try:
             rows.append(dict(r,source=url,**extract_xg(json.loads(reader(url)),r)))
         except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
             rows.append(dict(r,source=url,status="source_error",error=type(exc).__name__))
-    return dict(league=league,eligibleEvents=len(events),sampled=len(selected),rows=rows,errors=errors)
+    return dict(league=league,providerLeague=provider_code,eligibleEvents=len(events),sampled=len(selected),rows=rows,errors=errors)
 
 def build(now,reader=read):
     now=now.astimezone(TR)
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        groups=list(pool.map(lambda c:audit(c[0],now,reader),COMPETITIONS))
+    main=[(code,SOURCES[code][1]) for _,code,_ in LEAGUES]
+    extra=[(code,code) for code,_ in COMPETITIONS]
+    jobs=main+extra
+    if len({code for code,_ in jobs})!=len(jobs):raise ValueError("duplicate league coverage")
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        groups=list(pool.map(lambda c:audit(c[0],now,reader,c[1]),jobs))
+    main_codes={code for code,_ in main}
+    for g in groups:g["scope"]="main" if g["league"] in main_codes else "extra"
     rows=[r for g in groups for r in g["rows"]]
-    return dict(version="6.50",mode="xg_source_availability_only",updatedAt=now.isoformat(),lookbackDays=LOOKBACK,
+    return dict(version="6.50",coverageVersion="7.43",mainLeaguesRequested=len(main),extraLeaguesRequested=len(extra),mode="xg_source_availability_only",updatedAt=now.isoformat(),lookbackDays=LOOKBACK,
         maximumSamplePerLeague=PER_LEAGUE,leagues=groups,sampled=len(rows),statuses=dict(Counter(r["status"] for r in rows)),
         providerXgPairs=sum(r["status"]=="provider_xg_pair" for r in rows),independentlyVerifiedXg=0,
+        mainProviderXgPairs=sum(r["status"]=="provider_xg_pair" for r in rows if r["league"] in main_codes),
+        sourceErrorCount=sum(len(g["errors"]) for g in groups)+sum(r["status"]=="source_error" for r in rows),
         xgaDerivedFromOpponentXg=True,estimatedMissingXg=False,usedForTraining=False,
         productionModelValidated=False,existingArchivesModified=False)
 
