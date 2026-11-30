@@ -1,6 +1,6 @@
-import unittest
+import unittest,json
 from datetime import date
-from xgmind_source_audit import audit,crosscheck
+from xgmind_source_audit import audit,crosscheck,fallback_scores
 HEADER="match_id,match_date,league,home_team,away_team,home_score,away_score,xg_home,xg_away,data_provider\n"
 class AuditTests(unittest.TestCase):
     def test_pairs_and_rejections(self):
@@ -36,4 +36,29 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(r["xgRowsWithScoreAgreement"],1)
         self.assertEqual(r["independentlyVerifiedXg"],0)
         self.assertFalse(r["usedForTraining"])
+    def test_fallback_only_exact_unmatched(self):
+        rows=["1,2026-11-01,Premier League,Arsenal,Chelsea,2,1,1.5,0.8,x",
+              "2,2026-11-02,Premier League,Chelsea,Arsenal,0,0,1,0,x",
+              "3,2026-11-03,Premier League,Arsenal,Chelsea,1,0,nan,0,x"]
+        history=[dict(league="en.1",date="2026-11-02",home="Chelsea",away="Arsenal",score=[1,0])]
+        unmatched=[]
+        r=crosscheck((HEADER+"\n".join(rows)).encode(),history,date(2026,11,30),unmatched)
+        self.assertEqual(r["unmatched"],2)
+        self.assertEqual(r["scoreConflict"],1)
+        def reader(url):
+            day="2026-11-03" if "20261103" in url else "2026-11-01"
+            event=dict(date=day+"T12:00:00Z",competitions=[dict(
+                date=day+"T12:00:00Z",status=dict(type=dict(completed=True,name="STATUS_FULL_TIME")),
+                competitors=[dict(homeAway="home",team=dict(displayName="Arsenal"),score="1"),
+                             dict(homeAway="away",team=dict(displayName="Chelsea"),score="0")])])
+            self.assertIn("/eng.1/scoreboard",url)
+            return json.dumps(dict(events=[event])).encode()
+        result=fallback_scores(unmatched,reader)
+        self.assertEqual(result["scoreAgreed"],1)
+        self.assertEqual(result["scoreConflict"],1)
+        self.assertEqual(result["xgRowsWithScoreAgreement"],0)
+        self.assertEqual(result["independentlyVerifiedXg"],0)
+        limited=fallback_scores(unmatched,reader,limit=1)
+        self.assertEqual(limited["notChecked"],1)
+        self.assertEqual(limited["checked"],1)
 if __name__=="__main__":unittest.main()
