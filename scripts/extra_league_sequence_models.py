@@ -12,7 +12,8 @@ from extra_league_score_audit import score_class, xgb_market_probabilities
 from results_source_pilot import TR
 
 SEED=654
-EPOCHS=30
+EPOCHS=60
+PATIENCE=6
 WIDTH=16
 
 def raw(rows):
@@ -59,20 +60,34 @@ class SequenceNet(nn.Module):
             z=self.encoder(self.project(x)+self.positions)[:,-1]
         return self.head(z.reshape(n,2*WIDTH))
 
-def fit(train,tune,test,kind,epochs=EPOCHS):
+def internal_split(train):
+    """Reserve the latest 20% of distinct training dates, never the outer tune/test."""
+    dates=sorted({r["date"] for r in train})
+    if len(dates)<5:
+        raise ValueError("insufficient distinct training dates")
+    cut=dates[min(len(dates)-1,max(1,int(len(dates)*.8)))]
+    return [r for r in train if r["date"]<cut],[r for r in train if r["date"]>=cut]
+
+def fit(train,tune,test,kind,epochs=EPOCHS,diagnostics=None):
     torch.manual_seed(SEED)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    scaler=fit_scaler(raw(train))
-    x=transform(raw(train),scaler)
-    y=torch.tensor([score_class(label(r)) for r in train],dtype=torch.long)
+    inner,valid=internal_split(train)
+    scaler=fit_scaler(raw(inner))
+    x=transform(raw(inner),scaler)
+    xv=transform(raw(valid),scaler)
+    y=torch.tensor([score_class(label(r)) for r in inner],dtype=torch.long)
+    yv=torch.tensor([score_class(label(r)) for r in valid],dtype=torch.long)
     if set(y.tolist())!=set(range(5)):
         raise ValueError("missing training class")
     model=SequenceNet(kind)
     optimizer=torch.optim.AdamW(model.parameters(),lr=.002,weight_decay=.01)
     loss_fn=nn.CrossEntropyLoss()
     rng=torch.Generator().manual_seed(SEED)
-    for _ in range(epochs):
+    best=None
+    best_loss=float("inf")
+    best_epoch=0
+    for epoch in range(1,epochs+1):
         model.train()
         for idx in torch.randperm(len(x),generator=rng).split(64):
             optimizer.zero_grad()
@@ -82,6 +97,22 @@ def fit(train,tune,test,kind,epochs=EPOCHS):
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(),1.)
             optimizer.step()
+        model.eval()
+        with torch.no_grad():
+            val=float(loss_fn(model(xv),yv))
+        if not np.isfinite(val):
+            raise ValueError("nonfinite validation loss")
+        if val<best_loss-1e-5:
+            best_loss=val
+            best_epoch=epoch
+            best={k:v.detach().clone() for k,v in model.state_dict().items()}
+        if epoch-best_epoch>=PATIENCE:
+            break
+    model.load_state_dict(best)
+    if diagnostics is not None:
+        diagnostics.update(fitMatches=len(inner),internalValidationMatches=len(valid),
+            fitLastDate=max(r["date"] for r in inner),validationFirstDate=min(r["date"] for r in valid),
+            bestEpoch=best_epoch,epochsRun=epoch,internalValidationLogLoss=round(best_loss,6))
     model.eval()
     with torch.no_grad():
         return [[xgb_market_probabilities(p) for p in model(transform(raw(g),scaler)).softmax(dim=-1).tolist()] for g in (tune,test)]
@@ -100,9 +131,10 @@ def compare(rows):
     if len(train)<MIN_TRAIN or len(tune)<MIN_TUNE or len(test)<MIN_TEST:
         return report
     from extra_league_model_comparison import choose
-    predictions={kind:fit(train,tune,test,kind) for kind in ("lstm","transformer")}
+    diagnostics={kind:{} for kind in ("lstm","transformer")}
+    predictions={kind:fit(train,tune,test,kind,diagnostics=diagnostics[kind]) for kind in diagnostics}
     loss,selected,w=choose(tune,{name:p[0] for name,p in predictions.items()})
-    report.update(status="evaluated",selectedModel=selected,selectedWeight=w,tuningMeanBrier=round(loss,6),
+    report.update(status="evaluated",candidateRevision="chronological-early-stop-1",trainingDiagnostics=diagnostics,selectedModel=selected,selectedWeight=w,tuningMeanBrier=round(loss,6),
         candidateMetrics={kind:metrics(test,p[1],1,model_name=kind) for kind,p in predictions.items()})
     return report
 
