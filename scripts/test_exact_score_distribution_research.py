@@ -1,5 +1,5 @@
 import unittest
-from exact_score_distribution_research import bivariate_score,compare,rates,negative_binomial_mass
+from exact_score_distribution_research import bivariate_score,compare,rates,negative_binomial_mass,coverage_calibration,evaluate
 from score_backtest import score_probability
 
 class DistributionTests(unittest.TestCase):
@@ -24,6 +24,20 @@ class DistributionTests(unittest.TestCase):
            "away_last10_goals_against":2.,"away_last10_goals_for":.5,"home_last10_goals_against":.5}}
         self.assertEqual(rates(r,0),(1.5,1.))
         self.assertEqual(rates(r,1),(2.,.5))
+    def test_score_coverage_calibration(self):
+        r=coverage_calibration([(.1,0),(.1,1),(.7,1)])
+        self.assertEqual(r["matches"],3)
+        self.assertEqual(r["bins"][0]["matches"],2)
+        self.assertAlmostEqual(r["bins"][0]["observedFrequency"],.5)
+        self.assertAlmostEqual(r["brier"],(.01+.81+.09)/3)
+        self.assertIsNone(coverage_calibration([])["brier"])
+        f={"leagueHomeGoals":1.5,"leagueAwayGoals":1.,"home_last10_goals_for":2.,
+           "away_last10_goals_against":2.,"away_last10_goals_for":.5,"home_last10_goals_against":.5}
+        row={"date":"2026-01-01","features":f,"observedScore":[1,0]}
+        model=("poisson",0.,0.)
+        result=evaluate([row],model,model)
+        self.assertEqual(result["top3Calibration"]["matches"],1)
+        self.assertEqual(result["pairedTop3HitRateImprovement"]["meanImprovement"],0.)
     def test_no_approval(self):
         r=compare([])
         self.assertEqual(r["status"],"insufficient_data")
