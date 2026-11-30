@@ -4,7 +4,7 @@ from collections import Counter,defaultdict
 from datetime import datetime,date,timedelta
 from pathlib import Path
 from results_source_pilot import read,TR,score,espn_results
-from nine_league_results_pilot import SOURCES,result_key
+from nine_league_results_pilot import SOURCES,result_key as base_result_key
 from league_config import LEAGUES
 from extra_league_training_inventory import fetch_season
 from concurrent.futures import ThreadPoolExecutor
@@ -56,6 +56,24 @@ def audit(raw,cutoff):
 
 LABEL_CODES={"Premier League":"en.1","Championship":"en.2","Bundesliga":"de.1","La Liga":"es.1","Serie A":"it.1","Ligue 1":"fr.1","Eredivisie":"nl.1","Primeira Liga":"pt.1","Süper Lig":"tr.1"}
 SPORTS={code:sport for _,code,sport in LEAGUES}
+
+# Review evidence: XG Mind audit run 46487527508 (source and reference names).
+# Club identities: DFB 2025/26 club roster, EFL club profiles and Ligue 1 Troyes profile.
+# https://datencenter.dfb.de/competitions/bundesliga/seasons/2025-2026/teams
+# https://www.bundesliga.com/en/faq/10-things-on-the-bundesliga/all-clubs-that-have-played-in-germany-s-top-flight-bayern-munich-dortmund-24106
+# https://www.efl.com/fantasy-efl/championship-club-profiles/
+# https://eflchampionship.co.uk/clubs
+# https://ligue1.com/en/articles/l1_article_4950-
+# Research scope only. Exact league/date/ordered teams/score still required.
+XGMIND_REVIEWED_ALIASES={
+    "de.1":{"1 heidenheim":"heidenheim","1899 hoffenheim":"tsg hoffenheim","vfl wolfsburg":"wolfsburg"},
+    "en.2":{"hull city":"hull","oxford united":"oxford","sheffield wednesday":"sheffield weds"},
+    "fr.1":{"estac troyes":"troyes"},
+}
+
+def result_key(name,code,sport):
+    n=base_result_key(name,code,sport)
+    return XGMIND_REVIEWED_ALIASES.get(code,{}).get(n,n)
 
 def crosscheck(raw,history,cutoff,unmatched=None):
     """Exact canonical league, date, ordered team identity; no fuzzy date adjustment."""
