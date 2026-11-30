@@ -12,6 +12,7 @@ from extra_league_score_audit import paired_date_bootstrap
 BASE="https://raw.githubusercontent.com/hudl/open-data/master/data/"
 MAX_EVENTS=1600
 MIN_TEST=250
+MIN_LEAGUE_TEST=100
 # Predeclared large domestic league cohorts, not chosen by model outcomes.
 MALE_LEAGUE_SEASONS={(2,27),(7,27),(11,27),(12,27)}
 
@@ -54,8 +55,8 @@ def replay(rows):
             history[h].append((hg,ag,*xg));history[a].append((ag,hg,xg[1],xg[0]))
     return out
 
-def evaluate(rows):
-    if len(rows)<MIN_TEST:return dict(status="insufficient_data",tested=len(rows))
+def evaluate(rows,minimum=MIN_TEST):
+    if len(rows)<minimum:return dict(status="insufficient_data",tested=len(rows),minimumTestMatches=minimum)
     report={}
     for name,index in (("goals_only",1),("prior_xg",2),("fixed_blend",3),("all_goals_baseline",6)):
         markets={}
@@ -71,7 +72,7 @@ def evaluate(rows):
                 y=int((r[4]+r[5]>=2,r[4]+r[5]>=3,r[4]>0 and r[5]>0)[i])
                 by_day[r[0].isoformat()].append((probability(r[6],i)-y)**2-(probability(r[index],i)-y)**2)
             paired[name][m]=paired_date_bootstrap(by_day)
-    return dict(status="research_only",tested=len(rows),models=report,pairedAgainstAllGoals=paired,
+    return dict(status="research_only",tested=len(rows),minimumTestMatches=minimum,models=report,pairedAgainstAllGoals=paired,
                 automaticApproval=False,productionModelValidated=False)
 
 def build(getter=get,male_only=False):
@@ -99,7 +100,7 @@ def build(getter=get,male_only=False):
                 excluded.append(dict(competitionId=cid,seasonId=sid,reason='incomplete_round_robin',matches=len(rows)));continue
         seen_ids.update(ids)
         remaining-=len(rows);groups.append((c,rows))
-    coverage=[];all_test=[]
+    coverage=[];all_test=[];league_evidence=[]
     for c,rows in groups:
         def load(r):
             try:return (*r,shot_xg(getter(BASE+f"events/{r[1]}.json"),r[2],r[3]))
@@ -110,12 +111,16 @@ def build(getter=get,male_only=False):
         cutoff=dates[int(.7*len(dates))] if dates else None
         test=[r for r in predictions if cutoff and r[0]>=cutoff]
         all_test.extend(test)
+        league_evidence.append(dict(competitionId=c["competition_id"],seasonId=c["season_id"],
+            competition=c.get("competition_name"),season=c.get("season_name"),gender=c.get("competition_gender"),
+            comparison=evaluate(test,minimum=MIN_LEAGUE_TEST)))
         coverage.append(dict(competition=c.get("competition_name"),season=c.get("season_name"),gender=c.get("competition_gender"),competitionId=c["competition_id"],seasonId=c["season_id"],matches=len(rows),xgMatches=sum(r[-1] is not None for r in loaded),forecastRows=len(predictions),testRows=len(test),testStart=cutoff.isoformat() if cutoff else None))
     return dict(cohort='male_domestic_2015_16' if male_only else 'mixed_domestic',
         requestedMaleSeasonIds=sorted(MALE_LEAGUE_SEASONS) if male_only else [],excludedGroups=excluded,
         expectedMaleSeasonCount=len(MALE_LEAGUE_SEASONS) if male_only else None,
         completeMaleCohort=(len(coverage)==len(MALE_LEAGUE_SEASONS)) if male_only else None,
-        mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,minimumTestMatches=MIN_TEST,coverage=coverage,comparison=evaluate(all_test),addedToCombinedCohort=0,limitation="Selected domestic seasons; pooled estimates are not evidence for an individual league or gender; prior xG and matched goals use identical available history; additional all-goals baseline includes scores even when xG is missing. Date-block paired comparison, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
+        mode="historical_research_only",liveEnabled=False,modelCalibrated=False,attribution="Hudl StatsBomb Open Data",source="https://github.com/hudl/open-data",eventRequestLimit=MAX_EVENTS,minimumTestMatches=MIN_TEST,coverage=coverage,comparison=evaluate(all_test),leagueSeasonEvidence=league_evidence,
+        leagueSeasonMinimumTestMatches=MIN_LEAGUE_TEST,leagueSeasonEvidenceExploratory=True,independentValidation=False,addedToCombinedCohort=0,limitation="Selected domestic seasons; pooled estimates are not evidence for an individual league or gender; prior xG and matched goals use identical available history; additional all-goals baseline includes scores even when xG is missing. Date-block paired comparison, no target-match xG. Fixed candidate rules, no fitted selection, no independent prospective validation. Source terms apply.")
 def main():
     import argparse
     parser=argparse.ArgumentParser()
