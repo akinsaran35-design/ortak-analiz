@@ -104,7 +104,7 @@ def audit(league,now,reader,provider_code=None):
     selected=sorted((r for r in events if counts[r["eventId"]]==1),key=lambda r:(r["date"],r["eventId"]),reverse=True)[:PER_LEAGUE]
     rows=[]
     for r in selected:
-        url=BASE+league+"/summary?event="+r["eventId"]
+        url=BASE+provider_code+"/summary?event="+r["eventId"]
         try:
             rows.append(dict(r,source=url,**extract_xg(json.loads(reader(url)),r)))
         except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
