@@ -14,13 +14,16 @@ CODES={c for c,_ in COMPETITIONS}
 MAX_REQUESTS=400
 
 # Explicit competition-scoped name variants from training audit run 46496689057.
+# Additional 2024/25 name variants reviewed from roster evidence in run 46502399898.
 # Only this research audit uses these; exact date, ordered teams and score must still agree.
 HISTORICAL_ALIASES={
-    "bel.1":{"rwd molenbeek":"rwdm"},
+    "bel.1":{"rwd molenbeek":"rwdm","beerschot va":"beerschot"},
     "ger.2":{"hamburg":"hamburg sv","elversberg":"sv elversberg",
-             "wehen":"sv wehen wiesbaden","paderborn":"paderborn 07"},
+             "wehen":"sv wehen wiesbaden","paderborn":"paderborn 07",
+             "koln":"cologne","regensburg":"ssv jahn regensburg","ulm":"ssv ulm 1846"},
     "esp.2":{"ferrol":"racing ferrol","santander":"racing santander",
-             "zaragoza":"real zaragoza","espanol":"espanyol","alcorcon":"ad alcorcon"},
+             "zaragoza":"real zaragoza","espanol":"espanyol","alcorcon":"ad alcorcon",
+             "la coruna":"deportivo"},
     "fra.2":{"ajaccio":"ac ajaccio","quevilly rouen":"us quevilly","auxerre":"aj auxerre"},
 }
 
@@ -61,6 +64,7 @@ def audit(test,reader=read,unresolved=None):
     unknown=defaultdict(Counter)
     unmatched_known=Counter()
     unmatched_examples=defaultdict(list)
+    conflict_examples=defaultdict(list)
     for (code,day),(data,error) in results.items():
         if error:continue
         if not data:empty_days[code]+=1
@@ -91,6 +95,9 @@ def audit(test,reader=read,unresolved=None):
                 if len(unmatched_examples[code])<30:
                     unmatched_examples[code].append(dict(date=day,home=k[1],away=k[2],
                         unknownReferenceTeams=missing,referenceDateHasCompletedScores=bool(data)))
+            if status=="conflict" and len(conflict_examples[code])<30:
+                conflict_examples[code].append(dict(date=day,home=k[1],away=k[2],
+                    csvScore=list(rows[0]["observedScore"]),espnScore=matches[0]))
             counts[status]+=len(rows)
             by_league[code][status]+=len(rows)
     diagnostics={code:dict(referenceTeamCount=len(reference_teams[code]),
@@ -100,6 +107,8 @@ def audit(test,reader=read,unresolved=None):
         unmatchedWithBothTeamsKnown=unmatched_known[code],
         completedScoreEmptyDates=empty_days[code],
         unmatchedExamples=unmatched_examples[code],
+        conflictExamples=conflict_examples[code],
+        conflictExamplesOmitted=max(0,by_league[code]["conflict"]-len(conflict_examples[code])),
         unmatchedExamplesOmitted=max(0,by_league[code]["unmatched"]-len(unmatched_examples[code])))
         for code in sorted(by_league)}
     return agreed,dict(candidates=len(test),counts=dict(counts),identityDiagnostics=diagnostics,leagues={k:dict(v) for k,v in sorted(by_league.items())},
