@@ -1,6 +1,13 @@
 import unittest,json
-from training_score_openfootball_fallback import index,compare_unresolved
+from training_score_openfootball_fallback import index,compare_unresolved,SEASON_URLS,alternative_key
 class AlternativeTests(unittest.TestCase):
+    def test_published_season_endpoints_and_alias(self):
+        self.assertEqual(SEASON_URLS["ger.2"],"https://openfootball.github.io/deutschland/2023-24_2-bundesliga2.json")
+        self.assertEqual(SEASON_URLS["sco.1"],"https://openfootball.github.io/europe/scotland_2023-24_sco1.json")
+        self.assertEqual(alternative_key("ger.2","2023-07-28","Hamburger SV","FC Schalke 04"),
+                         ("2023-07-28","hamburg sv","schalke 04"))
+        self.assertEqual(alternative_key("sco.1","2023-08-05","Celtic FC","Ross County FC"),
+                         ("2023-08-05","celtic","ross county"))
     def test_agreement_conflict_duplicate_and_missing(self):
         day="2023-08-05"
         def row(h,a,s):return dict(league="ger.2",date=day,home=h,away=a,observedScore=s)
