@@ -17,6 +17,21 @@ class XGTests(unittest.TestCase):
         changed=rows[:-1]+[(*rows[-1][:-1],(9.,9.))]
         self.assertEqual(a,replay(changed))
         self.assertEqual(evaluate(a)["status"],"insufficient_data")
+    def test_all_goals_baseline_and_same_day_isolation(self):
+        d=date(2022,1,1)
+        rows=[(d+timedelta(days=i),i+1,1,2,1,0,(1.,.5)) for i in range(5)]
+        rows.append((d+timedelta(days=5),6,1,2,5,0,None))
+        rows.append((d+timedelta(days=6),7,1,2,0,0,(.1,.1)))
+        a=replay(rows)
+        self.assertEqual(a[-1][1][0],1.)
+        self.assertGreater(a[-1][6][0],a[-1][1][0])
+        changed=rows[:-1]+[(*rows[-1][:-3],9,9,(9.,9.))]
+        self.assertEqual(a[-1][1:4],replay(changed)[-1][1:4])
+        self.assertEqual(a[-1][6],replay(changed)[-1][6])
+        report=evaluate(a*MIN_TEST)
+        self.assertIn("all_goals_baseline",report["models"])
+        self.assertIn("fixed_blend",report["pairedAgainstAllGoals"])
+        self.assertFalse(report["automaticApproval"])
     def test_budget_and_cross_season_duplicates(self):
         def getter(url):
             if url.endswith("competitions.json"):
