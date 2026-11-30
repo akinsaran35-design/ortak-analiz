@@ -43,6 +43,14 @@ def fresh_history_stamp(stamp, daily_stamp, now):
         raise ValueError("current_history_not_fresh")
     return captured
 
+def validate_model_dates(package,today):
+    if package["version"]!=1:
+        raise ValueError("unsupported model package version")
+    training=date.fromisoformat(package["trainingCutoffExclusive"])
+    selection=date.fromisoformat(package["selectionCutoffExclusive"])
+    if not training<=selection<today:
+        raise ValueError("invalid model chronology")
+
 def build(root,now):
     root=Path(root);today=now.date()
     out=dict(version=1,mode="prospective_shadow_only",liveEnabled=False,modelCalibrated=False,updatedAt=now.isoformat(),forecasts=[],excluded={},status="unavailable")
@@ -50,6 +58,7 @@ def build(root,now):
         path=root/"research-data/openfootball"
         raw=(path/"frozen_logistic_models.json").read_bytes()
         package=json.loads(raw);manifest,groups=load(path)
+        validate_model_dates(package,today)
         if package["mode"]!="research_only" or package["liveEnabled"] is not False or package["sourceRevision"]!=manifest["revision"] or package["featureOrder"]!=list(FEATURES):raise ValueError("model package mismatch")
         daily=json.loads((root/"daily.json").read_text());cache=json.loads((root/"football_history_cache.json").read_text())
         index=load_gate(root,now,daily["updatedAt"])
