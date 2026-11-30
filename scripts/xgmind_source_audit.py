@@ -175,7 +175,12 @@ def diagnose_unmatched(unmatched,history):
         dates[code].add(day)
     groups=defaultdict(Counter)
     unknown_names=defaultdict(Counter)
+    fixtures=[]
     for (code,day,h,a),sc,has_xg in unmatched:
+        missing=[team for team in (h,a) if team not in teams[code]]
+        fixture=dict(league=code,date=day,home=h,away=a,missingReferenceTeams=missing,
+                     referenceDatePresent=day in dates[code],hasReportedXg=bool(has_xg))
+        fixtures.append(fixture)
         g=groups[code]
         g["unresolved"]+=1
         if h not in teams[code] or a not in teams[code]:
@@ -200,6 +205,8 @@ def diagnose_unmatched(unmatched,history):
         unknownTeamNames={code:dict(sorted(names.items())) for code,names in sorted(unknown_names.items())},
         referenceTeamNames={code:sorted(teams[code]) for code in sorted(unknown_names)},
         identityEvidenceOnly=True,
+        residualFixtures=sorted(fixtures,key=lambda r:(r["league"],r["date"],r["home"],r["away"]))[:100],
+        residualFixturesOmitted=max(0,len(fixtures)-100),
         scope="ESPN exact-identity misses only; source errors and unchecked rows excluded")
 
 def compare_source(raw,cutoff,reader=read):
