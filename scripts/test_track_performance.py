@@ -41,6 +41,8 @@ class TrackingTest(unittest.TestCase):
                 self.assertEqual(report["overall"]["recorded"],2)
                 self.assertEqual(report["overall"]["settled"],0)
                 self.assertEqual(report["overall"]["pending"],2)
+                self.assertEqual(report["pendingDateStatus"],{"past":1,"today":0,"future":1,"invalidDate":0})
+                self.assertEqual(report["pendingDateStatusAsOf"],today.isoformat())
                 self.assertIsNone(json.loads(archive.read_text())[k]["result"])
                 initial=json.loads(archive.read_text())
                 self.assertNotIn("forecastTiming",initial[k])
@@ -60,6 +62,7 @@ class TrackingTest(unittest.TestCase):
                 report=json.loads((root/"performance.json").read_text())
                 self.assertEqual(report["overall"]["settled"],1)
                 self.assertEqual(report["overall"]["pending"],1)
+                self.assertEqual(report["pendingDateStatus"],{"past":0,"today":0,"future":1,"invalidDate":0})
                 for market,expected in zip(probs,[0.04,0.16,0.25]):
                     self.assertAlmostEqual(report["overall"]["markets"][market]["brier"],expected)
                 for market in probs:
