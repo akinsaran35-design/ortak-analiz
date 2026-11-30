@@ -29,6 +29,22 @@ def rates(r,w):
     y=(f["away_last10_goals_for"]+f["home_last10_goals_against"])/2
     return cap((1-w)*h+w*x),cap((1-w)*a+w*y)
 
+VENUE_PRIOR=5
+def venue_rates(r,w):
+    """Venue-specific attack and opposition defence; shrink sparse history to league means."""
+    f=r["features"]
+    h,a=cap(f["leagueHomeGoals"]),cap(f["leagueAwayGoals"])
+    def shrunk(prefix,direction,prior):
+        n=f.get(prefix+"_last10_goals_sample",0)
+        v=f.get(prefix+"_last10_goals_"+direction)
+        if not n or v is None:return prior
+        return (n*v+VENUE_PRIOR*prior)/(n+VENUE_PRIOR)
+    ha=shrunk("homeVenue","for",h)
+    ad=shrunk("awayVenue","against",h)
+    aa=shrunk("awayVenue","for",a)
+    hd=shrunk("homeVenue","against",a)
+    return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
+
 def poisson_mass(mean,k):
     if mean==0:return float(k==0)
     return math.exp(-mean+k*math.log(mean)-math.lgamma(k+1))
@@ -51,7 +67,7 @@ def negative_binomial_mass(mean,k,alpha):
 
 def prob(r,model,i,j):
     kind,w,p=model
-    h,a=rates(r,w)
+    h,a=venue_rates(r,w) if kind=="venue" else rates(r,w)
     if kind=="bivariate":return bivariate_score(h,a,i,j,p)
     if kind=="negative_binomial":return negative_binomial_mass(h,i,p)*negative_binomial_mass(a,j,p)
     return score_probability(h,a,i,j,p)
@@ -114,9 +130,12 @@ def compare(rows):
                 "dixonColes":choose([("poisson",w,rho) for rho in RHOS],train),
                 "bivariate":choose([("bivariate",w,p) for p in SHARED],train),
                 "negativeBinomial":choose([("negative_binomial",w,p) for p in DISPERSION],train)}
+    vw=choose([("venue",v,0.) for v in WEIGHTS],train)[1]
+    candidates["venuePoisson"]=("venue",vw,0.)
+    candidates["venueDixonColes"]=choose([("venue",vw,rho) for rho in RHOS],train)
     selected=min(candidates,key=lambda name:sum(losses(tune,candidates[name])))
     report.update(status="evaluated",selectedOnTune=selected,weights=list(WEIGHTS),
-        sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),
+        sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),venuePriorMatches=VENUE_PRIOR,
         testLeagueCounts=dict(Counter(r["league"] for r in test)),
         models={name:evaluate(test,m,baseline) for name,m in candidates.items()},
         selectedModelLeagueEvidence={code:evaluate([r for r in test if r["league"]==code],candidates[selected],baseline)

@@ -1,5 +1,5 @@
 import unittest
-from exact_score_distribution_research import bivariate_score,compare,rates,negative_binomial_mass,coverage_calibration,evaluate
+from exact_score_distribution_research import bivariate_score,compare,rates,negative_binomial_mass,coverage_calibration,evaluate,venue_rates
 from score_backtest import score_probability
 
 class DistributionTests(unittest.TestCase):
@@ -24,6 +24,19 @@ class DistributionTests(unittest.TestCase):
            "away_last10_goals_against":2.,"away_last10_goals_for":.5,"home_last10_goals_against":.5}}
         self.assertEqual(rates(r,0),(1.5,1.))
         self.assertEqual(rates(r,1),(2.,.5))
+    def test_venue_shrinkage_and_empty_history(self):
+        f={"leagueHomeGoals":1.5,"leagueAwayGoals":1.}
+        r={"features":f}
+        self.assertEqual(venue_rates(r,1.),(1.5,1.))
+        f.update(homeVenue_last10_goals_sample=5,homeVenue_last10_goals_for=2.5,
+                 homeVenue_last10_goals_against=.5,awayVenue_last10_goals_sample=5,
+                 awayVenue_last10_goals_for=.5,awayVenue_last10_goals_against=2.5)
+        self.assertEqual(venue_rates(r,0.),(1.5,1.))
+        h,a=venue_rates(r,1.)
+        self.assertAlmostEqual(h,4/1.5)
+        self.assertAlmostEqual(a,.75*.75)
+        f["homeVenue_last10_goals_sample"]=0
+        self.assertAlmostEqual(venue_rates(r,1.)[0],2.)
     def test_score_coverage_calibration(self):
         r=coverage_calibration([(.1,0),(.1,1),(.7,1)])
         self.assertEqual(r["matches"],3)
