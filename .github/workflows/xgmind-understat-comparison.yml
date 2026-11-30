@@ -1,0 +1,24 @@
+name: V7.45 cross-provider xG comparison
+on:
+  pull_request:
+    paths:
+      - 'scripts/xgmind_understat_comparison.py'
+      - 'scripts/test_xgmind_understat_comparison.py'
+      - '.github/workflows/xgmind-understat-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/test_xgmind_understat_comparison.py
+      - run: python3 scripts/xgmind_understat_comparison.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xgmind-understat-comparison
+          path: xgmind_understat_comparison.json
+          if-no-files-found: error
+          retention-days: 30
