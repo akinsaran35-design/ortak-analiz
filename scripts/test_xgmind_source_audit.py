@@ -1,6 +1,6 @@
 import unittest,json
 from datetime import date
-from xgmind_source_audit import audit,crosscheck,fallback_scores
+from xgmind_source_audit import audit,crosscheck,fallback_scores,diagnose_unmatched
 HEADER="match_id,match_date,league,home_team,away_team,home_score,away_score,xg_home,xg_away,data_provider\n"
 class AuditTests(unittest.TestCase):
     def test_pairs_and_rejections(self):
@@ -53,7 +53,9 @@ class AuditTests(unittest.TestCase):
                              dict(homeAway="away",team=dict(displayName="Chelsea"),score="0")])])
             self.assertIn("/eng.1/scoreboard",url)
             return json.dumps(dict(events=[event])).encode()
-        result=fallback_scores(unmatched,reader)
+        remaining=[]
+        result=fallback_scores(unmatched,reader,remaining=remaining)
+        self.assertEqual(remaining,[])
         self.assertEqual(result["scoreAgreed"],1)
         self.assertEqual(result["scoreConflict"],1)
         self.assertEqual(result["xgRowsWithScoreAgreement"],0)
@@ -61,4 +63,15 @@ class AuditTests(unittest.TestCase):
         limited=fallback_scores(unmatched,reader,limit=1)
         self.assertEqual(limited["notChecked"],1)
         self.assertEqual(limited["checked"],1)
+    def test_diagnostics_do_not_approve_shifted_matches(self):
+        code="en.1"
+        history=[dict(league=code,date="2026-11-02",home="Arsenal",away="Chelsea",score=[2,1])]
+        missing=[((code,"2026-11-01","arsenal","chelsea"),[2,1],True),
+                 ((code,"2026-11-01","arsenal","unknown"),[0,0],True)]
+        r=diagnose_unmatched(missing,history)
+        self.assertEqual(r["unresolved"],2)
+        self.assertEqual(r["leagues"][code]["nearbyScoreAgreesDiagnosticOnly"],1)
+        self.assertEqual(r["leagues"][code]["teamNameNotInReference"],1)
+        self.assertEqual(r["automaticMatchesAdded"],0)
+        self.assertFalse(r["usedForTraining"])
 if __name__=="__main__":unittest.main()
