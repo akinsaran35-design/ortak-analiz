@@ -22,7 +22,9 @@ class AuditTests(unittest.TestCase):
         rows=[row("hearts","celtic",[1,0]),row("a","b",[2,0]),row("c","d",[1,0]),row("e","f",[0,0])]
         payload=dict(events=[event("Heart of Midlothian","Celtic",[1,0]),event("A","B",[1,0]),
                              event("C","D",[1,0]),event("C","D",[1,0])])
-        matched,report=audit(rows,lambda url:json.dumps(payload).encode())
+        unresolved=[]
+        matched,report=audit(rows,lambda url:json.dumps(payload).encode(),unresolved=unresolved)
+        self.assertEqual(unresolved,rows[3:])
         self.assertEqual(matched,rows[:1])
         self.assertEqual(report["counts"],dict(corroborated=1,conflict=1,ambiguous=1,unmatched=1))
         self.assertEqual(report["requested"],1)
