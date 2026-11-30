@@ -1,8 +1,27 @@
 import unittest,json
 from datetime import date
-from xgmind_source_audit import audit,crosscheck,fallback_scores,diagnose_unmatched
+from xgmind_source_audit import result_key,SPORTS,audit,crosscheck,fallback_scores,diagnose_unmatched
 HEADER="match_id,match_date,league,home_team,away_team,home_score,away_score,xg_home,xg_away,data_provider\n"
 class AuditTests(unittest.TestCase):
+    def test_reviewed_aliases_are_scoped_and_scores_still_required(self):
+        for code,a,b in (("de.1","1. FC Heidenheim","Heidenheim"),
+                         ("de.1","1899 Hoffenheim","TSG Hoffenheim"),
+                         ("de.1","VfL Wolfsburg","Wolfsburg"),
+                         ("en.2","Hull City","Hull"),
+                         ("en.2","Oxford United","Oxford"),
+                         ("en.2","Sheffield Wednesday","Sheffield Weds"),
+                         ("fr.1","ESTAC Troyes","Troyes")):
+            self.assertEqual(result_key(a,code,SPORTS[code]),result_key(b,code,SPORTS[code]))
+        self.assertNotEqual(result_key("Sheffield Wednesday","en.1",SPORTS["en.1"]),
+                            result_key("Sheffield Weds","en.1",SPORTS["en.1"]))
+        self.assertNotEqual(result_key("Sheffield Wednesday","en.2",SPORTS["en.2"]),
+                            result_key("Sheffield United","en.2",SPORTS["en.2"]))
+        raw=(HEADER+"1,2026-11-01,Bundesliga,1899 Hoffenheim,VfL Wolfsburg,2,1,1,1,x").encode()
+        history=[dict(league="de.1",date="2026-11-01",home="TSG Hoffenheim",away="Wolfsburg",score=[0,1])]
+        r=crosscheck(raw,history,date(2026,11,30))
+        self.assertEqual(r["scoreConflict"],1)
+        self.assertEqual(r["scoreAgreed"],0)
+        self.assertEqual(r["independentlyVerifiedXg"],0)
     def test_pairs_and_rejections(self):
         rows=["1,2026-11-01,Premier League,A,B,2,1,1.5,0.8,x",
               "2,2026-11-02,Premier League,B,A,0,0,,0,x",
