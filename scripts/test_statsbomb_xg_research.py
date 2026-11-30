@@ -1,6 +1,6 @@
 import unittest
 from datetime import date,timedelta
-from statsbomb_xg_research import shot_xg,replay,evaluate,build,MIN_TEST,MAX_EVENTS
+from statsbomb_xg_research import shot_xg,replay,evaluate,build,MIN_TEST,MAX_EVENTS,MIN_LEAGUE_TEST
 class XGTests(unittest.TestCase):
     def test_xg_validation(self):
         def shot(i,team,v,period=1):return dict(id=i,type={"name":"Shot"},team={"id":team},period=period,shot={"statsbomb_xg":v})
@@ -51,9 +51,24 @@ class XGTests(unittest.TestCase):
         self.assertEqual(report["cohort"],"male_domestic_2015_16")
         self.assertEqual(len(report["coverage"]),1)
         self.assertEqual(report["coverage"][0]["matches"],380)
+        self.assertEqual(len(report["leagueSeasonEvidence"]),1)
+        self.assertEqual(report["leagueSeasonEvidence"][0]["comparison"]["status"],"insufficient_data")
+        self.assertFalse(report["independentValidation"])
         self.assertFalse(report["completeMaleCohort"])
         self.assertEqual(report["excludedGroups"][0]["reason"],"incomplete_round_robin")
         self.assertFalse(any("/matches/7/" in u or "/matches/44/" in u for u in calls))
+    def test_league_evidence_threshold_and_no_approval(self):
+        d=date(2022,1,1)
+        rows=[(d+timedelta(days=i),i,1,2,2,1,(1.5,.8)) for i in range(MIN_LEAGUE_TEST+5)]
+        replayed=replay(rows)
+        self.assertEqual(len(replayed),MIN_LEAGUE_TEST)
+        self.assertEqual(evaluate(replayed)["status"],"insufficient_data")
+        result=evaluate(replayed,minimum=MIN_LEAGUE_TEST)
+        self.assertEqual(result["tested"],MIN_LEAGUE_TEST)
+        self.assertEqual(result["status"],"research_only")
+        self.assertIn("prior_xg",result["pairedAgainstAllGoals"])
+        self.assertFalse(result["automaticApproval"])
+        self.assertFalse(result["productionModelValidated"])
     def test_budget_and_cross_season_duplicates(self):
         def getter(url):
             if url.endswith("competitions.json"):
