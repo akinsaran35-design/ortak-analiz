@@ -59,21 +59,45 @@ def prob(r,model,i,j):
 def losses(rows,model):
     return [-math.log(max(1e-15,prob(r,model,*r["observedScore"]))) for r in rows]
 
+def top_scores(r,model):
+    return sorted(((prob(r,model,i,j),i,j) for i in range(11) for j in range(11)),
+                  key=lambda x:(-x[0],x[1],x[2]))[:3]
+
+def coverage_calibration(pairs):
+    bins=[]
+    for i in range(5):
+        group=[(p,y) for p,y in pairs if min(4,int(p*5))==i]
+        if group:
+            bins.append(dict(lower=i/5,upper=(i+1)/5,matches=len(group),
+                meanProbability=sum(p for p,y in group)/len(group),
+                observedFrequency=sum(y for p,y in group)/len(group)))
+    n=len(pairs)
+    return dict(matches=n,brier=sum((p-y)**2 for p,y in pairs)/n if n else None,
+                bins=bins)
+
 def evaluate(rows,model,baseline):
     loss=losses(rows,model);base=losses(rows,baseline)
-    top1=top3=0;mass=0.;by_day={}
+    top1=top3=0;mass=0.;by_day={};top1_pairs=[];top3_pairs=[];paired_top3={}
     for r,l,b in zip(rows,loss,base):
-        rank=sorted(((prob(r,model,i,j),i,j) for i in range(11) for j in range(11)),
-                    key=lambda x:(-x[0],x[1],x[2]))[:3]
+        rank=top_scores(r,model)
         actual=tuple(r["observedScore"])
-        top1+=int(actual==rank[0][1:])
-        top3+=int(actual in [x[1:] for x in rank])
-        mass+=sum(x[0] for x in rank)
+        hit1=int(actual==rank[0][1:])
+        hit3=int(actual in [x[1:] for x in rank])
+        base_hit3=int(actual in [x[1:] for x in top_scores(r,baseline)])
+        p3=sum(x[0] for x in rank)
+        top1+=hit1
+        top3+=hit3
+        mass+=p3
+        top1_pairs.append((rank[0][0],hit1))
+        top3_pairs.append((p3,hit3))
+        paired_top3.setdefault(r["date"],[]).append(hit3-base_hit3)
         by_day.setdefault(r["date"],[]).append(b-l)
     n=len(rows)
     return dict(matches=n,model=list(model),top1Rate=round(100*top1/n,3),
         top3Rate=round(100*top3/n,3),meanTop3Probability=round(mass/n,6),
-        logLoss=round(sum(loss)/n,6),pairedLogLossImprovement=paired_date_bootstrap(by_day))
+        logLoss=round(sum(loss)/n,6),pairedLogLossImprovement=paired_date_bootstrap(by_day),
+        top1Calibration=coverage_calibration(top1_pairs),top3Calibration=coverage_calibration(top3_pairs),
+        pairedTop3HitRateImprovement=paired_date_bootstrap(paired_top3))
 
 def compare(rows):
     train,tune,test=partition(rows)
@@ -94,7 +118,10 @@ def compare(rows):
     report.update(status="evaluated",selectedOnTune=selected,weights=list(WEIGHTS),
         sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),
         testLeagueCounts=dict(Counter(r["league"] for r in test)),
-        models={name:evaluate(test,m,baseline) for name,m in candidates.items()})
+        models={name:evaluate(test,m,baseline) for name,m in candidates.items()},
+        selectedModelLeagueEvidence={code:evaluate([r for r in test if r["league"]==code],candidates[selected],baseline)
+            for code in sorted({r["league"] for r in test}) if sum(r["league"]==code for r in test)>=100},
+        leagueEvidenceMinimum=100,leagueEvidenceExploratory=True)
     return report
 
 if __name__=="__main__":
