@@ -23,6 +23,16 @@ def canonical(code,rows,today):
     if blocked:raise ValueError("conflicting historical scores")
     return found
 
+def validate_current_identities(code,rows,today):
+    seen={}
+    for (d,h,a),score in rows:
+        if d>=today:continue
+        key=identity(code,d.isoformat(),h,a)
+        raw=(h.strip().casefold(),a.strip().casefold())
+        if key in seen and seen[key]!=raw:
+            raise ValueError("duplicate current fixture identity")
+        seen[key]=raw
+
 def fixture_rates(history,day,h,a,today,years):
     start=date(today.year-(today.month<7)-years,7,1)
     hist={k:v for k,v in history.items() if start<=k[0]<today}
@@ -80,6 +90,7 @@ def build(root,now):
             fresh_history_stamp(stamp,daily["updatedAt"],now)
             prior=list(groups[code].items())
             extra=[((date.fromisoformat(x["date"]),x["team1"],x["team2"]),tuple(x["score"]["ft"])) for x in current]
+            validate_current_identities(code,extra,today)
             history=canonical(code,prior+extra,today)
         except (ValueError,KeyError,TypeError,AttributeError) as exc:
             excluded[str(exc)[:100]]+=len(items);continue
