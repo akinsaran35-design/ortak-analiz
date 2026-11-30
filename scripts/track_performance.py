@@ -88,7 +88,19 @@ def metrics(rows):
         out["markets"][m]={"classification":{"threshold":0.5,"model":"archived_daily","descriptiveOnly":True,"tested":n,"correct":correct,"incorrect":n-correct},"tested":n,"brier":round(sum((p-y)**2 for p,y in pairs)/n,6) if n else None,"actualRate":round(100*sum(y for p,y in pairs)/n,2) if n else None}
     return out
 rows=list(records.values())
+def pending_date_status(rows,as_of):
+    counts={"past":0,"today":0,"future":0,"invalidDate":0}
+    for row in rows:
+        if row["result"] is not None:continue
+        try:
+            d=date.fromisoformat(row["date"])
+            counts["past" if d<as_of else "today" if d==as_of else "future"]+=1
+        except (ValueError,TypeError,KeyError):counts["invalidDate"]+=1
+    return counts
+
 report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"fixtureUnverifiedExcluded":fixture_unverified,"canonicalDuplicatePrevented":canonical_duplicate_prevented,"archiveIdentityAudit":audit(records),"overall":metrics(rows),"exactScoreResearch":score_summary(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90)}}
+report["pendingDateStatus"]=pending_date_status(rows,today)
+report["pendingDateStatusAsOf"]=today.isoformat()
 archive.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
 (root/"performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False))
