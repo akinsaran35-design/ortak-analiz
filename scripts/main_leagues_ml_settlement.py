@@ -44,6 +44,40 @@ def shared_input_summary(ledger):
         dateBlocks=len({f["date"] for f,_,_ in valid}),markets=markets,actualLegacyForecast=False,
         sharedFeatureVectorAtCapture=True,independentConfirmationRequired=True,automaticApproval=False)
 
+def over25_error_diagnostics(ledger):
+    """Describe verified frozen forecasts, without fitting thresholds or modifying records."""
+    rows=[(f,ledger["settlements"][k]["score"]) for k,f in ledger["forecasts"].items()
+          if k in ledger["settlements"] and k not in ledger["quarantine"]]
+    def group(items):
+        n=len(items)
+        actual=sum(sum(score)>=3 for _,score in items)
+        models={}
+        for name in ("poisson","catboost","candidate"):
+            pairs=[(f[name]["over25"],int(sum(score)>=3)) for f,score in items]
+            tp=sum(p>=.5 and y==1 for p,y in pairs)
+            fp=sum(p>=.5 and y==0 for p,y in pairs)
+            tn=sum(p<.5 and y==0 for p,y in pairs)
+            fn=sum(p<.5 and y==1 for p,y in pairs)
+            models[name]=dict(truePositive=tp,falsePositive=fp,trueNegative=tn,falseNegative=fn,
+                accuracy=(tp+tn)/n if n else None,
+                meanProbability=sum(p for p,y in pairs)/n if n else None,
+                meanBrier=sum((p-y)**2 for p,y in pairs)/n if n else None,
+                predictionBias=(sum(p for p,y in pairs)-actual)/n if n else None)
+        disagree=[(f,score) for f,score in items if (f["poisson"]["over25"]>=.5)!=(f["candidate"]["over25"]>=.5)]
+        return dict(n=n,over25=actual,under25=n-actual,exactlyTwoGoals=sum(sum(score)==2 for _,score in items),
+            exactlyThreeGoals=sum(sum(score)==3 for _,score in items),dateBlocks=len({f["date"] for f,_ in items}),
+            observedRate=actual/n if n else None,alwaysOverAccuracy=actual/n if n else None,
+            alwaysUnderAccuracy=(n-actual)/n if n else None,models=models,
+            baselineCandidateDisagreements=len(disagree),
+            poissonCorrectOnDisagreement=sum((f["poisson"]["over25"]>=.5)==(sum(score)>=3) for f,score in disagree),
+            candidateCorrectOnDisagreement=sum((f["candidate"]["over25"]>=.5)==(sum(score)>=3) for f,score in disagree))
+    by_league=defaultdict(list)
+    for f,score in rows:by_league[f["league"]].append((f,score))
+    return dict(mode="descriptive_frozen_forecast_errors",threshold=.5,overall=group(rows),
+        leagues={k:group(v) for k,v in sorted(by_league.items())},
+        thresholdsFitted=False,automaticApproval=False,productionModelValidated=False,
+        repeatedMonitoringDescriptiveOnly=True)
+
 def run(reader=read):
     now=datetime.now(TR)
     ledger,meta=read_json(LEDGER),read_json(META)
@@ -56,6 +90,7 @@ def run(reader=read):
     report["sourceDiagnostics"]=diagnostics
     report["sameSourceVenueReference"]=summarize_reference(ledger)
     report["sharedInputReference"]=shared_input_summary(ledger)
+    report["over25ErrorDiagnostics"]=over25_error_diagnostics(ledger)
     write_json(LEDGER,ledger)
     write_json(Path("main_ml_settlement_report.json"),report)
     print("MAIN_ML_SETTLEMENT_668",json.dumps({k:v for k,v in report.items() if k not in ("markets","sameSourceVenueReference")}))

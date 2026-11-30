@@ -1,7 +1,7 @@
 import unittest,json,copy
 from datetime import datetime
 from results_source_pilot import TR
-from main_leagues_ml_settlement import CODES,ESPN,VERSION,identity
+from main_leagues_ml_settlement import CODES,ESPN,VERSION,identity,over25_error_diagnostics
 from extra_ml_settlement import settle,summarize
 from extra_league_prospective import key
 class MainSettlementTests(unittest.TestCase):
@@ -29,4 +29,25 @@ class MainSettlementTests(unittest.TestCase):
         settle(ledger,meta,now,**kwargs)
         self.assertEqual(summarize(ledger,version=VERSION)["validSettled"],0)
         self.assertEqual(summarize(ledger,version=VERSION)["quarantined"],1)
+    def test_over25_errors_only_verified_unquarantined(self):
+        f=dict(league="en.1",date="2026-11-29",poisson={"over25":.6},catboost={"over25":.3},candidate={"over25":.45})
+        g=dict(f,league="tr.1",poisson={"over25":.4},catboost={"over25":.8},candidate={"over25":.6})
+        ledger=dict(forecasts={"a":f,"b":g,"c":f,"d":f},
+                    settlements={"a":{"score":[2,1]},"b":{"score":[1,1]},"c":{"score":[0,0]}},quarantine={"c":{}})
+        before=copy.deepcopy(ledger)
+        result=over25_error_diagnostics(ledger)
+        r=result["overall"]
+        self.assertEqual(r["n"],2)
+        self.assertEqual(r["exactlyTwoGoals"],1)
+        self.assertEqual(r["exactlyThreeGoals"],1)
+        self.assertEqual(r["models"]["poisson"]["accuracy"],1)
+        self.assertEqual(r["models"]["candidate"]["accuracy"],0)
+        self.assertEqual(r["baselineCandidateDisagreements"],2)
+        self.assertEqual(r["poissonCorrectOnDisagreement"],2)
+        self.assertEqual(r["candidateCorrectOnDisagreement"],0)
+        self.assertEqual(r["alwaysOverAccuracy"],.5)
+        self.assertEqual(result["leagues"]["tr.1"]["n"],1)
+        self.assertEqual(ledger,before)
+        self.assertFalse(result["thresholdsFitted"])
+        self.assertIsNone(over25_error_diagnostics(dict(forecasts={},settlements={},quarantine={}))["overall"]["models"]["poisson"]["accuracy"])
 if __name__=="__main__":unittest.main()
