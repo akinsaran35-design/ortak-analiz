@@ -1,0 +1,26 @@
+name: Training history score corroboration
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/training_history_score_corroboration.py'
+      - 'scripts/test_training_history_score_corroboration.py'
+      - '.github/workflows/training-history-score-corroboration.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_training_history_score_corroboration.py
+      - run: python scripts/training_history_score_corroboration.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-history-score-corroboration
+          path: training_history_score_corroboration.json
+          if-no-files-found: error
