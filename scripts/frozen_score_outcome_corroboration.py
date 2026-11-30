@@ -40,11 +40,23 @@ def audit(test,reader=read):
     counts=Counter();by_league=defaultdict(Counter);agreed=[]
     with ThreadPoolExecutor(max_workers=4) as pool:
         results=dict((job,(data,error)) for job,data,error in pool.map(fetch,jobs[:MAX_REQUESTS]))
+    reference_teams=defaultdict(set)
+    primary_teams=defaultdict(set)
+    empty_days=Counter()
+    unknown=defaultdict(Counter)
+    unmatched_known=Counter()
+    unmatched_examples=defaultdict(list)
+    for (code,day),(data,error) in results.items():
+        if error:continue
+        if not data:empty_days[code]+=1
+        for _,h,a in data:
+            reference_teams[code].update((h,a))
     for job in jobs:
         code,day=job
         primary=defaultdict(list)
         for r in groups[job]:primary[identity(code,day,r["home"],r["away"])].append(r)
         for k,rows in primary.items():
+            primary_teams[code].update(k[1:])
             data,error=results.get(job,({},None))
             matches=data.get(k,[])
             if len(rows)!=1 or not k[1] or not k[2] or k[1]==k[2]:status="ambiguous"
@@ -56,9 +68,25 @@ def audit(test,reader=read):
             else:
                 status="corroborated"
                 agreed.append(rows[0])
+            if status=="unmatched":
+                missing=sorted(set(k[1:])-reference_teams[code])
+                if not missing:unmatched_known[code]+=len(rows)
+                for name in missing:unknown[code][name]+=len(rows)
+                if len(unmatched_examples[code])<30:
+                    unmatched_examples[code].append(dict(date=day,home=k[1],away=k[2],
+                        unknownReferenceTeams=missing,referenceDateHasCompletedScores=bool(data)))
             counts[status]+=len(rows)
             by_league[code][status]+=len(rows)
-    return agreed,dict(candidates=len(test),counts=dict(counts),leagues={k:dict(v) for k,v in sorted(by_league.items())},
+    diagnostics={code:dict(referenceTeamCount=len(reference_teams[code]),
+        primaryTeamCount=len(primary_teams[code]),
+        unknownPrimaryTeams=dict(unknown[code].most_common(60)),
+        referenceOnlyTeams=sorted(reference_teams[code]-primary_teams[code])[:60],
+        unmatchedWithBothTeamsKnown=unmatched_known[code],
+        completedScoreEmptyDates=empty_days[code],
+        unmatchedExamples=unmatched_examples[code],
+        unmatchedExamplesOmitted=max(0,by_league[code]["unmatched"]-len(unmatched_examples[code])))
+        for code in sorted(by_league)}
+    return agreed,dict(candidates=len(test),counts=dict(counts),identityDiagnostics=diagnostics,leagues={k:dict(v) for k,v in sorted(by_league.items())},
         requested=len(results),requestErrors=sum(bool(e) for _,e in results.values()),requestLimit=MAX_REQUESTS)
 
 def compare(rows,reader=read):
