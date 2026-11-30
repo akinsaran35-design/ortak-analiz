@@ -26,6 +26,18 @@ def alternative_key(code,day,h,a):
     aliases={**ALIASES.get(code,{}),**SEASON_ALIASES.get(code,{})}
     return identity(code,day,aliases.get(normalize(h),h),aliases.get(normalize(a),a))
 
+def historical_final_score(row,code):
+    """Only the reviewed closed-season league archives encode goalless draws as [0,0].
+    Do not generalize to other list scores or live fixtures.
+    """
+    result=final_score(row)
+    if result is not None:return result
+    value=row.get("score")
+    if (code in SEASON_URLS and isinstance(value,list) and len(value)==2
+            and all(type(n) is int and n==0 for n in value)):
+        return [0,0]
+    return None
+
 def index(raw,code):
     out=defaultdict(list)
     for r in matches_in(json.loads(raw)):
@@ -34,7 +46,7 @@ def index(raw,code):
             if not START.isoformat()<=day<STOP.isoformat():continue
             k=alternative_key(code,day,team(r.get("team1")),team(r.get("team2")))
             if not k[1] or not k[2] or k[1]==k[2]:continue
-            out[k].append(final_score(r))
+            out[k].append(historical_final_score(r,code))
         except (ValueError,KeyError,TypeError,AttributeError):continue
     return out
 
