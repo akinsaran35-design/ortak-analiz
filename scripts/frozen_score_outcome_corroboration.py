@@ -13,8 +13,23 @@ from results_source_pilot import espn_results,read,TR
 CODES={c for c,_ in COMPETITIONS}
 MAX_REQUESTS=400
 
+# Explicit competition-scoped name variants from training audit run 46496689057.
+# Only this research audit uses these; exact date, ordered teams and score must still agree.
+HISTORICAL_ALIASES={
+    "bel.1":{"rwd molenbeek":"rwdm"},
+    "ger.2":{"hamburg":"hamburg sv","elversberg":"sv elversberg",
+             "wehen":"sv wehen wiesbaden","paderborn":"paderborn 07"},
+    "esp.2":{"ferrol":"racing ferrol","santander":"racing santander",
+             "zaragoza":"real zaragoza","espanol":"espanyol","alcorcon":"ad alcorcon"},
+    "fra.2":{"ajaccio":"ac ajaccio","quevilly rouen":"us quevilly","auxerre":"aj auxerre"},
+}
+
+def research_team_key(code,name):
+    k=team_key(code,name)
+    return HISTORICAL_ALIASES.get(code,{}).get(k,k)
+
 def identity(code,day,h,a):
-    return day,team_key(code,h),team_key(code,a)
+    return day,research_team_key(code,h),research_team_key(code,a)
 
 def secondary(payload,code,day):
     if not isinstance(payload,dict) or not isinstance(payload.get("events"),list):

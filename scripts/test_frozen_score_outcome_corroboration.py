@@ -1,6 +1,15 @@
 import json,unittest
-from frozen_score_outcome_corroboration import audit
+from frozen_score_outcome_corroboration import audit,identity,HISTORICAL_ALIASES
 class AuditTests(unittest.TestCase):
+    def test_reviewed_historical_aliases(self):
+        day="2023-09-01"
+        self.assertEqual(sum(len(v) for v in HISTORICAL_ALIASES.values()),13)
+        for code,aliases in HISTORICAL_ALIASES.items():
+            for short,full in aliases.items():
+                self.assertEqual(identity(code,day,short,"opponent"),identity(code,day,full,"opponent"))
+                self.assertNotEqual(identity("sco.1",day,short,"opponent"),identity("sco.1",day,full,"opponent"))
+                self.assertNotEqual(identity(code,day,short,"opponent"),identity(code,day,"opponent",full))
+        self.assertNotEqual(identity("fra.2",day,"ajaccio","bastia"),identity("fra.2","2023-09-02","ac ajaccio","bastia"))
     def test_exact_score_identity_and_ambiguity(self):
         day="2026-11-20"
         def row(h,a,s):return dict(league="sco.1",date=day,home=h,away=a,observedScore=s)
