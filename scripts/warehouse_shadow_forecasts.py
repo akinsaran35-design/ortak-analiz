@@ -34,6 +34,15 @@ def fixture_rates(history,day,h,a,today,years):
     if len(selected)!=1:raise ValueError("no matching target")
     return selected[0][1]
 
+def fresh_history_stamp(stamp, daily_stamp, now):
+    captured=datetime.fromisoformat(stamp)
+    daily=datetime.fromisoformat(daily_stamp)
+    if captured.tzinfo is None or daily.tzinfo is None or now.tzinfo is None:
+        raise ValueError("history_timestamp_unaware")
+    if not daily<=captured<=now or captured.astimezone(now.tzinfo).date()!=now.date():
+        raise ValueError("current_history_not_fresh")
+    return captured
+
 def build(root,now):
     root=Path(root);today=now.date()
     out=dict(version=1,mode="prospective_shadow_only",liveEnabled=False,modelCalibrated=False,updatedAt=now.isoformat(),forecasts=[],excluded={},status="unavailable")
@@ -59,6 +68,7 @@ def build(root,now):
             season=f"{year}-{str(year+1)[-2:]}"
             current,stamp=recover(cache,code,season,now)
             if not current or end!=date(year,7,1):raise ValueError("current_season_history_unavailable")
+            fresh_history_stamp(stamp,daily["updatedAt"],now)
             prior=list(groups[code].items())
             extra=[((date.fromisoformat(x["date"]),x["team1"],x["team2"]),tuple(x["score"]["ft"])) for x in current]
             history=canonical(code,prior+extra,today)
