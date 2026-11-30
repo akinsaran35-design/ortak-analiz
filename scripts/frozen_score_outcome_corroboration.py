@@ -1,0 +1,82 @@
+"""Two-provider outcome comparison for frozen later-window score research."""
+import json
+from collections import Counter,defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from pathlib import Path
+from extra_league_training_inventory import build
+from extra_league_score_audit import COMPETITIONS,team_key
+from exact_score_distribution_research import prepare,evaluate
+from frozen_exact_score_later_window import window,STOP,MODELS,MIN_TEST
+from results_source_pilot import espn_results,read,TR
+
+CODES={c for c,_ in COMPETITIONS}
+MAX_REQUESTS=400
+
+def identity(code,day,h,a):
+    return day,team_key(code,h),team_key(code,a)
+
+def secondary(payload,code,day):
+    if not isinstance(payload,dict) or not isinstance(payload.get("events"),list):
+        raise ValueError("ESPN schema")
+    grouped=defaultdict(list)
+    for event in payload["events"]:
+        matches=espn_results({"events":[event]},day,lambda d,h,a:identity(code,d,h,a))
+        for k,s in matches.items():grouped[k].append(s)
+    return grouped
+
+def audit(test,reader=read):
+    groups=defaultdict(list)
+    for r in test:
+        code=r["league"]
+        if code not in CODES:raise ValueError("unsupported league")
+        groups[(code,r["date"])].append(r)
+    jobs=sorted(groups)
+    def fetch(job):
+        code,day=job
+        url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard?dates="+day.replace("-","")
+        try:return job,secondary(json.loads(reader(url)),code,day),None
+        except (OSError,ValueError,TypeError,KeyError,AttributeError):return job,{},True
+    counts=Counter();by_league=defaultdict(Counter);agreed=[]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results=dict((job,(data,error)) for job,data,error in pool.map(fetch,jobs[:MAX_REQUESTS]))
+    for job in jobs:
+        code,day=job
+        primary=defaultdict(list)
+        for r in groups[job]:primary[identity(code,day,r["home"],r["away"])].append(r)
+        for k,rows in primary.items():
+            data,error=results.get(job,({},None))
+            matches=data.get(k,[])
+            if len(rows)!=1 or not k[1] or not k[2] or k[1]==k[2]:status="ambiguous"
+            elif job not in results:status="notChecked"
+            elif error:status="sourceError"
+            elif len(matches)>1:status="ambiguous"
+            elif not matches:status="unmatched"
+            elif list(rows[0]["observedScore"])!=matches[0]:status="conflict"
+            else:
+                status="corroborated"
+                agreed.append(rows[0])
+            counts[status]+=len(rows)
+            by_league[code][status]+=len(rows)
+    return agreed,dict(candidates=len(test),counts=dict(counts),leagues={k:dict(v) for k,v in sorted(by_league.items())},
+        requested=len(results),requestErrors=sum(bool(e) for _,e in results.values()),requestLimit=MAX_REQUESTS)
+
+def compare(rows,reader=read):
+    test=window(prepare(rows))
+    agreed,report=audit(test,reader)
+    report.update(mode="frozen_score_outcome_corroboration_research_only",refitted=False,
+        trainingHistoryVerification="single_source_only",outcomeVerification="two_provider_score_agreement",
+        providersIndependenceEstablished=False,prospectiveValidation=False,productionModelValidated=False,
+        existingArchivesModified=False,selectionBiasPossible=True,minimumTest=MIN_TEST,
+        status="insufficient_data")
+    if len(agreed)>=MIN_TEST:
+        report.update(status="evaluated",models={k:evaluate(agreed,m,MODELS["leaguePoisson"]) for k,m in MODELS.items()})
+    return report
+
+if __name__=="__main__":
+    inventory,rows=build(end=STOP)
+    if inventory["successfulSources"]!=inventory["requestedSources"]:raise SystemExit("incomplete CSV sources")
+    report=compare(rows)
+    report["updatedAt"]=datetime.now(TR).isoformat()
+    Path("frozen_score_outcome_corroboration.json").write_text(json.dumps(report,indent=2)+"\n")
+    print("FROZEN_SCORE_CORROBORATION",json.dumps(report))
