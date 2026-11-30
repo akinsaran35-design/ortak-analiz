@@ -1,5 +1,5 @@
 import unittest
-from main_ml_weight_research import select,assess,market_blend,select_market_weights,assess_market_weights
+from main_ml_weight_research import select,assess,market_blend,select_market_weights,assess_market_weights,team_prior,team_strength_trial
 class WeightTests(unittest.TestCase):
     def test_select_tuning_only(self):
         sample=[("2025-01-01",(.5,.5,.5),(.9,.9,.9),(1,1,1))]
@@ -24,4 +24,27 @@ class WeightTests(unittest.TestCase):
         self.assertGreaterEqual(p[0],p[1])
         self.assertGreaterEqual(p[0],p[2])
         self.assertTrue(all(0<=v<=1 for v in p))
+    def test_team_prior_uses_venue_and_fallback(self):
+        f=dict(leagueHomeGoals=1.5,leagueAwayGoals=1.)
+        for side in ("homeVenue","awayVenue"):
+            f[side+"_last10_goals_sample"]=0
+            f[side+"_last10_goals_for"]=None
+            f[side+"_last10_goals_against"]=None
+        row=dict(features=f)
+        from extra_league_retraining import baseline
+        for a,b in zip(team_prior(row,8),baseline(row)):
+            self.assertAlmostEqual(a,b)
+        f.update(homeVenue_last10_goals_sample=10,homeVenue_last10_goals_for=3.,
+                 homeVenue_last10_goals_against=.5,awayVenue_last10_goals_sample=10,
+                 awayVenue_last10_goals_for=.5,awayVenue_last10_goals_against=2.)
+        q=team_prior(row,8)
+        self.assertGreater(q[0],baseline(row)[0])
+        self.assertGreaterEqual(q[0],max(q[1:]))
+        row.update(date="2025-01-01",labels=dict(over15=1,over25=1,btts=0))
+        pred=[(.8,.6,.4)]
+        with self.assertRaises(ValueError):team_strength_trial([row],pred,[row],pred)
+        result=team_strength_trial([row],pred,[dict(row,date="2025-02-01")],pred)
+        self.assertEqual(result["optionsTested"],17)
+        self.assertFalse(result["automaticApproval"])
+        self.assertEqual(result["markets"]["over25"]["reference"]["n"],1)
 if __name__=="__main__":unittest.main()

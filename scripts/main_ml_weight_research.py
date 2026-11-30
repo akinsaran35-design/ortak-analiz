@@ -10,7 +10,7 @@ from extra_league_training_inventory import fetch_season,deduplicate,SEASONS,END
 from extra_league_features import feature_rows
 from extra_league_retraining import partition,baseline,blend,label,MIN_TRAIN,MIN_TUNE,MIN_TEST
 from extra_league_model_comparison import alternative_fit
-from extra_league_score_audit import MARKETS,paired_date_bootstrap
+from extra_league_score_audit import MARKETS,paired_date_bootstrap,goal_probabilities
 from extra_prospective_reliability import reliability,probabilities
 from results_source_pilot import TR,read
 
@@ -89,6 +89,59 @@ def assess_market_weights(sample,shared,weights):
     return out
 
 
+def team_prior(row,shrink):
+    """Venue attack/defence relative to league rates, using prior matches only."""
+    f=row["features"]
+    lh=max(.15,f["leagueHomeGoals"])
+    la=max(.15,f["leagueAwayGoals"])
+    def rate(side,direction,prior):
+        n=f[side+"_last10_goals_sample"]
+        value=f[side+"_last10_goals_"+direction]
+        if not n or value is None:return prior
+        return (n*value+shrink*prior)/(n+shrink)
+    hf=rate("homeVenue","for",lh)
+    ha=rate("homeVenue","against",la)
+    af=rate("awayVenue","for",la)
+    aa=rate("awayVenue","against",lh)
+    cap=lambda x:max(.15,min(4.,x))
+    return goal_probabilities(cap(hf*aa/lh),cap(af*ha/la))
+
+
+def team_strength_trial(tune,tp,test,vp):
+    """Select a prior on tuning dates and compare on unchanged test dates."""
+    if not tune or not test or len(tune)!=len(tp) or len(test)!=len(vp):
+        raise ValueError("invalid chronological sample")
+    if max(r["date"] for r in tune)>=min(r["date"] for r in test):
+        raise ValueError("overlapping tuning and test dates")
+    options=[(0,0)]+[(s,w) for s in (4,8,16,32) for w in (.25,.5,.75,1)]
+    def predict(row,q,option):
+        shrink,share=option
+        p=baseline(row)
+        if share:p=blend(p,team_prior(row,shrink),share)
+        return blend(p,q,REFERENCE)
+    def loss(rows,preds,option):
+        return sum((p-y)**2 for r,q in zip(rows,preds)
+                   for p,y in zip(predict(r,q,option),label(r)))/(3*len(rows))
+    losses={o:loss(tune,tp,o) for o in options}
+    best=min(options,key=lambda o:(losses[o],o[1],o[0]))
+    chosen=best if losses[(0,0)]-losses[best]>=MIN_GAIN else (0,0)
+    markets={}
+    for i,m in enumerate(MARKETS):
+        data=[(r["date"],predict(r,q,(0,0))[i],predict(r,q,chosen)[i],label(r)[i])
+              for r,q in zip(test,vp)]
+        blocks=defaultdict(list)
+        for day,p,q,y in data:blocks[day].append((p-y)**2-(q-y)**2)
+        def summary(j):
+            pairs=[(x[j],x[3]) for x in data]
+            result=reliability(pairs)
+            return {**result,"accuracyPct":100*sum((p>=.5)==bool(y) for p,y in pairs)/len(pairs)}
+        markets[m]=dict(reference=summary(1),candidate=summary(2),pairedBootstrap=paired_date_bootstrap(blocks))
+    return dict(shrinkMatches=chosen[0],teamPriorShare=chosen[1],optionsTested=len(options),
+                tuningBrierReference=losses[(0,0)],tuningBrierSelected=losses[chosen],
+                markets=markets,tuningOnly=True,repeatedHoldout=True,automaticApproval=False,
+                productionModelValidated=False)
+
+
 def evaluate(rows,fit=alternative_fit):
     train,tune,test=partition(feature_rows(rows))
     if min(len(train)/MIN_TRAIN,len(tune)/MIN_TUNE,len(test)/MIN_TEST)<1:raise ValueError("insufficient sample")
@@ -103,6 +156,7 @@ def evaluate(rows,fit=alternative_fit):
     return dict(trainingMatches=len(train),tuningMatches=len(tune),testMatches=len(test),featureCount=len(keys),
         trainingThrough=train[-1]["date"],tuningThrough=tune[-1]["date"],testStart=test[0]["date"],testThrough=test[-1]["date"],
         fixedWeight=REFERENCE,tunedWeight=w,tuningLosses=losses,minimumTuningGain=MIN_GAIN,markets=result,
+        teamStrengthResearch=team_strength_trial(tune,tp,test,vp),
         marketSpecificResearch=dict(weights=dict(zip(MARKETS,weights)),sharedTuningBrier=shared_loss,
             selectedTuningBrier=market_loss,markets=assess_market_weights(test_sample,w,weights),
             coherenceRule="over15=max(over15,over25,btts)",tuningOnly=True,repeatedHoldout=True,
