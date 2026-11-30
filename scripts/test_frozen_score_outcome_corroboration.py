@@ -3,7 +3,7 @@ from frozen_score_outcome_corroboration import audit,identity,HISTORICAL_ALIASES
 class AuditTests(unittest.TestCase):
     def test_reviewed_historical_aliases(self):
         day="2023-09-01"
-        self.assertEqual(sum(len(v) for v in HISTORICAL_ALIASES.values()),13)
+        self.assertEqual(sum(len(v) for v in HISTORICAL_ALIASES.values()),18)
         for code,aliases in HISTORICAL_ALIASES.items():
             for short,full in aliases.items():
                 self.assertEqual(identity(code,day,short,"opponent"),identity(code,day,full,"opponent"))
@@ -28,6 +28,9 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(matched,rows[:1])
         self.assertEqual(report["counts"],dict(corroborated=1,conflict=1,ambiguous=1,unmatched=1))
         self.assertEqual(report["requested"],1)
+        self.assertEqual(report["identityDiagnostics"]["sco.1"]["conflictExamples"],
+                         [dict(date=day,home="a",away="b",csvScore=[2,0],espnScore=[1,0])])
+        self.assertEqual(report["identityDiagnostics"]["sco.1"]["conflictExamplesOmitted"],0)
         d=report["identityDiagnostics"]["sco.1"]
         self.assertEqual(d["unknownPrimaryTeams"],{"e":1,"f":1})
         self.assertEqual(d["unmatchedWithBothTeamsKnown"],0)
