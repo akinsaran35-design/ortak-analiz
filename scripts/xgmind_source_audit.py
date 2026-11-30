@@ -1,7 +1,7 @@
 """Read-only audit of XG Mind's published historical CSV; no model or score archive changes."""
 import csv,io,json,math,hashlib
 from collections import Counter,defaultdict
-from datetime import datetime,date
+from datetime import datetime,date,timedelta
 from pathlib import Path
 from results_source_pilot import read,TR,score,espn_results
 from nine_league_results_pilot import SOURCES,result_key
@@ -104,7 +104,7 @@ def crosscheck(raw,history,cutoff,unmatched=None):
 
 MAX_ESPN_REQUESTS=160
 
-def fallback_scores(unmatched,reader=read,limit=MAX_ESPN_REQUESTS):
+def fallback_scores(unmatched,reader=read,limit=MAX_ESPN_REQUESTS,remaining=None):
     """Use a second score feed only for unresolved exact identities, never override conflicts."""
     grouped=defaultdict(list)
     for key,score_value,has_xg in unmatched:
@@ -128,7 +128,9 @@ def fallback_scores(unmatched,reader=read,limit=MAX_ESPN_REQUESTS):
             g=counts[code]
             g["checked"]+=1
             if error:g["sourceError"]+=1
-            elif key[1:] not in found:g["unmatched"]+=1
+            elif key[1:] not in found:
+                g["unmatched"]+=1
+                if remaining is not None:remaining.append((key,sc,has_xg))
             elif list(found[key[1:]])!=list(sc):g["scoreConflict"]+=1
             else:
                 g["scoreAgreed"]+=1
@@ -140,6 +142,42 @@ def fallback_scores(unmatched,reader=read,limit=MAX_ESPN_REQUESTS):
         **{field:sum(g[field] for g in counts.values()) for field in fields},
         independentlyVerifiedXg=0,usedForTraining=False,automaticApproval=False)
 
+def diagnose_unmatched(unmatched,history):
+    """Explain unresolved identities without using score agreement to infer aliases."""
+    by_key=defaultdict(list)
+    teams=defaultdict(set)
+    dates=defaultdict(set)
+    for r in history:
+        code=r["league"]
+        if code not in SPORTS:continue
+        h,a=(result_key(r[s],code,SPORTS[code]) for s in ("home","away"))
+        day=r["date"]
+        by_key[(code,day,h,a)].append(r["score"])
+        teams[code].update((h,a))
+        dates[code].add(day)
+    groups=defaultdict(Counter)
+    for (code,day,h,a),sc,has_xg in unmatched:
+        g=groups[code]
+        g["unresolved"]+=1
+        if h not in teams[code] or a not in teams[code]:
+            g["teamNameNotInReference"]+=1
+            continue
+        d=date.fromisoformat(day)
+        nearby=[(offset,by_key.get((code,(d+timedelta(days=offset)).isoformat(),h,a),[]))
+                for offset in (-2,-1,1,2)]
+        hits=[(offset,values) for offset,values in nearby if values]
+        if hits:
+            g["nearbyOrderedFixture"]+=1
+            if len(hits)==1 and len(hits[0][1])==1:
+                g["uniqueNearbyFixture"]+=1
+                if list(sc)==list(hits[0][1][0]):g["nearbyScoreAgreesDiagnosticOnly"]+=1
+        elif day not in dates[code]:g["dateNotInReference"]+=1
+        elif (code,day,a,h) in by_key:g["reversedFixtureDiagnosticOnly"]+=1
+        else:g["noExactOrNearbyFixture"]+=1
+    return dict(leagues={k:dict(v) for k,v in sorted(groups.items())},
+        unresolved=len(unmatched),automaticMatchesAdded=0,usedForTraining=False,
+        scope="ESPN exact-identity misses only; source errors and unchecked rows excluded")
+
 def compare_source(raw,cutoff,reader=read):
     jobs=[(code,SOURCES[code][0],year) for code in LABEL_CODES.values()
           if code!="tr.1" for year in (2025,2026)]
@@ -150,7 +188,9 @@ def compare_source(raw,cutoff,reader=read):
     history=[r for rs,s in results if s["league"] not in blocked for r in rs]
     unmatched=[]
     result=crosscheck(raw,history,cutoff,unmatched)
-    fallback=fallback_scores(unmatched,reader)
+    remaining=[]
+    fallback=fallback_scores(unmatched,reader,remaining=remaining)
+    result["unmatchedDiagnostics"]=diagnose_unmatched(remaining,history)
     result['espnFallback']=fallback
     result['totalScoreAgreed']=result['scoreAgreed']+fallback['scoreAgreed']
     result['totalXgRowsWithScoreAgreement']=result['xgRowsWithScoreAgreement']+fallback['xgRowsWithScoreAgreement']
