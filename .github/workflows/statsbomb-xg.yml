@@ -19,10 +19,13 @@ jobs:
           python-version: '3.12'
       - run: python scripts/test_statsbomb_xg_research.py
       - run: python scripts/statsbomb_xg_research.py
+      - run: python scripts/statsbomb_xg_research.py --male-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: statsbomb-xg-research
-          path: statsbomb_xg_research.json
+          path: |
+            statsbomb_xg_research.json
+            statsbomb_male_xg_research.json
           retention-days: 30
           if-no-files-found: ignore
