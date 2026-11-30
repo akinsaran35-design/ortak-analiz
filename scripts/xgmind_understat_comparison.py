@@ -35,7 +35,8 @@ def index_xgmind(raw):
             if code not in SLUGS or ids[r["match_id"]]!=1:continue
             k=key(code,r["match_date"],r["home_team"],r["away_team"])
             if not "2025-07-01"<=k[1]<"2026-07-01":continue
-            result[k].append((score(r["home_score"],r["away_score"]),xg_pair(r["xg_home"],r["xg_away"])))
+            item=(score(r["home_score"],r["away_score"]),xg_pair(r["xg_home"],r["xg_away"]))
+            result[k].append(item)
         except (ValueError,KeyError,TypeError,AttributeError):continue
     return result
 
@@ -52,7 +53,8 @@ def index_understat(raw,code):
             import re
             m=re.fullmatch(r"\s*(\d+)\s*[-:–]\s*(\d+)\s*",r["score"])
             if not m:continue
-            result[k].append((score(*m.groups()),xg_pair(r["home_published_xg"],r["away_published_xg"])))
+            item=(score(*m.groups()),xg_pair(r["home_published_xg"],r["away_published_xg"]))
+            result[k].append(item)
         except (ValueError,KeyError,TypeError,AttributeError):continue
     return result
 
@@ -62,7 +64,7 @@ def compare(a,b):
     for k,rows in a.items():
         counts["eligible"]+=len(rows)
         if len(rows)!=1 or len(b.get(k,[]))>1:counts["ambiguous"]+=len(rows);continue
-        if k not in b:counts["unmatched"]+=1;continue
+        if not b.get(k):counts["unmatched"]+=1;continue
         s,x=rows[0];t,y=b[k][0]
         if s!=t:counts["scoreConflict"]+=1;continue
         counts["scoreMatched"]+=1
