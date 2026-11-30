@@ -48,17 +48,65 @@ def assess(sample,w):
         out[m]=dict(fixedBlend=summary(1),tunedBlend=summary(2),pairedBootstrap=paired_date_bootstrap(blocks))
     return out
 
+def market_blend(a,b,weights):
+    """Market-specific research weights, with coherent total/BTTS probabilities."""
+    values=[(1-w)*p+w*q for p,q,w in zip(a,b,weights)]
+    values[0]=max(values)
+    return tuple(values)
+
+
+def select_market_weights(sample,shared):
+    """Choose on tuning data only; retain shared blend if gain is immaterial."""
+    from itertools import product
+    if not sample:raise ValueError("empty tuning set")
+    reference=(shared,)*3
+    def loss(weights):
+        return sum((p-y)**2 for _,a,b,ys in sample
+                   for p,y in zip(market_blend(a,b,weights),ys))/(3*len(sample))
+    baseline_loss=loss(reference)
+    trials={w:loss(w) for w in product(WEIGHTS,repeat=3)}
+    best=min(trials,key=lambda w:(trials[w],sum(abs(x-shared) for x in w),w))
+    chosen=best if baseline_loss-trials[best]>=MIN_GAIN else reference
+    return chosen,baseline_loss,trials[chosen]
+
+
+def assess_market_weights(sample,shared,weights):
+    """Evaluate frozen tuning choices on the same chronological holdout."""
+    if not sample:raise ValueError("empty test set")
+    out={}
+    for i,m in enumerate(MARKETS):
+        pairs=[(d,market_blend(a,b,(shared,)*3)[i],market_blend(a,b,weights)[i],ys[i])
+               for d,a,b,ys in sample]
+        blocks=defaultdict(list)
+        for d,p,q,y in pairs:blocks[d].append((p-y)**2-(q-y)**2)
+        def summary(index):
+            data=[(x[index],x[3]) for x in pairs]
+            r=reliability(data)
+            return dict(n=r["n"],brier=r["brier"],logLoss=r["logLoss"],ece10=r["ece10"],
+                        accuracyPct=100*sum((p>=.5)==bool(y) for p,y in data)/len(data))
+        out[m]=dict(sharedBlend=summary(1),marketSpecificBlend=summary(2),
+                    pairedBootstrap=paired_date_bootstrap(blocks))
+    return out
+
+
 def evaluate(rows,fit=alternative_fit):
     train,tune,test=partition(feature_rows(rows))
     if min(len(train)/MIN_TRAIN,len(tune)/MIN_TUNE,len(test)/MIN_TEST)<1:raise ValueError("insufficient sample")
     keys=sorted(train[0]["features"])
     if len(keys)!=119 or any(set(r["features"])!=set(keys) for r in train+tune+test):raise ValueError("feature schema")
     tp,vp=fit(train,tune,test,keys,"catboost")
-    w,losses=select(prepare(tune,tp))
-    result=assess(prepare(test,vp),w)
+    tuning_sample=prepare(tune,tp)
+    test_sample=prepare(test,vp)
+    w,losses=select(tuning_sample)
+    weights,shared_loss,market_loss=select_market_weights(tuning_sample,w)
+    result=assess(test_sample,w)
     return dict(trainingMatches=len(train),tuningMatches=len(tune),testMatches=len(test),featureCount=len(keys),
         trainingThrough=train[-1]["date"],tuningThrough=tune[-1]["date"],testStart=test[0]["date"],testThrough=test[-1]["date"],
-        fixedWeight=REFERENCE,tunedWeight=w,tuningLosses=losses,minimumTuningGain=MIN_GAIN,markets=result)
+        fixedWeight=REFERENCE,tunedWeight=w,tuningLosses=losses,minimumTuningGain=MIN_GAIN,markets=result,
+        marketSpecificResearch=dict(weights=dict(zip(MARKETS,weights)),sharedTuningBrier=shared_loss,
+            selectedTuningBrier=market_loss,markets=assess_market_weights(test_sample,w,weights),
+            coherenceRule="over15=max(over15,over25,btts)",tuningOnly=True,repeatedHoldout=True,
+            automaticApproval=False,productionModelValidated=False))
 
 def run(reader=read):
     jobs=[(code,SOURCES[code][0],year) for _,code,_ in LEAGUES for year in SEASONS]
