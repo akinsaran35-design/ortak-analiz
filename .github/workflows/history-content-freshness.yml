@@ -1,0 +1,28 @@
+name: Historical score content freshness
+on:
+  pull_request:
+    paths:
+      - 'scripts/history_content_freshness.py'
+      - 'scripts/test_history_content_freshness.py'
+      - '.github/workflows/history-content-freshness.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '20 6 * * *'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_history_content_freshness.py
+      - run: python scripts/history_content_freshness.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: history-content-freshness
+          path: history_content_freshness.json
+          if-no-files-found: error
+          retention-days: 14
