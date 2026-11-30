@@ -142,6 +142,80 @@ def team_strength_trial(tune,tp,test,vp):
                 productionModelValidated=False)
 
 
+def total_over25(mean,shape):
+    """Poisson (0), negative binomial (>0), binomial (<0) with equal mean."""
+    if not math.isfinite(mean) or not 0<mean<=8:raise ValueError("goal mean")
+    if shape==0:return 1-math.exp(-mean)*(1+mean+mean*mean/2)
+    if shape>0:
+        k=shape
+        q=mean/(mean+k)
+        p0=(1-q)**k
+        p1=p0*k*q
+        p2=p1*(k+1)*q/2
+    else:
+        n=-shape
+        if n<=mean:raise ValueError("binomial support")
+        q=mean/n
+        p0=(1-q)**n
+        p1=p0*n*q/(1-q)
+        p2=p1*(n-1)*q/(2*(1-q))
+    return max(0.,min(1.,1-p0-p1-p2))
+
+def over25_distribution_trial(tune,tp,test,vp):
+    """Select distribution on historical tuning dates; evaluate frozen choice on holdout."""
+    if not tune or not test or len(tune)!=len(tp) or len(test)!=len(vp):raise ValueError("invalid sample")
+    if max(r["date"] for r in tune)>=min(r["date"] for r in test):raise ValueError("overlap")
+    shapes=(0,2,5,10,20,-10,-20,-40)
+    weights=(0,.25,.5,.75,1)
+    options=[(shape,w) for shape in shapes for w in weights]
+    reference=(0,.5)
+    def predict(r,q,o):
+        shape,w=o
+        f=r["features"]
+        mu=f["leagueHomeGoals"]+f["leagueAwayGoals"]
+        raw=(1-w)*total_over25(mu,shape)+w*q[1]
+        cap=blend(baseline(r),q,REFERENCE)[0]
+        return min(raw,cap)
+    def losses(rows,preds):
+        return {o:sum((predict(r,q,o)-label(r)[1])**2 for r,q in zip(rows,preds))/len(rows) for o in options}
+    tuning=losses(tune,tp)
+    # Global choice, plus league choice shrunk towards global tuning loss.
+    best=min(options,key=lambda o:(tuning[o],o!=reference,abs(o[1]-.5),abs(o[0])))
+    global_choice=best if tuning[reference]-tuning[best]>=MIN_GAIN else reference
+    groups=defaultdict(list)
+    for r,q in zip(tune,tp):groups[r["league"]].append((r,q))
+    local={}
+    for league,items in groups.items():
+        n=len(items)
+        if n<150:continue
+        ll=losses([r for r,q in items],[q for r,q in items])
+        shrunk={o:(n*ll[o]+200*tuning[o])/(n+200) for o in options}
+        b=min(options,key=lambda o:(shrunk[o],o!=global_choice,abs(o[1]-.5),abs(o[0])))
+        local[league]=b if shrunk[global_choice]-shrunk[b]>=MIN_GAIN else global_choice
+    def measure(items,choice):
+        ps=[(predict(r,q,choice(r)),label(r)[1]) for r,q in items]
+        v=reliability(ps)
+        return dict(n=v["n"],brier=v["brier"],logLoss=v["logLoss"],ece10=v["ece10"],
+            accuracyPct=100*sum((p>=.5)==bool(y) for p,y in ps)/len(ps))
+    choices={"fixed":lambda r:reference,"global":lambda r:global_choice,
+             "league":lambda r:local.get(r["league"],global_choice)}
+    def report(items):
+        result={k:measure(items,fn) for k,fn in choices.items()}
+        for name in ("global","league"):
+            blocks=defaultdict(list)
+            for r,q in items:
+                y=label(r)[1]
+                blocks[r["date"]].append((predict(r,q,reference)-y)**2-(predict(r,q,choices[name](r))-y)**2)
+            result[name+"PairedBootstrap"]=paired_date_bootstrap(blocks)
+        return result
+    test_items=list(zip(test,vp))
+    return dict(optionsTested=len(options),globalChoice=list(global_choice),leagueChoices={k:list(v) for k,v in sorted(local.items())},
+        tuningBrierReference=tuning[reference],tuningBrierGlobal=tuning[global_choice],
+        overall=report(test_items),leagues={k:report([x for x in test_items if x[0]["league"]==k]) for k in sorted({r["league"] for r in test})},
+        shapeEncoding="0 Poisson; positive negative-binomial shape; negative binomial trial count",
+        minimumLeagueTuningMatches=150,globalShrinkMatches=200,tuningOnly=True,repeatedHoldout=True,
+        automaticApproval=False,productionModelValidated=False)
+
 def evaluate(rows,fit=alternative_fit):
     train,tune,test=partition(feature_rows(rows))
     if min(len(train)/MIN_TRAIN,len(tune)/MIN_TUNE,len(test)/MIN_TEST)<1:raise ValueError("insufficient sample")
@@ -157,6 +231,7 @@ def evaluate(rows,fit=alternative_fit):
         trainingThrough=train[-1]["date"],tuningThrough=tune[-1]["date"],testStart=test[0]["date"],testThrough=test[-1]["date"],
         fixedWeight=REFERENCE,tunedWeight=w,tuningLosses=losses,minimumTuningGain=MIN_GAIN,markets=result,
         teamStrengthResearch=team_strength_trial(tune,tp,test,vp),
+        over25DistributionResearch=over25_distribution_trial(tune,tp,test,vp),
         marketSpecificResearch=dict(weights=dict(zip(MARKETS,weights)),sharedTuningBrier=shared_loss,
             selectedTuningBrier=market_loss,markets=assess_market_weights(test_sample,w,weights),
             coherenceRule="over15=max(over15,over25,btts)",tuningOnly=True,repeatedHoldout=True,
