@@ -1,9 +1,34 @@
 import unittest
-from extra_league_model_comparison import compare,choose,alternative_fit,equal_ensemble
+from extra_league_model_comparison import compare,choose,alternative_fit,equal_ensemble,sequence_coverage
+from extra_league_features import team_sequence,feature_rows,SEQUENCE_CHANNELS
 from extra_league_retraining import baseline
 from test_extra_league_retraining import row
 
 class ComparisonTests(unittest.TestCase):
+    def test_sequence_chronology_and_missingness(self):
+        hist=[dict(date=f"2026-01-0{i}",goals=(i,0),points=3) for i in range(1,6)]
+        seq=team_sequence(hist,"2026-01-06")
+        self.assertEqual([x[0] for x in seq],[1,2,3,4,5])
+        self.assertEqual([x[-1] for x in seq],[5,4,3,2,1])
+        self.assertEqual(seq[0][3:9],[None]*6)
+        self.assertIsNone(team_sequence(hist,"2026-01-05"))
+        self.assertIsNone(team_sequence(hist[:4],"2026-01-06"))
+        self.assertIsNone(team_sequence(hist[:4]+[hist[3]],"2026-01-06"))
+        r=sequence_coverage([dict(league="sco.1",sequences=dict(home=seq,away=seq)),
+                             dict(league="sco.1")])
+        self.assertEqual(r["eligible"],1)
+        self.assertEqual(r["channelCoverage"]["shotsFor"],0)
+        self.assertEqual(r["channelCoverage"]["goalsFor"],100)
+    def test_sequence_features_do_not_include_target_score(self):
+        rows=[dict(date=f"2026-01-0{i}",league="sco.1",home="a",away="b",
+                   score=(i,0),stats={},verification="single_source_only",source="test")
+              for i in range(1,7)]
+        result=feature_rows(rows,include_sequences=True)
+        self.assertEqual(len(result),1)
+        self.assertEqual([r[0] for r in result[0]["sequences"]["home"]],[1,2,3,4,5])
+        self.assertEqual([r[1] for r in result[0]["sequences"]["away"]],[1,2,3,4,5])
+        self.assertEqual(result[0]["features"],feature_rows(rows)[0]["features"])
+        self.assertNotIn("sequences",feature_rows(rows)[0])
     def test_safe_selection(self):
         tune=[row("2024-07-01",i) for i in range(300)]
         self.assertEqual(choose(tune,{"xgboost":[baseline(r) for r in tune]})[1:],("poisson",0))

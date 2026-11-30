@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 from extra_league_training_inventory import build
-from extra_league_features import feature_rows
+from extra_league_features import feature_rows,SEQUENCE_CHANNELS,SEQUENCE_LENGTH
 from extra_league_retraining import (partition,label,vector,fit_predict,baseline,blend,
     metrics,MIN_TRAIN,MIN_TUNE,MIN_TEST,WEIGHTS,TUNE_START,TEST_START)
 from extra_league_score_audit import score_class,xgb_market_probabilities
@@ -72,6 +72,29 @@ def choose(tune,predictions):
                 best=(score,name,w)
     return best if baseline_loss-best[0]>=.001 else (baseline_loss,"poisson",0)
 
+def sequence_coverage(rows):
+    """Availability only: never trains or approves a sequential model."""
+    by_league={}
+    eligible=0
+    observed=[0]*len(SEQUENCE_CHANNELS)
+    for r in rows:
+        counts=by_league.setdefault(r["league"],{"rows":0,"eligible":0})
+        counts["rows"]+=1
+        s=r.get("sequences",{})
+        home,away=s.get("home"),s.get("away")
+        if home is None or away is None:
+            continue
+        if any(len(x)!=SEQUENCE_LENGTH or any(len(v)!=len(SEQUENCE_CHANNELS) for v in x) for x in (home,away)):
+            raise ValueError("sequence shape")
+        counts["eligible"]+=1
+        eligible+=1
+        for x in home+away:
+            for i,v in enumerate(x):
+                observed[i]+=v is not None
+    denom=eligible*2*SEQUENCE_LENGTH
+    return dict(rows=len(rows),eligible=eligible,byLeague=by_league,
+        channelCoverage={k:round(100*n/denom,2) if denom else None for k,n in zip(SEQUENCE_CHANNELS,observed)})
+
 def compare(rows,fitters=None):
     train,tune,test=partition(rows)
     report=dict(version="6.54",mode="historical_research_only",trainingMatches=len(train),
@@ -80,6 +103,9 @@ def compare(rows,fitters=None):
         candidateRevision="neural-ensemble-2",xgIncluded=False,
         existingArchivesModified=False,trainingSourceVerification="single_source_only",
         status="insufficient_data")
+    report["sequenceResearch"]=dict(mode="availability_only",length=SEQUENCE_LENGTH,
+        trained=False,channels=list(SEQUENCE_CHANNELS),
+        partitions={name:sequence_coverage(group) for name,group in (("train",train),("tune",tune),("test",test))})
     if len(train)<MIN_TRAIN or len(tune)<MIN_TUNE or len(test)<MIN_TEST:
         return report
     keys=sorted(train[0]["features"])
@@ -124,7 +150,7 @@ if __name__=="__main__":
     inventory,rows=build()
     if inventory["successfulSources"]!=inventory["requestedSources"]:
         raise SystemExit("incomplete historical source inventory")
-    report=compare(feature_rows(rows))
+    report=compare(feature_rows(rows,include_sequences=True))
     report["updatedAt"]=datetime.now(TR).isoformat()
     Path("extra_model_comparison.json").write_text(json.dumps(report,indent=2)+"\n")
     print("HISTORICAL_COMPARISON_654",json.dumps(report))
