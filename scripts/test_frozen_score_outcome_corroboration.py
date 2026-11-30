@@ -17,6 +17,11 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(matched,rows[:1])
         self.assertEqual(report["counts"],dict(corroborated=1,conflict=1,ambiguous=1,unmatched=1))
         self.assertEqual(report["requested"],1)
+        d=report["identityDiagnostics"]["sco.1"]
+        self.assertEqual(d["unknownPrimaryTeams"],{"e":1,"f":1})
+        self.assertEqual(d["unmatchedWithBothTeamsKnown"],0)
+        self.assertEqual(d["unmatchedExamples"][0]["unknownReferenceTeams"],["e","f"])
+        self.assertTrue(d["unmatchedExamples"][0]["referenceDateHasCompletedScores"])
     def test_source_error(self):
         row=dict(league="sco.1",date="2026-11-20",home="a",away="b",observedScore=[0,0])
         def fail(url):raise OSError("unavailable")
@@ -24,4 +29,5 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(matched,[])
         self.assertEqual(r["counts"],{"sourceError":1})
         self.assertEqual(r["requestErrors"],1)
+        self.assertEqual(r["identityDiagnostics"]["sco.1"]["unknownPrimaryTeams"],{})
 if __name__=="__main__":unittest.main()
