@@ -3,7 +3,11 @@ import csv,io,json,math,hashlib
 from collections import Counter,defaultdict
 from datetime import datetime,date
 from pathlib import Path
-from results_source_pilot import read,TR
+from results_source_pilot import read,TR,score
+from nine_league_results_pilot import SOURCES,result_key
+from league_config import LEAGUES
+from extra_league_training_inventory import fetch_season
+from concurrent.futures import ThreadPoolExecutor
 
 URL="https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/main/data/european_football_xg_matches.csv"
 REQUIRED={"match_id","match_date","league","home_team","away_team","home_score","away_score","xg_home","xg_away","data_provider"}
@@ -50,9 +54,68 @@ def audit(raw,cutoff):
         publishedLicenseClaim="CC-BY-4.0",upstreamRightsVerified=False,xgMethodVerified=False,
         independentlyVerifiedXg=0,usedForTraining=False,productionModelValidated=False,existingArchivesModified=False)
 
+LABEL_CODES={"Premier League":"en.1","Championship":"en.2","Bundesliga":"de.1","La Liga":"es.1","Serie A":"it.1","Ligue 1":"fr.1","Eredivisie":"nl.1","Primeira Liga":"pt.1","Süper Lig":"tr.1"}
+SPORTS={code:sport for _,code,sport in LEAGUES}
+
+def crosscheck(raw,history,cutoff):
+    """Exact canonical league, date, ordered team identity; no fuzzy date adjustment."""
+    def key(code,day,h,a):
+        return code,day,result_key(h,code,SPORTS[code]),result_key(a,code,SPORTS[code])
+    primary=defaultdict(list)
+    for r in history:
+        if r["league"] in SPORTS and date.fromisoformat(r["date"])<cutoff:
+            primary[key(r["league"],r["date"],r["home"],r["away"])].append(r["score"])
+    rows=defaultdict(list)
+    ids=Counter()
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+        ids[r["match_id"]]+=1
+        try:
+            code=LABEL_CODES[r["league"]]
+            day=date.fromisoformat(r["match_date"])
+            if day>=cutoff:continue
+            k=key(code,day.isoformat(),r["home_team"],r["away_team"])
+            if not k[2] or not k[3] or k[2]==k[3]:continue
+            sc=score(r["home_score"],r["away_score"])
+            values=[r["xg_home"],r["xg_away"]]
+            has_xg=all(v and math.isfinite(float(v)) and float(v)>=0 for v in values)
+            rows[k].append((r["match_id"],sc,has_xg))
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    counts=defaultdict(Counter)
+    for k,items in rows.items():
+        g=counts[k[0]]
+        g["eligibleRows"]+=len(items)
+        if len(items)!=1 or ids[items[0][0]]!=1 or len(primary[k])>1:
+            g["ambiguous"]+=len(items);continue
+        _,sc,has_xg=items[0]
+        if not primary[k]:g["unmatched"]+=1
+        elif sc!=list(primary[k][0]):g["scoreConflict"]+=1
+        else:
+            g["scoreAgreed"]+=1
+            if has_xg:g["xgRowsWithScoreAgreement"]+=1
+    fields=("eligibleRows","ambiguous","unmatched","scoreConflict","scoreAgreed","xgRowsWithScoreAgreement")
+    return dict(leagues={k:dict(v) for k,v in sorted(counts.items())},
+        **{field:sum(g[field] for g in counts.values()) for field in fields},
+        independentlyVerifiedXg=0,scoreAgreementIsNotXgVerification=True,
+        usedForTraining=False,automaticApproval=False)
+
+def compare_source(raw,cutoff,reader=read):
+    jobs=[(code,SOURCES[code][0],year) for code in LABEL_CODES.values()
+          if code!="tr.1" for year in (2025,2026)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results=list(pool.map(lambda j:fetch_season(j,reader,end=cutoff),jobs))
+    errors=[s for _,s in results if s["error"]]
+    blocked={s["league"] for s in errors}
+    history=[r for rs,s in results if s["league"] not in blocked for r in rs]
+    result=crosscheck(raw,history,cutoff)
+    result.update(requestedSources=len(jobs),successfulSources=len(jobs)-len(errors),
+                  sourceErrors=errors,excludedHistoricalLeagues=sorted(blocked))
+    return result
+
 def main():
     now=datetime.now(TR)
-    report=audit(read(URL),now.date())
+    raw=read(URL)
+    report=audit(raw,now.date())
+    report["independentScoreComparison"]=compare_source(raw,now.date())
     report["updatedAt"]=now.isoformat()
     Path("xgmind_source_audit.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
     print("XGMIND_AUDIT",json.dumps(report,ensure_ascii=False))
