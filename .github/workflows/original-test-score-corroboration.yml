@@ -1,0 +1,27 @@
+name: Original historical test score corroboration
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/original_test_score_corroboration.py'
+      - 'scripts/test_original_test_score_corroboration.py'
+      - 'scripts/frozen_score_outcome_corroboration.py'
+      - '.github/workflows/original-test-score-corroboration.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_original_test_score_corroboration.py
+      - run: python scripts/original_test_score_corroboration.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-test-score-corroboration
+          path: original_test_score_corroboration.json
+          if-no-files-found: error
