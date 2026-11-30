@@ -156,11 +156,14 @@ def diagnose_unmatched(unmatched,history):
         teams[code].update((h,a))
         dates[code].add(day)
     groups=defaultdict(Counter)
+    unknown_names=defaultdict(Counter)
     for (code,day,h,a),sc,has_xg in unmatched:
         g=groups[code]
         g["unresolved"]+=1
         if h not in teams[code] or a not in teams[code]:
             g["teamNameNotInReference"]+=1
+            for team in (h,a):
+                if team not in teams[code]:unknown_names[code][team]+=1
             continue
         d=date.fromisoformat(day)
         nearby=[(offset,by_key.get((code,(d+timedelta(days=offset)).isoformat(),h,a),[]))
@@ -176,6 +179,9 @@ def diagnose_unmatched(unmatched,history):
         else:g["noExactOrNearbyFixture"]+=1
     return dict(leagues={k:dict(v) for k,v in sorted(groups.items())},
         unresolved=len(unmatched),automaticMatchesAdded=0,usedForTraining=False,
+        unknownTeamNames={code:dict(sorted(names.items())) for code,names in sorted(unknown_names.items())},
+        referenceTeamNames={code:sorted(teams[code]) for code in sorted(unknown_names)},
+        identityEvidenceOnly=True,
         scope="ESPN exact-identity misses only; source errors and unchecked rows excluded")
 
 def compare_source(raw,cutoff,reader=read):
