@@ -18,6 +18,8 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(r["selectedModel"],"poisson")
         self.assertEqual(r["markets"]["over25"]["poisson"],r["markets"]["over25"]["selected"])
         self.assertFalse(r["independentValidation"])
+        self.assertIn("tree_ensemble",r["candidateMetrics"])
+        self.assertIn("tree_ensemble",r["eligibleCandidates"])
     def test_real_alternatives(self):
         train=[row("2024-06-30",i) for i in range(100)]
         for name in ("lightgbm","catboost","neural_mlp"):
@@ -37,7 +39,10 @@ class ComparisonTests(unittest.TestCase):
         train=[row("2024-06-30",i) for i in range(100)]
         for i,r in enumerate(train):
             r["features"]["missingFeature"]=None if i%2 else float(i)
-        tune,test=alternative_fit(train,train[:5],train[5:10],sorted(train[0]["features"]),"neural_mlp")
+        diagnostics={}
+        tune,test=alternative_fit(train,train[:5],train[5:10],sorted(train[0]["features"]),"neural_mlp",diagnostics=diagnostics)
+        self.assertTrue(0<diagnostics["iterations"]<=diagnostics["maxIterations"])
+        self.assertTrue(0<=diagnostics["internalValidationAccuracy"]<=1)
         self.assertEqual((len(tune),len(test)),(5,5))
         self.assertTrue(all(0<=q<=1 for p in tune+test for q in p))
     def test_ensemble_in_report_and_no_production_activation(self):
