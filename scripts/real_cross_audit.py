@@ -8,9 +8,16 @@ MAP={"en.1":2021,"en.2":2016,"de.1":2002,"es.1":2014,"it.1":2019,"fr.1":2015,"nl
 now=datetime.now(TR)
 holdout=os.environ.get("CROSS_HOLDOUT")=="1"
 # Expanded historical audit. Prior research may overlap; do not add totals without ID deduplication.
-start=date(2026,8,1)
-days=31
-offsets=tuple((start-now.date()).days+i for i in range(days)) if holdout else (-1,0,1)
+if holdout:
+    start=date.fromisoformat(os.environ.get("CROSS_START","2026-08-01"))
+    days=int(os.environ.get("CROSS_DAYS","31"))
+    if not 1<=days<=31 or days>(now.date()-start).days:
+        raise ValueError("Historical window must contain 1-31 completed local dates")
+    offsets=tuple((start-now.date()).days+i for i in range(days))
+else:
+    start=now.date()-timedelta(days=1)
+    days=3
+    offsets=(-1,0,1)
 token=os.environ.get("FOOTBALL_DATA_TOKEN")
 def secondary_windowed():
     # Overlap boundaries so either inclusive or exclusive dateTo is safe.
