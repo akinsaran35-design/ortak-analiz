@@ -222,6 +222,16 @@ print("Unresolved fixtures:",json.dumps(unresolved,ensure_ascii=False))
 r["diagnostics"]=diagnostics
 print("Candidate diagnostics:",json.dumps(diagnostics,ensure_ascii=False))
 r.update(primaryCount=len(p),secondaryCount=len(s["rows"]),secondaryStatus=s["status"],version="5.98",leagueCoverage=league_coverage,verifiedScoreIds=verified_score_ids,brazilCandidate=brazil,competitionInventory=competition_inventory,unmappedCompetitions=unmapped_competitions,scopeCoverage=scope,dailyCoverage=daily,scopeHealth=health,fullCoverageVerified=health["allDatesVerified"],sampleRole="expanded_historical_observation_may_overlap_prior" if holdout else "current",primaryDays=primary_days,samples=samples,coverage=len(r["pairs"])/len(p) if p else None,scoreCompared=sum(x["scoreAgreement"] is not None for x in r["pairs"]),secondaryWindows=s.get("windows",[]),holdout=holdout,dates=[str(now.date()+timedelta(days=x)) for x in offsets])
+failures=[]
+if s["status"]!="observed" or not p: failures.append("source_unavailable")
+if not r["pairs"]: failures.append("no_independent_matches")
+if any(x["scoreAgreement"] is False for x in r["pairs"]): failures.append("score_conflict")
+if holdout:
+    if r["scoreCompared"]==0: failures.append("no_comparable_scores")
+    if primary_issues or secondary_rejected!=0: failures.append("source_health_incomplete")
+    if len(verified_score_ids)<100: failures.append("insufficient_verified_scores")
+    if any(v is None or v<0.99 for v in (scope["primaryCoverage"],scope["secondaryCoverage"])): failures.append("insufficient_bidirectional_coverage")
+r["auditQuality"]=dict(passed=not failures,failures=failures,verifiedScores=len(verified_score_ids),primaryCoverage=scope["primaryCoverage"],secondaryCoverage=scope["secondaryCoverage"],minimumVerifiedScores=100 if holdout else None,minimumCoverage=0.99 if holdout else None)
 Path("cross_audit.json").write_text(json.dumps(r,indent=2))
 print("Cross audit:",len(p),len(s["rows"]),len(r["pairs"]),sum(x["scoreAgreement"] is True for x in r["pairs"]),sum(x["scoreAgreement"] is False for x in r["pairs"]))
 assert s["status"]=="observed" and p, f"Secondary status: {s['status']}; windows: {s.get('windows', [])}"
