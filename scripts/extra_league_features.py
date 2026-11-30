@@ -25,7 +25,27 @@ def summarize(history,side,day):
     result[side+"_restDays"]=(date.fromisoformat(day)-date.fromisoformat(history[-1]["date"])).days if history else None
     return result
 
-def feature_rows(rows):
+SEQUENCE_LENGTH=5
+SEQUENCE_CHANNELS=("goalsFor","goalsAgainst","points","shotsFor","shotsAgainst",
+    "shotsOnTargetFor","shotsOnTargetAgainst","cornersFor","cornersAgainst","daysBeforeTarget")
+
+def team_sequence(history,day,length=SEQUENCE_LENGTH):
+    """Oldest to newest; missing stats stay null. No same-day or future inputs."""
+    recent=history[-length:]
+    days=[r["date"] for r in recent]
+    if len(recent)!=length or any(d>=day for d in days) or any(a>=b for a,b in zip(days,days[1:])):
+        return None
+    target=date.fromisoformat(day)
+    values=[]
+    for r in recent:
+        row=[*r["goals"],r["points"]]
+        for metric in METRICS[1:]:
+            row.extend(r.get(metric,(None,None)))
+        row.append((target-date.fromisoformat(r["date"])).days)
+        values.append(row)
+    return values
+
+def feature_rows(rows,include_sequences=False):
     unique,_,_=deduplicate(rows)
     groups=defaultdict(list)
     for r in unique:
@@ -54,6 +74,8 @@ def feature_rows(rows):
             output.append(dict(league=l,date=day,home=h,away=a,features=features,
                 labels=dict(over15=int(x+y>=2),over25=int(x+y>=3),btts=int(x>0 and y>0)),
                 verification="single_source_only",source=r["source"]))
+            if include_sequences:
+                output[-1]["sequences"]={side:team_sequence(hist,day) for side,hist in (("home",hs),("away",aw))}
         # Update only after every fixture on this date has been processed.
         for r in group:
             l=r["league"]
