@@ -11,6 +11,7 @@ from score_backtest import score_probability,RHOS
 from results_source_pilot import TR
 
 SHARED=(0.,.05,.1,.15,.2)
+DISPERSION=(0.,.05,.1,.2,.4)
 WEIGHTS=(0.,.25,.5,.75,1.)
 def cap(v):return max(.15,min(4.,v))
 
@@ -38,10 +39,21 @@ def bivariate_score(h,a,i,j,fraction):
     return math.fsum(poisson_mass(h-c,i-k)*poisson_mass(a-c,j-k)*poisson_mass(c,k)
                      for k in range(min(i,j)+1))
 
+def negative_binomial_mass(mean,k,alpha):
+    """Gamma-Poisson predictive mass, variance = mean + alpha * mean**2."""
+    if not math.isfinite(mean) or mean<0 or type(k) is not int or k<0 or not math.isfinite(alpha) or not 0<=alpha<=.4:
+        raise ValueError("invalid negative binomial parameters")
+    if mean==0 or alpha==0:return poisson_mass(mean,k)
+    shape=1/alpha
+    z=math.log1p(alpha*mean)
+    return math.exp(math.lgamma(k+shape)-math.lgamma(shape)-math.lgamma(k+1)
+                    -shape*z+k*(math.log(alpha*mean)-z))
+
 def prob(r,model,i,j):
     kind,w,p=model
     h,a=rates(r,w)
     if kind=="bivariate":return bivariate_score(h,a,i,j,p)
+    if kind=="negative_binomial":return negative_binomial_mass(h,i,p)*negative_binomial_mass(a,j,p)
     return score_probability(h,a,i,j,p)
 
 def losses(rows,model):
@@ -76,10 +88,11 @@ def compare(rows):
     w=choose([("poisson",w,0.) for w in WEIGHTS],train)[1]
     candidates={"leaguePoisson":baseline,"teamPoisson":("poisson",w,0.),
                 "dixonColes":choose([("poisson",w,rho) for rho in RHOS],train),
-                "bivariate":choose([("bivariate",w,p) for p in SHARED],train)}
+                "bivariate":choose([("bivariate",w,p) for p in SHARED],train),
+                "negativeBinomial":choose([("negative_binomial",w,p) for p in DISPERSION],train)}
     selected=min(candidates,key=lambda name:sum(losses(tune,candidates[name])))
     report.update(status="evaluated",selectedOnTune=selected,weights=list(WEIGHTS),
-        sharedFractions=list(SHARED),rhoGrid=list(RHOS),
+        sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),
         testLeagueCounts=dict(Counter(r["league"] for r in test)),
         models={name:evaluate(test,m,baseline) for name,m in candidates.items()})
     return report
