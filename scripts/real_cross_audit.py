@@ -76,7 +76,10 @@ for league,cid in MAP.items():
     ss=[a for a in s["rows"] if a["competitionId"]==cid and audit_start<=datetime.fromisoformat(a["kickoff"].replace("Z","+00:00")).astimezone(TR).date()<=audit_end]
     pairs=match(pp,ss,MAP)["pairs"]
     verified=[pair for pair in pairs if pair["scoreAgreement"] is True]
-    verified_score_ids.extend(dict(league=league,primaryId=pair["primaryId"],secondaryId=pair["secondaryId"]) for pair in verified)
+    primary_by_id={str(row["eventId"]):row for row in pp}
+    for pair in verified:
+        observed=primary_by_id[str(pair["primaryId"])]
+        verified_score_ids.append(dict(league=league,primaryId=pair["primaryId"],secondaryId=pair["secondaryId"],kickoff=observed["kickoff"],score=observed["score"]))
     league_coverage.append(dict(league=league,primaryCount=len(pp),secondaryCount=len(ss),matched=len(pairs),verifiedScores=len(verified),scoreMismatch=sum(pair["scoreAgreement"] is False for pair in pairs),primaryCoverage=len(pairs)/len(pp) if pp else None,secondaryCoverage=len(pairs)/len(ss) if ss else None))
 print("League coverage:",json.dumps(league_coverage))
 print("Verified score count:",len(verified_score_ids))
