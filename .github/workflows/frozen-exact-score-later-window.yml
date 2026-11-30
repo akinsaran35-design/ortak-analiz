@@ -1,0 +1,26 @@
+name: Frozen exact score later window
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/frozen_exact_score_later_window.py'
+      - 'scripts/test_frozen_exact_score_later_window.py'
+      - '.github/workflows/frozen-exact-score-later-window.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_frozen_exact_score_later_window.py
+      - run: python scripts/frozen_exact_score_later_window.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-exact-score-later-window
+          path: frozen_exact_score_later_window.json
+          if-no-files-found: error
