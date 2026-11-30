@@ -4,6 +4,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,date,timedelta
 from pathlib import Path
+from urllib.error import HTTPError
 from football_history_cache import rows_only
 from league_config import LEAGUES
 from nine_league_results_pilot import SOURCES,result_key
@@ -59,26 +60,49 @@ def probe(cache,entry,now,reader=read):
     _,code,sport=entry
     today=now.astimezone(TR).date()
     first=today-timedelta(days=DAYS)
-    # One bounded range request per league; never interpret absence as a completed score.
-    url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{SOURCES[code][1]}/scoreboard?dates={first:%Y%m%d}-{today-timedelta(days=1):%Y%m%d}&limit=200"
+    base=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{SOURCES[code][1]}/scoreboard?dates="
+    url=base+f"{first:%Y%m%d}-{today-timedelta(days=1):%Y%m%d}&limit=200"
+    sources=[url];observations=[];warnings=0;events=0;sampled=[];errors=[];truncated=False
     try:
         payload=json.loads(reader(url))
         if not isinstance(payload.get("events"),list):raise ValueError("events schema")
-        observations=[];invalid=0
+        events=len(payload["events"]);truncated=events>=200
         for i in range(DAYS):
-            rows,bad=parse(payload,(first+timedelta(days=i)).isoformat())
-            observations.extend(rows);invalid+=bad
-        report=compare(cache,code,sport,today,observations)
-        return dict(report,status="sampled",source=url,responseEvents=len(payload["events"]),parserWarnings=invalid,possiblyTruncated=len(payload["events"])>=200)
+            day=(first+timedelta(days=i)).isoformat()
+            rows,bad=parse(payload,day)
+            observations.extend(rows);warnings+=bad;sampled.append(day)
+        method="range"
+    except HTTPError as exc:
+        errors.append(dict(scope="range",status=exc.code))
+        # Only fall back when the query shape is unsupported, not on access/rate restrictions.
+        if exc.code not in (400,404,422):
+            return dict(league=code,status="unavailable",source=url,httpStatus=exc.code,error="HTTPError",errors=errors)
+        method="daily_fallback"
+        for i in range(DAYS):
+            day=first+timedelta(days=i);source=base+day.strftime("%Y%m%d")
+            sources.append(source)
+            try:
+                payload=json.loads(reader(source))
+                if not isinstance(payload.get("events"),list):raise ValueError("events schema")
+                rows,bad=parse(payload,day.isoformat())
+                observations.extend(rows);warnings+=bad;events+=len(payload["events"]);sampled.append(day.isoformat())
+            except HTTPError as day_error:
+                errors.append(dict(day=day.isoformat(),status=day_error.code))
+                if day_error.code in (401,403,429) or day_error.code>=500:break
+            except (OSError,ValueError,TypeError,KeyError,AttributeError) as day_error:
+                errors.append(dict(day=day.isoformat(),error=type(day_error).__name__))
     except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
         return dict(league=code,status="unavailable",source=url,error=type(exc).__name__)
+    if not sampled:return dict(league=code,status="unavailable",source=url,sources=sources,method=method,errors=errors,sampledDays=[])
+    report=compare(cache,code,sport,today,observations)
+    return dict(report,status="sampled" if len(sampled)==DAYS else "partial",source=url,sources=sources,method=method,sampledDays=sampled,errors=errors,responseEvents=events,parserWarnings=warnings,possiblyTruncated=truncated)
 
 def build(cache,now,reader=read):
     with ThreadPoolExecutor(max_workers=3) as pool:
         groups=list(pool.map(lambda e:probe(cache,e,now,reader),LEAGUES))
     totals=Counter()
     for g in groups:totals.update(g.get("counts",{}))
-    return dict(version=1,mode="descriptive_score_coverage_audit",updatedAt=now.isoformat(),groups=groups,totals=dict(totals),respondingLeagues=sum(g["status"]=="sampled" for g in groups),predictionsModified=False,archivesModified=False,limitation="Bounded scoreboard sample only. Unmatched results are not independently verified; aliases, provider omissions and date conventions may differ. No results are inserted or used for prediction.")
+    return dict(version=1,mode="descriptive_score_coverage_audit",updatedAt=now.isoformat(),groups=groups,totals=dict(totals),respondingLeagues=sum(g["status"] in ("sampled","partial") for g in groups),fullySampledLeagues=sum(g["status"]=="sampled" for g in groups),predictionsModified=False,archivesModified=False,limitation="Bounded scoreboard sample only. Unmatched results are not independently verified; aliases, provider omissions and date conventions may differ. No results are inserted or used for prediction.")
 
 if __name__=="__main__":
     cache=json.loads(Path("football_history_cache.json").read_text())
