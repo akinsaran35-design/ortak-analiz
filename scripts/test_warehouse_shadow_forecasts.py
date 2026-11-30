@@ -1,7 +1,7 @@
 import unittest
 from datetime import date,datetime,timedelta,timezone
 from team_strength_research import replay
-from warehouse_shadow_forecasts import fixture_rates,canonical,fresh_history_stamp,validate_model_dates,validate_current_identities
+from warehouse_shadow_forecasts import fixture_rates,canonical,fresh_history_stamp,validate_model_dates,validate_current_identities,history_coverage
 class ShadowTests(unittest.TestCase):
     def test_targets_never_update_history(self):
         today=date(2026,11,29)
@@ -23,6 +23,16 @@ class ShadowTests(unittest.TestCase):
                 fresh_history_stamp(bad.isoformat(),daily.isoformat(),now)
         with self.assertRaises(ValueError):
             fresh_history_stamp(now.replace(tzinfo=None).isoformat(),daily.isoformat(),now)
+    def test_history_coverage_uses_score_date_not_capture(self):
+        today=date(2026,11,30)
+        stamp="2026-11-30T18:49:52+03:00"
+        stale=history_coverage([{"date":"2026-09-20"}],stamp,today)
+        self.assertEqual(stale["latestCompletedDate"],"2026-09-20")
+        self.assertEqual(stale["daysSinceLatestCompleted"],71)
+        self.assertEqual(stale["coverageStatus"],"stale")
+        self.assertEqual(stale["capturedAt"],stamp)
+        self.assertEqual(history_coverage([{"date":"2026-11-09"}],stamp,today)["coverageStatus"],"recent")
+        self.assertEqual(history_coverage([],None,today)["coverageStatus"],"unavailable")
     def test_model_chronology(self):
         today=date(2026,11,30)
         package=dict(version=1,trainingCutoffExclusive="2024-07-01",selectionCutoffExclusive="2025-07-01")
