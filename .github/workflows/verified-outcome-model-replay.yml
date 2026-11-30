@@ -1,0 +1,26 @@
+name: Verified outcome model replay
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/verified_outcome_model_replay.py'
+      - 'scripts/test_verified_outcome_model_replay.py'
+      - '.github/workflows/verified-outcome-model-replay.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_verified_outcome_model_replay.py
+      - run: python scripts/verified_outcome_model_replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-outcome-model-replay
+          path: verified_outcome_model_replay.json
+          if-no-files-found: error
