@@ -1,7 +1,7 @@
 import unittest
-from datetime import date,timedelta
+from datetime import date,datetime,timedelta,timezone
 from team_strength_research import replay
-from warehouse_shadow_forecasts import fixture_rates,canonical
+from warehouse_shadow_forecasts import fixture_rates,canonical,fresh_history_stamp
 class ShadowTests(unittest.TestCase):
     def test_targets_never_update_history(self):
         today=date(2026,11,29)
@@ -14,6 +14,15 @@ class ShadowTests(unittest.TestCase):
         self.assertEqual(a[0][2:4],(None,None))
         self.assertEqual(fixture_rates(rows,d,"a","b",today,5),a[0][1])
         with self.assertRaises(ValueError):fixture_rates(rows,d,"a","b",today+timedelta(days=30),5)
+    def test_current_history_freshness(self):
+        now=datetime(2026,11,30,18,tzinfo=timezone(timedelta(hours=3)))
+        daily=now-timedelta(minutes=10)
+        self.assertEqual(fresh_history_stamp(now.isoformat(),daily.isoformat(),now),now)
+        for bad in (daily-timedelta(seconds=1),now+timedelta(seconds=1),now-timedelta(days=1)):
+            with self.assertRaises(ValueError):
+                fresh_history_stamp(bad.isoformat(),daily.isoformat(),now)
+        with self.assertRaises(ValueError):
+            fresh_history_stamp(now.replace(tzinfo=None).isoformat(),daily.isoformat(),now)
     def test_canonical_conflict(self):
         d=date(2026,11,20)
         with self.assertRaises(ValueError):
