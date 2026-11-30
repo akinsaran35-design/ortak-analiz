@@ -38,7 +38,6 @@ def audit(ledger,now,reader=read):
         if k in ledger["settlements"]:note("already_settled");continue
         if d>=now.date():note("not_yet_eligible");continue
         if aware(f["recordedAt"])>=aware(f["kickoff"]):note("invalid_forecast_time");continue
-        if code=="tr.1":note("alternative_provenance_unconfirmed");continue
         if code not in SOURCES:note("unsupported_league");continue
         year=d.year-(d.month<7)
         csv,espn=SOURCES[code]
@@ -57,6 +56,7 @@ def audit(ledger,now,reader=read):
         if b is None:note("espn_final_missing");continue
         if entries and entries[0] is not None:
             note("original_sources_agree" if entries[0]==b else "original_sources_conflict");continue
+        if code=="tr.1":note("alternative_provenance_unconfirmed");continue
         o=fetch(ou,lambda raw:openfootball_index(raw,code))
         if o is None:note("alternative_unavailable");continue
         alt=o.get(ident,[])
