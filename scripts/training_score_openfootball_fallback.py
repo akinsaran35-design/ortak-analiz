@@ -18,7 +18,10 @@ SEASON_URLS={
     "ger.2":"https://openfootball.github.io/deutschland/2023-24_2-bundesliga2.json",
     "sco.1":"https://openfootball.github.io/europe/scotland_2023-24_sco1.json",
 }
-SEASON_ALIASES={"ger.2":{"hamburger sv":"hamburg"}}
+# Names observed in country archive and primary roster, run 46500794677.
+SEASON_ALIASES={"ger.2":{"hamburger sv":"hamburg","sv 07 elversberg":"elversberg",
+    "hertha bsc":"hertha","1 fc kaiserslautern":"kaiserslautern",
+    "eintracht braunschweig":"braunschweig"}}
 def alternative_key(code,day,h,a):
     aliases={**ALIASES.get(code,{}),**SEASON_ALIASES.get(code,{})}
     return identity(code,day,aliases.get(normalize(h),h),aliases.get(normalize(a),a))
@@ -38,7 +41,8 @@ def index(raw,code):
 def compare_unresolved(rows,reference,code):
     groups=defaultdict(list)
     for r in rows:groups[identity(code,r["date"],r["home"],r["away"])].append(r)
-    counts=Counter();agreed=[];unknown=Counter()
+    counts=Counter();agreed=[];unknown=Counter();residual=[]
+    reference_dates={k[0] for k in reference}
     teams={x for k in reference for x in k[1:]}
     for k,items in groups.items():
         scores=reference.get(k,[])
@@ -50,9 +54,15 @@ def compare_unresolved(rows,reference,code):
         else:
             status="corroborated"
             agreed.append(items[0])
+        if status!="corroborated" and len(residual)<100:
+            residual.append(dict(date=k[0],home=k[1],away=k[2],status=status,
+                referenceDatePresent=k[0] in reference_dates,exactIdentityPresent=bool(scores),
+                fullTimeScorePresent=len(scores)==1 and scores[0] is not None,
+                missingReferenceTeams=sorted(set(k[1:])-teams)))
         counts[status]+=len(items)
     return agreed,dict(counts=dict(counts),unknownPrimaryTeams=dict(unknown),
-                        referenceTeamNames=sorted(teams),referenceIdentities=len(reference))
+                        referenceTeamNames=sorted(teams),referenceIdentities=len(reference),
+                        residualFixtures=residual,residualFixturesOmitted=max(0,sum(v for k,v in counts.items() if k!="corroborated")-len(residual)))
 
 def build(reader=read):
     leagues={};total=Counter()
