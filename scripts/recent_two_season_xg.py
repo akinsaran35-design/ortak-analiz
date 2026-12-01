@@ -128,7 +128,7 @@ def season_weight_selection(tune,test,minimum=MIN_TEST):
     return report
 
 def build(reader=read,include_ml=False):
-    coverage=[];pools=defaultdict(list);rich=defaultdict(list);leagues=[]
+    coverage=[];pools=defaultdict(list);rich=defaultdict(list);bayes=defaultdict(list);leagues=[]
     for code,(slug,expected) in LEAGUES.items():
         for year in YEARS:
             url=f"{BASE}/{slug}/{year}/fixtures.csv"
@@ -152,7 +152,12 @@ def build(reader=read,include_ml=False):
                     extended=enrich(matched,ref,code,canonical)
                     if [r[:7] for r in extended]!=predictions:raise ValueError("matched feature cohort changed")
                     rich[year].extend(extended)
-                if ready:pools[year].extend(predictions)
+                if ready:
+                    from recent_xg_bayes import candidates
+                    b=candidates(matched)
+                    if [r for r,_ in b]!=predictions:raise ValueError("Bayes matched cohort changed")
+                    bayes[year].extend(b)
+                    pools[year].extend(predictions)
                 leagues.append(dict(league=code,season=year,comparison=evaluate(predictions,minimum=MIN_LEAGUE_TEST)))
             except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
                 item.update(status="source_error",error=str(exc))
@@ -168,6 +173,8 @@ def build(reader=read,include_ml=False):
         existingArchivesModified=False)
     from recent_xg_dc import compare as compare_dc
     report['dixonColesXg']=compare_dc(pools[2024],pools[2025]) if report['allCohortsPassed'] else dict(status='coverage_gate_failed',productionModelValidated=False)
+    from recent_xg_bayes import compare as compare_bayes
+    report['bayesXgStrength']=compare_bayes(bayes[2024],bayes[2025]) if report['allCohortsPassed'] else dict(status='coverage_gate_failed',productionModelValidated=False)
     if include_ml:
         from recent_xg_ml import compare
         report["mlAblation"]=compare(rich[2024],rich[2025],extended=True,strength=True) if report["allCohortsPassed"] else dict(status="coverage_gate_failed",productionModelValidated=False)
@@ -184,7 +191,7 @@ if __name__=="__main__":
     report=build(include_ml=args.ml);report["updatedAt"]=datetime.now(TR).isoformat()
     Path("recent_two_season_xg.json").write_text(json.dumps(report,indent=2)+"\n")
     print("RECENT_TWO_SEASON_XG",json.dumps(report))
-    if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()) or report["seasonWeightSelection"]["status"]!="research_only" or report["dixonColesXg"]["status"]!="research_only":
+    if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()) or report["seasonWeightSelection"]["status"]!="research_only" or report["dixonColesXg"]["status"]!="research_only" or report["bayesXgStrength"]["status"]!="research_only":
         raise SystemExit("incomplete two-season coverage; inspect report")
     if args.ml and (report["mlAblation"]["status"]!="research_only" or report["featureSelection"]["status"]!="research_only"):
         raise SystemExit("ML comparison incomplete; inspect report")
