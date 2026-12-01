@@ -1,6 +1,6 @@
 /* V4.74: dynamic research reports are network-only; static shell may work offline. */
-const CACHE="ortak-analiz-ui-calendar-745";
-const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./mobile-v487.js?ui=745","./money-v497.js?ui=745","./mobile-v487.css?ui=745","./legacy.html","./direct-radar-v727.js?ui=745","./experimental-xg.js?ui=745","./live-validation-status.js?ui=745"];
+const CACHE="ortak-analiz-ui-calendar-746";
+const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./mobile-v487.js?ui=746","./money-v497.js?ui=746","./mobile-v487.css?ui=746","./legacy.html","./direct-radar-v727.js?ui=746","./experimental-xg.js?ui=746","./live-validation-status.js?ui=746"];
 function networkOnly(request, origin) {
   const url=new URL(request.url);
   return url.origin===origin && (/\.json$/i.test(url.pathname) || request.cache==="no-store" || url.searchParams.has("ts"));
