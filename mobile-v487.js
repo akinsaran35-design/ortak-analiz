@@ -741,13 +741,14 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  const status=node("article",undefined,"coupon-status-card"),title=node("div",undefined,"coupon-status-title");
  title.append(node("span","Otomatik kupon durumu"),node("strong","PAS","coupon-status-label"));
  status.append(title,node("p","Onaylanmış otomatik kupon yok."),node("p","Model kalibrasyonu tamamlanmadı.","subtle"));c.append(status);
+ const couponHistory=by("coupon-history");couponHistory.replaceChildren();
  const history=shadowHistory(data.shadow_performance,loadedAt);
  if(history){
    const x=history.total,body=[node("p","Yayımlanmış geçmiş sanal test kayıtları; gerçek para veya yeni maç seçimi yok. Veri tarihi: "+dateTR(history.updatedAt)+".","subtle"),metrics([["Kayıt",num(x.recorded)],["Sonuçlanan",num(x.settled)],["Bekleyen",num(x.pending)]]),metrics([["Doğru",num(x.won)],["Yanlış",num(x.lost)],["Geçmiş doğruluk",x.settled?pct(x.rate):"Veri yok"]])];
    for(let i=0;i<history.sizes.length;i++){const y=history.sizes[i];body.push(node("p",(i+1)+" maçlı test: "+(y.settled?pct(y.rate)+" · "+y.won+"/"+y.settled:"Veri yok")+" · "+num(y.pending)+" bekleyen","subtle"));}
    body.push(node("p",x.settled?"Geçmiş sanal sonuçlar gelecekteki başarıyı garanti etmez; model onayı değildir.":"Henüz sonuçlanmış sanal test kaydı bulunmuyor.","subtle"));
-   panel(c,"Sanal test geçmişi",body);
- }else panel(c,"Sanal test geçmişi",[node("p","Doğrulanabilir biçimde yayımlanmış sanal test özeti yok.","subtle")]);
+   panel(couponHistory,"Sanal test geçmişi",body);
+ }else panel(couponHistory,"Sanal test geçmişi",[node("p","Doğrulanabilir biçimde yayımlanmış sanal test özeti yok.","subtle")]);
  const s=by("settings-summary");s.replaceChildren(node("p","Son bildirilen API kredisi: "+num(data.odds?.remainingCredits)),node("p","Bütünlük: "+(current?"PASS":"Güncel doğrulama yok")),node("p","Ücretsiz araştırma • Türkiye dışı oran kaynakları","subtle"));
 }
 let radarBusy=false,radarAttempt=0;
@@ -799,4 +800,10 @@ if(typeof document!=="undefined"){
   for(const b of buttons)b.setAttribute("aria-pressed",String(b===button));
   for(const p of panels)p.hidden=p.dataset.performancePanel!==target;
  });
+}
+
+/* Coupon views are presentation-only; no approval or prediction logic changes. */
+if(typeof document!=="undefined"){
+ const buttons=[...document.querySelectorAll("[data-coupon-view]")],panels=[...document.querySelectorAll("[data-coupon-panel]")];
+ for(const b of buttons)b.addEventListener("click",()=>{for(const x of buttons)x.setAttribute("aria-pressed",String(x===b));for(const p of panels)p.hidden=p.dataset.couponPanel!==b.dataset.couponView;});
 }
