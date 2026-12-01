@@ -38,7 +38,15 @@ def update(records,prior,now,probe=build_report):
 def main():
     def load(p,default):return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
     root=Path("prior-live-data")
-    report=update(load(root/"live_scenario_archive.json",{}),load(root/"live_result_evidence.json",{}),datetime.now(TR))
+    # Reuse the same bounded corroboration budget; deduplicate exact fixture identities.
+    records=load(root/"live_scenario_archive.json",{})
+    known={tuple(r[k] for k in ("date","league","home","away")) for r in records.values()}
+    for key,r in load(root/"live_cumulative_ledger.json",{}).items():
+        ident=tuple(r[k] for k in ("date","league","home","away"))
+        if ident not in known:
+            records["cumulative:"+key]=r
+            known.add(ident)
+    report=update(records,load(root/"live_result_evidence.json",{}),datetime.now(TR))
     Path("live_result_evidence.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("Live result evidence:",len(report["verified"]),"blocked:",len(report["blocked"]),"groups queried:",report["groupsQueried"])
 if __name__=="__main__":main()
