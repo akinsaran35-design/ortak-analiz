@@ -50,6 +50,8 @@ class XgMlTests(unittest.TestCase):
         self.assertEqual(len(first),1)
         self.assertEqual(len(first[0][7]),119)
         self.assertEqual(len(features(first[0],"form_xg")),123)
+        self.assertEqual(len(first[0][8]),24)
+        self.assertEqual(len(features(first[0],"strength_xg")),147)
         self.assertEqual(first[0][7]["home_last5_shots_for"],12)
         changed=list(matched)
         changed[-1]=(*matched[-1][:4],4,0,(9.,8.))
@@ -58,6 +60,7 @@ class XgMlTests(unittest.TestCase):
         second=enrich(changed,new_ref,"en.1",lambda c,n:n)
         self.assertEqual(first[0][7],second[0][7])
         self.assertEqual(first[0][2],second[0][2])
+        self.assertEqual(first[0][8],second[0][8])
         with self.assertRaises(ValueError):enrich(changed,ref,"en.1",lambda c,n:n)
     def test_extended_comparison_preserves_matched_rows(self):
         train=[(*row(2024),{"feature":1.})]*5
@@ -71,6 +74,17 @@ class XgMlTests(unittest.TestCase):
         self.assertEqual(result["featureSets"]["formPlusXg"],5)
         self.assertEqual(len(result["marketMetrics"]["over15"]),10)
         self.assertIn("catboost_form_xg_vs_catboost_form",result["pairedBrierImprovement"]["btts"])
+    def test_strength_date_batch_isolation(self):
+        from recent_xg_strength import strength_rows
+        from datetime import timedelta
+        d=date(2024,8,1)
+        rows=[(d,1,"a","b",2,0,(1.8,.4)),(d,2,"a","c",1,1,(1.,1.)),
+              (d+timedelta(days=7),3,"a","b",0,0,None)]
+        features=strength_rows(rows)
+        self.assertEqual(features[(d,"a","c")]["elo_home"],1500)
+        self.assertEqual(features[(d,"a","c")]["home_strength5_matches"],0)
+        self.assertEqual(features[(d+timedelta(days=7),"a","b")]["home_strength5_matches"],2)
+        self.assertGreater(features[(d+timedelta(days=7),"a","b")]["elo_home"],1500)
     def test_fail_closed(self):
         self.assertEqual(compare([],[])["status"],"insufficient_data")
         with self.assertRaises(ValueError):compare([row(2025)],[row(2024)],minimum=1)

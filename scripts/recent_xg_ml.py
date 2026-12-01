@@ -11,9 +11,10 @@ def labels(row):
     return (int(h+a>=2),int(h+a>=3),int(h>0 and a>0))
 
 def features(row,include_xg):
-    if include_xg in ("form","form_xg"):
+    if include_xg in ("form","form_xg","strength_xg"):
         values=tuple(float("nan") if v is None else float(v) for _,v in sorted(row[7].items()))
-        return tuple(row[6])+values+tuple(row[2] if include_xg=="form_xg" else ())
+        extra=tuple(float("nan") if v is None else float(v) for _,v in sorted(row[8].items())) if include_xg=="strength_xg" else ()
+        return tuple(row[6])+values+tuple(row[2] if include_xg!="form" else ())+extra
     return tuple(row[6])+tuple(row[2] if include_xg else ())
 
 def enrich(matched,reference,code,canonical):
@@ -32,11 +33,13 @@ def enrich(matched,reference,code,canonical):
         clean.append(dict(candidates[0],league=code,date=d.isoformat(),home=h,away=a,
                           verification="single_source_only"))
     table={(r["date"],r["home"],r["away"]):r["features"] for r in feature_rows(clean)}
+    from recent_xg_strength import strength_rows
+    strength=strength_rows(matched)
     result=[]
     for row in replay(matched,with_identity=True):
         key=(row[0].isoformat(),row[7],row[8])
         if key not in table:raise ValueError("missing prior-only feature row")
-        result.append((*row[:7],table[key]))
+        result.append((*row[:7],table[key],strength[(row[0],row[7],row[8])]))
     return result
 
 
@@ -60,7 +63,7 @@ def fit_predict(train,test,name,include_xg):
     if list(model.classes_)!=list(range(5)):raise ValueError("unexpected class order")
     return [xgb_market_probabilities(p) for p in model.predict_proba(z)]
 
-def compare(train,test,fitter=fit_predict,minimum=250,extended=False):
+def compare(train,test,fitter=fit_predict,minimum=250,extended=False,strength=False):
     report=dict(status="insufficient_data",trainingSeason=2024,testSeason=2025,
         trainingMatches=len(train),testMatches=len(test),repeatedHistoricalHoldout=True,
         independentValidation=False,productionModelValidated=False,automaticApproval=False,
@@ -75,6 +78,12 @@ def compare(train,test,fitter=fit_predict,minimum=250,extended=False):
         if not keys or any(set(r[7])!=keys for r in train+test):
             raise ValueError("inconsistent feature schema")
         modes.extend([("form","form"),("form_xg","form_xg")])
+    if strength:
+        if not extended:raise ValueError("strength comparison requires form features")
+        strength_keys=set(train[0][8])
+        if not strength_keys or any(set(r[8])!=strength_keys for r in train+test):
+            raise ValueError("inconsistent strength schema")
+        modes.append(("strength_xg","strength_xg"))
     for name in ("catboost","xgboost"):
         for suffix,use in modes:
             preds[name+"_"+suffix]=fitter(train,test,name,use)
@@ -91,6 +100,8 @@ def compare(train,test,fitter=fit_predict,minimum=250,extended=False):
             pairs=[(name+"_xg",name+"_goals"),(name+"_xg","fixed_xg_poisson")]
             if extended:
                 pairs.extend((name+"_form_xg",ref) for ref in (name+"_form",name+"_xg","fixed_xg_poisson"))
+            if strength:
+                pairs.extend((name+"_strength_xg",ref) for ref in (name+"_form_xg","fixed_xg_poisson"))
             for candidate,ref in pairs:
                 days=defaultdict(list)
                 for r,b,p,v in zip(test,preds[ref],preds[candidate],y):
@@ -104,4 +115,10 @@ def compare(train,test,fitter=fit_predict,minimum=250,extended=False):
         report["formFeatureCoverage"]={name:{k:sum(r[7][k] is not None for r in group)/len(group)
             for k in sorted(keys)} for name,group in (("train",train),("test",test))}
         report["historicalStatValuesIndependentlyVerified"]=False
+    if strength:
+        report["featureSets"]["strengthPlusFormXg"]=4+len(keys)+len(strength_keys)
+        report["strengthFeatureCount"]=len(strength_keys)
+        report["strengthFeatureCoverage"]={name:{k:sum(r[8][k] is not None for r in group)/len(group)
+            for k in sorted(strength_keys)} for name,group in (("train",train),("test",test))}
+        report["strengthAdjustment"]="fixed opponent Elo factor, 30-day recency half-life"
     return report
