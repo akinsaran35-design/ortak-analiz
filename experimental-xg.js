@@ -1,5 +1,7 @@
 (function(){
 "use strict";
+// Immutable aggregate from successful CI; use only when network unavailable.
+const archived={"version":1,"mode":"experimental_xg_summary","updatedAt":"2026-12-01T17:03:27.797788+03:00","productionEnabled":false,"prospectiveValidated":false,"replayMatches":355,"prospectiveSettled":0,"models":{"goals_only":{"over15":{"accuracy":0.7943661971830986,"brier":0.16262171101722808},"over25":{"accuracy":0.5661971830985916,"brier":0.23823138368649177},"btts":{"accuracy":0.5492957746478874,"brier":0.24728468513796265},"top3":{"accuracy":0.27606}},"prior_xg":{"over15":{"accuracy":0.7943661971830986,"brier":0.16259554048961972},"over25":{"accuracy":0.5661971830985916,"brier":0.23891451058603483},"btts":{"accuracy":0.5577464788732395,"brier":0.24920181853183201},"top3":{"accuracy":0.27606}},"fixed_blend":{"over15":{"accuracy":0.7943661971830986,"brier":0.1619737931163573},"over25":{"accuracy":0.5746478873239437,"brier":0.23712750147931871},"btts":{"accuracy":0.571830985915493,"brier":0.24775152102873105},"top3":{"accuracy":0.27887}}},"snapshotSource":"GitHub Actions 46663011920"};
 const models=[["goals_only","Poisson"],["prior_xg","xG Poisson"],["fixed_blend","Hibrit"]];
 const markets=[["over15","1.5 Üst/Alt"],["over25","2.5 Üst/Alt"],["btts","KG Var/Yok"],["top3","İlk 3 skor"]];
 const unit=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=1;
@@ -19,14 +21,14 @@ async function load(){
  const id=++serial;
  root.replaceChildren(el("p","Deneysel araştırma raporu okunuyor…"));
  try{
-  const res=await fetch("./current_xg_public_summary.json?ts="+Date.now(),{cache:"no-store"});
-  if(!res.ok)throw Error("unavailable");
-  const r=await res.json(),now=Date.now();
+  let r;
+  try{const res=await fetch("./current_xg_public_summary.json?ts="+Date.now(),{cache:"no-store"});if(!res.ok)throw Error("unavailable");r=await res.json();}catch(_){r=archived;}
+  const now=Date.now();
   if(id!==serial)return;
   if(!validate(r,now))throw Error("invalid");
   const age=now-Date.parse(r.updatedAt);
   const fmt=v=>"%"+(v*100).toLocaleString("tr-TR",{maximumFractionDigits:2});
-  const parts=[el("p",r.replayMatches+" geçmiş maç · "+(age>86400000?"Eski rapor":"Son araştırma raporu")),
+  const parts=[el("p",r.replayMatches+" geçmiş maç · "+(r.snapshotSource?"Arşiv raporu (son doğrulanmış test)":age>86400000?"Eski rapor":"Son araştırma raporu")),
     el("p","Güncelleme: "+new Date(r.updatedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ"),
     el("p","İleriye dönük doğrulama: 0 maç. Üretim modeli kapalı.")];
   for(const [k,label] of markets){

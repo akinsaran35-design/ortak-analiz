@@ -111,7 +111,7 @@ const {chromium}=require("playwright");
   });
   await page.goto("http://127.0.0.1:8765/index.html");
   await page.locator("#match-count").filter({hasText:"2 maç"}).waitFor();
-  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.48",{exact:true}).waitFor();
+  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.49",{exact:true}).waitFor();
   const leagueGroup=page.locator(".match-league-group:not(.extra-league-group)");
   assert.equal(await leagueGroup.count(),1);
   assert.equal(await leagueGroup.locator(".league-name").innerText(),row.league);
@@ -330,6 +330,17 @@ const {chromium}=require("playwright");
   await page.locator("#fixture-mode").selectOption("all");
   await page.getByText("21:00 TSİ · ESPN (tek kaynak)",{exact:false}).waitFor();
   await page.getByText("2.5 Üst oran aralığı: —",{exact:true}).waitFor();
+  // Real archived aggregates must remain available when both JSON endpoints return 404.
+  delete d.current_xg_public_summary;
+  delete d.corner_card_public_summary;
+  const xgArchive=require("../current_xg_public_summary.json"),cornerArchive=require("../corner_card_public_summary.json");
+  await page.clock.setSystemTime(Math.max(Date.parse(xgArchive.updatedAt),Date.parse(cornerArchive.updatedAt))+60000);
+  await page.locator("#tab-performance").click();
+  await page.locator("#refresh").click();
+  await experimental.getByText("355 geçmiş maç · Arşiv raporu (son doğrulanmış test)",{exact:true}).waitFor();
+  await corner.getByText(/Arşiv raporu \(son doğrulanmış test\):/).waitFor();
+  await corner.getByText("1.162 test kaydı · 9 lig",{exact:true}).first().waitFor();
+  await page.screenshot({path:"mobile-reference-research-fallback.png"});
   assert.deepEqual(errors,[]);
   console.log("Mobile Chromium: navigation, match detail, search, corroborated view, theme, width and expiry passed");
  }finally{await browser.close();}
