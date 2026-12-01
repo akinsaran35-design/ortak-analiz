@@ -23,7 +23,13 @@ class XgMlTests(unittest.TestCase):
         self.assertEqual(features(row(2025),False),(1.,1.))
         self.assertEqual(labels(row(2025)),(1,1,1))
     def test_real_fit_all_five_classes(self):
-        train=[row(2024,h,a) for h,a in ((0,0),(2,0),(1,1),(3,0),(2,1)) for _ in range(12)]
+        # Vary prior-only inputs independently of the five outcome classes.
+        train=[]
+        for k in range(12):
+            for h,a in ((0,0),(2,0),(1,1),(3,0),(2,1)):
+                g=(.6+.1*k,1.7-.05*k)
+                x=(.9+.07*k,1.4-.03*k)
+                train.append((date(2024,10,1),g,x,tuple((u+v)/2 for u,v in zip(g,x)),h,a,g))
         test=[row(2025,0,0),row(2025,2,1)]
         for name in ("catboost","xgboost"):
             for use in (False,True):
