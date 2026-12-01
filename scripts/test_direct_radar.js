@@ -5,7 +5,8 @@ function event(id="1"){
  return {id,date:"2026-11-28T11:00:00Z",competitions:[{date:"2026-11-28T11:00:00Z",status:{type:{state:"in"},displayClock:"60'"},competitors:[{homeAway:"home",team:{displayName:"A"},score:"1"},{homeAway:"away",team:{displayName:"B"},score:"0"}]}]};
 }
 (async()=>{
- assert.equal(CODES.length,15);
+ assert.equal(CODES.length,30);
+ assert.equal(new Set(CODES).size,30);
  assert.deepEqual(parse({events:[event()]},day,now),[{id:"1",home:"A",away:"B",score:[1,0],clock:"60'"}]);
  assert.deepEqual(parse({events:[event(),event()]},day,now),[]);
  const e=event();e.competitions[0].status.type.state="post";assert.equal(parse({events:[e]},day,now).length,0);
@@ -24,5 +25,15 @@ function event(id="1"){
  assert.equal(retryDelay(report),120000);
  assert.equal(retryDelay({results:[{ok:false}]}),900000);
  assert.equal(retryDelay({results:[{ok:false}]},true),60000);
+ const midnight=Date.parse("2026-11-29T00:10:00+03:00"),previousEvent=event("9");
+ previousEvent.date=previousEvent.competitions[0].date="2026-11-28T20:30:00Z";
+ const queries=[];
+ const carry=await collect(async url=>{queries.push(url);return {ok:true,json:async()=>({events:[previousEvent]})};},()=>midnight,["eng.1"]);
+ assert.equal(queries.length,2);
+ assert.ok(queries.some(x=>x.endsWith("20261128")));
+ assert.equal(visible(carry,midnight).length,1);
+ assert.equal(visible(carry,midnight)[0].id,"9");
+ const duplicate={...carry,results:[...carry.results,...carry.results]};
+ assert.equal(visible(duplicate,midnight).length,0);
  console.log("Direct scoreboard tests passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});

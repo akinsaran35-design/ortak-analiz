@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const BASE="https://site.api.espn.com/apis/site/v2/sports/soccer/";
-const CODES=["eng.1","eng.2","ger.1","esp.1","ita.1","fra.1","ned.1","por.1","tur.1","eng.3","eng.4","ger.2","esp.2","ita.2","sco.1"];
+const CODES=["eng.1","eng.2","ger.1","esp.1","ita.1","fra.1","ned.1","por.1","tur.1","eng.3","ger.2","esp.2","ita.2","fra.2","den.1","nor.1","jpn.1","aus.1","ind.1","rsa.1","uefa.europa","eng.4","sco.1","swe.1","gre.1","arg.1","uefa.champions","afc.champions","ned.2","sco.2"];
 const INTERVAL=120000, MAX_AGE=120000;
 const dateTR=t=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
 function parse(doc,day,now){
@@ -33,15 +33,19 @@ async function request(url,fetcher){
  }finally{clearTimeout(timer);}
 }
 async function collect(fetcher=fetch,now=()=>Date.now(),codes=CODES){
- const day=dateTR(now()),results=[];
- for(let i=0;i<codes.length;i+=4){
-  const batch=codes.slice(i,i+4);
-  results.push(...await Promise.all(batch.map(async code=>{
+ const started=now(),day=dateTR(started),previous=dateTR(started-86400000),results=[];
+ // Query the prior Istanbul day only during the midnight carry-over window.
+ const hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",hour:"2-digit",hourCycle:"h23"}).format(new Date(started)));
+ const days=hour<4?[day,previous]:[day];
+ const groups=codes.flatMap(code=>days.map(queryDay=>({code,queryDay})));
+ for(let i=0;i<groups.length;i+=6){
+  const batch=groups.slice(i,i+6);
+  results.push(...await Promise.all(batch.map(async ({code,queryDay})=>{
    try{
-    const doc=await request(BASE+code+"/scoreboard?dates="+day.replace(/-/g,""),fetcher);
+    const doc=await request(BASE+code+"/scoreboard?dates="+queryDay.replace(/-/g,""),fetcher);
     const receivedAt=now();
-    return {code,ok:true,receivedAt,rows:parse(doc,day,receivedAt)};
-   }catch(_){return {code,ok:false,rows:[]};}
+    return {code,queryDay,ok:true,receivedAt,rows:parse(doc,queryDay,receivedAt)};
+   }catch(_){return {code,queryDay,ok:false,rows:[]};}
   })));
  }
  return {day,results,updatedAt:now(),sourceTimestampVerified:false,predictionsEnabled:false};
@@ -52,7 +56,9 @@ function retryDelay(report,manual=false){
 }
 function visible(report,now){
  if(!report||report.day!==dateTR(now)||report.predictionsEnabled!==false)return [];
- return report.results.flatMap(g=>g.ok&&now>=g.receivedAt&&now-g.receivedAt<=MAX_AGE?g.rows.map(r=>({...r,league:g.code,receivedAt:g.receivedAt})):[]);
+ const rows=report.results.flatMap(g=>g.ok&&now>=g.receivedAt&&now-g.receivedAt<=MAX_AGE?g.rows.map(r=>({...r,league:g.code,receivedAt:g.receivedAt})):[]);
+ const counts=new Map();for(const r of rows){const k=r.league+":"+r.id;counts.set(k,(counts.get(k)||0)+1);}
+ return rows.filter(r=>counts.get(r.league+":"+r.id)===1);
 }
 if(typeof module!=="undefined"&&module.exports)module.exports={parse,collect,visible,CODES,retryDelay};
 if(typeof document==="undefined")return;
@@ -69,7 +75,7 @@ function render(){
  const title=el("h3","Doğrudan skor kaynağı · ESPN");
  const note=el("p","Tarayıcıdan sorgu; sağlayıcı zaman damgası doğrulanmadı. Tahmin ve xG üretmez.","subtle");
  const refresh=el("button",busy?"Sorgulanıyor…":"Skorları yenile");refresh.type="button";refresh.disabled=busy||now-lastAttempt<retryDelay(report,true);refresh.onclick=()=>run(true);
- const state=el("p",busy?"Kaynak kontrol ediliyor…":report?report.results.filter(g=>g.ok).length+"/"+report.results.length+" lig yanıt verdi · Alım "+time(report.updatedAt)+" TSİ":"Sorgu bekleniyor.","subtle");
+ const state=el("p",busy?"Kaynak kontrol ediliyor…":report?report.results.filter(g=>g.ok).length+"/"+report.results.length+" kaynak grubu yanıt verdi · Alım "+time(report.updatedAt)+" TSİ":"Sorgu bekleniyor.","subtle");
  host.replaceChildren(title,note,refresh,state);
  if(report&&!rows.length)host.append(el("p",report.results.some(g=>g.ok)?"Taze maç gözlemi yok; diğer kaynak aşağıda.":"Doğrudan erişim başarısız; otomatik sorgu 15 dakika ertelendi. Yayımlanmış radar aşağıda.","subtle"));
  for(const r of rows){
