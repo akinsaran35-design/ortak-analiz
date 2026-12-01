@@ -7,6 +7,7 @@ on:
       - 'mobile-v487.css'
       - 'mobile-v487.js'
       - 'live-validation-status.js'
+      - 'direct-radar-v727.js'
       - 'sw.js'
       - '.github/workflows/published-mobile-ui.yml'
   workflow_dispatch:
@@ -28,7 +29,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, pathlib, time, urllib.request
           base = "https://akinsaran35-design.github.io/ortak-analiz/"
-          files = ["index.html", "mobile-v487.css", "mobile-v487.js", "live-validation-status.js", "sw.js"]
+          files = ["index.html", "mobile-v487.css", "mobile-v487.js", "live-validation-status.js", "direct-radar-v727.js", "sw.js"]
           expected = {f: hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files}
           for attempt in range(18):
               errors = []
@@ -42,7 +43,7 @@ jobs:
                   except Exception as exc:
                       errors.append(f + ": " + str(exc))
               if not errors:
-                  print("PASS: all five public UI files match checked-out source.")
+                  print("PASS: all six public UI files match checked-out source.")
                   break
               print("Attempt", attempt + 1, errors, flush=True)
               if attempt == 17:
