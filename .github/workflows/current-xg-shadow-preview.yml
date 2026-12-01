@@ -1,0 +1,26 @@
+name: Current xG model shadow preview
+on:
+  pull_request:
+    paths:
+      - 'scripts/current_xg_shadow_preview.py'
+      - 'scripts/test_current_xg_shadow_preview.py'
+      - '.github/workflows/current-xg-shadow-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_current_xg_shadow_preview.py
+      - run: python scripts/current_xg_shadow_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-xg-shadow-preview
+          path: current_xg_shadow_preview.json
+          if-no-files-found: error
