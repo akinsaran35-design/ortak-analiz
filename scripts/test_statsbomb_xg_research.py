@@ -31,7 +31,21 @@ class XGTests(unittest.TestCase):
         report=evaluate(a*MIN_TEST)
         self.assertIn("all_goals_baseline",report["models"])
         self.assertIn("fixed_blend",report["pairedAgainstAllGoals"])
+        self.assertIn("all_goals_xg_blend",report["models"])
+        self.assertIn("all_goals_xg_blend",report["pairedAgainstAllGoals"])
+        self.assertIn("prior_xg",report["pairedAgainstMatchedGoals"])
+        self.assertEqual(report["fixedAllGoalsXgWeight"],.5)
         self.assertFalse(report["automaticApproval"])
+    def test_all_goals_xg_blend_preserves_full_history(self):
+        d=date(2022,1,1)
+        # Matched goals differ from all available goals; the new blend must use the latter.
+        rows=[(d+timedelta(days=i),(1.,1.),(2.,2.),(1.5,1.5),2,1,(2.,2.))
+              for i in range(10)]
+        report=evaluate(rows,minimum=1)
+        self.assertEqual(report["models"]["all_goals_xg_blend"],report["models"]["prior_xg"])
+        self.assertNotEqual(report["models"]["all_goals_xg_blend"],report["models"]["fixed_blend"])
+        self.assertEqual(report["pairedAgainstAllGoals"]["all_goals_xg_blend"]["over25"]["meanImprovement"],0)
+        self.assertFalse(report["productionModelValidated"])
     def test_male_cohort_excludes_partial_and_other_groups(self):
         calls=[]
         def getter(url):
