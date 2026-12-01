@@ -13,6 +13,17 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["windowCounts"],{"5":1,"10":1,"15":1})
         self.assertEqual(r["rows"][0]["windows"]["5"]["changes"]["shots"],[5,0])
         self.assertFalse(r["predictionsEnabled"])
+    def test_additional_live_competition(self):
+        r=q(10,T+timedelta(minutes=10))
+        r["rows"][0]["league"]="jpn.1"
+        a,out=build(r,{},T+timedelta(minutes=10))
+        self.assertEqual(out["accepted"],1)
+        self.assertIn("jpn.1:123",a)
+        r=q(15,T+timedelta(minutes=15),8)
+        r["rows"][0]["league"]="jpn.1"
+        _,out=build(r,a,T+timedelta(minutes=15))
+        self.assertEqual(out["windowCounts"]["5"],1)
+        self.assertFalse(out["predictionsEnabled"])
     def test_halftime_gap(self):
         a,_=build(q(40,T+timedelta(minutes=40)),{},T+timedelta(minutes=40))
         _,r=build(q(50,T+timedelta(minutes=65)),a,T+timedelta(minutes=65))
