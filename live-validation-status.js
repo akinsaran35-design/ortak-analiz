@@ -55,6 +55,14 @@ function element(tag,cls,content){const n=el(tag,content||"");if(cls)n.className
 function tile(label,value){const n=element("div","live-stat-tile");n.append(el("small",label),el("strong",value));return n;}
 function resultRow(label,value){const n=element("div","live-goal-row");n.append(el("span",label),el("strong",value));return n;}
 function fmt(v){return v.toLocaleString("tr-TR",{maximumFractionDigits:2});}
+function cumulativeReport(r,now){
+ if(!valid(r,"cumulative_live_research_only",now)||r.version!=="1.0"||r.model!=="cumulative-sot-v1"||r.modelCalibrated!==false||r.threshold!==.5||r.policy!=="first_eligible_observation_per_event"||!count(r.recorded)||!["evaluated","pending","conflict","invalid"].every(k=>count(r.counts?.[k]))||Object.values(r.counts).reduce((a,b)=>a+b,0)!==r.recorded)return null;
+ for(const k of ["atLeastOne","over15","over25"]){
+  const m=r.markets?.[k];
+  if(!m||!["tested","correct","incorrect","excludedAlreadyReached"].every(x=>count(m[x]))||m.correct+m.incorrect!==m.tested||m.tested+m.excludedAlreadyReached!==r.counts.evaluated)return null;
+ }
+ return r;
+}
 function render(){
  const now=Date.now();
  const {performance:p,windows:w,cadence:c,windowsFresh:f}=summarize(...(cache?cache.slice(0,3):[null,null,null]),now);
@@ -84,13 +92,27 @@ function render(){
  grid.append(element("p","live-validation-cell",w?w.archivedEvents+" arşiv maç · "+w.archivedPoints+" gözlem":"Gözlem raporu yok."));
  grid.append(element("p","live-validation-cell",c?"Planlanan: "+c.scheduledIntervalMinutes+" dk · Ölçülen medyan aralık: "+fmt(c.within180Minutes.median)+" dk":"Yenileme sıklığı ölçümü yok."));
  validation.append(grid,element("p","subtle","Önceki sabit oranlı senaryo modeli; bu yeni modelin doğrulama sayısı değildir."));
+ const cumulative=cumulativeReport(cache?.[4],now);
+ const outcomes=element("section","live-validation-box");
+ outcomes.append(el("h3","Yeni canlı model · başarı / başarısızlık"));
+ if(!cumulative)outcomes.append(element("p","subtle","Yeni modelin doğrulama kaydı henüz yayımlanmadı."));
+ else{
+  outcomes.append(el("p",cumulative.recorded+" kayıt · "+cumulative.counts.evaluated+" sonuçlanan · "+cumulative.counts.pending+" bekleyen · "+(cumulative.counts.conflict+cumulative.counts.invalid)+" inceleme"));
+  for(const [k,label] of [["atLeastOne","En az bir gol daha"],["over15","1.5 Üst/Alt"],["over25","2.5 Üst/Alt"]]){
+   const m=cumulative.markets[k],line=element("div","live-goal-row");
+   line.append(el("span",label+" · "+m.correct+" doğru / "+m.incorrect+" yanlış"),el("strong",m.tested?("%"+fmt(100*m.correct/m.tested)):"—"));
+   outcomes.append(line);
+  }
+  outcomes.append(element("p","subtle","Son rapor: "+ts(cumulative.updatedAt)));
+ }
+ outcomes.append(element("p","subtle","Maç başına ilk uygun gözlem sabitlenir. %50 sınıflandırma eşiği; önceden gerçekleşmiş gol limitleri başarıya dahil edilmez. İki kaynakla doğrulanmayan skorlar bekler."));
  const detail=element("details","live-goal-technical");
  detail.append(el("summary","Teknik detaylar ve veri durumu"));
  if(p)detail.append(element("p","subtle","Son sonuç raporu: "+ts(p.updatedAt)));
  if(w){detail.append(element("p","subtle",f?"Son veri pencereleri (5/10/15 dk): "+["5","10","15"].map(k=>w.windowCounts[k]).join(" / "):"Güncel dakika penceresi doğrulanamadı."),element("p","subtle","Son gözlem raporu: "+ts(w.updatedAt)));}
  detail.append(element("p","subtle","Kalibrasyonsuz Poisson senaryosu: maç başından itibaren isabetli şutlar, skor, dakika ve kalan normal süre. Sabit varsayımlar: takım başına 90 dakikada 1,3 gol öncülü (30 dakika ağırlık), isabetli şut başına 0,30 gol. Diğer istatistikler bağlamdır; katsayıları öğrenilmedi. Uzatma, skor taktikleri ve kırmızı kart etkisi modellenmedi."));
  validation.append(detail);
- parts.push(validation,element("p","subtle","Kaynağın anlık zaman damgası doğrulanmadı. Senaryolar gerçek gol olasılığı veya bahis önerisi değildir."));
+ parts.push(outcomes,validation,element("p","subtle","Kaynağın anlık zaman damgası doğrulanmadı. Senaryolar gerçek gol olasılığı veya bahis önerisi değildir."));
  root.replaceChildren(...parts);
 }
 async function load(){
@@ -100,7 +122,7 @@ async function load(){
  if(Date.now()-last<60000)return;
  last=Date.now();running=true;
  try{
- const reports=await Promise.all(["live_performance_research","live_observation_windows","live_cadence_report","live_analysis_quality"].map(async k=>{
+ const reports=await Promise.all(["live_performance_research","live_observation_windows","live_cadence_report","live_analysis_quality","live_cumulative_performance"].map(async k=>{
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
  try{const res=await fetch(BASE+k+".json?ts="+Date.now(),{cache:"no-store",signal:controller.signal});return res.ok?await res.json():null;}catch(_){return null;}finally{clearTimeout(timer);}
  }));
