@@ -97,17 +97,27 @@ function render(){
   const score=element("div","live-match-score");
   const middle=element("div","radar-score-center");
   middle.append(element("span","live-minute",o.clock),element("b","live-score",o.score.join(" – ")));
-  score.append(el("strong",r.home),middle,el("strong",r.away));
+  function radarTeam(name){const side=element("div","radar-team");side.append(element("span","radar-team-mark",name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toLocaleUpperCase("tr")),el("strong",name));return side;}
+  score.append(radarTeam(r.home),middle,radarTeam(r.away));
   const stats=element("div","live-stat-grid");
   for(const [label,value] of [["Şut",m.shots.join(" – ")],["İsabetli şut",m.shotsOnTarget.join(" – ")],["Korner",m.corners.join(" – ")],["Topa sahip olma",m.possession.join(" – ")+" %"],["Sarı kart",m.yellowCards.join(" – ")]])stats.append(tile(label,value));
-  card.append(header,score,element("p","radar-stats-label","Maç istatistikleri · maç geneli"),stats);
+  card.append(header,score);
+  const possession=element("section","radar-possession"),posTotal=m.possession[0]+m.possession[1];
+  if(posTotal>0&&Math.abs(posTotal-100)<=2&&m.possession.every(x=>x<=100)){
+   const labels=element("div","radar-possession-labels"),track=element("div","radar-possession-track"),fill=element("div","radar-possession-fill");
+   labels.append(el("strong","%"+fmt(m.possession[0])),el("strong","%"+fmt(m.possession[1])));fill.style.width=(100*m.possession[0]/posTotal)+"%";track.append(fill);possession.append(el("strong","Topa sahip olma"),labels,track);card.append(possession);
+  }
+  const split=element("div","radar-expected-split");
+  split.append(tile("Kalan gol · ev sahibi",s?fmt(s.remaining[0]):"—"),tile("Kalan gol · deplasman",s?fmt(s.remaining[1]):"—"));
+  card.append(split);
   const goal=element("section","live-goal-box");
   goal.append(el("h3","Gol beklentisi · maç geneli"),element("p",old?"radar-info radar-old-scenario":"radar-info",old?"ESKİ SENARYO — "+o.clock+" · "+ts(r.receivedAt)+" verisinden yeniden hesaplandı. Şu anki maç için geçerli değildir.":s?(s.observedStatus==="STATUS_HALFTIME"?"Devre arası senaryosu · ikinci yarının 45 normal dakikası.":"Maç başından itibaren biriken veriler ve kalan süre dikkate alınır."):"Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
   if(old)goal.classList.add("radar-historical");
   goal.append(element("p","radar-model-label","Deneysel Poisson senaryosu"),element("p","subtle","Kalibre edilmiş tahmin değildir."));
   const results=element("div","live-goal-results");
   for(const [label,value] of [["Kalan gol beklentisi",s?fmt(s.remaining.reduce((a,b)=>a+b,0)):"—"],["En az bir gol daha · koşullu senaryo",s?"%"+Math.round(s.atLeastOne*100):"—"],["1.5 üst · koşullu senaryo",s?"%"+Math.round(s.over15*100):"—"],["2.5 üst · koşullu senaryo",s?"%"+Math.round(s.over25*100):"—"]])results.append(resultRow(label,value));
-  goal.append(results);card.append(goal);parts.push(card);
+  goal.append(results);card.append(goal);
+  const observations=element("details","radar-observations");observations.append(el("summary","Maç istatistikleri · maç geneli"),stats);card.append(observations);parts.push(card);
  }
  parts.push(element("p","subtle","Canlı tahmin motoru: onay bekliyor."));
  const validation=element("section","live-validation-box");
