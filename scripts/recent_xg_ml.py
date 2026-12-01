@@ -10,7 +10,20 @@ def labels(row):
     h,a=row[4:6]
     return (int(h+a>=2),int(h+a>=3),int(h>0 and a>0))
 
+def feature_subset_keys(row,mode):
+    keys=sorted(row[7])
+    if mode=="compact_goals":
+        return [k for k in keys if ("_goals_" in k and not k.endswith("_sample")) or k.endswith("_points") or k.endswith("_restDays") or k.startswith("league")]
+    if mode=="compact_shots":
+        return [k for k in keys if (("_goals_" in k or "_shots_" in k or "_shotsOnTarget_" in k) and not k.endswith("_sample")) or k.endswith("_points") or k.endswith("_restDays") or k.startswith("league")]
+    if mode=="compact_recent":
+        return [k for k in keys if ("_last5_" in k and not k.endswith("_sample") and not k.endswith("_matches")) or k.endswith("_restDays") or k.startswith("league")]
+    raise ValueError("unknown compact feature group")
+
 def features(row,include_xg):
+    if include_xg in ("compact_goals","compact_shots","compact_recent"):
+        keys=feature_subset_keys(row,include_xg)
+        return tuple(row[6])+tuple(row[2])+tuple(float("nan") if row[7][k] is None else float(row[7][k]) for k in keys)
     if include_xg in ("form","form_xg","strength_xg"):
         values=tuple(float("nan") if v is None else float(v) for _,v in sorted(row[7].items()))
         extra=tuple(float("nan") if v is None else float(v) for _,v in sorted(row[8].items())) if include_xg=="strength_xg" else ()
