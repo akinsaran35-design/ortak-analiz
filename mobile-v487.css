@@ -505,3 +505,25 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 .simple-performance-market p{font-size:calc(12 * var(--read));margin:calc(4 * var(--read)) 0 0}
 .simple-rate-track{margin:calc(7 * var(--read)) 0}
 #view-coupons #coupon-summary{margin-bottom:calc(12 * var(--read))}
+
+/* Radar: score, actual possession, team-specific scenario, then supporting details. */
+.radar-team{display:grid;justify-items:center;align-content:center;gap:calc(6 * var(--read));min-width:0;text-align:center}
+.radar-team-mark{display:grid;place-items:center;width:calc(40 * var(--read));height:calc(40 * var(--read));border-radius:50%;background:var(--sub);border:1px solid var(--line);font-weight:800;color:var(--text);font-size:calc(15 * var(--read))}
+.radar-possession{background:var(--sub);border:1px solid var(--line);border-radius:calc(11 * var(--read));padding:calc(11 * var(--read));margin-top:calc(10 * var(--read))}
+.radar-possession-labels{display:flex;justify-content:space-between;margin:calc(7 * var(--read)) 0;font-size:calc(22 * var(--read));color:var(--good)}
+.radar-possession-labels strong:last-child{color:var(--accent)}
+.radar-possession-track{height:calc(9 * var(--read));border-radius:999px;background:var(--accent);overflow:hidden}
+.radar-possession-fill{height:100%;background:var(--good);border-radius:999px}
+.radar-expected-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(8 * var(--read));margin-top:calc(9 * var(--read))}
+.radar-expected-split .live-stat-tile{border:1px solid var(--line);text-align:left;padding:calc(11 * var(--read))}
+.radar-expected-split .live-stat-tile strong{font-size:calc(24 * var(--read))}
+.radar-observations{margin-top:calc(12 * var(--read));border-top:1px solid var(--line);padding-top:calc(8 * var(--read))}
+.radar-observations>summary{cursor:pointer;font-size:calc(13 * var(--read));font-weight:650;color:var(--muted)}
+.radar-observations .live-stat-grid{margin-top:calc(9 * var(--read))}
+.radar-score-center .live-score{background:var(--panel);border-radius:calc(8 * var(--read));padding:calc(5 * var(--read)) calc(10 * var(--read))}
+#view-live .live-match-score{background:transparent;border:0}
+#view-coupons .coupon-status-card{border:1px solid var(--line);border-radius:calc(14 * var(--read));padding:calc(16 * var(--read));background:var(--panel)}
+.coupon-status-title{display:flex;align-items:center;justify-content:space-between;gap:calc(8 * var(--read));font-weight:750;font-size:calc(17 * var(--read))}
+.coupon-status-label{font-weight:800;color:var(--warn);font-size:calc(20 * var(--read))}
+.coupon-history-details{margin-top:calc(9 * var(--read))}
+.coupon-history-details>summary{cursor:pointer;font-weight:650;font-size:calc(14 * var(--read))}
