@@ -75,13 +75,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           PYTHONPATH=scripts python - <<'PY'
-          from afc_official_results import URL,sections,find_result
+          from afc_official_results import historical_comparison
           from results_source_pilot import read
           import json
           try:
-              blocks=sections(read(URL))
-              fixtures=[dict(league="afc.champions",home="Daejeon Hana Citizen FC",away="Beijing Guoan",kickoff="2026-11-24T10:00:00+00:00",score=[0,0]),dict(league="afc.champions",home="Ratchaburi FC",away="Johor Darul Ta'zim",kickoff="2026-11-24T12:15:00+00:00",score=[0,0])]
-              print("AFC_HISTORICAL_SMOKE "+json.dumps({"dateSections":len(blocks),"observations":[find_result(blocks,r) for r in fixtures]}))
+              print("AFC_DUAL_SOURCE_SMOKE "+json.dumps(historical_comparison(read),ensure_ascii=False))
           except (OSError,ValueError,TypeError,UnicodeError) as e:
               print("AFC_HISTORICAL_SMOKE source unavailable "+type(e).__name__)
           PY
