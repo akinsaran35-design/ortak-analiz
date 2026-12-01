@@ -57,14 +57,16 @@ def replay(rows):
 
 def evaluate(rows,minimum=MIN_TEST):
     if len(rows)<minimum:return dict(status="insufficient_data",tested=len(rows),minimumTestMatches=minimum)
+    # Fixed weights: test whether prior xG adds value without discarding any available goal history.
+    rows=[(*r,tuple((u+v)/2 for u,v in zip(r[6],r[2]))) for r in rows]
     report={}
-    for name,index in (("goals_only",1),("prior_xg",2),("fixed_blend",3),("all_goals_baseline",6)):
+    for name,index in (("goals_only",1),("prior_xg",2),("fixed_blend",3),("all_goals_baseline",6),("all_goals_xg_blend",7)):
         markets={}
         for i,m in enumerate(("over15","over25","btts")):
             markets[m]=summarize([(probability(r[index],i),int((r[4]+r[5]>=2,r[4]+r[5]>=3,r[4]>0 and r[5]>0)[i])) for r in rows])
         report[name]=dict(markets=markets,exactScore=score_metrics([(r[0],*r[index],r[4],r[5]) for r in rows],0.))
     paired={}
-    for name,index in (("prior_xg",2),("fixed_blend",3)):
+    for name,index in (("prior_xg",2),("fixed_blend",3),("all_goals_xg_blend",7)):
         paired[name]={}
         for i,m in enumerate(("over15","over25","btts")):
             by_day=defaultdict(list)
@@ -72,7 +74,17 @@ def evaluate(rows,minimum=MIN_TEST):
                 y=int((r[4]+r[5]>=2,r[4]+r[5]>=3,r[4]>0 and r[5]>0)[i])
                 by_day[r[0].isoformat()].append((probability(r[6],i)-y)**2-(probability(r[index],i)-y)**2)
             paired[name][m]=paired_date_bootstrap(by_day)
+    matched={}
+    for name,index in (("prior_xg",2),("fixed_blend",3)):
+        matched[name]={}
+        for i,m in enumerate(("over15","over25","btts")):
+            by_day=defaultdict(list)
+            for r in rows:
+                y=int((r[4]+r[5]>=2,r[4]+r[5]>=3,r[4]>0 and r[5]>0)[i])
+                by_day[r[0].isoformat()].append((probability(r[1],i)-y)**2-(probability(r[index],i)-y)**2)
+            matched[name][m]=paired_date_bootstrap(by_day)
     return dict(status="research_only",tested=len(rows),minimumTestMatches=minimum,models=report,pairedAgainstAllGoals=paired,
+                pairedAgainstMatchedGoals=matched,fixedAllGoalsXgWeight=.5,
                 automaticApproval=False,productionModelValidated=False)
 
 def build(getter=get,male_only=False):
