@@ -116,6 +116,17 @@ const {chromium}=require("playwright");
   assert.equal(await leagueGroup.count(),1);
   assert.equal(await leagueGroup.locator(".league-name").innerText(),row.league);
   assert.equal(await leagueGroup.locator(".league-match-count").innerText(),"1 maç");
+  const leagueRail=page.locator("#league-rail");
+  assert.equal(await leagueRail.isVisible(),true,"approved league rail visible");
+  assert.equal(await leagueRail.getByRole("button",{name:"Tümü",exact:true}).getAttribute("aria-pressed"),"true");
+  const selectedLeague=leagueRail.getByRole("button").filter({hasText:row.league.replace(/^Türkiye |^İngiltere |^İspanya |^Almanya |^İtalya |^Fransa |^Hollanda |^Portekiz /,"")}).first();
+  await selectedLeague.click();
+  assert.equal(await page.locator("#league-filter").inputValue(),row.league);
+  assert.equal(await selectedLeague.getAttribute("aria-pressed"),"true");
+  await leagueRail.getByRole("button",{name:"Tümü",exact:true}).click();
+  assert.equal(await page.locator("#league-filter").inputValue(),"");
+  assert.equal(await page.locator(".brand h1").innerText(),"Ortak Analiz");
+
   await leagueGroup.locator("summary").click();
   assert.equal(await leagueGroup.locator(".match-open").isVisible(),false);
   await leagueGroup.locator("summary").click();
