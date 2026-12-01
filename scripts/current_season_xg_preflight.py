@@ -12,6 +12,8 @@ from xgmind_source_audit import URL as ALTERNATE_URL, REQUIRED as ALT_REQUIRED, 
 MIN_AGREEMENT=.95
 MIN_TEAM=5
 MAX_AGE=21
+NEAR_DAYS=3
+POOL_DAYS=14
 EXTRA_LEAGUES=("tr.1","en.2","nl.1","pt.1")
 
 def reference_gaps(rows,reference,code):
@@ -145,7 +147,7 @@ def audit(code,year,now,reader=read,alternate=False,sportmonks=False):
     if alternate and sportmonks:raise ValueError("source mixing")
     url=ALTERNATE_URL if alternate else f"{CURRENT_EXPORT_BASE if sportmonks else BASE}/{LEAGUES[code][0]}/{year}/fixtures.csv"
     report=dict(league=code,season=year,source=url,historyCutoffExclusive=day.isoformat(),
-                status="source_error",eligibleFixtures=0,fixtureErrors=[],exclusions={})
+                status="source_error",eligibleFixtures=0,planningEligibleFixtures=0,fixtureErrors=[],exclusions={})
     try:
         raw=reader(url)
         rows,counts=(parse_sportmonks if sportmonks else parse_alternate if alternate else parse)(raw,code,year)
@@ -169,7 +171,7 @@ def audit(code,year,now,reader=read,alternate=False,sportmonks=False):
             if xg is not None:
                 teams[h].append(d);teams[a].append(d)
         fixtures=[]
-        for i in (1,2,3):
+        for i in range(1,POOL_DAYS+1):
             batch,error=fixture_batch(code,day+timedelta(days=i),now,reader)
             if error:report["fixtureErrors"].append(error)
             fixtures.extend(batch)
@@ -184,11 +186,15 @@ def audit(code,year,now,reader=read,alternate=False,sportmonks=False):
                 exclusions["invalid_identity"]+=1;continue
             if min(len(teams[h]),len(teams[a]))<MIN_TEAM:
                 exclusions["insufficient_team_xg_history"]+=1;continue
-            if any((day-max(teams[t])).days>MAX_AGE for t in (h,a)):
+            fixture_day=date.fromisoformat(f["date"])
+            if any((fixture_day-max(teams[t])).days>MAX_AGE for t in (h,a)):
                 exclusions["stale_team_xg_history"]+=1;continue
-            report["eligibleFixtures"]+=1
+            report["planningEligibleFixtures"]+=1
+            if (fixture_day-day).days<=NEAR_DAYS:report["eligibleFixtures"]+=1
         report.update(status="partial_schedule" if report["fixtureErrors"] else "coverage_passed",
-                      fixturesChecked=len(fixtures),exclusions=dict(exclusions))
+                      fixturesChecked=len(fixtures),exclusions=dict(exclusions),
+                      nearHorizonDays=NEAR_DAYS,planningHorizonDays=POOL_DAYS,
+                      planningRequiresKickoffRecheck=True)
     except (OSError,ValueError,TypeError,KeyError,AttributeError,csv.Error) as exc:
         report.update(status="source_error",error=type(exc).__name__+": "+str(exc)[:160])
     return report
@@ -210,7 +216,16 @@ def build(now,reader=read):
     sportmonks_cohorts=[audit(code,year,now,cached,sportmonks=True) for code in LEAGUES]
     alt_by={c["league"]:c for c in alternatives}
     cohorts=[alt_by[c["league"]] if alt_by.get(c["league"],{}).get("status")=="coverage_passed" else c for c in primary]
-    return dict(mode="current_season_xg_input_preflight",season=year,updatedAt=now.isoformat(),
+    # One cohort per league; never add overlapping provider counts.
+    sport_by={c["league"]:c for c in sportmonks_cohorts if c["status"]=="coverage_passed"}
+    selected=[sport_by.get(c["league"],c) for c in cohorts]+extra
+    eligible=[c for c in selected if c["status"]=="coverage_passed"]
+    return dict(planningHorizonDays=POOL_DAYS,nearHorizonDays=NEAR_DAYS,
+                uniqueLeaguePlanningCohorts=selected,
+                planningEligibleFixtures=sum(c.get("planningEligibleFixtures",0) for c in eligible),
+                nearEligibleFixtures=sum(c.get("eligibleFixtures",0) for c in eligible),
+                planningRequiresKickoffRecheck=True,
+                mode="current_season_xg_input_preflight",season=year,updatedAt=now.isoformat(),
                 cohorts=cohorts,primaryCohorts=primary,alternativeCohorts=alternatives,
                 currentSportmonksExportProbes=current_exports,
                 currentSportmonksCohorts=sportmonks_cohorts,
