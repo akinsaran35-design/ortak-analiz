@@ -33,6 +33,35 @@ def market_probs(r,model):
     if not all(0<=p<=1 for p in values):raise ValueError("invalid probability")
     return values
 
+def binary_diagnostics(p, y):
+    """Describe fixed 0.5 classifications and probability reliability, without fitting."""
+    if not p or len(p)!=len(y):raise ValueError("empty or unequal diagnostic inputs")
+    if any(not math.isfinite(v) or not 0<=v<=1 for v in p):raise ValueError("invalid probability")
+    if any(z not in (0,1) for z in y):raise ValueError("invalid binary outcome")
+    n=len(y);positive=sum(y);negative=n-positive
+    tp=sum(v>=.5 and z==1 for v,z in zip(p,y))
+    tn=sum(v<.5 and z==0 for v,z in zip(p,y))
+    sensitivity=tp/positive if positive else None
+    specificity=tn/negative if negative else None
+    bins=[]
+    for i in range(10):
+        group=[(v,z) for v,z in zip(p,y) if min(int(v*10),9)==i]
+        if group:
+            bins.append(dict(lower=i/10,upper=(i+1)/10,matches=len(group),
+                meanProbability=sum(v for v,_ in group)/len(group),
+                observedFrequency=sum(z for _,z in group)/len(group)))
+    eps=1e-15
+    loss=-sum(math.log(max(eps,v if z else 1-v)) for v,z in zip(p,y))/n
+    return dict(positiveOutcomes=positive,negativeOutcomes=negative,
+        observedPositiveRate=positive/n,predictedPositiveRate=(tp+negative-tn)/n,
+        retrospectiveMajorityAccuracyPct=100*max(positive,negative)/n,
+        retrospectiveMajorityIsNotForecast=True,
+        confusion=dict(tp=tp,tn=tn,fp=negative-tn,fn=positive-tp),
+        sensitivity=sensitivity,specificity=specificity,
+        balancedAccuracyPct=100*(sensitivity+specificity)/2 if sensitivity is not None and specificity is not None else None,
+        logLoss=loss,calibrationBins=bins,
+        calibrationError=sum(b["matches"]*abs(b["meanProbability"]-b["observedFrequency"]) for b in bins)/n)
+
 def markets(rows,model,baseline):
     out={}
     preds=[market_probs(r,model) for r in rows]
@@ -47,7 +76,8 @@ def markets(rows,model,baseline):
         n=len(rows)
         out[name]=dict(matches=n,brier=round(sum((v-z)**2 for v,_,z in pairs)/n,6),
             accuracyPct=round(100*sum((v>=.5)==bool(z) for v,_,z in pairs)/n,3),
-            pairedBrierImprovement=paired_date_bootstrap(by_day))
+            pairedBrierImprovement=paired_date_bootstrap(by_day),
+            diagnostics=binary_diagnostics(p,y))
     return out
 
 def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):

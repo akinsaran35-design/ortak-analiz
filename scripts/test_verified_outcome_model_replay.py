@@ -1,7 +1,22 @@
 import math,unittest
 from unittest.mock import patch
-from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS
+from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics
 class ReplayTests(unittest.TestCase):
+    def test_binary_diagnostics_exposes_majority_and_calibration(self):
+        d=binary_diagnostics([.8,.7,.9,.6],[1,1,1,0])
+        self.assertEqual(d["retrospectiveMajorityAccuracyPct"],75)
+        self.assertEqual(d["balancedAccuracyPct"],50)
+        self.assertEqual(d["confusion"],dict(tp=3,tn=0,fp=1,fn=0))
+        self.assertTrue(d["retrospectiveMajorityIsNotForecast"])
+        self.assertEqual(sum(b["matches"] for b in d["calibrationBins"]),4)
+        self.assertAlmostEqual(d["observedPositiveRate"],.75)
+    def test_binary_diagnostics_boundaries_and_invalid_values(self):
+        d=binary_diagnostics([0,.5,1],[0,1,1])
+        self.assertEqual(d["balancedAccuracyPct"],100)
+        self.assertEqual(d["calibrationBins"][-1]["upper"],1)
+        self.assertIsNone(binary_diagnostics([.8],[1])["balancedAccuracyPct"])
+        for p,y in (([],[]),([.5],[1,0]),([float("nan")],[1]),([1.1],[1]),([.5],[2])):
+            with self.assertRaises(ValueError):binary_diagnostics(p,y)
     def test_remove_only_exact_reviewed_fixture(self):
         a=dict(league="ita.2",date="2024-08-27",home="cittadella",away="pisa",score=[1,1])
         b=dict(a,date="2024-08-28")
