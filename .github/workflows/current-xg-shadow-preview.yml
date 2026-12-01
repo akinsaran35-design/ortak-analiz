@@ -41,7 +41,7 @@ jobs:
           assert.strictEqual(validate(null,Date.now()),false);
           JS
           grep -F 'id="experimental-xg-report"' index.html
-          grep -F 'experimental-xg.js?ui=748' sw.js
+          grep -F 'experimental-xg.js?ui=749' sw.js
       - uses: actions/upload-artifact@v4
         with:
           name: current-xg-shadow-preview
