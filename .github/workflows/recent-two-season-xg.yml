@@ -5,6 +5,8 @@ on:
       - 'scripts/recent_two_season_xg.py'
       - 'scripts/test_recent_two_season_xg.py'
       - 'scripts/recent_xg_ml.py'
+      - 'scripts/recent_xg_dc.py'
+      - 'scripts/test_recent_xg_dc.py'
       - 'scripts/recent_xg_strength.py'
       - 'scripts/recent_xg_feature_selection.py'
       - 'scripts/test_recent_xg_ml.py'
@@ -24,6 +26,7 @@ jobs:
       - run: python -m pip install 'xgboost==2.1.4' 'catboost==1.2.8' 'numpy==2.2.6' 'scipy==1.15.3' 'scikit-learn==1.6.1' 'joblib==1.4.2' 'threadpoolctl==3.6.0'
       - run: python scripts/test_recent_two_season_xg.py
       - run: python scripts/test_recent_xg_ml.py
+      - run: python scripts/test_recent_xg_dc.py
       - run: python scripts/recent_two_season_xg.py --ml
       - uses: actions/upload-artifact@v4
         if: always()
