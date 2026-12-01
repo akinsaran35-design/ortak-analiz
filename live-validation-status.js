@@ -27,19 +27,27 @@ function goalActivity(q,now){
   if(!r||q.rows.filter(x=>key(x)===key(r)).length!==1||r.quality!=="observation_ready"||!fresh(r.receivedAt)||Date.parse(r.receivedAt)>Date.parse(q.updatedAt)||
    typeof r.league!=="string"||typeof r.eventId!=="string"||!/^\d+$/.test(r.eventId)||typeof r.home!=="string"||!r.home.trim()||typeof r.away!=="string"||!r.away.trim()||r.home===r.away||
    !Number.isFinite(Date.parse(r.kickoff))||Date.parse(r.kickoff)>Date.parse(r.receivedAt)||
-   o?.state!=="in"||!["STATUS_FIRST_HALF","STATUS_SECOND_HALF","STATUS_IN_PROGRESS"].includes(o.status)||!pair(o.score)||
+   o?.state!=="in"||!["STATUS_FIRST_HALF","STATUS_HALFTIME","STATUS_SECOND_HALF","STATUS_IN_PROGRESS"].includes(o.status)||!pair(o.score)||
    !["shots","shotsOnTarget","corners","yellowCards","redCards"].every(k=>pair(m?.[k]))||m.redCards.some(Boolean)||m.shotsOnTarget.some((v,i)=>v>m.shots[i])||
    !Array.isArray(m.possession)||m.possession.length!==2||!m.possession.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=100)||Math.abs(m.possession[0]+m.possession[1]-100)>2)continue;
-  const clock=/^([0-9]{1,2})['′]$/.exec(o.clock);
-  const minute=clock?Number(clock[1]):NaN;
-  if(!Number.isInteger(minute)||minute<10||minute>=90||o.status==="STATUS_FIRST_HALF"&&minute>45||o.status==="STATUS_SECOND_HALF"&&minute<45)continue;
-  // Estimate scoring intensity using cumulative SOT; shrink early small samples to a fixed prior.
-  // Score determines total-goal scenario; score-dependent tactics, red cards and added time not fitted.
-  const remaining=m.shotsOnTarget.map(s=>(.30*s+1.3*30/90)/(minute+30)*(90-minute));
+  const regular=/^([0-9]{1,2})['′]$/.exec(o.clock);
+  // ESPN uses 45'+2' as well as 45+2'. First-half added time is exposure,
+  // not second-half regulation time. No unsupported 90+ projection.
+  const added=/^45['′]?\+([1-9][0-9]?)['′]$/.exec(o.clock);
+  const minute=regular?Number(regular[1]):added?45:NaN;
+  const firstHalfAdded=added?Number(added[1]):0;
+  if(!Number.isInteger(minute)||minute<10||minute>=90||firstHalfAdded>20||
+   (added&&!["STATUS_FIRST_HALF","STATUS_HALFTIME"].includes(o.status))||
+   (o.status==="STATUS_HALFTIME"&&minute!==45)||
+   (o.status==="STATUS_FIRST_HALF"&&minute>45)||
+   (o.status==="STATUS_SECOND_HALF"&&minute<45))continue;
+  const elapsed=minute+firstHalfAdded;
+  // Remaining regulation excludes added time; include observed added time in exposure.
+  const remaining=m.shotsOnTarget.map(s=>(.30*s+1.3*30/90)/(elapsed+30)*(90-minute));
   const lambda=remaining[0]+remaining[1];
   const total=o.score[0]+o.score[1];
   const atLeast=n=>{if(n<=0)return 1;let p=Math.exp(-lambda),sum=p;for(let k=1;k<n;k++){p*=lambda/k;sum+=p;}return Math.max(0,Math.min(1,1-sum));};
-  out.push({league:r.league,eventId:r.eventId,kickoff:r.kickoff,receivedAt:r.receivedAt,home:r.home,away:r.away,minute,score:o.score,shots:m.shots,on:m.shotsOnTarget,corners:m.corners,possession:m.possession,yellowCards:m.yellowCards,remaining,atLeastOne:atLeast(1),over15:atLeast(2-total),over25:atLeast(3-total),mode:"uncalibrated_research_scenario"});
+  out.push({league:r.league,eventId:r.eventId,kickoff:r.kickoff,receivedAt:r.receivedAt,home:r.home,away:r.away,minute,observedClock:o.clock,observedStatus:o.status,elapsed,firstHalfAdded,score:o.score,shots:m.shots,on:m.shotsOnTarget,corners:m.corners,possession:m.possession,yellowCards:m.yellowCards,remaining,atLeastOne:atLeast(1),over15:atLeast(2-total),over25:atLeast(3-total),mode:"uncalibrated_research_scenario"});
  }
  return out;
 }
@@ -94,7 +102,7 @@ function render(){
   for(const [label,value] of [["Şut",m.shots.join(" – ")],["İsabetli şut",m.shotsOnTarget.join(" – ")],["Korner",m.corners.join(" – ")],["Topa sahip olma",m.possession.join(" – ")+" %"],["Sarı kart",m.yellowCards.join(" – ")]])stats.append(tile(label,value));
   card.append(header,score,element("p","radar-stats-label","Maç istatistikleri · maç geneli"),stats);
   const goal=element("section","live-goal-box");
-  goal.append(el("h3","Gol beklentisi · maç geneli"),element("p",old?"radar-info radar-old-scenario":"radar-info",old?"ESKİ SENARYO — "+o.clock+" · "+ts(r.receivedAt)+" verisinden yeniden hesaplandı. Şu anki maç için geçerli değildir.":s?"Maç başından itibaren biriken veriler ve kalan süre dikkate alınır.":"Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
+  goal.append(el("h3","Gol beklentisi · maç geneli"),element("p",old?"radar-info radar-old-scenario":"radar-info",old?"ESKİ SENARYO — "+o.clock+" · "+ts(r.receivedAt)+" verisinden yeniden hesaplandı. Şu anki maç için geçerli değildir.":s?(s.observedStatus==="STATUS_HALFTIME"?"Devre arası senaryosu · ikinci yarının 45 normal dakikası.":"Maç başından itibaren biriken veriler ve kalan süre dikkate alınır."):"Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
   if(old)goal.classList.add("radar-historical");
   goal.append(element("p","radar-model-label","Deneysel Poisson senaryosu"),element("p","subtle","Kalibre edilmiş tahmin değildir."));
   const results=element("div","live-goal-results");
@@ -129,7 +137,7 @@ function render(){
  detail.append(el("summary","Teknik detaylar ve veri durumu"));
  if(p)detail.append(element("p","subtle","Son sonuç raporu: "+ts(p.updatedAt)));
  if(w){detail.append(element("p","subtle",f?"Son veri pencereleri (5/10/15 dk): "+["5","10","15"].map(k=>w.windowCounts[k]).join(" / "):"Güncel dakika penceresi doğrulanamadı."),element("p","subtle","Son gözlem raporu: "+ts(w.updatedAt)));}
- detail.append(element("p","subtle","Kalibrasyonsuz Poisson senaryosu: maç başından itibaren isabetli şutlar, skor, dakika ve kalan normal süre. Sabit varsayımlar: takım başına 90 dakikada 1,3 gol öncülü (30 dakika ağırlık), isabetli şut başına 0,30 gol. Diğer istatistikler bağlamdır; katsayıları öğrenilmedi. Uzatma, skor taktikleri ve kırmızı kart etkisi modellenmedi."));
+ detail.append(element("p","subtle","Kalibrasyonsuz Poisson senaryosu: maç başından itibaren isabetli şutlar, skor, dakika ve kalan normal süre. Sabit varsayımlar: takım başına 90 dakikada 1,3 gol öncülü (30 dakika ağırlık), isabetli şut başına 0,30 gol. Diğer istatistikler bağlamdır; katsayıları öğrenilmedi. İlk yarı ek dakikaları gözlem süresine dahil edilir; kalan ek süre, skor taktikleri ve kırmızı kart etkisi modellenmedi."));
  validation.append(detail);
  parts.push(outcomes,validation,element("p","subtle","Kaynağın anlık zaman damgası doğrulanmadı. Senaryolar gerçek gol olasılığı veya bahis önerisi değildir."));
  const wasOpen=root.querySelector(".live-goal-technical")?.open; if(wasOpen)detail.open=true;
