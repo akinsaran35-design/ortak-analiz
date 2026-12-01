@@ -34,7 +34,7 @@ class Tests(unittest.TestCase):
         later=NOW+timedelta(days=1)
         def probe(records,now):
             self.assertEqual(len(records),1)
-            return dict(version="4.69",updatedAt=now.isoformat(),groups=[dict(league="en.1",date=PRE.date().isoformat(),sources=list(source_urls("en.1",PRE.date().isoformat())),errors=[],rows=[dict(date=PRE.date().isoformat(),home="A FC",away="B",csv=[2,0],espn=[2,0],status="corroborated")])])
+            return dict(version="4.70",updatedAt=now.isoformat(),groups=[dict(league="en.1",date=PRE.date().isoformat(),sources=list(source_urls("en.1",PRE.date().isoformat())),errors=[],rows=[dict(date=PRE.date().isoformat(),home="A FC",away="B",csv=[2,0],espn=[2,0],status="corroborated")])])
         result=update(a,{},later,probe)
         self.assertEqual(len(result["verified"]),1)
         self.assertEqual(evaluate(a,result["verified"],later)["counts"],{"evaluated":1})
@@ -43,7 +43,7 @@ class Tests(unittest.TestCase):
         d,c=inputs();a=archive(build(snap(),freeze(d,c,{},PRE),NOW),{},NOW)
         later=NOW+timedelta(days=1)
         def probe(records,now):
-            return dict(version="4.69",updatedAt=now.isoformat(),groups=[dict(league="en.1",date=PRE.date().isoformat(),sources=list(source_urls("en.1",PRE.date().isoformat())),errors=[],rows=[dict(date=PRE.date().isoformat(),home="A FC",away="B",csv=[2,0],espn=[1,0],status="conflict")])])
+            return dict(version="4.70",updatedAt=now.isoformat(),groups=[dict(league="en.1",date=PRE.date().isoformat(),sources=list(source_urls("en.1",PRE.date().isoformat())),errors=[],rows=[dict(date=PRE.date().isoformat(),home="A FC",away="B",csv=[2,0],espn=[1,0],status="conflict")])])
         r=update(a,{},later,probe)
         self.assertEqual(len(r["blocked"]),1)
         self.assertEqual(r["verified"],[])
