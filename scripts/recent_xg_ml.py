@@ -11,7 +11,34 @@ def labels(row):
     return (int(h+a>=2),int(h+a>=3),int(h>0 and a>0))
 
 def features(row,include_xg):
+    if include_xg in ("form","form_xg"):
+        values=tuple(float("nan") if v is None else float(v) for _,v in sorted(row[7].items()))
+        return tuple(row[6])+values+tuple(row[2] if include_xg=="form_xg" else ())
     return tuple(row[6])+tuple(row[2] if include_xg else ())
+
+def enrich(matched,reference,code,canonical):
+    """Join only exact score-agreed fixtures; target-day stats never enter vectors."""
+    from statsbomb_xg_research import replay
+    from extra_league_features import feature_rows
+    from datetime import date
+    ref=defaultdict(list)
+    for r in reference:
+        ref[(date.fromisoformat(r["date"]),canonical(code,r["home"]),canonical(code,r["away"]))].append(r)
+    clean=[]
+    for d,mid,h,a,hg,ag,xg in matched:
+        candidates=ref[(d,h,a)]
+        if len(candidates)!=1 or tuple(candidates[0]["score"])!=(hg,ag):
+            raise ValueError("feature join score mismatch")
+        clean.append(dict(candidates[0],league=code,date=d.isoformat(),home=h,away=a,
+                          verification="single_source_only"))
+    table={(r["date"],r["home"],r["away"]):r["features"] for r in feature_rows(clean)}
+    result=[]
+    for row in replay(matched,with_identity=True):
+        key=(row[0].isoformat(),row[7],row[8])
+        if key not in table:raise ValueError("missing prior-only feature row")
+        result.append((*row[:7],table[key]))
+    return result
+
 
 def fit_predict(train,test,name,include_xg):
     import numpy as np
@@ -33,7 +60,7 @@ def fit_predict(train,test,name,include_xg):
     if list(model.classes_)!=list(range(5)):raise ValueError("unexpected class order")
     return [xgb_market_probabilities(p) for p in model.predict_proba(z)]
 
-def compare(train,test,fitter=fit_predict,minimum=250):
+def compare(train,test,fitter=fit_predict,minimum=250,extended=False):
     report=dict(status="insufficient_data",trainingSeason=2024,testSeason=2025,
         trainingMatches=len(train),testMatches=len(test),repeatedHistoricalHoldout=True,
         independentValidation=False,productionModelValidated=False,automaticApproval=False,
@@ -42,9 +69,15 @@ def compare(train,test,fitter=fit_predict,minimum=250):
     if max(r[0] for r in train)>=min(r[0] for r in test):raise ValueError("overlapping dates")
     preds={"goals_poisson":[tuple(probability(r[6],i) for i in range(3)) for r in test],
         "fixed_xg_poisson":[tuple(probability(tuple((g+x)/2 for g,x in zip(r[6],r[2])),i) for i in range(3)) for r in test]}
+    modes=[("goals",False),("xg",True)]
+    if extended:
+        keys=set(train[0][7])
+        if not keys or any(set(r[7])!=keys for r in train+test):
+            raise ValueError("inconsistent feature schema")
+        modes.extend([("form","form"),("form_xg","form_xg")])
     for name in ("catboost","xgboost"):
-        for use in (False,True):
-            preds[name+("_xg" if use else "_goals")]=fitter(train,test,name,use)
+        for suffix,use in modes:
+            preds[name+"_"+suffix]=fitter(train,test,name,use)
     for values in preds.values():
         if len(values)!=len(test) or any(len(p)!=3 or any(not math.isfinite(v) or not 0<=v<=1 for v in p)
             or p[0]+1e-9<max(p[1],p[2]) for p in values):raise ValueError("invalid predictions")
@@ -55,11 +88,20 @@ def compare(train,test,fitter=fit_predict,minimum=250):
             diagnostics=binary_diagnostics([p[i] for p in values],y)) for name,values in preds.items()}
         comparisons[market]={}
         for name in ("catboost","xgboost"):
-            for ref in (name+"_goals","fixed_xg_poisson"):
+            pairs=[(name+"_xg",name+"_goals"),(name+"_xg","fixed_xg_poisson")]
+            if extended:
+                pairs.extend((name+"_form_xg",ref) for ref in (name+"_form",name+"_xg","fixed_xg_poisson"))
+            for candidate,ref in pairs:
                 days=defaultdict(list)
-                for r,b,p,v in zip(test,preds[ref],preds[name+"_xg"],y):
+                for r,b,p,v in zip(test,preds[ref],preds[candidate],y):
                     days[r[0].isoformat()].append((b[i]-v)**2-(p[i]-v)**2)
-                comparisons[market][name+"_xg_vs_"+ref]=paired_date_bootstrap(days)
+                comparisons[market][candidate+"_vs_"+ref]=paired_date_bootstrap(days)
     report.update(status="research_only",featureSets={"goals":2,"goalsPlusXg":4},
         marketMetrics=metrics,pairedBrierImprovement=comparisons,usedTestForSelection=False)
+    if extended:
+        report["featureSets"].update(form=2+len(keys),formPlusXg=4+len(keys))
+        report["formFeatureCount"]=len(keys)
+        report["formFeatureCoverage"]={name:{k:sum(r[7][k] is not None for r in group)/len(group)
+            for k in sorted(keys)} for name,group in (("train",train),("test",test))}
+        report["historicalStatValuesIndependentlyVerified"]=False
     return report
