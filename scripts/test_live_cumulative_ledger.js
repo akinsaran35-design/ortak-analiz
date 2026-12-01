@@ -1,0 +1,30 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {capture,evaluate}=require("./live_cumulative_ledger.js");
+const now=Date.parse("2026-12-01T15:30:00+03:00"),stamp=new Date(now).toISOString();
+function fixture(id,score=[1,0],shotsOnTarget=[3,1]){
+ return {league:"en.1",eventId:String(id),home:"Home "+id,away:"Away "+id,kickoff:"2026-12-01T14:30:00+03:00",receivedAt:stamp,quality:"observation_ready",observation:{state:"in",status:"STATUS_SECOND_HALF",clock:"54'",score,metrics:{shots:[8,3],shotsOnTarget,corners:[4,1],yellowCards:[1,0],redCards:[0,0],possession:[60,40]}}};
+}
+const quality={version:"5.15",mode:"live_analysis_quality_only",predictionsEnabled:false,modelCalibrated:false,sourceTimestampVerified:false,decision:"PAS",updatedAt:stamp,rows:[fixture(1),fixture(2),fixture(3,[2,0]),fixture(4)]};
+const ledger=capture(quality,{},now);
+assert.equal(Object.keys(ledger).length,4);
+assert.deepEqual(capture(quality,ledger,now+1000),ledger);
+assert.deepEqual(capture(quality,{},now+120001),{});
+const result=(id,score)=>({date:"2026-12-01",league:"en.1",home:"Home "+id,away:"Away "+id,result:score,sources:["https://one.example/a","https://two.example/b"]});
+const report=evaluate(ledger,[result(1,[2,0]),result(2,[1,0]),result(3,[2,0])],[],now+86400000);
+assert.deepEqual(report.counts,{evaluated:3,pending:1,conflict:0,invalid:0});
+assert.equal(report.markets.atLeastOne.tested,3);
+assert.ok(report.markets.atLeastOne.correct>0);
+assert.ok(report.markets.atLeastOne.incorrect>0);
+assert.equal(report.markets.over15.excludedAlreadyReached,1);
+assert.equal(report.markets.over15.tested,2);
+assert.equal(report.markets.atLeastOne.correct+report.markets.atLeastOne.incorrect,3);
+assert.equal(report.rows.find(r=>r.key==="en.1:1").evaluation.atLeastOne.status,"correct");
+assert.equal(report.rows.find(r=>r.key==="en.1:2").evaluation.atLeastOne.status,"incorrect");
+assert.equal(report.rows.find(r=>r.key==="en.1:3").evaluation.over15.status,"already_reached");
+assert.equal(evaluate(ledger,[result(1,[0,0])],[],now+86400000).counts.conflict,1);
+assert.equal(evaluate(ledger,[result(1,[1,0]),result(1,[2,0])],[],now+86400000).counts.conflict,1);
+assert.equal(evaluate(ledger,[result(1,[2,0])],[["2026-12-01","en.1","Home 1","Away 1"]],now+86400000).counts.conflict,1);
+assert.equal(evaluate(ledger,[{...result(1,[2,0]),sources:["https://one.example/a"]}],[],now+86400000).counts.evaluated,0);
+assert.equal(evaluate(ledger,[result(1,[2,0])],[],now).counts.evaluated,0);
+console.log("Cumulative live ledger: immutable capture, correct/incorrect, pending, conflicts, independent results and already reached markets passed");
