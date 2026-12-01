@@ -8,6 +8,10 @@ from nine_league_results_pilot import SOURCES
 from xgmind_source_audit import result_key,SPORTS
 from extra_league_training_inventory import fetch_season
 from statsbomb_xg_research import replay,evaluate,MIN_TEST,MIN_LEAGUE_TEST
+from team_strength_research import probability
+from league_calibration_research import summarize
+from extra_league_score_audit import paired_date_bootstrap
+from verified_outcome_model_replay import binary_diagnostics
 BASE="https://www.xgtables.io/history"
 LEAGUES={"en.1":("epl",380),"es.1":("la-liga",380),"it.1":("serie-a",380),
          "de.1":("bundesliga",306),"fr.1":("ligue-1",306)}
@@ -76,6 +80,53 @@ def reconcile(rows,reference,code):
             matched.append((d,mid,h,a,hg,ag,xg));counts["scoreAgreed"]+=1
             if xg is not None:counts["reportedXgPairs"]+=1
     return matched,dict(counts),missing
+# Predetermined grid and minimum Brier improvement, no evaluation-season tuning.
+WEIGHTS=(0.,.25,.5,.75,1.)
+MARKETS=("over15","over25","btts")
+MIN_GAIN=.001
+def candidate_probability(row,i,w):
+    return probability(tuple((1-w)*g+w*x for g,x in zip(row[6],row[2])),i)
+def outcome(row,i):
+    h,a=row[4:6]
+    return int((h+a>=2,h+a>=3,h>0 and a>0)[i])
+def season_weight_selection(tune,test,minimum=MIN_TEST):
+    report=dict(status="insufficient_data",tuningMatches=len(tune),testMatches=len(test),
+        tuningSeason=2024,testSeason=2025,weightGrid=list(WEIGHTS),minimumTuneBrierGain=MIN_GAIN,
+        repeatedHistoricalHoldout=True,independentValidation=False,automaticApproval=False,
+        productionModelValidated=False)
+    if min(len(tune),len(test))<minimum:return report
+    if max(r[0] for r in tune)>=min(r[0] for r in test):
+        raise ValueError("overlapping tuning and evaluation dates")
+    selected={};markets={}
+    for i,name in enumerate(MARKETS):
+        def loss(w):
+            return sum((candidate_probability(r,i,w)-outcome(r,i))**2 for r in tune)/len(tune)
+        losses={w:loss(w) for w in WEIGHTS}
+        best=min(WEIGHTS,key=lambda w:(losses[w],w))
+        w=best if losses[0.]-losses[best]>=MIN_GAIN else 0.
+        selected[name]=w
+        y=[outcome(r,i) for r in test]
+        base=[candidate_probability(r,i,0.) for r in test]
+        fixed=[candidate_probability(r,i,.5) for r in test]
+        pred=[candidate_probability(r,i,w) for r in test]
+        def paired(reference):
+            days=defaultdict(list)
+            for r,b,p,z in zip(test,reference,pred,y):
+                days[r[0].isoformat()].append((b-z)**2-(p-z)**2)
+            return paired_date_bootstrap(days)
+        markets[name]=dict(selectedWeight=w,tuningBrierByWeight={str(k):v for k,v in losses.items()},
+            baseline=summarize(list(zip(base,y))),fixedBlend=summarize(list(zip(fixed,y))),
+            selected=summarize(list(zip(pred,y))),selectedDiagnostics=binary_diagnostics(pred,y),
+            pairedAgainstBaseline=paired(base),pairedAgainstFixed=paired(fixed))
+    # Separate market weights are diagnostic, not a coherent joint score distribution.
+    incoherent=0
+    for row in test:
+        p=[candidate_probability(row,i,selected[m]) for i,m in enumerate(MARKETS)]
+        incoherent+=p[0]+1e-12<max(p[1],p[2])
+    report.update(status="research_only",selectedWeights=selected,markets=markets,
+        probabilityOrderViolations=incoherent,jointScoreDistributionAvailable=False)
+    return report
+
 def build(reader=read):
     coverage=[];pools=defaultdict(list);leagues=[]
     for code,(slug,expected) in LEAGUES.items():
@@ -104,6 +155,7 @@ def build(reader=read):
     return dict(mode="two_completed_seasons_historical_research",seasons=list(YEARS),coverage=coverage,
         attribution="Understat, via xGTables historical archive",scoreReference="Football-Data.co.uk",
         perSeason={str(y):evaluate(pools[y]) for y in YEARS},
+        seasonWeightSelection=season_weight_selection(pools[2024],pools[2025]) if all(c['status']=='evaluated' for c in coverage) else dict(status='coverage_gate_failed',productionModelValidated=False),
         leagueSeasonEvidence=leagues,allCohortsPassed=all(c["status"]=="evaluated" for c in coverage),
         pairedXgValuesIndependentlyVerified=False,upstreamRightsVerified=False,
         priorOnly=True,historyResetEachSeason=True,weightsFixedBeforeTest=True,
@@ -113,5 +165,5 @@ if __name__=="__main__":
     report=build();report["updatedAt"]=datetime.now(TR).isoformat()
     Path("recent_two_season_xg.json").write_text(json.dumps(report,indent=2)+"\n")
     print("RECENT_TWO_SEASON_XG",json.dumps(report))
-    if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()):
+    if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()) or report["seasonWeightSelection"]["status"]!="research_only":
         raise SystemExit("incomplete two-season coverage; inspect report")
