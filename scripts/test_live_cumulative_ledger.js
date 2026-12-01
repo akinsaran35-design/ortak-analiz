@@ -27,4 +27,13 @@ assert.equal(evaluate(ledger,[result(1,[1,0]),result(1,[2,0])],[],now+86400000).
 assert.equal(evaluate(ledger,[result(1,[2,0])],[["2026-12-01","en.1","Home 1","Away 1"]],now+86400000).counts.conflict,1);
 assert.equal(evaluate(ledger,[{...result(1,[2,0]),sources:["https://one.example/a"]}],[],now+86400000).counts.evaluated,0);
 assert.equal(evaluate(ledger,[result(1,[2,0])],[],now).counts.evaluated,0);
+const half=fixture(5);
+half.observation.status="STATUS_HALFTIME";
+half.observation.clock="45'+2'";
+const halftime=capture({...quality,rows:[half]},ledger,now);
+assert.equal(Object.keys(halftime).length,5);
+assert.equal(halftime["en.1:5"].minute,45);
+assert.equal(halftime["en.1:5"].elapsed,47);
+assert.equal(halftime["en.1:5"].observedClock,"45'+2'");
+assert.deepEqual(halftime["en.1:1"],ledger["en.1:1"]);
 console.log("Cumulative live ledger: immutable capture, correct/incorrect, pending, conflicts, independent results and already reached markets passed");

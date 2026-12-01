@@ -17,7 +17,7 @@ function capture(report,prior,now){
   // No after-midnight / post-match backfill. Provider receipt is not provider freshness.
   if(date!==day(now)||!MARKETS.every(k=>prob(s[k])))continue;
   const total=s.score[0]+s.score[1];
-  out[key]={model:"cumulative-sot-v1",date,league:s.league,eventId:s.eventId,home:s.home,away:s.away,kickoff:s.kickoff,receivedAt:s.receivedAt,recordedAt,minute:s.minute,score:s.score,shotsOnTarget:s.on,probabilities:Object.fromEntries(MARKETS.map(k=>[k,s[k]])),eligibleMarkets:MARKETS.filter(k=>k==="atLeastOne"||total<(k==="over15"?2:3)),sourceTimestampVerified:false};
+  out[key]={model:"cumulative-sot-v1",date,league:s.league,eventId:s.eventId,home:s.home,away:s.away,kickoff:s.kickoff,receivedAt:s.receivedAt,recordedAt,minute:s.minute,observedClock:s.observedClock,observedStatus:s.observedStatus,elapsed:s.elapsed,firstHalfAdded:s.firstHalfAdded,score:s.score,shotsOnTarget:s.on,probabilities:Object.fromEntries(MARKETS.map(k=>[k,s[k]])),eligibleMarkets:MARKETS.filter(k=>k==="atLeastOne"||total<(k==="over15"?2:3)),sourceTimestampVerified:false};
  }
  return out;
 }
@@ -35,7 +35,7 @@ function evaluate(records,verified,blocked,now){
  const markets=Object.fromEntries(MARKETS.map(k=>[k,{tested:0,correct:0,incorrect:0,excludedAlreadyReached:0,brierSum:0}]));
  const rows=[];
  for(const [key,r] of Object.entries(records)){
-  const base={key,league:r.league,eventId:r.eventId,home:r.home,away:r.away,minute:r.minute,recordedAt:r.recordedAt,score:r.score,probabilities:r.probabilities};
+  const base={key,league:r.league,eventId:r.eventId,home:r.home,away:r.away,minute:r.minute,observedClock:r.observedClock,observedStatus:r.observedStatus,elapsed:r.elapsed,firstHalfAdded:r.firstHalfAdded,recordedAt:r.recordedAt,score:r.score,probabilities:r.probabilities};
   const kickoff=Date.parse(r.kickoff),received=Date.parse(r.receivedAt),recorded=Date.parse(r.recordedAt);
   const total=score(r.score)?r.score[0]+r.score[1]:null;
   const expected=MARKETS.filter(k=>k==="atLeastOne"||total<(k==="over15"?2:3));
