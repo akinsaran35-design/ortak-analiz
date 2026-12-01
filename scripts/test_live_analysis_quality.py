@@ -35,6 +35,14 @@ class Tests(unittest.TestCase):
         self.assertEqual(build(snap([]),NOW)["rows"],[])
         self.assertEqual(build(snap([row()]*MAX_EVENTS),NOW)["counts"],{"duplicate_identity":MAX_EVENTS})
         with self.assertRaises(ValueError):build(snap([row()]*(MAX_EVENTS+1)),NOW)
+    def test_collection_coverage_and_unknown_metadata(self):
+        self.assertIsNone(build(snap([]),NOW)["coverage"])
+        snapshot=dict(snap([]),configuredCompetitions=30,sourceIssues=[{"date":"2026-11-26","league":"en.1"}],detected=0,requested=0)
+        self.assertEqual(build(snapshot,NOW)["coverage"],dict(configuredCompetitions=30,scoreboardGroups=60,failedGroups=1,detected=0,requested=0,unrequested=0,observationReady=0))
+        snapshot["detected"]=2
+        self.assertEqual(build(snapshot,NOW)["coverage"]["unrequested"],2)
+        snapshot["requested"]=1
+        self.assertIsNone(build(snapshot,NOW)["coverage"])
     def test_full_capacity_unique(self):
         rows=[]
         for i in range(MAX_EVENTS):

@@ -48,7 +48,20 @@ def build(snapshot,now):
         key=(row.get("league"),row.get("eventId"))
         reason="duplicate_identity" if counts[key]>1 else assess(row,now)
         report.append(dict(league=key[0],eventId=key[1],home=row.get("home"),away=row.get("away"),kickoff=row.get("kickoff"),receivedAt=row.get("receivedAt"),quality=reason,observation=row["observation"] if reason=="observation_ready" else None,prediction=None))
-    return dict(version="5.15",mode="live_analysis_quality_only",updatedAt=now.isoformat(),sourceUpdatedAt=snapshot.get("updatedAt"),sourceTimestampVerified=False,modelCalibrated=False,predictionsEnabled=False,decision="PAS",counts=dict(Counter(r["quality"] for r in report)),rows=report)
+    # Preserve collection diagnostics without treating absent metadata as zero.
+    coverage=None
+    configured=snapshot.get("configuredCompetitions")
+    issues=snapshot.get("sourceIssues")
+    detected=snapshot.get("detected")
+    requested=snapshot.get("requested")
+    if (type(configured) is int and configured>0 and isinstance(issues,list)
+        and all(isinstance(i,dict) and isinstance(i.get("date"),str) and isinstance(i.get("league"),str) for i in issues)
+        and len({(i["date"],i["league"]) for i in issues})==len(issues)<=2*configured
+        and type(detected) is int and type(requested) is int and 0<=requested<=detected and requested==len(rows)):
+        coverage=dict(configuredCompetitions=configured,scoreboardGroups=2*configured,failedGroups=len(issues),
+                      detected=detected,requested=requested,unrequested=detected-requested,
+                      observationReady=sum(r["quality"]=="observation_ready" for r in report))
+    return dict(coverage=coverage,version="5.15",mode="live_analysis_quality_only",updatedAt=now.isoformat(),sourceUpdatedAt=snapshot.get("updatedAt"),sourceTimestampVerified=False,modelCalibrated=False,predictionsEnabled=False,decision="PAS",counts=dict(Counter(r["quality"] for r in report)),rows=report)
 
 def main():
     snapshot=json.loads(Path("live_refresh_snapshot.json").read_text(encoding="utf-8"))
