@@ -166,6 +166,8 @@ def build(reader=read,include_ml=False):
         priorOnly=True,historyResetEachSeason=True,weightsFixedBeforeTest=True,
         prospectiveValidation=False,productionModelValidated=False,usedForTraining=False,
         existingArchivesModified=False)
+    from recent_xg_dc import compare as compare_dc
+    report['dixonColesXg']=compare_dc(pools[2024],pools[2025]) if report['allCohortsPassed'] else dict(status='coverage_gate_failed',productionModelValidated=False)
     if include_ml:
         from recent_xg_ml import compare
         report["mlAblation"]=compare(rich[2024],rich[2025],extended=True,strength=True) if report["allCohortsPassed"] else dict(status="coverage_gate_failed",productionModelValidated=False)
@@ -182,7 +184,7 @@ if __name__=="__main__":
     report=build(include_ml=args.ml);report["updatedAt"]=datetime.now(TR).isoformat()
     Path("recent_two_season_xg.json").write_text(json.dumps(report,indent=2)+"\n")
     print("RECENT_TWO_SEASON_XG",json.dumps(report))
-    if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()) or report["seasonWeightSelection"]["status"]!="research_only":
+    if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()) or report["seasonWeightSelection"]["status"]!="research_only" or report["dixonColesXg"]["status"]!="research_only":
         raise SystemExit("incomplete two-season coverage; inspect report")
     if args.ml and (report["mlAblation"]["status"]!="research_only" or report["featureSelection"]["status"]!="research_only"):
         raise SystemExit("ML comparison incomplete; inspect report")
