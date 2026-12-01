@@ -10,6 +10,17 @@ class Tests(unittest.TestCase):
         self.assertEqual(quality,{"invalidRows":1,"duplicateFixtures":1})
         cards,_=parse(raw,"2526","home_yellow_under25")
         self.assertEqual([r[3] for r in cards],[2,0])
+    def test_home_away_separate(self):
+        raw=b"Date,HomeTeam,AwayTeam,FTHG,FTAG,HC,AC,HY,AY\n01/08/25,A,B,1,0,6,3,1,4\n02/08/25,B,A,2,1,2,8,4,1\n"
+        for market,counts in (("corners_home_over45",[6,2]),("corners_away_over45",[3,8]),("home_yellow_under25",[1,4]),("away_yellow_under25",[4,1])):
+            rows,_=parse(raw,"2526",market)
+            self.assertEqual([r[3] for r in rows],counts)
+        training=[(date(2024,8,1)+timedelta(days=i),"A","B",2) for i in range(80)]
+        rows=training+[(date(2025,8,1),"A","B",1),(date(2025,8,1),"C","B",2)]
+        for market in ("home_yellow_under25","away_yellow_under25"):
+            result=experiment(rows,market)
+            self.assertEqual(result["positive"],2)
+            self.assertEqual(result["models"]["league_poisson"]["correct"],2)
     def test_distribution(self):
         self.assertAlmostEqual(tail(2,1),1-math.exp(-2))
         self.assertAlmostEqual(tail(2,2,1),4/9)
