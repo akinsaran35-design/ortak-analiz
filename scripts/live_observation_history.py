@@ -4,12 +4,11 @@ from datetime import datetime,timedelta
 from pathlib import Path
 from collections import Counter
 from live_rate_link import stamp
-from live_refresh_snapshot import is_fresh,MAX_AGE_SECONDS
+from live_refresh_snapshot import is_fresh,MAX_AGE_SECONDS,LIVE_SOURCES
 from live_analysis_quality import pair,REQUIRED
-from league_config import LEAGUES
 
 COUNT_METRICS=("corners","shots","shotsOnTarget","yellowCards","redCards")
-LEAGUE_CODES={code for _,code,_ in LEAGUES}
+LEAGUE_CODES=set(LIVE_SOURCES)
 WINDOWS=(5,10,15)
 MAX_OBSERVATIONS=64
 MAX_EVENTS=500

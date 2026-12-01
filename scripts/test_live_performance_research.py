@@ -28,6 +28,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(evaluate(a,[r],NOW+timedelta(days=1))["counts"],{"score_conflict":1})
         r=result();r["sources"]=["https://one.example/a"]
         self.assertEqual(evaluate(a,[r],NOW+timedelta(days=1))["counts"],{"pending":1})
+    def test_expanded_capacity(self):
+        from live_refresh_snapshot import MAX_EVENTS
+        r=report();base=r["rows"][0]
+        r["rows"]=[dict(base,eventId=str(i+1)) for i in range(MAX_EVENTS)]
+        self.assertEqual(len(archive(r,{},NOW)),MAX_EVENTS)
+        r["rows"].append(dict(base,eventId=str(MAX_EVENTS+1)))
+        self.assertEqual(archive(r,{},NOW),{})
     def test_duplicate_and_missing(self):
         r=report();r["rows"]*=2
         self.assertEqual(archive(r,{},NOW),{})
