@@ -41,7 +41,7 @@ jobs:
           assert.equal(validate({...r,cohorts:{}},Date.now()),false);
           JS
           grep -F 'id="corner-card-report"' index.html
-          grep -F 'corner-card-research.js?ui=748' sw.js
+          grep -F 'corner-card-research.js?ui=749' sw.js
       - uses: actions/upload-artifact@v4
         with:
           name: corner-card-research
