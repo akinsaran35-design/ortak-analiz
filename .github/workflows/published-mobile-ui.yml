@@ -1,0 +1,95 @@
+name: Published mobile UI verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'mobile-v487.css'
+      - 'mobile-v487.js'
+      - 'live-validation-status.js'
+      - 'sw.js'
+      - '.github/workflows/published-mobile-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deployed interface files against source
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          base = "https://akinsaran35-design.github.io/ortak-analiz/"
+          files = ["index.html", "mobile-v487.css", "mobile-v487.js", "live-validation-status.js", "sw.js"]
+          expected = {f: hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files}
+          for attempt in range(18):
+              errors = []
+              for f in files:
+                  try:
+                      req = urllib.request.Request(base + f + "?verify=" + str(time.time_ns()), headers={"Cache-Control":"no-cache"})
+                      with urllib.request.urlopen(req, timeout=10) as response:
+                          actual = hashlib.sha256(response.read()).hexdigest()
+                      if actual != expected[f]:
+                          errors.append(f + ": version mismatch")
+                  except Exception as exc:
+                      errors.append(f + ": " + str(exc))
+              if not errors:
+                  print("PASS: all five public UI files match checked-out source.")
+                  break
+              print("Attempt", attempt + 1, errors, flush=True)
+              if attempt == 17:
+                  raise SystemExit("Published files could not be verified")
+              time.sleep(10)
+          PY
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Open published app on mobile viewports
+        run: |
+          mkdir -p published-preview
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              for(const width of [320,393,412]){
+                const context=await browser.newContext({viewport:{width,height:852},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'});
+                try{
+                  const page=await context.newPage();
+                  const response=await page.goto('https://akinsaran35-design.github.io/ortak-analiz/?verify='+Date.now(),{waitUntil:'domcontentloaded',timeout:30000});
+                  assert.ok(response?.ok(),'Published page HTTP failure');
+                  await page.locator('.brand h1').waitFor();
+                  await page.waitForFunction(()=>document.querySelector('#connection')?.textContent!=='Raporlar okunuyor…',{},{timeout:30000});
+                  for(const tab of ['matches','live','performance','coupons','settings']){
+                    await page.locator('#tab-'+tab).click();
+                    await page.locator('#view-'+tab).waitFor({state:'visible'});
+                    assert.equal(await page.locator('.view:visible').count(),1);
+                    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow on '+tab+' at '+width);
+                    await page.screenshot({path:'published-preview/'+width+'-'+tab+'.png'});
+                  }
+                  await page.locator('#tab-coupons').click();
+                  for(const key of ['daily','history','records']){
+                    await page.locator('[data-coupon-view="'+key+'"]').click();
+                    assert.equal(await page.locator('[data-coupon-panel]:visible').count(),1);
+                    assert.ok(await page.locator('[data-coupon-panel="'+key+'"]').isVisible());
+                  }
+                  console.log('PASS: live mobile navigation and layout at '+width+'px');
+                }finally{await context.close();}
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-mobile-screenshots
+          path: published-preview/
+          if-no-files-found: ignore
