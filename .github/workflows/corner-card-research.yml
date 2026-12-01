@@ -5,6 +5,8 @@ on:
       - 'scripts/corner_card_walk_forward.py'
       - 'scripts/test_corner_card_walk_forward.py'
       - 'scripts/corner_card_public_summary.py'
+      - 'scripts/corner_card_calibration.py'
+      - 'scripts/test_corner_card_calibration.py'
       - 'corner-card-research.js'
       - 'index.html'
       - 'sw.js'
@@ -23,7 +25,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test_corner_card_walk_forward.py
+      - run: python scripts/test_corner_card_calibration.py
       - run: python scripts/corner_card_walk_forward.py
+      - run: python scripts/corner_card_calibration.py
       - run: python scripts/corner_card_public_summary.py corner_card_research.json corner_card_public_summary.json
       - name: Verify actual public report and rejection rules
         run: |
@@ -44,4 +48,5 @@ jobs:
           path: |
             corner_card_research.json
             corner_card_public_summary.json
+            corner_card_calibration.json
           retention-days: 7
