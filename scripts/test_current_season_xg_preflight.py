@@ -105,6 +105,18 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(r["reportedXgPairs"],1)
             self.assertEqual(r["status"],"coverage_gate_failed")
             batch.assert_not_called()
+    def test_sportmonks_source_specific_aliases(self):
+        from current_season_xg_preflight import sportmonks_identity
+        from recent_two_season_xg import canonical
+        for code,source,reference in (
+            ("es.1","Deportivo A Coruna","Deportivo La Coruna"),
+            ("es.1","Atletico de Madrid","Atletico Madrid"),
+            ("es.1","Celta de Vigo","Celta Vigo"),
+            ("fr.1","Olympique Marseille","Marseille"),
+            ("fr.1","LOSC Lille","Lille"),
+        ):
+            self.assertEqual(sportmonks_identity(code,source),canonical(code,reference))
+        self.assertEqual(sportmonks_identity("fr.1","Paris"),canonical("fr.1","Paris"))
     def test_failure_no_forecasts(self):
         def fail(_):raise OSError("unavailable")
         report=build(datetime(2026,12,1,12,tzinfo=TR),fail)
