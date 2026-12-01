@@ -13,33 +13,33 @@ function summarize(perf,windows,cadence,now){
  const c=valid(cadence,"collection_cadence_audit_only",now)&&cadence.scheduleGuaranteed===false&&count(cadence.runs)&&typeof cadence.within180Minutes?.median==="number"&&Number.isFinite(cadence.within180Minutes.median)&&cadence.within180Minutes.median>=0?cadence:null;
  return {performance:p,windows:w,cadence:c,windowsFresh:!!w&&now-Date.parse(w.updatedAt)<=120000};
 }
-// Descriptive research indicator only; thresholds are fixed, not calibrated.
-function goalActivity(w,q,now){
+// Full-match conditional scenario. Fixed assumptions, not fitted to outcomes.
+// Prior: 1.3 goals/team/90, equivalent to 30 minutes; 0.30 goals per shot on target.
+function goalActivity(q,now){
  const fresh=t=>Number.isFinite(Date.parse(t))&&Date.parse(t)<=now&&now-Date.parse(t)<=120000;
- if(!valid(w,"observed_deltas_only",now)||w.version!=="5.29"||w.sourceTimestampVerified!==false||w.modelCalibrated!==false||
- !valid(q,"live_analysis_quality_only",now)||q.version!=="5.15"||q.sourceTimestampVerified!==false||q.modelCalibrated!==false||
- !fresh(w.updatedAt)||!fresh(q.updatedAt)||w.sourceUpdatedAt!==q.updatedAt||!Array.isArray(w.rows)||!Array.isArray(q.rows)||w.rows.length>48||q.rows.length>48)return [];
+ if(!valid(q,"live_analysis_quality_only",now)||q.version!=="5.15"||q.sourceTimestampVerified!==false||q.modelCalibrated!==false||q.decision!=="PAS"||
+ !fresh(q.updatedAt)||!Array.isArray(q.rows)||q.rows.length>48)return [];
  const pair=a=>Array.isArray(a)&&a.length===2&&a.every(count);
  const key=r=>JSON.stringify([r?.league,r?.eventId]);
- const unique=(rows,r)=>rows.filter(x=>key(x)===key(r)).length===1;
  const out=[];
- for(const r of w.rows){
-  if(!r||!unique(w.rows,r)||!fresh(r.receivedAt)||!Number.isInteger(r.minute)||r.minute<5||r.minute>=90)continue;
-  const matches=q.rows.filter(x=>key(x)===key(r));if(matches.length!==1)continue;
-  const x=matches[0],o=x.observation;
-  if(!x||x.quality!=="observation_ready"||x.home!==r.home||x.away!==r.away||x.kickoff!==r.kickoff||!Number.isFinite(Date.parse(x.kickoff))||Date.parse(x.kickoff)>Date.parse(x.receivedAt)||
-   typeof r.home!=="string"||typeof r.away!=="string"||r.home===r.away||typeof r.eventId!=="string"||!/^\d+$/.test(r.eventId)||
-   x.receivedAt!==r.receivedAt||o?.state!=="in"||!new RegExp("^"+r.minute+"['′]$").test(o.clock)||!pair(o.score)||!pair(o.metrics?.redCards)||o.metrics.redCards.some(Boolean))continue;
-  for(const target of [5,10]){
-   const d=r.windows?.[String(target)],ch=d?.changes;
-   if(!d||d.targetMinutes!==target||d.toMinute!==r.minute||!Number.isInteger(d.fromMinute)||d.fromMinute<0||d.fromMinute>=r.minute||d.fromMinute<45&&r.minute>=45||
-    d.observedMatchMinutes!==r.minute-d.fromMinute||Math.abs(d.observedMatchMinutes-target)>1||!count(d.receiptGapSeconds)||Math.abs(d.receiptGapSeconds/60-d.observedMatchMinutes)>3||
-    !["score","shots","shotsOnTarget","corners","redCards"].every(k=>pair(ch?.[k]))||ch.redCards.some(Boolean)||ch.shotsOnTarget.some((v,i)=>v>ch.shots[i])||
-    !["shots","shotsOnTarget","corners","redCards"].every(k=>pair(o.metrics?.[k])&&ch[k].every((v,i)=>v<=o.metrics[k][i]))||ch.score.some((v,i)=>v>o.score[i]))continue;
-   const shots=ch.shots.reduce((a,b)=>a+b,0),on=ch.shotsOnTarget.reduce((a,b)=>a+b,0);
-   out.push({home:r.home,away:r.away,minute:r.minute,span:d.observedMatchMinutes,shots,on,corners:ch.corners.reduce((a,b)=>a+b,0),high:shots>=(target===5?3:5)&&on>=(target===5?1:2)});
-   break;
-  }
+ for(const r of q.rows){
+  const o=r?.observation,m=o?.metrics;
+  if(!r||q.rows.filter(x=>key(x)===key(r)).length!==1||r.quality!=="observation_ready"||!fresh(r.receivedAt)||Date.parse(r.receivedAt)>Date.parse(q.updatedAt)||
+   typeof r.league!=="string"||typeof r.eventId!=="string"||!/^\d+$/.test(r.eventId)||typeof r.home!=="string"||!r.home.trim()||typeof r.away!=="string"||!r.away.trim()||r.home===r.away||
+   !Number.isFinite(Date.parse(r.kickoff))||Date.parse(r.kickoff)>Date.parse(r.receivedAt)||
+   o?.state!=="in"||!["STATUS_FIRST_HALF","STATUS_SECOND_HALF","STATUS_IN_PROGRESS"].includes(o.status)||!pair(o.score)||
+   !["shots","shotsOnTarget","corners","yellowCards","redCards"].every(k=>pair(m?.[k]))||m.redCards.some(Boolean)||m.shotsOnTarget.some((v,i)=>v>m.shots[i])||
+   !Array.isArray(m.possession)||m.possession.length!==2||!m.possession.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=100)||Math.abs(m.possession[0]+m.possession[1]-100)>2)continue;
+  const clock=/^([0-9]{1,2})['′]$/.exec(o.clock);
+  const minute=clock?Number(clock[1]):NaN;
+  if(!Number.isInteger(minute)||minute<10||minute>=90||o.status==="STATUS_FIRST_HALF"&&minute>45||o.status==="STATUS_SECOND_HALF"&&minute<45)continue;
+  // Estimate scoring intensity using cumulative SOT; shrink early small samples to a fixed prior.
+  // Score determines total-goal scenario; score-dependent tactics, red cards and added time not fitted.
+  const remaining=m.shotsOnTarget.map(s=>(.30*s+1.3*30/90)/(minute+30)*(90-minute));
+  const lambda=remaining[0]+remaining[1];
+  const total=o.score[0]+o.score[1];
+  const atLeast=n=>{if(n<=0)return 1;let p=Math.exp(-lambda),sum=p;for(let k=1;k<n;k++){p*=lambda/k;sum+=p;}return Math.max(0,Math.min(1,1-sum));};
+  out.push({home:r.home,away:r.away,minute,score:o.score,shots:m.shots,on:m.shotsOnTarget,corners:m.corners,possession:m.possession,yellowCards:m.yellowCards,remaining,atLeastOne:atLeast(1),over15:atLeast(2-total),over25:atLeast(3-total),mode:"uncalibrated_research_scenario"});
  }
  return out;
 }
@@ -60,15 +60,18 @@ function render(){
  parts.push(el("p",f?"Son veri pencereleri (5/10/15 dk): "+["5","10","15"].map(k=>w.windowCounts[k]).join(" / "):"Güncel dakika penceresi doğrulanamadı."));
  parts.push(el("p","Son gözlem raporu: "+ts(w.updatedAt)));}
  if(c)parts.push(el("p","Planlanan: "+c.scheduledIntervalMinutes+" dk · Ölçülen medyan aralık: "+c.within180Minutes.median.toLocaleString("tr-TR",{maximumFractionDigits:2})+" dk"));
- const signals=goalActivity(w,cache?.[3],Date.now());
- parts.push(el("h3","Gol beklentisi · araştırma sinyali"));
- if(!signals.length)parts.push(el("p","Güncel eşleşen dakika verisi yok; gol sinyali üretilmedi."));
+ const signals=goalActivity(cache?.[3],Date.now());
+ parts.push(el("h3","Gol beklentisi · maç geneli"));
+ if(!signals.length)parts.push(el("p","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
  for(const s of signals){
-  parts.push(el("p",s.home+" – "+s.away+" · "+s.minute+". dakika"));
-  parts.push(el("p",s.high?"Hücum yoğunluğu yüksek (deneysel)":"Belirlenen hücum eşiği aşılmadı"));
-  parts.push(el("p","Son "+s.span+" maç dakikası: "+s.shots+" şut, "+s.on+" isabetli şut, "+s.corners+" korner."));
+  parts.push(el("p",s.home+" – "+s.away+" · "+s.minute+". dakika · "+s.score.join(" – ")));
+  parts.push(el("p","Maç başından itibaren: "+s.shots.join(" – ")+" şut, "+s.on.join(" – ")+" isabetli şut, "+s.corners.join(" – ")+" korner."));
+  parts.push(el("p","Topa sahip olma: "+s.possession.join(" – ")+" % · Sarı kart: "+s.yellowCards.join(" – ")));
+  parts.push(el("p","Deneysel kalan gol beklentisi: "+s.remaining.reduce((a,b)=>a+b,0).toLocaleString("tr-TR",{maximumFractionDigits:2})));
+  parts.push(el("p","En az bir gol daha · koşullu senaryo: %"+Math.round(s.atLeastOne*100)));
+  parts.push(el("p","1.5 / 2.5 üst · koşullu senaryo: %"+Math.round(s.over15*100)+" / %"+Math.round(s.over25*100)));
  }
- parts.push(el("p","Deneysel eşikler: yaklaşık 5 dakikada 3 şut ve 1 isabet veya yaklaşık 10 dakikada 5 şut ve 2 isabet. Gol olasılığı değildir; doğrulanmış tahmin modeli yok."));
+ parts.push(el("p","Kalibrasyonsuz Poisson senaryosu: maç başından itibaren isabetli şutlar, skor, dakika ve kalan normal süre. Sabit varsayımlar: takım başına 90 dakikada 1,3 gol öncülü (30 dakika ağırlık), isabetli şut başına 0,30 gol. Diğer istatistikler bağlamdır; katsayıları öğrenilmedi. Uzatma, skor taktikleri ve kırmızı kart etkisi modellenmedi. Gerçek gol olasılığı veya bahis önerisi değildir."));
  parts.push(el("p","Veri sağlayıcısının anlık zaman damgası doğrulanmadı. Geçmiş senaryolar ve gözlemler bahis önerisi değildir."));
  root.replaceChildren(...parts);
 }
