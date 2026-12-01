@@ -32,7 +32,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(next(iter(rows.values()))[3],(1.2,.4))
         self.assertEqual(counts["ambiguous"],2)
         now=datetime(2026,12,1,12,tzinfo=TR)
-        def fake(code,year,now,reader,alternate=False):
+        def fake(code,year,now,reader,alternate=False,sportmonks=False):
             return dict(league=code,status="coverage_passed" if alternate and code=="en.1" else "source_error",
                         eligibleFixtures=3 if alternate and code=="en.1" else 0,
                         scoreAgreement=10 if alternate and code=="en.1" else 0)
@@ -54,7 +54,7 @@ class PreflightTests(unittest.TestCase):
                          {"missing_xg_pair":1,"missing_source_fixture":1})
         now=datetime(2026,12,1,12,tzinfo=TR)
         calls=[]
-        def fake(code,year,now,reader,alternate=False):
+        def fake(code,year,now,reader,alternate=False,sportmonks=False):
             calls.append((code,alternate))
             ready=code=="tr.1" and alternate
             return dict(league=code,status="coverage_passed" if ready else "source_error",
@@ -80,6 +80,31 @@ class PreflightTests(unittest.TestCase):
         self.assertFalse(r["admittedToModel"])
         self.assertEqual(probe_current_export("it.1",2026,lambda _:b"a,b,c,d,e\n1,2\n")["status"],"invalid_csv")
         self.assertEqual(probe_current_export("it.1",2026,lambda _:b"a,a,c,d,e\n")["status"],"source_error")
+    def test_sportmonks_completed_and_quality_gate(self):
+        from current_season_xg_preflight import parse_sportmonks
+        header="fixture_id,date,phase,state_id,home_id,away_id,home,away,home_goals,away_goals,home_goals_90,away_goals_90,home_xg,away_xg,awarded_winner,result_note,team_xg_source\n"
+        valid="1,2026-11-20,league,5,10,11,Arsenal,Chelsea,2,0,2,0,1.5,0.4,,,Sportmonks\n"
+        future="2,2026-12-20,league,1,10,11,Arsenal,Chelsea,,,,,,,,,Sportmonks\n"
+        missing="3,2026-11-21,league,5,12,13,Fulham,Everton,1,1,1,1,NaN,0.8,,,Sportmonks\n"
+        awarded="4,2026-11-22,league,5,12,13,Fulham,Everton,3,0,3,0,1,0,home,,Sportmonks\n"
+        dup="5,2026-11-23,league,5,12,13,Fulham,Everton,1,1,1,1,1,1,,,Sportmonks\n"
+        raw=(header+valid+future+missing+awarded+dup+dup).encode()
+        rows,counts=parse_sportmonks(raw,"en.1",2026)
+        self.assertEqual(len(rows),2)
+        self.assertEqual(rows[(date(2026,11,20),"arsenal","chelsea")][3],(1.5,0.4))
+        self.assertIsNone(rows[(date(2026,11,21),"fulham","everton")][3])
+        self.assertEqual(counts["not_regular_finished"],1)
+        self.assertEqual(counts["flagged_result"],1)
+        self.assertEqual(counts["ambiguous"],2)
+        now=datetime(2026,12,1,12,tzinfo=TR)
+        ref=[dict(date="2026-11-20",home="arsenal",away="chelsea",score=[2,0]),
+             dict(date="2026-11-21",home="fulham",away="everton",score=[1,1])]
+        with patch("current_season_xg_preflight.fetch_season",return_value=(ref,{"error":None})),patch("current_season_xg_preflight.fixture_batch") as batch:
+            r=audit("en.1",2026,now,lambda _:raw,sportmonks=True)
+            self.assertEqual(r["scoreAgreement"],2)
+            self.assertEqual(r["reportedXgPairs"],1)
+            self.assertEqual(r["status"],"coverage_gate_failed")
+            batch.assert_not_called()
     def test_failure_no_forecasts(self):
         def fail(_):raise OSError("unavailable")
         report=build(datetime(2026,12,1,12,tzinfo=TR),fail)
