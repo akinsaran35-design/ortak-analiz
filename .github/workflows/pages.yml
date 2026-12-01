@@ -56,7 +56,7 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          rm -f _site/current_xg_public_summary.json _site/current_xg_shadow_preview.json
+          rm -f _site/current_xg_shadow_preview.json
           python scripts/current_xg_shadow_preview.py
           python scripts/current_xg_public_summary.py current_xg_shadow_preview.json /tmp/current_xg_public_summary.json
           mv /tmp/current_xg_public_summary.json _site/current_xg_public_summary.json
@@ -65,7 +65,7 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          rm -f _site/corner_card_public_summary.json _site/corner_card_research.json
+          rm -f _site/corner_card_research.json
           python scripts/corner_card_walk_forward.py
           python scripts/corner_card_public_summary.py corner_card_research.json /tmp/corner_card_public_summary.json
           mv /tmp/corner_card_public_summary.json _site/corner_card_public_summary.json
