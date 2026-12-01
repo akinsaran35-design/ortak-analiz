@@ -448,7 +448,7 @@ function returnCalculator(){
 function teamTitle(match,league){const parts=match.split(" – "),title=node("span",undefined,"match-title");if(parts.length!==2){title.textContent=match;return title;}for(const [i,name] of parts.entries()){if(i)title.append(node("span","VS","versus"));const team=node("span",undefined,"team-name"),crest=node("span",name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase(),"team-crest"+(i?" away":""));crest.setAttribute("aria-hidden","true");const url=teamLogo(data.team_logos,league,name);if(url){const img=node("img");img.alt="";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.addEventListener("load",()=>crest.classList.add("has-logo"),{once:true});img.addEventListener("error",()=>{img.remove();crest.classList.remove("has-logo");},{once:true});img.src=url;crest.append(img);}team.append(crest,node("span",displayTeamName(league,name),"team-label"));title.append(team);}return title;}
 function probabilityBars(markets){const root=node("div");for(const m of MARKETS){const value=markets?.[m],row=node("div",undefined,"prob-row"),track=node("div",undefined,"prob-track"),fill=node("div",undefined,"prob-fill");fill.style.width=(typeof value==="number"&&Number.isFinite(value)&&value>=0&&value<=100?value:0)+"%";track.append(fill);row.append(node("span",m),track,node("b",pct(value)));root.append(row);}return root;}
 function oddsRange(event,point,now){const v=arr(event?.bookmakers).flatMap(b=>arr(b.lines).filter(l=>l.point===point&&fresh(l.lastUpdate,now)&&typeof l.over==="number"&&Number.isFinite(l.over)&&l.over>1).map(l=>l.over));return v.length?Math.min(...v).toFixed(2)+(Math.max(...v)!==Math.min(...v)?"–"+Math.max(...v).toFixed(2):""):"—";}
-function personalPanel(r){const box=node("article",undefined,"panel personal-detail");box.append(node("h3","Kişisel para kaydı"));for(const [label,value] of [["Yatırılan tutar","— TL"],["2.5 Üst oran aralığı",oddsRange(r.event,2.5,Date.now())],["Gerçek geri dönüş","— TL"],["Net sonuç","— TL"]]){const line=node("div",undefined,"personal-line");line.append(node("span",label),node("strong",value));box.append(line);}box.append(node("p","Bu maçla eşleştirilmiş kişisel kayıt yok. Önerilen bahis tutarı üretilmiyor.","subtle"));const b=node("button","Kişisel kayıt defterini aç","action");b.type="button";b.onclick=()=>{closeDetail();by("tab-coupons").click();};box.append(b);return box;}
+function personalPanel(r){const box=node("article",undefined,"panel personal-detail");box.append(node("h3","Kişisel para kaydı"));for(const [label,value] of [["Yatırılan tutar","— TL"],["2.5 Üst oran aralığı",oddsRange(r.event,2.5,Date.now())],["Gerçek geri dönüş","— TL"],["Net sonuç","— TL"]]){const line=node("div",undefined,"personal-line");line.append(node("span",label),node("strong",value));box.append(line);}box.append(node("p","Bu maçla eşleştirilmiş kişisel kayıt yok. Önerilen bahis tutarı üretilmiyor.","subtle"));const b=node("button","Kişisel kayıt defterini aç","action");b.type="button";b.onclick=()=>{closeDetail();by("tab-coupons").click();document.querySelector('[data-coupon-view="records"]')?.click();};box.append(b);return box;}
 function showDetail(r,remember=true){
  if(remember)listScroll=window.scrollY;
  opened=key(r);
@@ -741,13 +741,14 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  const status=node("article",undefined,"coupon-status-card"),title=node("div",undefined,"coupon-status-title");
  title.append(node("span","Otomatik kupon durumu"),node("strong","PAS","coupon-status-label"));
  status.append(title,node("p","Onaylanmış otomatik kupon yok."),node("p","Model kalibrasyonu tamamlanmadı.","subtle"));c.append(status);
+ const couponHistory=by("coupon-history");couponHistory.replaceChildren();
  const history=shadowHistory(data.shadow_performance,loadedAt);
  if(history){
    const x=history.total,body=[node("p","Yayımlanmış geçmiş sanal test kayıtları; gerçek para veya yeni maç seçimi yok. Veri tarihi: "+dateTR(history.updatedAt)+".","subtle"),metrics([["Kayıt",num(x.recorded)],["Sonuçlanan",num(x.settled)],["Bekleyen",num(x.pending)]]),metrics([["Doğru",num(x.won)],["Yanlış",num(x.lost)],["Geçmiş doğruluk",x.settled?pct(x.rate):"Veri yok"]])];
    for(let i=0;i<history.sizes.length;i++){const y=history.sizes[i];body.push(node("p",(i+1)+" maçlı test: "+(y.settled?pct(y.rate)+" · "+y.won+"/"+y.settled:"Veri yok")+" · "+num(y.pending)+" bekleyen","subtle"));}
    body.push(node("p",x.settled?"Geçmiş sanal sonuçlar gelecekteki başarıyı garanti etmez; model onayı değildir.":"Henüz sonuçlanmış sanal test kaydı bulunmuyor.","subtle"));
-   panel(c,"Sanal test geçmişi",body);
- }else panel(c,"Sanal test geçmişi",[node("p","Doğrulanabilir biçimde yayımlanmış sanal test özeti yok.","subtle")]);
+   panel(couponHistory,"Sanal test geçmişi",body);
+ }else panel(couponHistory,"Sanal test geçmişi",[node("p","Doğrulanabilir biçimde yayımlanmış sanal test özeti yok.","subtle")]);
  const s=by("settings-summary");s.replaceChildren(node("p","Son bildirilen API kredisi: "+num(data.odds?.remainingCredits)),node("p","Bütünlük: "+(current?"PASS":"Güncel doğrulama yok")),node("p","Ücretsiz araştırma • Türkiye dışı oran kaynakları","subtle"));
 }
 let radarBusy=false,radarAttempt=0;
@@ -799,4 +800,10 @@ if(typeof document!=="undefined"){
   for(const b of buttons)b.setAttribute("aria-pressed",String(b===button));
   for(const p of panels)p.hidden=p.dataset.performancePanel!==target;
  });
+}
+
+/* Coupon views are presentation-only; no approval or prediction logic changes. */
+if(typeof document!=="undefined"){
+ const buttons=[...document.querySelectorAll("[data-coupon-view]")],panels=[...document.querySelectorAll("[data-coupon-panel]")];
+ for(const b of buttons)b.addEventListener("click",()=>{for(const x of buttons)x.setAttribute("aria-pressed",String(x===b));for(const p of panels)p.hidden=p.dataset.couponPanel!==b.dataset.couponView;});
 }
