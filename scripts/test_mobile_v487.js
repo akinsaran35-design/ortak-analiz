@@ -262,3 +262,14 @@ assert.equal(timeLabel(rowsFor(turkeyData,now)[0]),"16:00 TSİ · ESPN (tek kayn
 assert.equal(singleSourceSchedule({...turkeyRow,fixtureKickoff:"2026-11-28T13:00:00Z"},turkeyData,now),null);
 assert.equal(singleSourceSchedule({...turkeyRow,fixtureSource:"unknown"},turkeyData,now),null);
 assert.equal(singleSourceSchedule(turkeyRow,turkeyData,now+86400001),null);
+
+// Presentation-only logo lookup: same league, unique known identity.
+{
+ const {teamLogo}=require("../mobile-v487.js");
+ const logo=id=>({id,url:"https://a.espncdn.com/i/teamlogos/soccer/500/"+id+".png"});
+ const catalog={version:1,source:"ESPN team directory",leagues:{"Portekiz Primeira Liga":{"Maritimo":logo("123")},"Türkiye Süper Lig":{"Galatasaray":logo("456")},"Test":{"Équipe":logo("111"),"EQUIPE":logo("222")}}};
+ assert.equal(teamLogo(catalog,"Portekiz Primeira Liga","CS Marítimo"),logo("123").url);
+ assert.equal(teamLogo(catalog,"Türkiye Süper Lig","galatasaray"),logo("456").url);
+ assert.equal(teamLogo(catalog,"Test","equipe"),null);
+ assert.equal(teamLogo(catalog,"Other","CS Marítimo"),null);
+}
