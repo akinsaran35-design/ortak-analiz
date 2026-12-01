@@ -51,28 +51,46 @@ const visible=()=>!document.hidden&&!document.getElementById("view-live").hidden
 let running=false,last=0,cache=null;
 const el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n;};
 const ts=v=>new Date(v).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ";
+function element(tag,cls,content){const n=el(tag,content||"");if(cls)n.className=cls;return n;}
+function tile(label,value){const n=element("div","live-stat-tile");n.append(el("small",label),el("strong",value));return n;}
+function resultRow(label,value){const n=element("div","live-goal-row");n.append(el("span",label),el("strong",value));return n;}
+function fmt(v){return v.toLocaleString("tr-TR",{maximumFractionDigits:2});}
 function render(){
- const {performance:p,windows:w,cadence:c,windowsFresh:f}=summarize(...(cache?cache.slice(0,3):[null,null,null]),Date.now());
- const parts=[el("p","Canlı tahmin motoru: onay bekliyor.")];
- parts.push(el("p",p?p.recorded+" senaryo · "+p.counts.evaluated+" doğrulanmış sonuç":"Canlı doğrulama raporu yok."));
- if(p)parts.push(el("p","Son sonuç raporu: "+ts(p.updatedAt)));
- if(w){parts.push(el("p",w.archivedEvents+" arşiv maç · "+w.archivedPoints+" gözlem"));
- parts.push(el("p",f?"Son veri pencereleri (5/10/15 dk): "+["5","10","15"].map(k=>w.windowCounts[k]).join(" / "):"Güncel dakika penceresi doğrulanamadı."));
- parts.push(el("p","Son gözlem raporu: "+ts(w.updatedAt)));}
- if(c)parts.push(el("p","Planlanan: "+c.scheduledIntervalMinutes+" dk · Ölçülen medyan aralık: "+c.within180Minutes.median.toLocaleString("tr-TR",{maximumFractionDigits:2})+" dk"));
- const signals=goalActivity(cache?.[3],Date.now());
+ const now=Date.now();
+ const {performance:p,windows:w,cadence:c,windowsFresh:f}=summarize(...(cache?cache.slice(0,3):[null,null,null]),now);
+ const signals=goalActivity(cache?.[3],now);
+ const parts=[element("p","subtle","Canlı tahmin motoru: onay bekliyor.")];
  parts.push(el("h3","Gol beklentisi · maç geneli"));
- if(!signals.length)parts.push(el("p","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
+ if(!signals.length)parts.push(element("p","subtle","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
  for(const s of signals){
-  parts.push(el("p",s.home+" – "+s.away+" · "+s.minute+". dakika · "+s.score.join(" – ")));
-  parts.push(el("p","Maç başından itibaren: "+s.shots.join(" – ")+" şut, "+s.on.join(" – ")+" isabetli şut, "+s.corners.join(" – ")+" korner."));
-  parts.push(el("p","Topa sahip olma: "+s.possession.join(" – ")+" % · Sarı kart: "+s.yellowCards.join(" – ")));
-  parts.push(el("p","Deneysel kalan gol beklentisi: "+s.remaining.reduce((a,b)=>a+b,0).toLocaleString("tr-TR",{maximumFractionDigits:2})));
-  parts.push(el("p","En az bir gol daha · koşullu senaryo: %"+Math.round(s.atLeastOne*100)));
-  parts.push(el("p","1.5 / 2.5 üst · koşullu senaryo: %"+Math.round(s.over15*100)+" / %"+Math.round(s.over25*100)));
+  const card=element("article","live-goal-match");
+  const header=element("div","live-match-head");
+  header.append(element("span","live-receipt-label","Son alınan gözlem"),element("span","live-minute",s.minute+"'"));
+  const score=element("div","live-match-score");
+  score.append(el("strong",s.home),element("b","live-score",s.score.join(" – ")),el("strong",s.away));
+  const stats=element("div","live-stat-grid");
+  for(const [label,value] of [["Şut",s.shots.join(" – ")],["İsabetli şut",s.on.join(" – ")],["Korner",s.corners.join(" – ")],["Topa sahip olma",s.possession.join(" – ")+" %"],["Sarı kart",s.yellowCards.join(" – ")]])stats.append(tile(label,value));
+  card.append(header,score,element("p","subtle","Maç istatistikleri · başlangıçtan itibaren"),stats);
+  const goal=element("section","live-goal-box");
+  goal.append(el("h3","Deneysel Poisson senaryosu"),element("p","subtle","Kalibre edilmiş tahmin değildir. Maçın genel durumu ve kalan normal süre."));
+  const results=element("div","live-goal-results");
+  for(const [label,value] of [["Kalan gol beklentisi",fmt(s.remaining.reduce((a,b)=>a+b,0))],["En az bir gol daha · koşullu senaryo","%"+Math.round(s.atLeastOne*100)],["1.5 üst · koşullu senaryo","%"+Math.round(s.over15*100)],["2.5 üst · koşullu senaryo","%"+Math.round(s.over25*100)]])results.append(resultRow(label,value));
+  goal.append(results);card.append(goal);parts.push(card);
  }
- parts.push(el("p","Kalibrasyonsuz Poisson senaryosu: maç başından itibaren isabetli şutlar, skor, dakika ve kalan normal süre. Sabit varsayımlar: takım başına 90 dakikada 1,3 gol öncülü (30 dakika ağırlık), isabetli şut başına 0,30 gol. Diğer istatistikler bağlamdır; katsayıları öğrenilmedi. Uzatma, skor taktikleri ve kırmızı kart etkisi modellenmedi. Gerçek gol olasılığı veya bahis önerisi değildir."));
- parts.push(el("p","Veri sağlayıcısının anlık zaman damgası doğrulanmadı. Geçmiş senaryolar ve gözlemler bahis önerisi değildir."));
+ const validation=element("section","live-validation-box");
+ validation.append(el("h3","Canlı doğrulama ilerlemesi"));
+ const grid=element("div","live-validation-grid");
+ grid.append(element("p","live-validation-cell",p?p.recorded+" senaryo · "+p.counts.evaluated+" doğrulanmış sonuç":"Canlı doğrulama raporu yok."));
+ grid.append(element("p","live-validation-cell",w?w.archivedEvents+" arşiv maç · "+w.archivedPoints+" gözlem":"Gözlem raporu yok."));
+ grid.append(element("p","live-validation-cell",c?"Planlanan: "+c.scheduledIntervalMinutes+" dk · Ölçülen medyan aralık: "+fmt(c.within180Minutes.median)+" dk":"Yenileme sıklığı ölçümü yok."));
+ validation.append(grid,element("p","subtle","Önceki sabit oranlı senaryo modeli; bu yeni modelin doğrulama sayısı değildir."));
+ const detail=element("details","live-goal-technical");
+ detail.append(el("summary","Teknik detaylar ve veri durumu"));
+ if(p)detail.append(element("p","subtle","Son sonuç raporu: "+ts(p.updatedAt)));
+ if(w){detail.append(element("p","subtle",f?"Son veri pencereleri (5/10/15 dk): "+["5","10","15"].map(k=>w.windowCounts[k]).join(" / "):"Güncel dakika penceresi doğrulanamadı."),element("p","subtle","Son gözlem raporu: "+ts(w.updatedAt)));}
+ detail.append(element("p","subtle","Kalibrasyonsuz Poisson senaryosu: maç başından itibaren isabetli şutlar, skor, dakika ve kalan normal süre. Sabit varsayımlar: takım başına 90 dakikada 1,3 gol öncülü (30 dakika ağırlık), isabetli şut başına 0,30 gol. Diğer istatistikler bağlamdır; katsayıları öğrenilmedi. Uzatma, skor taktikleri ve kırmızı kart etkisi modellenmedi."));
+ validation.append(detail);
+ parts.push(validation,element("p","subtle","Kaynağın anlık zaman damgası doğrulanmadı. Senaryolar gerçek gol olasılığı veya bahis önerisi değildir."));
  root.replaceChildren(...parts);
 }
 async function load(){
