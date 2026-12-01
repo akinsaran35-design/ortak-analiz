@@ -127,7 +127,7 @@ def season_weight_selection(tune,test,minimum=MIN_TEST):
         probabilityOrderViolations=incoherent,jointScoreDistributionAvailable=False)
     return report
 
-def build(reader=read):
+def build(reader=read,include_ml=False):
     coverage=[];pools=defaultdict(list);leagues=[]
     for code,(slug,expected) in LEAGUES.items():
         for year in YEARS:
@@ -152,7 +152,7 @@ def build(reader=read):
             except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
                 item.update(status="source_error",error=str(exc))
             coverage.append(item)
-    return dict(mode="two_completed_seasons_historical_research",seasons=list(YEARS),coverage=coverage,
+    report=dict(mode="two_completed_seasons_historical_research",seasons=list(YEARS),coverage=coverage,
         attribution="Understat, via xGTables historical archive",scoreReference="Football-Data.co.uk",
         perSeason={str(y):evaluate(pools[y]) for y in YEARS},
         seasonWeightSelection=season_weight_selection(pools[2024],pools[2025]) if all(c['status']=='evaluated' for c in coverage) else dict(status='coverage_gate_failed',productionModelValidated=False),
@@ -161,9 +161,21 @@ def build(reader=read):
         priorOnly=True,historyResetEachSeason=True,weightsFixedBeforeTest=True,
         prospectiveValidation=False,productionModelValidated=False,usedForTraining=False,
         existingArchivesModified=False)
+    if include_ml:
+        from recent_xg_ml import compare
+        report["mlAblation"]=compare(pools[2024],pools[2025]) if report["allCohortsPassed"] else dict(status="coverage_gate_failed",productionModelValidated=False)
+        report["usedForTraining"]=report["mlAblation"]["status"]=="research_only"
+        report["trainingScope"]="historical_research_only"
+    return report
 if __name__=="__main__":
-    report=build();report["updatedAt"]=datetime.now(TR).isoformat()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--ml",action="store_true")
+    args=parser.parse_args()
+    report=build(include_ml=args.ml);report["updatedAt"]=datetime.now(TR).isoformat()
     Path("recent_two_season_xg.json").write_text(json.dumps(report,indent=2)+"\n")
     print("RECENT_TWO_SEASON_XG",json.dumps(report))
     if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()) or report["seasonWeightSelection"]["status"]!="research_only":
         raise SystemExit("incomplete two-season coverage; inspect report")
+    if args.ml and report["mlAblation"]["status"]!="research_only":
+        raise SystemExit("ML comparison incomplete; inspect report")
