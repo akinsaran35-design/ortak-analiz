@@ -86,6 +86,18 @@ function render(){
  const candidates=valid(q,"live_analysis_quality_only",now)&&q.version==="5.15"&&q.sourceTimestampVerified===false&&Array.isArray(q.rows)&&q.rows.length<=48?q.rows:[];
  const pairs=a=>Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=0);
  const rows=candidates.filter(r=>r&&r.quality==="observation_ready"&&r.observation?.state==="in"&&typeof r.home==="string"&&typeof r.away==="string"&&Number.isFinite(Date.parse(r.receivedAt))&&Date.parse(r.receivedAt)<=Date.parse(q.updatedAt)&&now-Date.parse(r.receivedAt)<=20*60000&&pairs(r.observation.score)&&typeof r.observation.clock==="string"&&["shots","shotsOnTarget","corners","possession","yellowCards"].every(k=>pairs(r.observation.metrics?.[k]))&&candidates.filter(x=>x?.league===r.league&&x?.eventId===r.eventId).length===1);
+ const cov=q?.coverage,age=now-Date.parse(q?.updatedAt),reportValid=valid(q,"live_analysis_quality_only",now)&&q.version==="5.15",currentReport=reportValid&&Number.isFinite(age)&&age>=0&&age<=120000;
+ const health=element("section","live-validation-box radar-source-health");
+ health.append(el("h3","Canlı veri durumu"));
+ health.append(element("p","subtle",reportValid?"Son yayımlanan rapor: "+ts(q.updatedAt)+(currentReport?" · Yeni rapor":" · Güncel değil"):"Geçerli kaynak raporu alınamadı."));
+ const keys=["configuredCompetitions","scoreboardGroups","failedGroups","detected","requested","unrequested","observationReady"];
+ if(reportValid&&cov&&keys.every(k=>count(cov[k]))&&cov.configuredCompetitions>0&&cov.scoreboardGroups===2*cov.configuredCompetitions&&cov.failedGroups<=cov.scoreboardGroups&&cov.requested+cov.unrequested===cov.detected&&cov.requested===candidates.length&&cov.observationReady<=cov.requested){
+  const grid=element("div","radar-expected-split");
+  grid.append(tile("Kaynak grubu yanıtı",(cov.scoreboardGroups-cov.failedGroups)+" / "+cov.scoreboardGroups),tile("Tespit edilen maç",String(cov.detected)),tile("Yeterli gözlem",String(cov.observationReady)),tile("Sorgulanmayan maç",String(cov.unrequested)));health.append(grid);
+  health.append(element("p","subtle",currentReport?"Bugün ve önceki gün için "+cov.configuredCompetitions+" yarışma tarandı; gruplar maç sayısı değildir.":"Sayılar eski rapora aittir; güncel maç sayısı değildir."));
+  if(currentReport&&cov.failedGroups)health.append(element("p","subtle","Bazı kaynak grupları başarısız veya geçersiz; maç kapsamı eksik olabilir."));
+ }else health.append(element("p","subtle","Kaynak kapsamı raporlanmadı; sıfır maç sonucu çıkarılamaz."));
+ parts.push(health);
  if(!rows.length)parts.push(element("p","radar-empty","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
  for(const r of rows){
   const o=r.observation,m=o.metrics,match=x=>x.league===r.league&&x.eventId===r.eventId&&x.receivedAt===r.receivedAt;
