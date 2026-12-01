@@ -1,0 +1,102 @@
+"""Understat archive: bounded two completed seasons, research only."""
+import csv,io,json,math,re,hashlib
+from collections import Counter,defaultdict
+from datetime import date,datetime
+from pathlib import Path
+from results_source_pilot import read,TR
+from nine_league_results_pilot import SOURCES
+from xgmind_source_audit import result_key,SPORTS
+from extra_league_training_inventory import fetch_season
+from statsbomb_xg_research import replay,evaluate,MIN_TEST,MIN_LEAGUE_TEST
+BASE="https://www.xgtables.io/history"
+LEAGUES={"en.1":("epl",380),"es.1":("la-liga",380),"it.1":("serie-a",380),
+         "de.1":("bundesliga",306),"fr.1":("ligue-1",306)}
+YEARS=(2024,2025)
+REQUIRED={"fixture_id","understat_id","date","home","away","score","home_published_xg","away_published_xg","totals_unreliable","result_note"}
+def canonical(code,name):
+    return result_key(name,code,SPORTS[code])
+def parse(raw,code,year):
+    if not isinstance(raw,bytes) or not 0<len(raw)<=2_000_000:raise ValueError("CSV size")
+    reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    if not REQUIRED.issubset(reader.fieldnames or []) or len(set(reader.fieldnames))!=len(reader.fieldnames):raise ValueError("CSV schema")
+    ids=Counter();grouped=defaultdict(list);counts=Counter()
+    for r in reader:
+        counts["raw"]+=1
+        mid=r.get("understat_id")
+        ids[mid]+=1
+        try:
+            if None in r or not mid or not mid.isascii() or not mid.isdigit() or int(mid)<=0:raise ValueError("id")
+            d=date.fromisoformat(r["date"])
+            h,a=canonical(code,r["home"]),canonical(code,r["away"])
+            m=re.fullmatch(r"\s*(\d+)\s*[-–—:]\s*(\d+)\s*",r["score"])
+            if not m or not date(year,7,1)<=d<date(year+1,7,1) or not h or not a or h==a:raise ValueError("identity")
+            hg,ag=map(int,m.groups())
+            vals=None
+            if r["totals_unreliable"].strip().lower() in ("","0","false","no"):
+                try:
+                    p=tuple(float(r[k]) for k in ("home_published_xg","away_published_xg"))
+                    if all(math.isfinite(v) and v>=0 for v in p):vals=p
+                except (ValueError,TypeError):pass
+            if r["result_note"].strip():counts["flaggedResult"]+=1
+            grouped[(d,h,a)].append((mid,hg,ag,vals,bool(r["result_note"].strip())))
+        except (ValueError,TypeError,KeyError,AttributeError):counts["invalid"]+=1
+    rows={}
+    for key,items in grouped.items():
+        if len(items)!=1 or ids[items[0][0]]!=1:
+            counts["ambiguous"]+=len(items);continue
+        mid,hg,ag,xg,flag=items[0]
+        if flag:continue
+        rows[key]=(int(mid),hg,ag,xg)
+    return rows,dict(counts)
+def reconcile(rows,reference,code):
+    ref=defaultdict(list)
+    for r in reference:
+        ref[(date.fromisoformat(r["date"]),canonical(code,r["home"]),canonical(code,r["away"]))].append(tuple(r["score"]))
+    matched=[];counts=Counter();missing=[]
+    for (d,h,a),(mid,hg,ag,xg) in sorted(rows.items()):
+        k=(d,h,a)
+        if len(ref[k])!=1:
+            reason="ambiguousReference" if ref[k] else "unmatched"
+            counts[reason]+=1
+            if len(missing)<30:missing.append(dict(date=d.isoformat(),home=h,away=a,reason=reason))
+        elif ref[k][0]!=(hg,ag):counts["scoreConflict"]+=1
+        else:
+            matched.append((d,mid,h,a,hg,ag,xg));counts["scoreAgreed"]+=1
+            if xg is not None:counts["reportedXgPairs"]+=1
+    return matched,dict(counts),missing
+def build(reader=read):
+    coverage=[];pools=defaultdict(list);leagues=[]
+    for code,(slug,expected) in LEAGUES.items():
+        for year in YEARS:
+            url=f"{BASE}/{slug}/{year}/fixtures.csv"
+            item=dict(league=code,season=year,source=url,expectedMatches=expected)
+            try:
+                raw=reader(url);rows,counts=parse(raw,code,year)
+                ref,status=fetch_season((code,SOURCES[code][0],year),reader)
+                if status["error"]:raise ValueError("reference source error: "+status["error"])
+                matched,agreement,missing=reconcile(rows,ref,code)
+                item.update(sha256=hashlib.sha256(raw).hexdigest(),parsed=len(rows),referenceRows=len(ref),
+                    parseCounts=counts,agreement=agreement,unresolvedExamples=missing)
+                # Incomplete or conflicting cohorts are not silently used for evaluation.
+                ready=len(matched)>=.95*expected and agreement.get("scoreConflict",0)==0
+                predictions=replay(matched) if ready else []
+                item.update(status="evaluated" if ready else "coverage_gate_failed",testRows=len(predictions))
+                if ready:pools[year].extend(predictions)
+                leagues.append(dict(league=code,season=year,comparison=evaluate(predictions,minimum=MIN_LEAGUE_TEST)))
+            except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+                item.update(status="source_error",error=str(exc))
+            coverage.append(item)
+    return dict(mode="two_completed_seasons_historical_research",seasons=list(YEARS),coverage=coverage,
+        attribution="Understat, via xGTables historical archive",scoreReference="Football-Data.co.uk",
+        perSeason={str(y):evaluate(pools[y]) for y in YEARS},
+        leagueSeasonEvidence=leagues,allCohortsPassed=all(c["status"]=="evaluated" for c in coverage),
+        pairedXgValuesIndependentlyVerified=False,upstreamRightsVerified=False,
+        priorOnly=True,historyResetEachSeason=True,weightsFixedBeforeTest=True,
+        prospectiveValidation=False,productionModelValidated=False,usedForTraining=False,
+        existingArchivesModified=False)
+if __name__=="__main__":
+    report=build();report["updatedAt"]=datetime.now(TR).isoformat()
+    Path("recent_two_season_xg.json").write_text(json.dumps(report,indent=2)+"\n")
+    print("RECENT_TWO_SEASON_XG",json.dumps(report))
+    if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()):
+        raise SystemExit("incomplete two-season coverage; inspect report")
