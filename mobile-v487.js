@@ -732,7 +732,10 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  for(const child of Array.from(root.children))if(child!==primaryPerformancePanel)technical.append(child);
  root.replaceChildren(primaryPerformancePanel,technical);
  renderRadar(loadedAt);
- const c=by("coupon-summary");c.replaceChildren();panel(c,"PAS",[node("p","Onaylanmış otomatik kupon yok."),node("p","Model kalibrasyonu tamamlanmadı.","subtle")]);
+ const c=by("coupon-summary");c.replaceChildren();
+ const status=node("article",undefined,"coupon-status-card"),title=node("div",undefined,"coupon-status-title");
+ title.append(node("span","Otomatik kupon durumu"),node("strong","PAS","coupon-status-label"));
+ status.append(title,node("p","Onaylanmış otomatik kupon yok."),node("p","Model kalibrasyonu tamamlanmadı.","subtle"));c.append(status);
  const history=shadowHistory(data.shadow_performance,loadedAt);
  if(history){
    const x=history.total,body=[node("p","Yayımlanmış geçmiş sanal test kayıtları; gerçek para veya yeni maç seçimi yok. Veri tarihi: "+dateTR(history.updatedAt)+".","subtle"),metrics([["Kayıt",num(x.recorded)],["Sonuçlanan",num(x.settled)],["Bekleyen",num(x.pending)]]),metrics([["Doğru",num(x.won)],["Yanlış",num(x.lost)],["Geçmiş doğruluk",x.settled?pct(x.rate):"Veri yok"]])];
