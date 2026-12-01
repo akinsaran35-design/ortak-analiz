@@ -5,6 +5,7 @@ from datetime import datetime
 from urllib.parse import urlparse
 from results_source_pilot import TR
 from live_rate_link import stamp
+from live_refresh_snapshot import MAX_EVENTS
 
 MARKETS=("homeWin","draw","awayWin","over15","over25","btts")
 def probs(s):
@@ -20,7 +21,7 @@ def archive(report,records,now):
     generated=stamp(report.get("updatedAt"))
     if not generated or not 0<=(now-generated).total_seconds()<=120:return records
     rows=report.get("rows",[])
-    if not isinstance(rows,list) or len(rows)>12:return records
+    if not isinstance(rows,list) or len(rows)>MAX_EVENTS:return records
     counts=Counter((r.get("league"),r.get("eventId")) for r in rows)
     out=dict(records)
     for r in rows:
