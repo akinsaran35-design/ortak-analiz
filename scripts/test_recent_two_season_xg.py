@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from recent_two_season_xg import parse,reconcile,build,canonical
+from recent_two_season_xg import parse,reconcile,build,canonical,season_weight_selection
 HEADER="fixture_id,understat_id,date,home,away,score,home_published_xg,away_published_xg,totals_unreliable,result_note\n"
 class RecentXgTests(unittest.TestCase):
     def test_scope_flags_and_duplicate_rejection(self):
@@ -36,11 +36,29 @@ class RecentXgTests(unittest.TestCase):
         matched,counts,_=reconcile(rows,ref,"en.1")
         self.assertEqual(matched,[])
         self.assertEqual(counts["scoreConflict"],1)
+    def test_weight_selection_uses_only_earlier_season(self):
+        tune=[(date(2024,10,1),(0.3,0.3),(2.,2.),(1.15,1.15),3,2,(0.3,0.3))]*10
+        good=[(date(2025,10,1),(0.3,0.3),(2.,2.),(1.15,1.15),3,2,(0.3,0.3))]*10
+        bad=[(*r[:4],0,0,r[6]) for r in good]
+        a=season_weight_selection(tune,good,minimum=1)
+        b=season_weight_selection(tune,bad,minimum=1)
+        self.assertEqual(a["selectedWeights"],b["selectedWeights"])
+        self.assertTrue(all(w==1. for w in a["selectedWeights"].values()))
+        self.assertLess(b["markets"]["over25"]["selected"]["accuracy"],a["markets"]["over25"]["selected"]["accuracy"])
+        self.assertFalse(a["productionModelValidated"])
+        self.assertEqual(season_weight_selection([],good)["status"],"insufficient_data")
+        with self.assertRaises(ValueError):season_weight_selection(good,tune,minimum=1)
+    def test_no_tuning_gain_retains_baseline(self):
+        tune=[(date(2024,10,1),(1.,1.),(1.,1.),(1.,1.),1,0,(1.,1.))]*10
+        test=[(date(2025,10,1),*r[1:]) for r in tune]
+        result=season_weight_selection(tune,test,minimum=1)
+        self.assertTrue(all(w==0. for w in result["selectedWeights"].values()))
     def test_source_failure_never_approves(self):
         def reader(url):raise OSError("offline")
         result=build(reader)
         self.assertEqual(len(result["coverage"]),10)
         self.assertFalse(result["allCohortsPassed"])
+        self.assertEqual(result["seasonWeightSelection"]["status"],"coverage_gate_failed")
         self.assertFalse(result["productionModelValidated"])
         self.assertTrue(all(r["status"]=="source_error" for r in result["coverage"]))
 if __name__=="__main__":unittest.main()
