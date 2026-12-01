@@ -48,6 +48,9 @@ const {chromium}=require("playwright");
   d.performance={version:"2.4",updatedAt,errors:[],overall:{recorded:171,settled:39,pending:132,markets:Object.fromEntries(["1.5 Üst","2.5 Üst","KG Var"].map((m,i)=>[m,{tested:39,actualRate:[69.23,48.72,51.28][i],classification:{threshold:.5,model:"archived_daily",descriptiveOnly:true,tested:39,correct:[27,19,23][i],incorrect:39-[27,19,23][i]}}]))}};
   d.snapshot_integrity={updatedAt,status:"PASS",errors:[],reportTimestamps:Object.fromEntries(Object.keys(d).map(k=>[k+".json",updatedAt]))};
   d.live_analysis_quality={version:"5.15",mode:"live_analysis_quality_only",predictionsEnabled:false,sourceTimestampVerified:false,decision:"PAS",updatedAt,rows:[{league:"en.1",eventId:"999",home:"Radar Test A",away:"Radar Test B",quality:"observation_ready",receivedAt:updatedAt,observation:{state:"in",score:[1,0],clock:"54'",metrics:{corners:[4,1],shots:[8,3],shotsOnTarget:[3,1],yellowCards:[1,0],redCards:[0,0],possession:[60,40]}}}]};
+  // Synthetic browser fixture only; real research results are independently checked in xG CI.
+  const xgMetrics=Object.fromEntries(["over15","over25","btts","top3"].map(k=>[k,{accuracy:.6,brier:.24}]));
+  d.current_xg_public_summary={version:1,mode:"experimental_xg_summary",updatedAt,productionEnabled:false,prospectiveValidated:false,prospectiveSettled:0,replayMatches:355,models:Object.fromEntries(["goals_only","prior_xg","fixed_blend"].map(k=>[k,xgMetrics]))};
   await page.route(/\.json(?:\?|$)/,route=>{const k=new URL(route.request().url()).pathname.split("/").pop().replace(/\.json$/,"");return route.fulfill(d[k]?{status:200,json:d[k]}:{status:404,body:"missing"});});
   await page.route("https://site.api.espn.com/apis/site/v2/sports/soccer/**",route=>{
     const url=route.request().url();
@@ -56,7 +59,7 @@ const {chromium}=require("playwright");
   });
   await page.goto("http://127.0.0.1:8765/index.html");
   await page.locator("#match-count").filter({hasText:"2 maç"}).waitFor();
-  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.42",{exact:true}).waitFor();
+  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.43",{exact:true}).waitFor();
   const leagueGroup=page.locator(".match-league-group:not(.extra-league-group)");
   assert.equal(await leagueGroup.count(),1);
   assert.equal(await leagueGroup.locator(".league-name").innerText(),row.league);
@@ -172,6 +175,17 @@ const {chromium}=require("playwright");
   assert.equal(await page.locator("#performance-summary > article").count(),1);
   assert.equal(await page.locator(".simple-performance-market").count(),3);
   assert.deepEqual(await page.locator(".simple-performance-rate").allTextContents(),["%69,2","%48,7","%59"]);
+  const experimental=page.locator("#experimental-xg-report");
+  await experimental.getByText("355 geçmiş maç · Son araştırma raporu",{exact:true}).waitFor();
+  await experimental.getByText("İleriye dönük doğrulama: 0 maç. Üretim modeli kapalı.",{exact:true}).waitFor();
+  assert.equal(await experimental.getByRole("heading").count(),4);
+  await page.screenshot({path:"mobile-reference-experimental-xg.png",fullPage:true});
+  // An invalid research report must not alter or hide official performance.
+  d.current_xg_public_summary.productionEnabled=true;
+  await page.locator("#refresh").click();
+  await experimental.getByText("Doğrulanabilir deneysel rapor bulunamadı. Mevcut tahminler değişmedi.",{exact:true}).waitFor();
+  assert.deepEqual(await page.locator(".simple-performance-rate").allTextContents(),["%69,2","%48,7","%59"]);
+  d.current_xg_public_summary.productionEnabled=false;
   await page.screenshot({path:"mobile-reference-performance-simple.png"});
   await page.locator("#tab-live").click();
   await page.locator("#scoreboard-summary").getByText("Radar Test A – Radar Test B",{exact:true}).waitFor();
