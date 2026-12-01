@@ -6,6 +6,8 @@ on:
       - 'scripts/test_recent_two_season_xg.py'
       - 'scripts/recent_xg_ml.py'
       - 'scripts/recent_xg_dc.py'
+      - 'scripts/recent_xg_bayes.py'
+      - 'scripts/test_recent_xg_bayes.py'
       - 'scripts/test_recent_xg_dc.py'
       - 'scripts/recent_xg_strength.py'
       - 'scripts/recent_xg_feature_selection.py'
@@ -27,6 +29,7 @@ jobs:
       - run: python scripts/test_recent_two_season_xg.py
       - run: python scripts/test_recent_xg_ml.py
       - run: python scripts/test_recent_xg_dc.py
+      - run: python scripts/test_recent_xg_bayes.py
       - run: python scripts/recent_two_season_xg.py --ml
       - uses: actions/upload-artifact@v4
         if: always()
