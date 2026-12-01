@@ -126,6 +126,9 @@ const {chromium}=require("playwright");
   await leagueRail.getByRole("button",{name:"Tümü",exact:true}).click();
   assert.equal(await page.locator("#league-filter").inputValue(),"");
   assert.equal(await page.locator(".brand h1").innerText(),"Ortak Analiz");
+  assert.ok(await page.evaluate(()=>document.querySelector("#match-list").getBoundingClientRect().top<document.querySelector(".match-tools").getBoundingClientRect().top),"match feed must precede secondary filters");
+  assert.equal(await page.locator("#data-status-slot #data-status-details").count(),1,"diagnostics retained in settings");
+
 
   await leagueGroup.locator("summary").click();
   assert.equal(await leagueGroup.locator(".match-open").isVisible(),false);
