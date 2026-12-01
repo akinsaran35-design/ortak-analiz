@@ -68,3 +68,23 @@ def audit(records,coverage,now,reader):
         match=result["status"]=="official_source_final" and espn.get("status")=="single_source_final"
         rows[key]=dict(result,source=URL,checkedAt=now.isoformat(),comparison=("agree" if result["observedScore"]==espn["observedScore"] else "conflict") if match else "awaiting_both_sources",usedForSettlement=False)
     return {"status":"observed_only","rows":rows,"source":URL,"dateSections":len(blocks)}
+
+def historical_comparison(reader):
+    """Actual completed fixtures; never write historical trials into the forecast ledger."""
+    import json
+    from scoreboard_snapshot import parse
+    day="2026-11-24"
+    espn_url="https://site.api.espn.com/apis/site/v2/sports/soccer/afc.champions/scoreboard?dates=20261124"
+    blocks=sections(reader(URL))
+    rows,invalid=parse(json.loads(reader(espn_url)),day)
+    fixtures=[("Daejeon Hana Citizen FC","Beijing Guoan"),("Ratchaburi FC","Johor Darul Ta'zim")]
+    checks=[]
+    for home,away in fixtures:
+        matches=[r for r in rows if r["home"]==home and r["away"]==away and r["state"]=="post" and r["status"]=="STATUS_FULL_TIME" and r["score"] is not None]
+        if len(matches)!=1:
+            checks.append(dict(home=home,away=away,status="espn_missing_or_ambiguous"))
+            continue
+        row=matches[0]
+        official=find_result(blocks,dict(row,league="afc.champions",score=[0,0]))
+        checks.append(dict(home=home,away=away,espnScore=row["score"],official=official,status=("agree" if official["observedScore"]==row["score"] else "conflict") if official["status"]=="official_source_final" else "official_missing"))
+    return dict(mode="historical_source_comparison_only",sources=[espn_url,URL],invalidEspnRows=invalid,checks=checks,agree=sum(r["status"]=="agree" for r in checks),usedForSettlement=False)
