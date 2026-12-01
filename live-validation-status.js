@@ -66,25 +66,34 @@ function cumulativeReport(r,now){
 function render(){
  const now=Date.now();
  const {performance:p,windows:w,cadence:c,windowsFresh:f}=summarize(...(cache?cache.slice(0,3):[null,null,null]),now);
- const signals=goalActivity(cache?.[3],now);
- const parts=[element("p","subtle","Canlı tahmin motoru: onay bekliyor.")];
- parts.push(el("h3","Gol beklentisi · maç geneli"));
- if(!signals.length)parts.push(element("p","subtle","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
- for(const s of signals){
+ const q=cache?.[3],signals=goalActivity(q,now);
+ const parts=[element("p","radar-caption","Maç geneli · deneysel gol analizi"),element("h3","radar-section-title","Canlı maçlar ve radar akışı")];
+ // Stale or otherwise ineligible rows remain visible as observations only.
+ const candidates=valid(q,"live_analysis_quality_only",now)&&q.version==="5.15"&&q.sourceTimestampVerified===false&&Array.isArray(q.rows)&&q.rows.length<=48?q.rows:[];
+ const pairs=a=>Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=0);
+ const rows=candidates.filter(r=>r&&r.quality==="observation_ready"&&r.observation?.state==="in"&&typeof r.home==="string"&&typeof r.away==="string"&&Number.isFinite(Date.parse(r.receivedAt))&&Date.parse(r.receivedAt)<=Date.parse(q.updatedAt)&&now-Date.parse(r.receivedAt)<=20*60000&&pairs(r.observation.score)&&typeof r.observation.clock==="string"&&["shots","shotsOnTarget","corners","possession","yellowCards"].every(k=>pairs(r.observation.metrics?.[k]))&&candidates.filter(x=>x?.league===r.league&&x?.eventId===r.eventId).length===1);
+ if(!rows.length)parts.push(element("p","radar-empty","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
+ for(const r of rows){
+  const o=r.observation,m=o.metrics,s=signals.find(x=>x.league===r.league&&x.eventId===r.eventId&&x.receivedAt===r.receivedAt);
+  const fresh=now-Date.parse(r.receivedAt)<=120000;
   const card=element("article","live-goal-match");
   const header=element("div","live-match-head");
-  header.append(element("span","live-receipt-label","Son alınan gözlem"),element("span","live-minute",s.minute+"'"));
+  header.append(element("span",fresh?"radar-receipt fresh-receipt":"radar-receipt stale-receipt",fresh?"● Yeni gözlem":"● Eski gözlem"),element("span","live-receipt-label","Alım: "+ts(r.receivedAt)));
   const score=element("div","live-match-score");
-  score.append(el("strong",s.home),element("b","live-score",s.score.join(" – ")),el("strong",s.away));
+  const middle=element("div","radar-score-center");
+  middle.append(element("span","live-minute",o.clock),element("b","live-score",o.score.join(" – ")));
+  score.append(el("strong",r.home),middle,el("strong",r.away));
   const stats=element("div","live-stat-grid");
-  for(const [label,value] of [["Şut",s.shots.join(" – ")],["İsabetli şut",s.on.join(" – ")],["Korner",s.corners.join(" – ")],["Topa sahip olma",s.possession.join(" – ")+" %"],["Sarı kart",s.yellowCards.join(" – ")]])stats.append(tile(label,value));
-  card.append(header,score,element("p","subtle","Maç istatistikleri · başlangıçtan itibaren"),stats);
+  for(const [label,value] of [["Şut",m.shots.join(" – ")],["İsabetli şut",m.shotsOnTarget.join(" – ")],["Korner",m.corners.join(" – ")],["Topa sahip olma",m.possession.join(" – ")+" %"],["Sarı kart",m.yellowCards.join(" – ")]])stats.append(tile(label,value));
+  card.append(header,score,element("p","radar-stats-label","Maç istatistikleri · maç geneli"),stats);
   const goal=element("section","live-goal-box");
-  goal.append(el("h3","Deneysel Poisson senaryosu"),element("p","subtle","Kalibre edilmiş tahmin değildir. Maçın genel durumu ve kalan normal süre."));
+  goal.append(el("h3","Gol beklentisi · maç geneli"),element("p","radar-info",s?"Maç başından itibaren biriken veriler ve kalan süre dikkate alınır.":"Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
+  goal.append(element("p","radar-model-label","Deneysel Poisson senaryosu"),element("p","subtle","Kalibre edilmiş tahmin değildir."));
   const results=element("div","live-goal-results");
-  for(const [label,value] of [["Kalan gol beklentisi",fmt(s.remaining.reduce((a,b)=>a+b,0))],["En az bir gol daha · koşullu senaryo","%"+Math.round(s.atLeastOne*100)],["1.5 üst · koşullu senaryo","%"+Math.round(s.over15*100)],["2.5 üst · koşullu senaryo","%"+Math.round(s.over25*100)]])results.append(resultRow(label,value));
+  for(const [label,value] of [["Kalan gol beklentisi",s?fmt(s.remaining.reduce((a,b)=>a+b,0)):"—"],["En az bir gol daha · koşullu senaryo",s?"%"+Math.round(s.atLeastOne*100):"—"],["1.5 üst · koşullu senaryo",s?"%"+Math.round(s.over15*100):"—"],["2.5 üst · koşullu senaryo",s?"%"+Math.round(s.over25*100):"—"]])results.append(resultRow(label,value));
   goal.append(results);card.append(goal);parts.push(card);
  }
+ parts.push(element("p","subtle","Canlı tahmin motoru: onay bekliyor."));
  const validation=element("section","live-validation-box");
  validation.append(el("h3","Canlı doğrulama ilerlemesi"));
  const grid=element("div","live-validation-grid");
@@ -97,7 +106,9 @@ function render(){
  outcomes.append(el("h3","Yeni canlı model · başarı / başarısızlık"));
  if(!cumulative)outcomes.append(element("p","subtle","Yeni modelin doğrulama kaydı henüz yayımlanmadı."));
  else{
-  outcomes.append(el("p",cumulative.recorded+" kayıt · "+cumulative.counts.evaluated+" sonuçlanan · "+cumulative.counts.pending+" bekleyen · "+(cumulative.counts.conflict+cumulative.counts.invalid)+" inceleme"));
+  const counts=element("div","radar-outcome-counts");
+  for(const [label,value] of [["Kayıt",cumulative.recorded],["Sonuçlanan",cumulative.counts.evaluated],["Bekleyen",cumulative.counts.pending],["İnceleme",cumulative.counts.conflict+cumulative.counts.invalid]])counts.append(tile(label,String(value)));
+  outcomes.append(counts);
   for(const [k,label] of [["atLeastOne","En az bir gol daha"],["over15","1.5 Üst/Alt"],["over25","2.5 Üst/Alt"]]){
    const m=cumulative.markets[k],line=element("div","live-goal-row");
    line.append(el("span",label+" · "+m.correct+" doğru / "+m.incorrect+" yanlış"),el("strong",m.tested?("%"+fmt(100*m.correct/m.tested)):"—"));
@@ -113,6 +124,7 @@ function render(){
  detail.append(element("p","subtle","Kalibrasyonsuz Poisson senaryosu: maç başından itibaren isabetli şutlar, skor, dakika ve kalan normal süre. Sabit varsayımlar: takım başına 90 dakikada 1,3 gol öncülü (30 dakika ağırlık), isabetli şut başına 0,30 gol. Diğer istatistikler bağlamdır; katsayıları öğrenilmedi. Uzatma, skor taktikleri ve kırmızı kart etkisi modellenmedi."));
  validation.append(detail);
  parts.push(outcomes,validation,element("p","subtle","Kaynağın anlık zaman damgası doğrulanmadı. Senaryolar gerçek gol olasılığı veya bahis önerisi değildir."));
+ const wasOpen=root.querySelector(".live-goal-technical")?.open; if(wasOpen)detail.open=true;
  root.replaceChildren(...parts);
 }
 async function load(){
