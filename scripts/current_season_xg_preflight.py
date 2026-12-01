@@ -52,6 +52,63 @@ def probe_current_export(code,year,reader=read):
         report.update(error=type(exc).__name__+": "+str(exc)[:160])
     return report
 
+SPORTMONKS_REQUIRED={"fixture_id","date","phase","state_id","home_id","away_id","home","away",
+                     "home_goals","away_goals","home_goals_90","away_goals_90","home_xg","away_xg",
+                     "awarded_winner","result_note","team_xg_source"}
+
+# Source-specific club name variants observed in PR508 run 46637988400.
+# No fuzzy matching or score-derived identity; exact date and ordered clubs still required.
+SPORTMONKS_ALIASES={
+    "es.1":{"deportivo a coruna":"deportivo la coruna","atletico de madrid":"atletico madrid",
+            "celta de vigo":"celta vigo"},
+    "fr.1":{"olympique marseille":"marseille","losc lille":"lille"},
+}
+
+def sportmonks_identity(code,name):
+    n=canonical(code,name)
+    return SPORTMONKS_ALIASES.get(code,{}).get(n,n)
+
+def parse_sportmonks(raw,code,year):
+    """Only ordinary finished domestic league fixtures. Preserve missing xG."""
+    if not isinstance(raw,bytes) or not 0<len(raw)<=5_000_000:raise ValueError("Sportmonks CSV size")
+    source=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")),strict=True)
+    if not SPORTMONKS_REQUIRED.issubset(source.fieldnames or []) or len(set(source.fieldnames))!=len(source.fieldnames):
+        raise ValueError("Sportmonks CSV schema")
+    data=list(source);ids=Counter(r["fixture_id"] for r in data)
+    groups=defaultdict(list);counts=Counter()
+    def uint(v):
+        if not v.isascii() or not v.isdigit():raise ValueError("integer")
+        return int(v)
+    for r in data:
+        counts["raw"]+=1
+        try:
+            if None in r or any(r[k] is None for k in SPORTMONKS_REQUIRED):raise ValueError("row schema")
+            d=date.fromisoformat(r["date"])
+            if not date(year,7,1)<=d<date(year+1,7,1):raise ValueError("season")
+            if r["state_id"]!="5" or r["phase"].strip().casefold()!="league":
+                counts["not_regular_finished"]+=1;continue
+            if r["awarded_winner"].strip() not in ("","-") or r["result_note"].strip() not in ("","-"):
+                counts["flagged_result"]+=1;continue
+            mid=r["fixture_id"];hi,ai=uint(r["home_id"]),uint(r["away_id"])
+            h,a=sportmonks_identity(code,r["home"]),sportmonks_identity(code,r["away"])
+            if uint(mid)<=0 or min(hi,ai)<=0 or hi==ai or not h or not a or h==a:raise ValueError("identity")
+            hg,ag=uint(r["home_goals_90"]),uint(r["away_goals_90"])
+            if (hg,ag)!=(uint(r["home_goals"]),uint(r["away_goals"])):raise ValueError("score conflict")
+            xg=None
+            if r["team_xg_source"].strip().casefold()=="sportmonks":
+                try:
+                    p=tuple(float(r[k]) for k in ("home_xg","away_xg"))
+                    if all(math.isfinite(v) and v>=0 for v in p):xg=p
+                except (ValueError,TypeError):pass
+            groups[(d,h,a)].append((mid,hg,ag,xg))
+        except (ValueError,TypeError,KeyError,AttributeError):counts["invalid"]+=1
+    rows={}
+    for k,items in groups.items():
+        if len(items)!=1 or ids[items[0][0]]!=1:
+            counts["ambiguous"]+=len(items);continue
+        mid,hg,ag,xg=items[0];rows[k]=(int(mid),hg,ag,xg)
+    return rows,dict(counts)
+
 def parse_alternate(raw,code,year):
     if not isinstance(raw,bytes) or not 0<len(raw)<=5_000_000:raise ValueError("alternate CSV size")
     source=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
@@ -83,14 +140,15 @@ def parse_alternate(raw,code,year):
         mid,hg,ag,xg=items[0];rows[key]=(int(mid),hg,ag,xg)
     return rows,dict(counts)
 
-def audit(code,year,now,reader=read,alternate=False):
+def audit(code,year,now,reader=read,alternate=False,sportmonks=False):
     day=now.astimezone(TR).date()
-    url=ALTERNATE_URL if alternate else f"{BASE}/{LEAGUES[code][0]}/{year}/fixtures.csv"
+    if alternate and sportmonks:raise ValueError("source mixing")
+    url=ALTERNATE_URL if alternate else f"{CURRENT_EXPORT_BASE if sportmonks else BASE}/{LEAGUES[code][0]}/{year}/fixtures.csv"
     report=dict(league=code,season=year,source=url,historyCutoffExclusive=day.isoformat(),
                 status="source_error",eligibleFixtures=0,fixtureErrors=[],exclusions={})
     try:
         raw=reader(url)
-        rows,counts=(parse_alternate if alternate else parse)(raw,code,year)
+        rows,counts=(parse_sportmonks if sportmonks else parse_alternate if alternate else parse)(raw,code,year)
         rows={k:v for k,v in rows.items() if k[0]<day}
         ref,status=fetch_season((code,SOURCES[code][0],year),reader,end=day)
         if status["error"]:raise ValueError("reference source unavailable")
@@ -131,7 +189,7 @@ def audit(code,year,now,reader=read,alternate=False):
             report["eligibleFixtures"]+=1
         report.update(status="partial_schedule" if report["fixtureErrors"] else "coverage_passed",
                       fixturesChecked=len(fixtures),exclusions=dict(exclusions))
-    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,csv.Error) as exc:
         report.update(status="source_error",error=type(exc).__name__+": "+str(exc)[:160])
     return report
 
@@ -149,11 +207,17 @@ def build(now,reader=read):
         return cache[url]
     alternatives=[audit(c["league"],year,now,cached,alternate=True) for c in primary if c["status"]!="coverage_passed"]
     extra=[audit(code,year,now,cached,alternate=True) for code in EXTRA_LEAGUES]
+    sportmonks_cohorts=[audit(code,year,now,cached,sportmonks=True) for code in LEAGUES]
     alt_by={c["league"]:c for c in alternatives}
     cohorts=[alt_by[c["league"]] if alt_by.get(c["league"],{}).get("status")=="coverage_passed" else c for c in primary]
     return dict(mode="current_season_xg_input_preflight",season=year,updatedAt=now.isoformat(),
                 cohorts=cohorts,primaryCohorts=primary,alternativeCohorts=alternatives,
                 currentSportmonksExportProbes=current_exports,
+                currentSportmonksCohorts=sportmonks_cohorts,
+                sportmonksCoveragePassed=sum(c['status']=='coverage_passed' for c in sportmonks_cohorts),
+                sportmonksEligibleFixtures=sum(c['eligibleFixtures'] for c in sportmonks_cohorts if c['status']=='coverage_passed'),
+                sportmonksScoreAgreement=sum(c.get('scoreAgreement',0) for c in sportmonks_cohorts),
+                sportmonksReportedXgPairs=sum(c.get('reportedXgPairs',0) for c in sportmonks_cohorts),
                 additionalLeagueCohorts=extra,additionalCoveragePassed=sum(c['status']=='coverage_passed' for c in extra),
                 additionalEligibleFixtures=sum(c['eligibleFixtures'] for c in extra if c['status']=='coverage_passed'),
                 sourceMixing=False,coveragePassed=sum(c["status"]=="coverage_passed" for c in cohorts),
