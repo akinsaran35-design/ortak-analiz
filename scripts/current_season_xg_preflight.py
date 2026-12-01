@@ -1,26 +1,58 @@
 """Read-only current-season xG preflight. No historical forecast backfill."""
-import json,hashlib
+import json,hashlib,csv,io,math
 from collections import Counter,defaultdict
-from datetime import datetime,timedelta
+from datetime import datetime,timedelta,date
 from pathlib import Path
 from recent_two_season_xg import BASE,LEAGUES,SOURCES,parse,reconcile,canonical
 from extra_league_training_inventory import fetch_season
 from main_leagues_ml_preflight import fixture_batch
 from results_source_pilot import TR,read
 
+from xgmind_source_audit import URL as ALTERNATE_URL, REQUIRED as ALT_REQUIRED, LABEL_CODES
 MIN_AGREEMENT=.95
 MIN_TEAM=5
 MAX_AGE=21
 
-def audit(code,year,now,reader=read):
+def parse_alternate(raw,code,year):
+    if not isinstance(raw,bytes) or not 0<len(raw)<=5_000_000:raise ValueError("alternate CSV size")
+    source=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    if not ALT_REQUIRED.issubset(source.fieldnames or []) or len(set(source.fieldnames))!=len(source.fieldnames):
+        raise ValueError("alternate CSV schema")
+    data=list(source);ids=Counter(r["match_id"] for r in data)
+    grouped=defaultdict(list);counts=Counter()
+    for r in data:
+        if LABEL_CODES.get(r["league"])!=code:continue
+        try:
+            d=date.fromisoformat(r["match_date"])
+            if not date(year,7,1)<=d<date(year+1,7,1):continue
+            counts["raw"]+=1
+            mid=r["match_id"];h,a=(canonical(code,r[k]) for k in ("home_team","away_team"))
+            if None in r or not mid.isascii() or not mid.isdigit() or int(mid)<=0 or not h or not a or h==a:raise ValueError("identity")
+            if any(not r[k].isascii() or not r[k].isdigit() for k in ("home_score","away_score")):raise ValueError("score")
+            hg,ag=int(r["home_score"]),int(r["away_score"])
+            xg=None
+            try:
+                p=tuple(float(r[k]) for k in ("xg_home","xg_away"))
+                if all(math.isfinite(v) and v>=0 for v in p):xg=p
+            except (ValueError,TypeError):pass
+            grouped[(d,h,a)].append((mid,hg,ag,xg))
+        except (ValueError,TypeError,KeyError,AttributeError):counts["invalid"]+=1
+    rows={}
+    for key,items in grouped.items():
+        if len(items)!=1 or ids[items[0][0]]!=1:
+            counts["ambiguous"]+=len(items);continue
+        mid,hg,ag,xg=items[0];rows[key]=(int(mid),hg,ag,xg)
+    return rows,dict(counts)
+
+def audit(code,year,now,reader=read,alternate=False):
     day=now.astimezone(TR).date()
     slug,_=LEAGUES[code]
-    url=f"{BASE}/{slug}/{year}/fixtures.csv"
+    url=ALTERNATE_URL if alternate else f"{BASE}/{slug}/{year}/fixtures.csv"
     report=dict(league=code,season=year,source=url,historyCutoffExclusive=day.isoformat(),
                 status="source_error",eligibleFixtures=0,fixtureErrors=[],exclusions={})
     try:
         raw=reader(url)
-        rows,counts=parse(raw,code,year)
+        rows,counts=(parse_alternate if alternate else parse)(raw,code,year)
         rows={k:v for k,v in rows.items() if k[0]<day}
         ref,status=fetch_season((code,SOURCES[code][0],year),reader,end=day)
         if status["error"]:raise ValueError("reference source unavailable")
@@ -68,9 +100,18 @@ def build(now,reader=read):
     if now.tzinfo is None:raise ValueError("timezone required")
     now=now.astimezone(TR)
     year=now.year-(now.month<7)
-    cohorts=[audit(code,year,now,reader) for code in LEAGUES]
+    primary=[audit(code,year,now,reader) for code in LEAGUES]
+    # Independently assess each source against the complete reference cohort.
+    # Do not mix xG values from differently defined providers.
+    cache={}
+    def cached(url):
+        if url not in cache:cache[url]=reader(url)
+        return cache[url]
+    alternatives=[audit(c["league"],year,now,cached,alternate=True) for c in primary if c["status"]!="coverage_passed"]
+    alt_by={c["league"]:c for c in alternatives}
+    cohorts=[alt_by[c["league"]] if alt_by.get(c["league"],{}).get("status")=="coverage_passed" else c for c in primary]
     return dict(mode="current_season_xg_input_preflight",season=year,updatedAt=now.isoformat(),
-                cohorts=cohorts,coveragePassed=sum(c["status"]=="coverage_passed" for c in cohorts),
+                cohorts=cohorts,primaryCohorts=primary,alternativeCohorts=alternatives,sourceMixing=False,coveragePassed=sum(c["status"]=="coverage_passed" for c in cohorts),
                 eligibleFutureFixtures=sum(c["eligibleFixtures"] for c in cohorts if c["status"]=="coverage_passed"),
                 priorScoreAgreement=sum(c.get("scoreAgreement",0) for c in cohorts),
                 reportedXgPairs=sum(c.get("reportedXgPairs",0) for c in cohorts),
