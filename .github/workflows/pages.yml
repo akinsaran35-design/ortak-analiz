@@ -32,6 +32,9 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/configure-pages@v5
       - name: Stage public application files
         shell: bash
@@ -48,6 +51,15 @@ jobs:
           test -s _site/mobile-v487.js
           test -s _site/daily.json
           touch _site/.nojekyll
+      - name: Generate isolated experimental xG aggregate
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          rm -f _site/current_xg_public_summary.json _site/current_xg_shadow_preview.json
+          python scripts/current_xg_shadow_preview.py
+          python scripts/current_xg_public_summary.py current_xg_shadow_preview.json /tmp/current_xg_public_summary.json
+          mv /tmp/current_xg_public_summary.json _site/current_xg_public_summary.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

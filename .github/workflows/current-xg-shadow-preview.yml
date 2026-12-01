@@ -4,6 +4,11 @@ on:
     paths:
       - 'scripts/current_xg_shadow_preview.py'
       - 'scripts/test_current_xg_shadow_preview.py'
+      - 'scripts/current_xg_public_summary.py'
+      - 'experimental-xg.js'
+      - 'index.html'
+      - 'sw.js'
+      - '.github/workflows/pages.yml'
       - '.github/workflows/current-xg-shadow-preview.yml'
   workflow_dispatch:
 permissions:
@@ -19,6 +24,24 @@ jobs:
           python-version: '3.12'
       - run: python scripts/test_current_xg_shadow_preview.py
       - run: python scripts/current_xg_shadow_preview.py
+      - run: python scripts/current_xg_public_summary.py current_xg_shadow_preview.json /tmp/current_xg_public_summary.json
+      - name: Test public summary and UI rejection rules
+        run: |
+          node --check experimental-xg.js
+          node - <<'JS'
+          const assert=require('assert');
+          const {validate}=require('./experimental-xg.js');
+          const r=JSON.parse(require('fs').readFileSync('/tmp/current_xg_public_summary.json','utf8'));
+          assert.strictEqual(r.productionEnabled,false);
+          assert(!('previews' in r) && !('cohorts' in r));
+          const valid=Object.keys(r.models).length===3;
+          assert.strictEqual(validate(r,Date.now()),valid);
+          assert.strictEqual(validate({...r,productionEnabled:true},Date.now()),false);
+          assert.strictEqual(validate({...r,updatedAt:'2099-01-01T00:00:00Z'},Date.now()),false);
+          assert.strictEqual(validate(null,Date.now()),false);
+          JS
+          grep -F 'id="experimental-xg-report"' index.html
+          grep -F 'experimental-xg.js?ui=743' sw.js
       - uses: actions/upload-artifact@v4
         with:
           name: current-xg-shadow-preview
