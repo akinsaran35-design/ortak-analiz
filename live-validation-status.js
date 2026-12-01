@@ -43,7 +43,13 @@ function goalActivity(q,now){
  }
  return out;
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={summarize,goalActivity};
+// Historical reconstruction only: never passed to the prospective ledger.
+function snapshotScenarios(q,now){
+ const t=Date.parse(q?.updatedAt);
+ if(!Number.isFinite(t)||t>now||now-t>20*60000)return [];
+ return goalActivity(q,t).filter(s=>now-Date.parse(s.receivedAt)<=20*60000).map(s=>({...s,snapshotOnly:true,ageSeconds:Math.floor((now-Date.parse(s.receivedAt))/1000)}));
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={summarize,goalActivity,snapshotScenarios};
 if(typeof document==="undefined")return;
 const panel=document.getElementById("live-validation-panel"),root=document.getElementById("live-validation-status");
 if(!panel||!root)return;
@@ -66,15 +72,16 @@ function cumulativeReport(r,now){
 function render(){
  const now=Date.now();
  const {performance:p,windows:w,cadence:c,windowsFresh:f}=summarize(...(cache?cache.slice(0,3):[null,null,null]),now);
- const q=cache?.[3],signals=goalActivity(q,now);
+ const q=cache?.[3],signals=goalActivity(q,now),historical=snapshotScenarios(q,now);
  const parts=[element("p","radar-caption","Maç geneli · deneysel gol analizi"),element("h3","radar-section-title","Canlı maçlar ve radar akışı")];
- // Stale or otherwise ineligible rows remain visible as observations only.
+ // Historical scenarios are explicitly reconstructed at receipt, never live forecasts.
  const candidates=valid(q,"live_analysis_quality_only",now)&&q.version==="5.15"&&q.sourceTimestampVerified===false&&Array.isArray(q.rows)&&q.rows.length<=48?q.rows:[];
  const pairs=a=>Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=0);
  const rows=candidates.filter(r=>r&&r.quality==="observation_ready"&&r.observation?.state==="in"&&typeof r.home==="string"&&typeof r.away==="string"&&Number.isFinite(Date.parse(r.receivedAt))&&Date.parse(r.receivedAt)<=Date.parse(q.updatedAt)&&now-Date.parse(r.receivedAt)<=20*60000&&pairs(r.observation.score)&&typeof r.observation.clock==="string"&&["shots","shotsOnTarget","corners","possession","yellowCards"].every(k=>pairs(r.observation.metrics?.[k]))&&candidates.filter(x=>x?.league===r.league&&x?.eventId===r.eventId).length===1);
  if(!rows.length)parts.push(element("p","radar-empty","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
  for(const r of rows){
-  const o=r.observation,m=o.metrics,s=signals.find(x=>x.league===r.league&&x.eventId===r.eventId&&x.receivedAt===r.receivedAt);
+  const o=r.observation,m=o.metrics,match=x=>x.league===r.league&&x.eventId===r.eventId&&x.receivedAt===r.receivedAt;
+  const current=signals.find(match),s=current||historical.find(match),old=!!s&&!current;
   const fresh=now-Date.parse(r.receivedAt)<=120000;
   const card=element("article","live-goal-match");
   const header=element("div","live-match-head");
@@ -87,7 +94,8 @@ function render(){
   for(const [label,value] of [["Şut",m.shots.join(" – ")],["İsabetli şut",m.shotsOnTarget.join(" – ")],["Korner",m.corners.join(" – ")],["Topa sahip olma",m.possession.join(" – ")+" %"],["Sarı kart",m.yellowCards.join(" – ")]])stats.append(tile(label,value));
   card.append(header,score,element("p","radar-stats-label","Maç istatistikleri · maç geneli"),stats);
   const goal=element("section","live-goal-box");
-  goal.append(el("h3","Gol beklentisi · maç geneli"),element("p","radar-info",s?"Maç başından itibaren biriken veriler ve kalan süre dikkate alınır.":"Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
+  goal.append(el("h3","Gol beklentisi · maç geneli"),element("p",old?"radar-info radar-old-scenario":"radar-info",old?"ESKİ SENARYO — "+o.clock+" · "+ts(r.receivedAt)+" verisinden yeniden hesaplandı. Şu anki maç için geçerli değildir.":s?"Maç başından itibaren biriken veriler ve kalan süre dikkate alınır.":"Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
+  if(old)goal.classList.add("radar-historical");
   goal.append(element("p","radar-model-label","Deneysel Poisson senaryosu"),element("p","subtle","Kalibre edilmiş tahmin değildir."));
   const results=element("div","live-goal-results");
   for(const [label,value] of [["Kalan gol beklentisi",s?fmt(s.remaining.reduce((a,b)=>a+b,0)):"—"],["En az bir gol daha · koşullu senaryo",s?"%"+Math.round(s.atLeastOne*100):"—"],["1.5 üst · koşullu senaryo",s?"%"+Math.round(s.over15*100):"—"],["2.5 üst · koşullu senaryo",s?"%"+Math.round(s.over25*100):"—"]])results.append(resultRow(label,value));
@@ -127,21 +135,22 @@ function render(){
  const wasOpen=root.querySelector(".live-goal-technical")?.open; if(wasOpen)detail.open=true;
  root.replaceChildren(...parts);
 }
-async function load(){
+async function load(force=false){
  panel.hidden=!visible();
  if(panel.hidden||running)return;
  render();
- if(Date.now()-last<60000)return;
+ if(Date.now()-last<(force?5000:15000))return;
  last=Date.now();running=true;
  try{
  const reports=await Promise.all(["live_performance_research","live_observation_windows","live_cadence_report","live_analysis_quality","live_cumulative_performance"].map(async k=>{
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
  try{const res=await fetch(BASE+k+".json?ts="+Date.now(),{cache:"no-store",signal:controller.signal});return res.ok?await res.json():null;}catch(_){return null;}finally{clearTimeout(timer);}
  }));
- cache=reports;render();
+ // Do not replace a newer snapshot with a failed or older response.
+ cache=reports.map((next,i)=>{const prior=cache?.[i],n=Date.parse(next?.updatedAt),p=Date.parse(prior?.updatedAt);return Number.isFinite(n)&&n<=Date.now()&&(!Number.isFinite(p)||n>=p)?next:prior||null;});render();
  }finally{running=false;}
 }
-document.addEventListener("click",e=>{if(e.target.closest?.("[data-tab],[data-sport],#refresh"))void load();});
+document.addEventListener("click",e=>{if(e.target.closest?.("[data-tab],[data-sport],#refresh"))void load(!!e.target.closest("#refresh"));});
 document.addEventListener("visibilitychange",()=>void load());
 setInterval(()=>void load(),15000);
 void load();
