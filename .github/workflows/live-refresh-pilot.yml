@@ -13,6 +13,8 @@ on:
       - 'scripts/test_live_frozen_evidence.py'
       - 'scripts/live_result_evidence.py'
       - 'scripts/live_result_coverage_audit.py'
+      - 'scripts/afc_official_results.py'
+      - 'scripts/test_afc_official_results.py'
       - 'scripts/test_live_result_coverage_audit.py'
       - 'scripts/live_performance_research.py'
       - 'scripts/test_live_performance_research.py'
@@ -33,6 +35,7 @@ on:
     paths:
       - '.github/workflows/live-refresh-pilot.yml'
       - 'scripts/live_*py'
+      - 'scripts/afc_official_results.py'
       - 'scripts/live_cumulative_ledger.js'
       - 'live-validation-status.js'
   schedule:
@@ -67,6 +70,21 @@ jobs:
       - run: python scripts/test_live_observation_history.py
       - run: python scripts/test_live_cadence_audit.py
       - run: python scripts/test_live_result_coverage_audit.py
+      - run: python scripts/test_afc_official_results.py
+      - name: Read-only official AFC historical source smoke
+        if: github.event_name == 'pull_request'
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from afc_official_results import URL,sections,find_result
+          from results_source_pilot import read
+          import json
+          try:
+              blocks=sections(read(URL))
+              fixtures=[dict(league="afc.champions",home="Daejeon Hana Citizen FC",away="Beijing Guoan",kickoff="2026-11-24T10:00:00+00:00",score=[0,0]),dict(league="afc.champions",home="Ratchaburi FC",away="Johor Darul Ta'zim",kickoff="2026-11-24T12:15:00+00:00",score=[0,0])]
+              print("AFC_HISTORICAL_SMOKE "+json.dumps({"dateSections":len(blocks),"observations":[find_result(blocks,r) for r in fixtures]}))
+          except (OSError,ValueError,TypeError,UnicodeError) as e:
+              print("AFC_HISTORICAL_SMOKE source unavailable "+type(e).__name__)
+          PY
       - run: python scripts/live_result_evidence.py
       - name: Audit unsupported live result coverage without settlement
         run: |
