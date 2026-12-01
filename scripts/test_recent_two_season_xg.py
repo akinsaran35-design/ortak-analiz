@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from recent_two_season_xg import parse,reconcile,build
+from recent_two_season_xg import parse,reconcile,build,canonical
 HEADER="fixture_id,understat_id,date,home,away,score,home_published_xg,away_published_xg,totals_unreliable,result_note\n"
 class RecentXgTests(unittest.TestCase):
     def test_scope_flags_and_duplicate_rejection(self):
@@ -19,6 +19,22 @@ class RecentXgTests(unittest.TestCase):
              dict(date="2024-08-02",home="Arsenal",away="Chelsea",score=[1,0])]
         matched,counts,_=reconcile(rows,ref,"en.1")
         self.assertEqual(len(matched),1)
+        self.assertEqual(counts["scoreConflict"],1)
+    def test_reviewed_aliases_do_not_relax_exact_scores(self):
+        for code,a,b in (("en.1","Wolves","Wolverhampton Wanderers"),
+                         ("es.1","Valladolid","Real Valladolid"),
+                         ("es.1","Oviedo","Real Oviedo"),
+                         ("de.1","M'gladbach","Borussia M'Gladbach"),
+                         ("de.1","Mainz","Mainz 05"),
+                         ("de.1","RB Leipzig","RasenBallsport Leipzig"),
+                         ("de.1","FC Koln","Cologne"),
+                         ("fr.1","St Etienne","Saint Etienne")):
+            self.assertEqual(canonical(code,a),canonical(code,b),(code,a,b))
+        raw=(HEADER+"a,1,2024-08-01,Arsenal,Wolverhampton Wanderers,2-1,1.5,.8,false,\n").encode()
+        rows,_=parse(raw,"en.1",2024)
+        ref=[dict(date="2024-08-01",home="Arsenal",away="Wolves",score=[2,0])]
+        matched,counts,_=reconcile(rows,ref,"en.1")
+        self.assertEqual(matched,[])
         self.assertEqual(counts["scoreConflict"],1)
     def test_source_failure_never_approves(self):
         def reader(url):raise OSError("offline")
