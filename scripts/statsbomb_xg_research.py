@@ -36,7 +36,7 @@ def shot_xg(events,h,a):
     # A missing shot feed is not a zero-xG match.
     return (sums[h],sums[a]) if n else None
 
-def replay(rows):
+def replay(rows,with_identity=False):
     history=defaultdict(list);all_goals=defaultdict(list);days=defaultdict(list);out=[]
     for d,mid,h,a,hg,ag,xg in rows:days[d].append((mid,h,a,hg,ag,xg))
     for d,batch in sorted(days.items()):
@@ -48,7 +48,8 @@ def replay(rows):
             xgs=(cap((rates(hh,2)+rates(aa,3))/2),cap((rates(aa,2)+rates(hh,3))/2))
             gh,ga=all_goals[h][-10:],all_goals[a][-10:]
             full_goals=(cap((rates(gh,0)+rates(ga,1))/2),cap((rates(ga,0)+rates(gh,1))/2))
-            out.append((d,goals,xgs,tuple((u+v)/2 for u,v in zip(goals,xgs)),hg,ag,full_goals))
+            row=(d,goals,xgs,tuple((u+v)/2 for u,v in zip(goals,xgs)),hg,ag,full_goals)
+            out.append((*row,h,a) if with_identity else row)
         for mid,h,a,hg,ag,xg in sorted(batch):
             all_goals[h].append((hg,ag));all_goals[a].append((ag,hg))
             if xg is None:continue
