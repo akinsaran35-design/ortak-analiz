@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from recent_xg_ml import compare,features,labels
+from recent_xg_ml import compare,features,labels,fit_predict
 
 def row(y,h=2,a=1):
     return (date(y,10,1),(1.,1.),(2.,1.),(1.5,1.),h,a,(1.,1.))
@@ -22,6 +22,15 @@ class XgMlTests(unittest.TestCase):
         self.assertEqual(features(row(2025),True),features(row(2025,9,9),True))
         self.assertEqual(features(row(2025),False),(1.,1.))
         self.assertEqual(labels(row(2025)),(1,1,1))
+    def test_real_fit_all_five_classes(self):
+        train=[row(2024,h,a) for h,a in ((0,0),(2,0),(1,1),(3,0),(2,1)) for _ in range(12)]
+        test=[row(2025,0,0),row(2025,2,1)]
+        for name in ("catboost","xgboost"):
+            for use in (False,True):
+                pred=fit_predict(train,test,name,use)
+                self.assertEqual(len(pred),2)
+                self.assertTrue(all(len(p)==3 and all(0<=v<=1 for v in p)
+                                    and p[0]+1e-9>=max(p[1:]) for p in pred))
     def test_fail_closed(self):
         self.assertEqual(compare([],[])["status"],"insufficient_data")
         with self.assertRaises(ValueError):compare([row(2025)],[row(2024)],minimum=1)
