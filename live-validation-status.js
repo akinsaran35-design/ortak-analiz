@@ -39,7 +39,7 @@ function goalActivity(q,now){
   const lambda=remaining[0]+remaining[1];
   const total=o.score[0]+o.score[1];
   const atLeast=n=>{if(n<=0)return 1;let p=Math.exp(-lambda),sum=p;for(let k=1;k<n;k++){p*=lambda/k;sum+=p;}return Math.max(0,Math.min(1,1-sum));};
-  out.push({home:r.home,away:r.away,minute,score:o.score,shots:m.shots,on:m.shotsOnTarget,corners:m.corners,possession:m.possession,yellowCards:m.yellowCards,remaining,atLeastOne:atLeast(1),over15:atLeast(2-total),over25:atLeast(3-total),mode:"uncalibrated_research_scenario"});
+  out.push({league:r.league,eventId:r.eventId,kickoff:r.kickoff,receivedAt:r.receivedAt,home:r.home,away:r.away,minute,score:o.score,shots:m.shots,on:m.shotsOnTarget,corners:m.corners,possession:m.possession,yellowCards:m.yellowCards,remaining,atLeastOne:atLeast(1),over15:atLeast(2-total),over25:atLeast(3-total),mode:"uncalibrated_research_scenario"});
  }
  return out;
 }
