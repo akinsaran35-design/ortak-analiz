@@ -670,7 +670,7 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  if(dates){body.push(metrics([["Geçmiş tarih",num(dates.past)],["Rapor günü",num(dates.today)],["İleri tarih",num(dates.future)]]),node("p","Bekleyen kayıtların "+dates.asOf+" tarihindeki dağılımı. Geçmiş tarih, maçın bittiğini tek başına kanıtlamaz. Doğrulanmayan sonuçlar başarıya eklenmez."+(dates.invalidDate?" Geçersiz tarih: "+num(dates.invalidDate):""),"subtle"));}else body.push(node("p","Bekleyen kayıtların tarih dağılımı yeni raporla yayımlanacak.","subtle"));
  for(const m of MARKETS){const x=dailyArchiveStats.markets[m],a=x.accuracy,card=node("div",undefined,"simple-performance-market"),top=node("div",undefined,"simple-performance-top");
  top.append(node("h3",m+" · "+num(x.tested)+" sonuç"),node("strong",a?.tested?pct(a.rate):"—","simple-performance-rate"));
- card.append(top,node("p",a?num(a.correct)+" doğru · "+num(a.incorrect)+" yanlış":"Doğruluk verisi bekleniyor","subtle"));body.push(card);}
+ card.append(top);if(a?.tested&&Number.isFinite(a.rate)&&a.rate>=0&&a.rate<=100){const track=node("div",undefined,"simple-rate-track"),fill=node("div",undefined,"simple-rate-fill");fill.style.width=a.rate+"%";track.setAttribute("aria-hidden","true");track.append(fill);card.append(track);}card.append(node("p",a?num(a.correct)+" doğru · "+num(a.incorrect)+" yanlış":"Doğruluk verisi bekleniyor","subtle"));body.push(card);}
  body.push(node("p","Maç öncesi tahminler · %50 karar eşiği · Model henüz onaylı değil. "+dateTR(dailyArchiveStats.updatedAt),"subtle"));panel(root,"Genel tahmin performansı · günlük arşiv",body);
  }else panel(root,"Genel tahmin performansı · günlük arşiv",[node("p","Bütünlüğü doğrulanmış performans raporu bekleniyor.","subtle")]);
  const primaryPerformancePanel=root.lastElementChild;
@@ -763,7 +763,7 @@ function setSport(value){
  sport=value==="basketball"?"basketball":"football";
  const basketball=sport==="basketball";
  for(const b of document.querySelectorAll("[data-sport]"))b.setAttribute("aria-pressed",String(b.dataset.sport===sport));
- for(const id of ["date-shortcut","match-list","scoreboard-summary","radar-source-details"])by(id).hidden=basketball;
+ for(const id of ["date-shortcut","league-rail","match-list","scoreboard-summary","radar-source-details"])by(id).hidden=basketball;
  for(const el of document.querySelectorAll("#view-matches .match-tools,#view-matches .filter-panel"))el.hidden=basketball;
  by("basketball-matches").hidden=!basketball;by("basketball-live").hidden=!basketball;
 }
