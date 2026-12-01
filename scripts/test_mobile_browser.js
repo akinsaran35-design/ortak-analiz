@@ -166,7 +166,7 @@ const {chromium}=require("playwright");
   for(const width of [320,360,393,412]){
     await page.setViewportSize({width,height:800});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    for(const selector of [".detail-hero",".prob-row b",".personal-detail",".detail-header"]){
+    for(const selector of [".detail-hero",".prob-row b",".detail-more",".detail-header"]){
       const boxes=await page.locator(selector).evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right]}));
       assert.ok(boxes.length>0&&boxes.every(([l,r])=>l>=-1&&r<=width+1),selector+" clipped at "+width);
     }
@@ -174,20 +174,29 @@ const {chromium}=require("playwright");
   }
   await page.setViewportSize({width:393,height:852});
   await page.waitForFunction(()=>document.querySelectorAll(".detail-hero .team-crest.has-logo img").length===2);
+  assert.equal(await page.locator(".detail-tabs button:visible").count(),4);
+  assert.equal(await page.locator(".detail-more").evaluate(e=>e.open),false);
+  assert.equal(await page.locator(".personal-detail").count(),0);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:"mobile-reference-detail-viewport.png"});
   await page.screenshot({path:"mobile-reference-detail.png",fullPage:true});
+  await page.locator(".detail-more > summary").click();
   await page.getByRole("button",{name:"Oranlar",exact:true}).click();
   await page.getByRole("heading",{name:"2.5 Üst · Oran geçmişi",exact:true}).waitFor();
   await page.getByRole("heading",{name:"1.5 Üst · Oran geçmişi",exact:true}).waitFor();
+  await page.locator(".detail-more > summary").click();
   await page.getByRole("button",{name:"İlk yarı",exact:true}).click();
   await page.getByText("İlk yarı · tarihsel gol ortalamaları",{exact:true}).waitFor();
   assert.equal(await page.locator("#detail-content .history-compare-row").count(),2);
   assert.equal(await page.locator("#detail-content .expectation-total").innerText(),"1,3");
   await page.screenshot({path:"mobile-reference-firsthalf.png",fullPage:true});
+  await page.locator(".detail-more > summary").click();
   await page.getByRole("button",{name:"Korner / kart",exact:true}).click();
   await page.getByText("Korner ve kart tahmini",{exact:true}).waitFor();
   assert.equal(await page.locator("#detail-content .history-compare-row").count(),6);
   assert.deepEqual(await page.locator("#detail-content .expectation-total").allTextContents(),["9,4","3","0"]);
   await page.screenshot({path:"mobile-reference-cards.png",fullPage:true});
+  await page.locator(".detail-more > summary").click();
   await page.getByRole("button",{name:"H2H",exact:true}).click();
   assert.equal(await page.locator("#detail-content .history-match").count(),1);
   await page.screenshot({path:"mobile-reference-h2h.png",fullPage:true});
@@ -195,10 +204,13 @@ const {chromium}=require("playwright");
   assert.equal(await page.locator("#detail-content .form-match").count(),2);
   assert.deepEqual(await page.locator(".form-goal-comparison .history-compare-row strong").allTextContents(),["2","0","1","1","3","1"]);
   await page.screenshot({path:"mobile-reference-form.png",fullPage:true});
+  await page.locator(".detail-more > summary").click();
   await page.getByRole("button",{name:"Sinyaller",exact:true}).click();
   await page.locator("#detail-content").getByText("Yüksek tempo",{exact:true}).waitFor();
   assert.equal(await page.locator("#detail-content .signal-line").filter({hasText:"Veri bekleniyor"}).count(),4);
+  await page.locator(".detail-more > summary").click();
   await page.getByRole("button",{name:"Diğer",exact:true}).click();
+  assert.equal(await page.locator(".personal-detail").isVisible(),true);
   await page.getByRole("spinbutton",{name:"Kendi tutarın"}).fill("200");
   await page.getByRole("spinbutton",{name:"Ondalık oran"}).fill("1.8");
   await page.locator(".return-calc").getByText((360).toLocaleString("tr-TR",{style:"currency",currency:"TRY"}),{exact:true}).waitFor();
