@@ -85,6 +85,29 @@ class XgMlTests(unittest.TestCase):
         self.assertEqual(features[(d,"a","c")]["home_strength5_matches"],0)
         self.assertEqual(features[(d+timedelta(days=7),"a","b")]["home_strength5_matches"],2)
         self.assertGreater(features[(d+timedelta(days=7),"a","b")]["elo_home"],1500)
+    def test_compact_selection_is_chronological(self):
+        from recent_xg_feature_selection import select
+        from datetime import timedelta
+        def rich(d,h=3,a=2):
+            r=row(d.year,h,a)
+            return (d,*r[1:],{"home_last5_goals_for":1.5,"home_last10_shots_for":12.,
+                "home_last5_corners_sample":5,"leagueMatches":30},{"elo_home":1500.})
+        train=[rich(date(2024,9,1)+timedelta(days=i)) for i in range(10)]
+        test=[rich(date(2025,9,1)+timedelta(days=i)) for i in range(5)]
+        calls=[]
+        def fake(a,b,name,mode):
+            self.assertLess(max(r[0] for r in a),min(r[0] for r in b))
+            calls.append((len(a),len(b),name,mode))
+            return [(.99,.99,.99) if mode=="compact_goals" else (.5,.4,.3)]*len(b)
+        a=select(train,test,fake,minimum=1)
+        self.assertEqual(a["selected"]["mode"],"compact_goals")
+        self.assertEqual(a["selected"]["columns"],6)
+        self.assertEqual(len(calls),13)
+        self.assertEqual(calls[-1][:2],(10,5))
+        b=select(train,[rich(r[0],0,0) for r in test],fake,minimum=1)
+        self.assertEqual(a["selected"],b["selected"])
+        self.assertFalse(a["independentValidation"])
+        self.assertEqual(select([],[])["status"],"insufficient_data")
     def test_fail_closed(self):
         self.assertEqual(compare([],[])["status"],"insufficient_data")
         with self.assertRaises(ValueError):compare([row(2025)],[row(2024)],minimum=1)
