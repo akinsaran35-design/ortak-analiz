@@ -13,8 +13,20 @@ LEAGUES={"en.1":("epl",380),"es.1":("la-liga",380),"it.1":("serie-a",380),
          "de.1":("bundesliga",306),"fr.1":("ligue-1",306)}
 YEARS=(2024,2025)
 REQUIRED={"fixture_id","understat_id","date","home","away","score","home_published_xg","away_published_xg","totals_unreliable","result_note"}
+# Scope these known club name variants to this research source only.
+# PR496 run 46613796603 identified affected identities; require exact score/date after normalization.
+ALIASES={
+    "en.1":{"wolves":"wolverhampton wanderers","wolverhampton":"wolverhampton wanderers"},
+    "es.1":{"valladolid":"real valladolid","oviedo":"real oviedo"},
+    "de.1":{"borussia m gladbach":"borussia monchengladbach","m gladbach":"borussia monchengladbach",
+            "monchengladbach":"borussia monchengladbach","mainz 05":"mainz","fsv mainz 05":"mainz",
+            "1 fsv mainz 05":"mainz","rasenballsport leipzig":"rb leipzig","leipzig":"rb leipzig",
+            "cologne":"koln","1 fc koln":"koln","fc koln":"koln"},
+    "fr.1":{"st etienne":"saint etienne","as saint etienne":"saint etienne"},
+}
 def canonical(code,name):
-    return result_key(name,code,SPORTS[code])
+    n=result_key(name,code,SPORTS[code])
+    return ALIASES.get(code,{}).get(n,n)
 def parse(raw,code,year):
     if not isinstance(raw,bytes) or not 0<len(raw)<=2_000_000:raise ValueError("CSV size")
     reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
@@ -76,9 +88,12 @@ def build(reader=read):
                 if status["error"]:raise ValueError("reference source error: "+status["error"])
                 matched,agreement,missing=reconcile(rows,ref,code)
                 item.update(sha256=hashlib.sha256(raw).hexdigest(),parsed=len(rows),referenceRows=len(ref),
+                    unknownSourceTeams=sorted({t for k in rows for t in k[1:]}-{canonical(code,r[s]) for r in ref for s in ("home","away")}),
+                    referenceTeams=sorted({canonical(code,r[s]) for r in ref for s in ("home","away")}),
                     parseCounts=counts,agreement=agreement,unresolvedExamples=missing)
                 # Incomplete or conflicting cohorts are not silently used for evaluation.
-                ready=len(matched)>=.95*expected and agreement.get("scoreConflict",0)==0
+                ready=(len(matched)>=.95*expected and agreement.get("reportedXgPairs",0)>=.95*expected
+                       and agreement.get("scoreConflict",0)==0)
                 predictions=replay(matched) if ready else []
                 item.update(status="evaluated" if ready else "coverage_gate_failed",testRows=len(predictions))
                 if ready:pools[year].extend(predictions)
