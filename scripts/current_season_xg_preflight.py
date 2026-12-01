@@ -26,6 +26,32 @@ def reference_gaps(rows,reference,code):
             if len(gaps)<40:gaps.append(dict(date=d.isoformat(),home=h,away=a,reason=reason))
     return dict(counts= dict(counts),examples=gaps,examplesOmitted=max(0,len([k for k,n in refs.items() if n!=1 or k not in rows or rows[k][3] is None])-len(gaps)))
 
+# Current-season exports use Sportmonks, not the historical Understat archive.
+CURRENT_EXPORT_BASE="https://www.xgtables.io/data/v1"
+
+def probe_current_export(code,year,reader=read):
+    url=f"{CURRENT_EXPORT_BASE}/{LEAGUES[code][0]}/{year}/fixtures.csv"
+    report=dict(league=code,source=url,provider="Sportmonks",status="source_error",
+                admittedToModel=False,scoreAgreementVerified=False)
+    try:
+        raw=reader(url)
+        if not isinstance(raw,bytes) or not 0<len(raw)<=5_000_000:
+            raise ValueError("CSV size")
+        records=csv.reader(io.StringIO(raw.decode("utf-8-sig")),strict=True)
+        fields=next(records,[])
+        if len(fields)<5 or len(set(fields))!=len(fields) or any(not x.strip() for x in fields):
+            raise ValueError("CSV header")
+        valid=invalid=0
+        for row in records:
+            if len(row)==len(fields):valid+=1
+            else:invalid+=1
+        report.update(status="schema_observed" if valid and not invalid else "invalid_csv",
+                      columns=fields,structuralRows=valid,malformedRows=invalid,
+                      sourceSha256=hashlib.sha256(raw).hexdigest())
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,csv.Error) as exc:
+        report.update(error=type(exc).__name__+": "+str(exc)[:160])
+    return report
+
 def parse_alternate(raw,code,year):
     if not isinstance(raw,bytes) or not 0<len(raw)<=5_000_000:raise ValueError("alternate CSV size")
     source=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
@@ -114,6 +140,7 @@ def build(now,reader=read):
     now=now.astimezone(TR)
     year=now.year-(now.month<7)
     primary=[audit(code,year,now,reader) for code in LEAGUES]
+    current_exports=[probe_current_export(code,year,reader) for code in LEAGUES]
     # Independently assess each source against the complete reference cohort.
     # Do not mix xG values from differently defined providers.
     cache={}
@@ -126,6 +153,7 @@ def build(now,reader=read):
     cohorts=[alt_by[c["league"]] if alt_by.get(c["league"],{}).get("status")=="coverage_passed" else c for c in primary]
     return dict(mode="current_season_xg_input_preflight",season=year,updatedAt=now.isoformat(),
                 cohorts=cohorts,primaryCohorts=primary,alternativeCohorts=alternatives,
+                currentSportmonksExportProbes=current_exports,
                 additionalLeagueCohorts=extra,additionalCoveragePassed=sum(c['status']=='coverage_passed' for c in extra),
                 additionalEligibleFixtures=sum(c['eligibleFixtures'] for c in extra if c['status']=='coverage_passed'),
                 sourceMixing=False,coveragePassed=sum(c["status"]=="coverage_passed" for c in cohorts),
