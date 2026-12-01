@@ -1,0 +1,26 @@
+name: Corner and card historical model comparison
+on:
+  pull_request:
+    paths:
+      - 'scripts/corner_card_walk_forward.py'
+      - 'scripts/test_corner_card_walk_forward.py'
+      - '.github/workflows/corner-card-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_corner_card_walk_forward.py
+      - run: python scripts/corner_card_walk_forward.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corner-card-research
+          path: corner_card_research.json
+          retention-days: 7
