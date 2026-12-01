@@ -20,6 +20,30 @@ class PreflightTests(unittest.TestCase):
         with patch("current_season_xg_preflight.parse",return_value=(rows,{})),patch("current_season_xg_preflight.fetch_season",return_value=(reference+[dict(date="2026-11-30",home="everton",away="fulham",score=[1,0])],{"error":None})),patch("current_season_xg_preflight.fixture_batch") as batch:
             self.assertEqual(audit("en.1",2026,now,lambda _:b"x")["status"],"coverage_gate_failed")
             batch.assert_not_called()
+    def test_alternative_parser_and_source_isolation(self):
+        from current_season_xg_preflight import parse_alternate,ALTERNATE_URL
+        header="match_id,match_date,league,home_team,away_team,home_score,away_score,xg_home,xg_away,data_provider\n"
+        raw=(header+"1,2026-11-20,Premier League,Arsenal,Chelsea,1,0,1.2,0.4,source\n"
+             +"2,2026-11-21,Premier League,Fulham,Everton,2,1,1.1,0.8,source\n"
+             +"3,2026-11-21,Premier League,Fulham,Everton,2,1,1.1,0.8,source\n"
+             +"4,2025-11-21,Premier League,Arsenal,Chelsea,1,0,1,1,source\n").encode()
+        rows,counts=parse_alternate(raw,"en.1",2026)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(next(iter(rows.values()))[3],(1.2,.4))
+        self.assertEqual(counts["ambiguous"],2)
+        now=datetime(2026,12,1,12,tzinfo=TR)
+        def fake(code,year,now,reader,alternate=False):
+            return dict(league=code,status="coverage_passed" if alternate and code=="en.1" else "source_error",
+                        eligibleFixtures=3 if alternate and code=="en.1" else 0,
+                        scoreAgreement=10 if alternate and code=="en.1" else 0)
+        with patch("current_season_xg_preflight.audit",side_effect=fake):
+            result=build(now,lambda _:raw)
+        self.assertEqual(result["coveragePassed"],1)
+        self.assertEqual(result["eligibleFutureFixtures"],3)
+        self.assertEqual(result["priorScoreAgreement"],10)
+        self.assertEqual(len(result["primaryCohorts"]),5)
+        self.assertEqual(len(result["alternativeCohorts"]),5)
+        self.assertFalse(result["sourceMixing"])
     def test_failure_no_forecasts(self):
         def fail(_):raise OSError("unavailable")
         report=build(datetime(2026,12,1,12,tzinfo=TR),fail)
