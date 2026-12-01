@@ -1,0 +1,26 @@
+name: Current season xG preflight
+on:
+  pull_request:
+    paths:
+      - 'scripts/current_season_xg_preflight.py'
+      - 'scripts/test_current_season_xg_preflight.py'
+      - '.github/workflows/current-season-xg-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_current_season_xg_preflight.py
+      - run: python scripts/current_season_xg_preflight.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-season-xg-preflight
+          path: current_season_xg_preflight.json
+          if-no-files-found: error
