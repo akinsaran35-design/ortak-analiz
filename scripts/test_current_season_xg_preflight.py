@@ -67,6 +67,19 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(report["additionalEligibleFixtures"],2)
         self.assertEqual(report["coveragePassed"],0)
         self.assertFalse(report["productionModelValidated"])
+    def test_current_export_probe(self):
+        from current_season_xg_preflight import probe_current_export
+        requested=[]
+        def reader(url):
+            requested.append(url)
+            return b"id,date,home,away,xg\n1,2026-11-20,A,B,1.2\n"
+        r=probe_current_export("it.1",2026,reader)
+        self.assertEqual(requested,["https://www.xgtables.io/data/v1/serie-a/2026/fixtures.csv"])
+        self.assertEqual(r["status"],"schema_observed")
+        self.assertEqual(r["structuralRows"],1)
+        self.assertFalse(r["admittedToModel"])
+        self.assertEqual(probe_current_export("it.1",2026,lambda _:b"a,b,c,d,e\n1,2\n")["status"],"invalid_csv")
+        self.assertEqual(probe_current_export("it.1",2026,lambda _:b"a,a,c,d,e\n")["status"],"source_error")
     def test_failure_no_forecasts(self):
         def fail(_):raise OSError("unavailable")
         report=build(datetime(2026,12,1,12,tzinfo=TR),fail)
