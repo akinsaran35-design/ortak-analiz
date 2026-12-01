@@ -67,7 +67,9 @@ def main():
     data=build(records,previous,now)
     old=previous.get("afcOfficialAudit",{})
     last=old.get("checkedAt")
-    if last and now-datetime.fromisoformat(last)<timedelta(minutes=30):
+    # An earlier no-due response must not suppress a newly eligible match.
+    new_final=any(v.get("status")=="single_source_final" and previous.get("observations",{}).get(k,{}).get("status")!="single_source_final" for k,v in data["observations"].items())
+    if last and old.get("status")!="no_due_afc_records" and not new_final and now-datetime.fromisoformat(last)<timedelta(minutes=30):
         data["afcOfficialAudit"]=old
     else:
         candidate=afc_audit(records,data,now,read)
