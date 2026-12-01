@@ -1,5 +1,5 @@
 import unittest
-from extra_league_model_comparison import compare,choose,alternative_fit,equal_ensemble,sequence_coverage
+from extra_league_model_comparison import compare,choose,alternative_fit,equal_ensemble,sequence_coverage,comparison_diagnostics
 from extra_league_features import team_sequence,feature_rows,SEQUENCE_CHANNELS
 from extra_league_retraining import baseline
 from test_extra_league_retraining import row
@@ -45,6 +45,17 @@ class ComparisonTests(unittest.TestCase):
         self.assertFalse(r["independentValidation"])
         self.assertIn("tree_ensemble",r["candidateMetrics"])
         self.assertIn("tree_ensemble",r["eligibleCandidates"])
+        d=r["classificationDiagnostics"]
+        self.assertEqual(d["poisson"],d["selected"])
+        self.assertEqual(d["poisson"],d["candidates"]["tree_ensemble"])
+        self.assertTrue(d["retrospectiveOnly"])
+        for v in d["selected"].values():
+            self.assertEqual(sum(v["confusion"].values()),300)
+            self.assertEqual(sum(b["matches"] for b in v["calibrationBins"]),300)
+    def test_comparison_diagnostics_rejects_mismatched_rows(self):
+        rows=[row("2025-07-01",0)]
+        for predictions in ([],[(.5,.4)],[(.8,.5,float("nan"))]):
+            with self.assertRaises(ValueError):comparison_diagnostics(rows,predictions)
     def test_real_alternatives(self):
         train=[row("2024-06-30",i) for i in range(100)]
         for name in ("lightgbm","catboost","neural_mlp"):

@@ -8,6 +8,8 @@ from extra_league_retraining import (partition,label,vector,fit_predict,baseline
     metrics,MIN_TRAIN,MIN_TUNE,MIN_TEST,WEIGHTS,TUNE_START,TEST_START)
 from extra_league_score_audit import score_class,xgb_market_probabilities
 from results_source_pilot import TR
+from verified_outcome_model_replay import binary_diagnostics
+from extra_league_score_audit import MARKETS
 
 def alternative_fit(train,tune,test,keys,name,diagnostics=None):
     import numpy as np
@@ -95,6 +97,13 @@ def sequence_coverage(rows):
     return dict(rows=len(rows),eligible=eligible,byLeague=by_league,
         channelCoverage={k:round(100*n/denom,2) if denom else None for k,n in zip(SEQUENCE_CHANNELS,observed)})
 
+def comparison_diagnostics(rows,predictions):
+    """Same held-out rows and threshold for every candidate; descriptive only."""
+    if not rows or len(predictions)!=len(rows) or any(len(p)!=3 for p in predictions):
+        raise ValueError("invalid comparison predictions")
+    return {name:binary_diagnostics([p[i] for p in predictions],[label(r)[i] for r in rows])
+            for i,name in enumerate(MARKETS)}
+
 def compare(rows,fitters=None):
     train,tune,test=partition(rows)
     report=dict(version="6.54",mode="historical_research_only",trainingMatches=len(train),
@@ -140,6 +149,12 @@ def compare(rows,fitters=None):
         comparisons[name]={k:m["xgboost"] for k,m in metrics(test,pred,1).items()}
     selected_pred=results[selected][1] if selected!="poisson" else [baseline(r) for r in test]
     final=metrics(test,selected_pred,w)
+    base_pred=[baseline(r) for r in test]
+    report["classificationDiagnostics"]=dict(
+        poisson=comparison_diagnostics(test,base_pred),
+        selected=comparison_diagnostics(test,[blend(p,q,w) for p,q in zip(base_pred,selected_pred)]),
+        candidates={name:comparison_diagnostics(test,pred) for name,(_,pred) in results.items()},
+        threshold=.5,retrospectiveOnly=True)
     report.update(status="evaluated",featureCount=len(keys),selectedModel=selected,selectedWeight=w,
         tuningMeanBrier=round(loss,6),minimumTuneImprovement=.001,candidateMetrics=comparisons,
         markets={k:dict(n=m["n"],poisson=m["poisson"],selected=m["blended"],
