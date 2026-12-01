@@ -289,3 +289,40 @@ main{padding-inline:clamp(10px,3vw,20px)}
 .live-goal-technical summary{cursor:pointer;font-size:12px;font-weight:650}
 @media(min-width:480px){.live-stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:350px){.live-validation-grid{grid-template-columns:1fr}.live-match-score{gap:4px}.live-goal-row strong{font-size:18px}}
+
+/* V7.45 approved radar layout: one bounded column, score then stats then goal panel. */
+#view-live,#view-live>*{min-width:0;max-width:100%}
+#view-live .sport-switch{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-live .sport-switch button{min-width:0;white-space:normal}
+#live-validation-panel{padding:0;margin:0 0 10px}
+#live-validation-status{grid-template-columns:minmax(0,1fr)}
+#live-validation-status>*{min-width:0;max-width:100%}
+#view-live p,#view-live h3,#view-live summary{overflow-wrap:anywhere;white-space:normal}
+#view-live p:not(.subtle){font-size:14px;line-height:1.45}
+#view-live .subtle{font-size:12px}
+#view-live .radar-caption{color:var(--warn);font-size:13px}
+.radar-section-title{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px}
+.radar-empty{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.live-goal-match{padding:10px;overflow-wrap:anywhere}
+.radar-receipt{font-size:11px;font-weight:700;padding:4px 7px;border:1px solid currentColor;border-radius:6px;flex:none}
+.fresh-receipt{color:var(--good)}.stale-receipt{color:var(--warn)}
+.live-receipt-label{text-align:right;min-width:0;overflow-wrap:anywhere;font-size:10px}
+.radar-score-center{display:grid;justify-items:center;gap:4px}
+.radar-score-center .live-minute{font-size:12px}
+#view-live .radar-stats-label{font-size:13px;font-weight:650}
+.live-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.live-stat-tile strong{font-size:15px}
+.live-stat-tile small{font-size:10px}
+.live-goal-box{padding:12px;border-color:var(--good);background:linear-gradient(145deg,var(--sub),var(--panel) 60%)}
+.live-goal-box h3{font-size:17px}
+#view-live .radar-info{background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;color:var(--text)}
+#view-live .radar-model-label{font-weight:700;font-size:14px;margin-bottom:0}
+.live-goal-row strong{color:var(--good);flex:none}
+.radar-outcome-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+#radar-source-details>summary{font-size:15px;font-weight:650;cursor:pointer}
+#radar-source-details[open]>summary{margin-bottom:10px}
+#direct-radar>button{width:100%;min-width:0;background:var(--sub);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px;color:var(--text)}
+#view-live .live-validation-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view-live .live-validation-cell{font-size:11px;line-height:1.4}
+@media(min-width:550px){.live-stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.radar-outcome-counts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.live-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#view-live .live-validation-grid{grid-template-columns:1fr}.live-goal-row strong{font-size:17px}}

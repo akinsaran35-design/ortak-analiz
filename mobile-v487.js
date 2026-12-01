@@ -746,7 +746,7 @@ function setSport(value){
  sport=value==="basketball"?"basketball":"football";
  const basketball=sport==="basketball";
  for(const b of document.querySelectorAll("[data-sport]"))b.setAttribute("aria-pressed",String(b.dataset.sport===sport));
- for(const id of ["date-shortcut","match-list","scoreboard-summary"])by(id).hidden=basketball;
+ for(const id of ["date-shortcut","match-list","scoreboard-summary","radar-source-details"])by(id).hidden=basketball;
  for(const el of document.querySelectorAll("#view-matches .match-tools,#view-matches .filter-panel"))el.hidden=basketball;
  by("basketball-matches").hidden=!basketball;by("basketball-live").hidden=!basketball;
 }
