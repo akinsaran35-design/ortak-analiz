@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime,date
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-from results_source_pilot import read
+from results_source_pilot import read,TR
 from nine_league_results_pilot import SOURCES
 
 MARKETS={
@@ -15,7 +15,7 @@ MARKETS={
     "home_yellow_under25":("HY",None,3),
     "away_yellow_under25":("AY",None,3),
 }
-SEASONS=("2425","2526")
+SEASONS=("2425","2526","2627")
 TEST_START=date(2025,7,1)
 
 def number(value,limit):
@@ -63,7 +63,7 @@ def tail(mean,threshold,dispersion=0):
     for k in range(1,threshold):mass=step(k,mass);cdf+=mass
     return min(1,max(0,1-cdf))
 
-def experiment(rows,market):
+def experiment(rows,market,test_start=TEST_START,test_end=date(2026,7,1)):
     # All same-day forecasts precede every same-day update. League and team data isolated by caller.
     threshold=MARKETS[market][2];under=market.endswith("_under25")
     league=Stats();home=defaultdict(Stats);away=defaultdict(Stats);byday=defaultdict(list)
@@ -72,7 +72,8 @@ def experiment(rows,market):
     sums={name:{"brier":0.0,"logLoss":0.0,"correct":0} for name in names}
     tested=0;positives=0
     for day,batch in sorted(byday.items()):
-        if day>=TEST_START and league.n>=80:
+        if day>=test_end:break
+        if test_start<=day<test_end and league.n>=80:
             mean=league.mean();alpha=max(0,(league.variance()-mean)/(mean*mean)) if mean else 0
             for h,a,x in batch:
                 hs,vs=home[h],away[a]
@@ -96,7 +97,8 @@ def run(reader=read):
         try:return code,s,url,reader(url),None
         except (OSError,ValueError,TypeError) as exc:return code,s,url,None,type(exc).__name__
     with ThreadPoolExecutor(max_workers=6) as pool:files=list(pool.map(fetch,tasks))
-    report={"version":"1.0","mode":"historical_corner_card_research_only","productionEnabled":False,"independentResultVerification":False,"testStart":str(TEST_START),"seasons":list(SEASONS),"leagues":{},"sources":[]}
+    now=datetime.now(TR)
+    report={"updatedAt":now.isoformat(),"version":"1.1","mode":"historical_corner_card_research_only","productionEnabled":False,"independentResultVerification":False,"testStart":str(TEST_START),"seasons":list(SEASONS),"leagues":{},"sources":[]}
     for code,s,url,raw,error in files:report["sources"].append(dict(league=code,season=s,url=url,error=error))
     for code in SOURCES:
         report["leagues"][code]={}
@@ -109,7 +111,8 @@ def run(reader=read):
                 except (ValueError,TypeError,UnicodeError,csv.Error):parsed,detail=[],{"error":"schema"}
                 quality[s]=dict(detail,usable=len(parsed));rows.extend(parsed)
             result=experiment(rows,market)
-            report["leagues"][code][market]=dict(result,quality=quality)
+            current=experiment(rows,market,date(2026,7,1),min(now.date(),date(2027,7,1)))
+            report["leagues"][code][market]=dict(result,quality=quality,currentSeason=current)
     return report
 
 if __name__=="__main__":
