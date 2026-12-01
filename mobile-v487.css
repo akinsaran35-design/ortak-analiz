@@ -415,3 +415,6 @@ input,select,.search-field input{min-height:calc(46 * var(--read));font-size:cal
 .bottom-nav button[aria-current=page]{background:var(--sub);border-radius:calc(10 * var(--read));color:var(--good)}
 @media(max-width:350px){main,.detail-active main{padding-inline:9px}.brand h1{font-size:18px}.brand .eyebrow{font-size:10px}.brand-ball{font-size:20px}.bottom-nav button{font-size:10.5px}.cc-heading h4{font-size:15px}.cc-rate{font-size:24px}.metrics{gap:5px}.live-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1001px) and (pointer:fine){:root{--read:1.15px}}
+
+/* Keep navigation labels intact in narrow and wide phone views. */
+.bottom-nav{gap:0;padding-inline:calc(2 * var(--read))}.bottom-nav button{font-size:calc(10.5 * var(--read));white-space:nowrap;overflow-wrap:normal;word-break:normal;padding-inline:0}.bottom-nav #tab-live{white-space:normal}@media(max-width:350px){.bottom-nav button{font-size:10px}}
