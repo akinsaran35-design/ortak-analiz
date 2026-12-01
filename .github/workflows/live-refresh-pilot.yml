@@ -2,6 +2,9 @@ name: V5.30 live observation and cadence audit
 on:
   pull_request:
     paths:
+      - 'scripts/live_cumulative_ledger.js'
+      - 'scripts/test_live_cumulative_ledger.js'
+      - 'live-validation-status.js'
       - 'scripts/live_cadence_audit.py'
       - 'scripts/test_live_cadence_audit.py'
       - 'scripts/live_observation_history.py'
@@ -28,6 +31,8 @@ on:
     paths:
       - '.github/workflows/live-refresh-pilot.yml'
       - 'scripts/live_*py'
+      - 'scripts/live_cumulative_ledger.js'
+      - 'live-validation-status.js'
   schedule:
     # Staggered 5-minute worldwide collection target; GitHub scheduling is best effort.
     - cron: '2-57/5 * * * *'
@@ -50,6 +55,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: node scripts/test_live_cumulative_ledger.js
       - run: python scripts/test_live_refresh_snapshot.py
       - run: python scripts/test_live_analysis_quality.py
       - run: python scripts/test_live_score_scenario.py
@@ -65,6 +71,7 @@ jobs:
       - name: Exercise publication archive CLI without writing remote data
         run: |
           mkdir -p /tmp/oa-publication-check
+          node scripts/live_cumulative_ledger.js live_analysis_quality.json /tmp/oa-publication-check/cumulative-ledger.json verified_results.json live_result_evidence.json /tmp/oa-publication-check/cumulative-performance.json
           python scripts/live_cadence_audit.py live_refresh_snapshot.json /tmp/oa-publication-check/cadence-history.json /tmp/oa-publication-check/cadence.json
           python scripts/live_observation_history.py live_analysis_quality.json /tmp/oa-publication-check/observations.json /tmp/oa-publication-check/windows.json
           python scripts/live_performance_research.py live_rate_link.json /tmp/oa-publication-check/archive.json verified_results.json /tmp/oa-publication-check/performance.json
@@ -112,14 +119,15 @@ jobs:
           python research-code/scripts/live_performance_research.py /tmp/oa-live/live_rate_link.json live_scenario_archive.json research-code/verified_results.json live_performance_research.json
           python research-code/scripts/live_cadence_audit.py /tmp/oa-live/live_refresh_snapshot.json live_cadence_history.json live_cadence_report.json
           python research-code/scripts/live_observation_history.py live_analysis_quality.json live_observation_archive.json live_observation_windows.json
-          git add live_cadence_history.json live_cadence_report.json live_observation_archive.json live_observation_windows.json live_analysis_quality.json live_scenario_archive.json live_performance_research.json live_prematch_frozen.json live_result_evidence.json
+          node research-code/scripts/live_cumulative_ledger.js live_analysis_quality.json live_cumulative_ledger.json research-code/verified_results.json live_result_evidence.json live_cumulative_performance.json
+          git add live_cumulative_ledger.json live_cumulative_performance.json live_cadence_history.json live_cadence_report.json live_observation_archive.json live_observation_windows.json live_analysis_quality.json live_scenario_archive.json live_performance_research.json live_prematch_frozen.json live_result_evidence.json
           if ! git diff --cached --quiet; then
             git commit -m "Update live observations and research archive"
             git push origin HEAD:live-data
           fi
           git fetch origin live-data
           test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
-          for f in live_cadence_history.json live_cadence_report.json live_observation_archive.json live_observation_windows.json live_analysis_quality.json live_scenario_archive.json live_performance_research.json live_prematch_frozen.json live_result_evidence.json; do
+          for f in live_cumulative_ledger.json live_cumulative_performance.json live_cadence_history.json live_cadence_report.json live_observation_archive.json live_observation_windows.json live_analysis_quality.json live_scenario_archive.json live_performance_research.json live_prematch_frozen.json live_result_evidence.json; do
             git show FETCH_HEAD:"$f" | cmp - "$f"
           done
           echo "Verified remote publication: $(git rev-parse FETCH_HEAD)"
