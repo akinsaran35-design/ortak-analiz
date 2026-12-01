@@ -8,6 +8,7 @@ from live_refresh_snapshot import LIVE_SOURCES
 from live_statistics_pilot import BASE
 from multi_league_results import APPROVED
 from results_source_pilot import TR,read
+from afc_official_results import audit as afc_audit
 
 def inspect(payload,r):
     comp,=payload["header"]["competitions"]
@@ -62,7 +63,16 @@ def main():
     import sys
     ledger,report=sys.argv[1:]
     def load(path,default):return json.loads(Path(path).read_text()) if Path(path).exists() else default
-    data=build(load(ledger,{}),load(report,{}),datetime.now(TR))
+    records,previous,now=load(ledger,{}),load(report,{}),datetime.now(TR)
+    data=build(records,previous,now)
+    old=previous.get("afcOfficialAudit",{})
+    last=old.get("checkedAt")
+    if last and now-datetime.fromisoformat(last)<timedelta(minutes=30):
+        data["afcOfficialAudit"]=old
+    else:
+        candidate=afc_audit(records,data,now,read)
+        data["afcOfficialAudit"]=dict(candidate,checkedAt=now.isoformat())
+    print("AFC_OFFICIAL_AUDIT "+json.dumps(data["afcOfficialAudit"],ensure_ascii=False))
     tmp=Path(report+".tmp")
     tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n")
     tmp.replace(report)
