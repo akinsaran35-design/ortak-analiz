@@ -4,6 +4,11 @@ on:
     paths:
       - 'scripts/corner_card_walk_forward.py'
       - 'scripts/test_corner_card_walk_forward.py'
+      - 'scripts/corner_card_public_summary.py'
+      - 'corner-card-research.js'
+      - 'index.html'
+      - 'sw.js'
+      - '.github/workflows/pages.yml'
       - '.github/workflows/corner-card-research.yml'
   workflow_dispatch:
 permissions:
@@ -19,8 +24,24 @@ jobs:
           python-version: '3.12'
       - run: python scripts/test_corner_card_walk_forward.py
       - run: python scripts/corner_card_walk_forward.py
+      - run: python scripts/corner_card_public_summary.py corner_card_research.json corner_card_public_summary.json
+      - name: Verify actual public report and rejection rules
+        run: |
+          node - <<'JS'
+          const assert=require('assert/strict');
+          const {validate}=require('./corner-card-research.js');
+          const r=require('./corner_card_public_summary.json');
+          assert.equal(validate(r,Date.now()),true);
+          assert.equal(validate({...r,productionEnabled:true},Date.now()),false);
+          assert.equal(validate({...r,updatedAt:'2099-01-01T00:00:00Z'},Date.now()),false);
+          assert.equal(validate({...r,cohorts:{}},Date.now()),false);
+          JS
+          grep -F 'id="corner-card-report"' index.html
+          grep -F 'corner-card-research.js?ui=748' sw.js
       - uses: actions/upload-artifact@v4
         with:
           name: corner-card-research
-          path: corner_card_research.json
+          path: |
+            corner_card_research.json
+            corner_card_public_summary.json
           retention-days: 7
