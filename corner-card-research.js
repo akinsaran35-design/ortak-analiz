@@ -27,20 +27,50 @@ function render(){
  for(const [k,label] of [["current","2026/27 · Güncel"],["historical","2025/26 · Geçmiş"]]){
   const b=el("button",label);b.type="button";b.setAttribute("aria-pressed",String(selected===k));b.onclick=()=>{selected=k;render();};controls.append(b);
  }
- const parts=[controls,el("p","Geçmiş maç testi · tek kaynaklı istatistikler · üretim kapalı","subtle"),el("p",(report.snapshotSource?"Arşiv raporu (son doğrulanmış test): ":"Rapor: ")+new Date(report.updatedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ","subtle")];
- const cohort=report.cohorts[selected];
- for(const [k,label] of markets){
-  const a=cohort.markets[k],card=el("article","","live-validation-box");
-  card.append(el("h3",label),el("p",number(a.tested)+" test kaydı · "+a.leagues+" lig","subtle"));
-  if(!a.tested)card.append(el("p","Yeterli veri yok.","subtle"));
-  else for(const [id,name] of models){
-   const s=a.models[id],row=el("div","","corner-model-row");
-   row.append(el("strong",name),el("span","%"+(100*s.accuracy).toLocaleString("tr-TR",{maximumFractionDigits:1})+" · "+number(s.correct)+" doğru / "+number(s.incorrect)+" yanlış"),el("small","Brier "+s.brier.toFixed(4)+" · Log loss "+s.logLoss.toFixed(4),"subtle"));
-   card.append(row);
+ const parts=[controls];
+ const cohort=report.cohorts[selected],past=report.cohorts.historical;
+ const percent=v=>"%"+(v*100).toLocaleString("tr-TR",{maximumFractionDigits:1});
+ const common=markets.map(([k])=>cohort.markets[k]);
+ const equal=common.every(a=>a.tested===common[0].tested&&a.leagues===common[0].leagues);
+ const meta=el("div","","cc-overview");
+ meta.append(el("strong",equal?number(common[0].tested)+" test kaydı · "+common[0].leagues+" lig":"Kategori bazlı test kapsamı"),el("small","Geçmiş veri testi · Üretim kapalı","subtle"));
+ parts.push(meta);
+ const technical=el("details","","cc-technical");
+ technical.append(el("summary","3 modelin ayrıntıları"));
+ for(const [group,title] of [[markets.slice(0,3),"Korner"],[markets.slice(3),"Sarı kart"]]){
+  const section=el("section","","cc-group");
+  section.append(el("h3",title));
+  for(const [k,label] of group){
+   const a=cohort.markets[k],prev=past.markets[k],card=el("article","","cc-compact");
+   const name=label.split(" · ")[0],limit=label.split(" · ")[1];
+   const heading=el("div","","cc-heading");
+   heading.append(el("h4",name),el("small",limit));
+   card.append(heading);
+   if(a.tested&&prev.tested){
+    const [id,model]=models.reduce((best,next)=>prev.models[next[0]].brier<prev.models[best[0]].brier?next:best);
+    const s=a.models[id],result=el("div","","cc-result");
+    result.append(el("strong",percent(s.accuracy),"cc-rate"),el("small",model,"cc-model"));
+    card.append(result);
+    const bar=el("div","","cc-bar"),fill=el("div","","cc-fill");
+    fill.style.width=(s.accuracy*100)+"%";bar.append(fill);bar.setAttribute("aria-hidden","true");
+    card.append(bar);
+    const counts=el("div","","cc-counts");
+    counts.append(el("span",number(s.correct)+" doğru","cc-correct"),el("span",number(s.incorrect)+" yanlış","cc-incorrect"));
+    card.append(counts);
+   }else card.append(el("p","Yeterli veri yok.","subtle"));
+   if(!equal)card.append(el("small",number(a.tested)+" test kaydı · "+a.leagues+" lig","subtle"));
+   section.append(card);
+   const detail=el("div","","cc-detail");
+   detail.append(el("h4",label),el("p",number(a.tested)+" test kaydı · "+a.leagues+" lig","subtle"));
+   if(a.tested)for(const [id,model] of models){
+    const s=a.models[id],row=el("div","","corner-model-row");
+    row.append(el("strong",model),el("span",percent(s.accuracy)+" · "+number(s.correct)+" doğru / "+number(s.incorrect)+" yanlış"),el("small","Brier "+s.brier.toFixed(4)+" · Log loss "+s.logLoss.toFixed(4),"subtle"));detail.append(row);
+   }
+   technical.append(detail);
   }
-  parts.push(card);
+  parts.push(section);
  }
- parts.push(el("p","Sınıflandırma doğruluğu %50 eşiklidir. Aynı maç farklı kategorilerde sayılabilir. Brier düşük oldukça daha iyidir; bağımsız sonuç doğrulaması ve ileriye dönük kalibrasyon yapılmadı.","subtle"));
+ parts.push(el("p","Özet: 2025/26 Brier hatası en düşük model. %50 karar eşiği. Tek kaynaklı geçmiş test; bağımsız doğrulama yok.","cc-note"),technical,el("p",(report.snapshotSource?"Arşiv raporu (son doğrulanmış test): ":"Rapor: ")+new Date(report.updatedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ","cc-note"));
  root.replaceChildren(...parts);
 }
 async function load(){
