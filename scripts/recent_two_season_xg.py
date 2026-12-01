@@ -171,6 +171,8 @@ def build(reader=read,include_ml=False):
         report["mlAblation"]=compare(rich[2024],rich[2025],extended=True,strength=True) if report["allCohortsPassed"] else dict(status="coverage_gate_failed",productionModelValidated=False)
         report["usedForTraining"]=report["mlAblation"]["status"]=="research_only"
         report["trainingScope"]="historical_research_only"
+        from recent_xg_feature_selection import select
+        report["featureSelection"]=select(rich[2024],rich[2025]) if report["allCohortsPassed"] else dict(status="coverage_gate_failed",productionModelValidated=False)
     return report
 if __name__=="__main__":
     import argparse
@@ -182,5 +184,5 @@ if __name__=="__main__":
     print("RECENT_TWO_SEASON_XG",json.dumps(report))
     if not report["allCohortsPassed"] or any(x["status"]!="research_only" for x in report["perSeason"].values()) or report["seasonWeightSelection"]["status"]!="research_only":
         raise SystemExit("incomplete two-season coverage; inspect report")
-    if args.ml and report["mlAblation"]["status"]!="research_only":
+    if args.ml and (report["mlAblation"]["status"]!="research_only" or report["featureSelection"]["status"]!="research_only"):
         raise SystemExit("ML comparison incomplete; inspect report")
