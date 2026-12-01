@@ -12,6 +12,19 @@ from xgmind_source_audit import URL as ALTERNATE_URL, REQUIRED as ALT_REQUIRED, 
 MIN_AGREEMENT=.95
 MIN_TEAM=5
 MAX_AGE=21
+EXTRA_LEAGUES=("tr.1","en.2","nl.1","pt.1")
+
+def reference_gaps(rows,reference,code):
+    """Identify absent inputs without fuzzy matches or inventing xG."""
+    refs=Counter((date.fromisoformat(r['date']),canonical(code,r['home']),canonical(code,r['away'])) for r in reference)
+    gaps=[];counts=Counter()
+    for (d,h,a),n in sorted(refs.items()):
+        key=(d,h,a)
+        reason='ambiguous_reference' if n!=1 else 'missing_source_fixture' if key not in rows else 'missing_xg_pair' if rows[key][3] is None else None
+        if reason:
+            counts[reason]+=n
+            if len(gaps)<40:gaps.append(dict(date=d.isoformat(),home=h,away=a,reason=reason))
+    return dict(counts= dict(counts),examples=gaps,examplesOmitted=max(0,len([k for k,n in refs.items() if n!=1 or k not in rows or rows[k][3] is None])-len(gaps)))
 
 def parse_alternate(raw,code,year):
     if not isinstance(raw,bytes) or not 0<len(raw)<=5_000_000:raise ValueError("alternate CSV size")
@@ -46,8 +59,7 @@ def parse_alternate(raw,code,year):
 
 def audit(code,year,now,reader=read,alternate=False):
     day=now.astimezone(TR).date()
-    slug,_=LEAGUES[code]
-    url=ALTERNATE_URL if alternate else f"{BASE}/{slug}/{year}/fixtures.csv"
+    url=ALTERNATE_URL if alternate else f"{BASE}/{LEAGUES[code][0]}/{year}/fixtures.csv"
     report=dict(league=code,season=year,source=url,historyCutoffExclusive=day.isoformat(),
                 status="source_error",eligibleFixtures=0,fixtureErrors=[],exclusions={})
     try:
@@ -63,6 +75,7 @@ def audit(code,year,now,reader=read,alternate=False):
         report.update(sourceSha256=hashlib.sha256(raw).hexdigest(),parseCounts=counts,
                       priorReferenceRows=expected,priorXgSourceRows=len(rows),scoreAgreement=n,
                       reportedXgPairs=xg_count,scoreConflicts=agreement.get("scoreConflict",0),
+                      referenceGaps=reference_gaps(rows,ref,code),
                       scoreCoverage=n/expected if expected else None,
                       xgCoverage=xg_count/expected if expected else None,unresolvedExamples=missing)
         if not expected or n/expected<MIN_AGREEMENT or xg_count/expected<MIN_AGREEMENT or report["scoreConflicts"]:
@@ -108,10 +121,14 @@ def build(now,reader=read):
         if url not in cache:cache[url]=reader(url)
         return cache[url]
     alternatives=[audit(c["league"],year,now,cached,alternate=True) for c in primary if c["status"]!="coverage_passed"]
+    extra=[audit(code,year,now,cached,alternate=True) for code in EXTRA_LEAGUES]
     alt_by={c["league"]:c for c in alternatives}
     cohorts=[alt_by[c["league"]] if alt_by.get(c["league"],{}).get("status")=="coverage_passed" else c for c in primary]
     return dict(mode="current_season_xg_input_preflight",season=year,updatedAt=now.isoformat(),
-                cohorts=cohorts,primaryCohorts=primary,alternativeCohorts=alternatives,sourceMixing=False,coveragePassed=sum(c["status"]=="coverage_passed" for c in cohorts),
+                cohorts=cohorts,primaryCohorts=primary,alternativeCohorts=alternatives,
+                additionalLeagueCohorts=extra,additionalCoveragePassed=sum(c['status']=='coverage_passed' for c in extra),
+                additionalEligibleFixtures=sum(c['eligibleFixtures'] for c in extra if c['status']=='coverage_passed'),
+                sourceMixing=False,coveragePassed=sum(c["status"]=="coverage_passed" for c in cohorts),
                 eligibleFutureFixtures=sum(c["eligibleFixtures"] for c in cohorts if c["status"]=="coverage_passed"),
                 priorScoreAgreement=sum(c.get("scoreAgreement",0) for c in cohorts),
                 reportedXgPairs=sum(c.get("reportedXgPairs",0) for c in cohorts),

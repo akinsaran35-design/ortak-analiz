@@ -44,6 +44,29 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(len(result["primaryCohorts"]),5)
         self.assertEqual(len(result["alternativeCohorts"]),5)
         self.assertFalse(result["sourceMixing"])
+    def test_extra_leagues_and_reference_gaps(self):
+        from current_season_xg_preflight import reference_gaps,EXTRA_LEAGUES
+        d=date(2026,11,20)
+        rows={(d,"arsenal","chelsea"):(1,1,0,None)}
+        ref=[dict(date=d.isoformat(),home="arsenal",away="chelsea",score=[1,0]),
+             dict(date=d.isoformat(),home="everton",away="fulham",score=[0,0])]
+        self.assertEqual(reference_gaps(rows,ref,"en.1")["counts"],
+                         {"missing_xg_pair":1,"missing_source_fixture":1})
+        now=datetime(2026,12,1,12,tzinfo=TR)
+        calls=[]
+        def fake(code,year,now,reader,alternate=False):
+            calls.append((code,alternate))
+            ready=code=="tr.1" and alternate
+            return dict(league=code,status="coverage_passed" if ready else "source_error",
+                        eligibleFixtures=2 if ready else 0)
+        with patch("current_season_xg_preflight.audit",side_effect=fake):
+            report=build(now,lambda _:b"x")
+        self.assertEqual(set(x["league"] for x in report["additionalLeagueCohorts"]),set(EXTRA_LEAGUES))
+        self.assertTrue(all((code,True) in calls for code in EXTRA_LEAGUES))
+        self.assertEqual(report["additionalCoveragePassed"],1)
+        self.assertEqual(report["additionalEligibleFixtures"],2)
+        self.assertEqual(report["coveragePassed"],0)
+        self.assertFalse(report["productionModelValidated"])
     def test_failure_no_forecasts(self):
         def fail(_):raise OSError("unavailable")
         report=build(datetime(2026,12,1,12,tzinfo=TR),fail)
