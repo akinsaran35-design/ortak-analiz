@@ -765,3 +765,13 @@ by("refresh").onclick=()=>{if("serviceWorker"in navigator)navigator.serviceWorke
  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});
 }refresh();
 })();
+/* Independent presentation navigation: no data/model mutations. */
+if(typeof document!=="undefined"){
+ const buttons=[...document.querySelectorAll("[data-performance-view]")];
+ const panels=[...document.querySelectorAll("[data-performance-panel]")];
+ for(const button of buttons)button.addEventListener("click",()=>{
+  const target=button.dataset.performanceView;
+  for(const b of buttons)b.setAttribute("aria-pressed",String(b===button));
+  for(const p of panels)p.hidden=p.dataset.performancePanel!==target;
+ });
+}
