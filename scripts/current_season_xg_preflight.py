@@ -56,6 +56,18 @@ SPORTMONKS_REQUIRED={"fixture_id","date","phase","state_id","home_id","away_id",
                      "home_goals","away_goals","home_goals_90","away_goals_90","home_xg","away_xg",
                      "awarded_winner","result_note","team_xg_source"}
 
+# Source-specific club name variants observed in PR508 run 46637988400.
+# No fuzzy matching or score-derived identity; exact date and ordered clubs still required.
+SPORTMONKS_ALIASES={
+    "es.1":{"deportivo a coruna":"deportivo la coruna","atletico de madrid":"atletico madrid",
+            "celta de vigo":"celta vigo"},
+    "fr.1":{"olympique marseille":"marseille","losc lille":"lille"},
+}
+
+def sportmonks_identity(code,name):
+    n=canonical(code,name)
+    return SPORTMONKS_ALIASES.get(code,{}).get(n,n)
+
 def parse_sportmonks(raw,code,year):
     """Only ordinary finished domestic league fixtures. Preserve missing xG."""
     if not isinstance(raw,bytes) or not 0<len(raw)<=5_000_000:raise ValueError("Sportmonks CSV size")
@@ -78,7 +90,7 @@ def parse_sportmonks(raw,code,year):
             if r["awarded_winner"].strip() not in ("","-") or r["result_note"].strip() not in ("","-"):
                 counts["flagged_result"]+=1;continue
             mid=r["fixture_id"];hi,ai=uint(r["home_id"]),uint(r["away_id"])
-            h,a=canonical(code,r["home"]),canonical(code,r["away"])
+            h,a=sportmonks_identity(code,r["home"]),sportmonks_identity(code,r["away"])
             if uint(mid)<=0 or min(hi,ai)<=0 or hi==ai or not h or not a or h==a:raise ValueError("identity")
             hg,ag=uint(r["home_goals_90"]),uint(r["away_goals_90"])
             if (hg,ag)!=(uint(r["home_goals"]),uint(r["away_goals"])):raise ValueError("score conflict")
