@@ -168,7 +168,7 @@ def build(reader=read,include_ml=False):
         existingArchivesModified=False)
     if include_ml:
         from recent_xg_ml import compare
-        report["mlAblation"]=compare(rich[2024],rich[2025],extended=True) if report["allCohortsPassed"] else dict(status="coverage_gate_failed",productionModelValidated=False)
+        report["mlAblation"]=compare(rich[2024],rich[2025],extended=True,strength=True) if report["allCohortsPassed"] else dict(status="coverage_gate_failed",productionModelValidated=False)
         report["usedForTraining"]=report["mlAblation"]["status"]=="research_only"
         report["trainingScope"]="historical_research_only"
     return report
