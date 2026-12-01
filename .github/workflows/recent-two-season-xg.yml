@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/recent_two_season_xg.py'
       - 'scripts/test_recent_two_season_xg.py'
+      - 'scripts/recent_xg_ml.py'
+      - 'scripts/test_recent_xg_ml.py'
       - '.github/workflows/recent-two-season-xg.yml'
   workflow_dispatch:
 permissions:
@@ -11,14 +13,16 @@ permissions:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install 'xgboost==2.1.4' 'catboost==1.2.8' 'numpy==2.2.6' 'scipy==1.15.3'
       - run: python scripts/test_recent_two_season_xg.py
-      - run: python scripts/recent_two_season_xg.py
+      - run: python scripts/test_recent_xg_ml.py
+      - run: python scripts/recent_two_season_xg.py --ml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
