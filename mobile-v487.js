@@ -190,7 +190,13 @@ function displayTeamName(league,name){return league==="Türkiye Süper Lig"?TURK
 function teamLogo(catalog,league,name){
  if(catalog?.version!==1||catalog.source!=="ESPN team directory"||typeof name!=="string")return null;
  const entries=catalog.leagues?.[league]||{};
- let entry=entries[name];
+ let entry=Object.hasOwn(entries,name)?entries[name]:null;
+ if(!entry&&league==="Portekiz Primeira Liga"&&turkishDisplayKey(name)==="csmaritimo"&&Object.hasOwn(entries,"Maritimo"))entry=entries["Maritimo"];
+ if(!entry){
+   const key=turkishDisplayKey(name);
+   const matches=key?Object.entries(entries).filter(([n])=>turkishDisplayKey(n)===key).map(([,v])=>v):[];
+   if(matches.length&&matches.every(v=>v?.id===matches[0]?.id&&v?.url===matches[0]?.url))entry=matches[0];
+ }
  if(!entry&&league==="Türkiye Süper Lig"){
    const normalized=turkishDisplayKey(name),shown=turkishDisplayKey(displayTeamName(league,name));
    const matches=Object.entries(entries).filter(([n])=>[normalized,shown].includes(turkishDisplayKey(n))||turkishDisplayKey(displayTeamName(league,n))===shown).map(([,v])=>v);
