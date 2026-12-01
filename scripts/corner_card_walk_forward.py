@@ -7,7 +7,14 @@ from concurrent.futures import ThreadPoolExecutor
 from results_source_pilot import read
 from nine_league_results_pilot import SOURCES
 
-MARKETS={"corners_over95":("HC","AC",10),"yellow_total_over45":("HY","AY",5),"home_yellow_under25":("HY",None,3)}
+MARKETS={
+    "corners_over95":("HC","AC",10),
+    "corners_home_over45":("HC",None,5),
+    "corners_away_over45":("AC",None,5),
+    "yellow_total_over45":("HY","AY",5),
+    "home_yellow_under25":("HY",None,3),
+    "away_yellow_under25":("AY",None,3),
+}
 SEASONS=("2425","2526")
 TEST_START=date(2025,7,1)
 
@@ -58,7 +65,7 @@ def tail(mean,threshold,dispersion=0):
 
 def experiment(rows,market):
     # All same-day forecasts precede every same-day update. League and team data isolated by caller.
-    threshold=MARKETS[market][2];under=market=="home_yellow_under25"
+    threshold=MARKETS[market][2];under=market.endswith("_under25")
     league=Stats();home=defaultdict(Stats);away=defaultdict(Stats);byday=defaultdict(list)
     for day,h,a,x in rows:byday[day].append((h,a,x))
     names=("league_poisson","team_poisson","team_negative_binomial")
@@ -69,7 +76,7 @@ def experiment(rows,market):
             mean=league.mean();alpha=max(0,(league.variance()-mean)/(mean*mean)) if mean else 0
             for h,a,x in batch:
                 hs,vs=home[h],away[a]
-                # Shrink each venue-specific team's total-count history toward league mean (10 fixtures).
+                # Shrink each venue-specific team's target-count history toward league mean (10 fixtures).
                 estimate=((hs.total+10*mean)/(hs.n+10)+(vs.total+10*mean)/(vs.n+10))/2
                 y=int(x<threshold) if under else int(x>=threshold)
                 tested+=1;positives+=y
