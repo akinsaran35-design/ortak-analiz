@@ -1,0 +1,26 @@
+name: Recent two-season xG research
+on:
+  pull_request:
+    paths:
+      - 'scripts/recent_two_season_xg.py'
+      - 'scripts/test_recent_two_season_xg.py'
+      - '.github/workflows/recent-two-season-xg.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_recent_two_season_xg.py
+      - run: python scripts/recent_two_season_xg.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recent-two-season-xg
+          path: recent_two_season_xg.json
