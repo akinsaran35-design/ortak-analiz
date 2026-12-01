@@ -117,6 +117,37 @@ class PreflightTests(unittest.TestCase):
         ):
             self.assertEqual(sportmonks_identity(code,source),canonical(code,reference))
         self.assertEqual(sportmonks_identity("fr.1","Paris"),canonical("fr.1","Paris"))
+    def test_extended_planning_window_and_fixture_date_freshness(self):
+        now=datetime(2026,12,1,12,tzinfo=TR)
+        rows={(date(2026,11,8)+timedelta(days=i*3),"arsenal","chelsea"):(i+1,1,0,(1.,.5)) for i in range(5)}
+        reference=[dict(date=k[0].isoformat(),home=k[1],away=k[2],score=[1,0]) for k in rows]
+        requested=[]
+        def batches(code,day,now,reader):
+            requested.append(day)
+            offset=(day-now.date()).days
+            if offset not in (1,8,14):return [],None
+            return [dict(eventId=str(offset),date=day.isoformat(),home="arsenal",away="chelsea")],None
+        with patch("current_season_xg_preflight.parse",return_value=(rows,{})),patch("current_season_xg_preflight.fetch_season",return_value=(reference,{"error":None})),patch("current_season_xg_preflight.fixture_batch",side_effect=batches):
+            report=audit("en.1",2026,now,lambda _:b"x")
+        self.assertEqual(len(requested),14)
+        self.assertEqual(report["eligibleFixtures"],1)
+        self.assertEqual(report["planningEligibleFixtures"],2)
+        self.assertEqual(report["exclusions"]["stale_team_xg_history"],1)
+        self.assertTrue(report["planningRequiresKickoffRecheck"])
+    def test_planning_pool_does_not_double_count_providers(self):
+        now=datetime(2026,12,1,12,tzinfo=TR)
+        def fake(code,year,now,reader,alternate=False,sportmonks=False):
+            ready=code in ("en.1","nl.1") and (alternate or sportmonks)
+            return dict(league=code,status="coverage_passed" if ready else "source_error",
+                        eligibleFixtures=(2 if sportmonks else 1) if ready else 0,
+                        planningEligibleFixtures=(8 if sportmonks else 4) if ready else 0)
+        with patch("current_season_xg_preflight.audit",side_effect=fake):
+            report=build(now,lambda _:b"x")
+        self.assertEqual(len(report["uniqueLeaguePlanningCohorts"]),9)
+        self.assertEqual(report["planningEligibleFixtures"],12)
+        self.assertEqual(report["nearEligibleFixtures"],3)
+        self.assertEqual(report["forecastsRecorded"],0)
+        self.assertFalse(report["productionModelValidated"])
     def test_failure_no_forecasts(self):
         def fail(_):raise OSError("unavailable")
         report=build(datetime(2026,12,1,12,tzinfo=TR),fail)
