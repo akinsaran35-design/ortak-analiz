@@ -50,6 +50,14 @@ def binary_diagnostics(p, y):
             bins.append(dict(lower=i/10,upper=(i+1)/10,matches=len(group),
                 meanProbability=sum(v for v,_ in group)/len(group),
                 observedFrequency=sum(z for _,z in group)/len(group)))
+    # Fixed thresholds are descriptive only; never select a threshold on these holdouts.
+    confidence=[]
+    for threshold in (.5,.6,.7,.8,.9):
+        selected=[(v,z) for v,z in zip(p,y) if v>=threshold]
+        count=len(selected);hits=sum(z for _,z in selected)
+        confidence.append(dict(threshold=threshold,selected=count,hits=hits,
+            coveragePct=100*count/n,hitRatePct=100*hits/count if count else None,
+            meanProbability=sum(v for v,_ in selected)/count if count else None))
     eps=1e-15
     loss=-sum(math.log(max(eps,v if z else 1-v)) for v,z in zip(p,y))/n
     return dict(positiveOutcomes=positive,negativeOutcomes=negative,
@@ -62,7 +70,7 @@ def binary_diagnostics(p, y):
         negativeHitRatePct=100*tn/(tn+positive-tp) if tn+positive-tp else None,
         sensitivity=sensitivity,specificity=specificity,
         balancedAccuracyPct=100*(sensitivity+specificity)/2 if sensitivity is not None and specificity is not None else None,
-        logLoss=loss,calibrationBins=bins,
+        logLoss=loss,calibrationBins=bins,fixedPositiveThresholds=confidence,thresholdsSelectedOnHoldout=False,
         calibrationError=sum(b["matches"]*abs(b["meanProbability"]-b["observedFrequency"]) for b in bins)/n)
 
 def markets(rows,model,baseline):
