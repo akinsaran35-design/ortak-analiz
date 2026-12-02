@@ -28,7 +28,7 @@ async function request(url,fetcher){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
  try{
   const response=await fetcher(url,{cache:"no-store",credentials:"omit",signal:controller.signal});
-  if(!response.ok)throw Error("http");
+  if(!response.ok)throw Error("HTTP "+response.status);
   return await response.json();
  }finally{clearTimeout(timer);}
 }
@@ -45,7 +45,7 @@ async function collect(fetcher=fetch,now=()=>Date.now(),codes=CODES){
     const doc=await request(BASE+code+"/scoreboard?dates="+queryDay.replace(/-/g,""),fetcher);
     const receivedAt=now();
     return {code,queryDay,ok:true,receivedAt,rows:parse(doc,queryDay,receivedAt)};
-   }catch(_){return {code,queryDay,ok:false,rows:[]};}
+   }catch(e){return {code,queryDay,ok:false,rows:[],failure:e?.name==="AbortError"?"Zaman aşımı":e?.name==="TypeError"?"Ağ veya CORS":/^HTTP [1-5][0-9]{2}$/.test(e?.message??"")?e.message:"Yanıt biçimi veya diğer hata"};}
   })));
  }
  return {day,results,updatedAt:now(),sourceTimestampVerified:false,predictionsEnabled:false};
@@ -119,6 +119,7 @@ function render(){
  const refresh=el("button",busy?"Sorgulanıyor…":"Skorları yenile");refresh.type="button";refresh.disabled=busy||now-lastAttempt<retryDelay(report,true);refresh.onclick=()=>run(true);
  const state=el("p",busy?"Kaynak kontrol ediliyor…":report?report.results.filter(g=>g.ok).length+"/"+report.results.length+" kaynak grubu yanıt verdi · Alım "+time(report.updatedAt)+" TSİ":"Sorgu bekleniyor.","subtle");
  host.replaceChildren(title,note,refresh,state);
+ if(report){const failures={};for(const g of report.results)if(!g.ok){const k=g.failure??"Bilinmeyen";failures[k]=(failures[k]??0)+1;}if(Object.keys(failures).length)host.append(el("p","Bağlantı tanısı: "+Object.entries(failures).map(([k,n])=>k+" ("+n+")").join(" · "),"subtle"));}
  if(report&&!rows.length)host.append(el("p",report.results.some(g=>g.ok)?"Taze maç gözlemi yok; diğer kaynak aşağıda.":"Doğrudan erişim başarısız; otomatik sorgu 15 dakika ertelendi. Yayımlanmış radar aşağıda.","subtle"));
  for(const r of rows){
   const item=el("article","","panel");
