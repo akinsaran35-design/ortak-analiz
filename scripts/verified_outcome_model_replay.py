@@ -81,6 +81,25 @@ def binary_diagnostics(p, y):
         logLoss=loss,calibrationBins=bins,fixedPositiveThresholds=confidence,thresholdsSelectedOnHoldout=False,
         calibrationError=sum(b["matches"]*abs(b["meanProbability"]-b["observedFrequency"]) for b in bins)/n)
 
+def blended_score_evaluation(rows,model,baseline):
+    """Fixed mixture of full score distributions, evaluated on identical outcomes."""
+    n=len(rows);top1=top3=0;loss=0.;by_day={}
+    for r in rows:
+        actual=tuple(r["observedScore"])
+        def mixture(i,j):
+            return (prob(r,model,i,j)+prob(r,baseline,i,j))/2
+        rank=sorted(((mixture(i,j),i,j) for i in range(11) for j in range(11)),
+                    key=lambda x:(-x[0],x[1],x[2]))[:3]
+        top1+=int(actual==rank[0][1:])
+        top3+=int(actual in [x[1:] for x in rank])
+        l=-math.log(max(1e-15,mixture(*actual)))
+        b=-math.log(max(1e-15,prob(r,baseline,*actual)))
+        loss+=l
+        by_day.setdefault(r["date"],[]).append(b-l)
+    return dict(matches=n,top1Rate=100*top1/n,top3Rate=100*top3/n,
+        logLoss=loss/n,pairedLogLossImprovement=paired_date_bootstrap(by_day),
+        fixedWeight=.5,productionModelValidated=False)
+
 def blended_market_probs(r,model,baseline):
     """Fixed equal-weight probability ensemble; no fitting on replay outcomes."""
     return tuple((p+q)/2 for p,q in zip(market_probs(r,model),market_probs(r,baseline)))
@@ -128,6 +147,8 @@ def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
             result.update(status="evaluated",models={name:dict(
                 original=evaluate(original,model,baseline),excluded=evaluate(filtered,model,baseline),
                 originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline),
+                fixedBlendOriginalScores=blended_score_evaluation(original,model,baseline),
+                fixedBlendExcludedScores=blended_score_evaluation(filtered,model,baseline),
                 fixedBlendOriginalMarkets=markets(original,model,baseline,blend=True),
                 fixedBlendExcludedMarkets=markets(filtered,model,baseline,blend=True))
                 for name,model in MODELS.items()})
