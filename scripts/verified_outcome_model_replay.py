@@ -124,6 +124,14 @@ def markets(rows,model,baseline,blend=False):
             diagnostics=binary_diagnostics(p,y))
     return out
 
+def league_market_evidence(rows,model,baseline,minimum=100):
+    groups={}
+    for r in rows:
+        groups.setdefault(r["league"],[]).append(r)
+    return {code:dict(matches=len(group),status="evaluated" if len(group)>=minimum else "insufficient_data",
+        markets=markets(group,model,baseline,blend=True) if len(group)>=minimum else None)
+        for code,group in sorted(groups.items())}
+
 def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
     clean,removed=remove_administrative(rows)
     if len(removed)!=len(ADMINISTRATIVE_EVIDENCE):raise ValueError("expected reviewed fixture absent or duplicated")
@@ -149,6 +157,7 @@ def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
                 originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline),
                 fixedBlendOriginalScores=blended_score_evaluation(original,model,baseline),
                 fixedBlendExcludedScores=blended_score_evaluation(filtered,model,baseline),
+                exploratoryLeagueBlendEvidence=league_market_evidence(filtered,model,baseline),
                 fixedBlendOriginalMarkets=markets(original,model,baseline,blend=True),
                 fixedBlendExcludedMarkets=markets(filtered,model,baseline,blend=True))
                 for name,model in MODELS.items()})
