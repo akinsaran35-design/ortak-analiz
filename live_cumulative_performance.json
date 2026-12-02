@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-02T20:41:38.851Z",
+  "updatedAt": "2026-12-02T22:26:09.160Z",
   "recorded": 19,
   "counts": {
-    "evaluated": 0,
-    "pending": 19,
+    "evaluated": 1,
+    "pending": 18,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 0,
-      "correct": 0,
+      "tested": 1,
+      "correct": 1,
       "incorrect": 0,
       "excludedAlreadyReached": 0,
-      "accuracy": null,
-      "brier": null
+      "accuracy": 1,
+      "brier": 0.018221952961102315
     },
     "over15": {
-      "tested": 0,
-      "correct": 0,
+      "tested": 1,
+      "correct": 1,
       "incorrect": 0,
       "excludedAlreadyReached": 0,
-      "accuracy": null,
-      "brier": null
+      "accuracy": 1,
+      "brier": 0.16427803419023604
     },
     "over25": {
-      "tested": 0,
+      "tested": 1,
       "correct": 0,
-      "incorrect": 0,
+      "incorrect": 1,
       "excludedAlreadyReached": 0,
-      "accuracy": null,
-      "brier": null
+      "accuracy": 0,
+      "brier": 0.45695219087295674
     }
   },
   "rows": [
@@ -143,7 +143,32 @@
         "over15": 0.5946877324947639,
         "over25": 0.3240176105304542
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261202",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8650112858009888
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5946877324947639
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3240176105304542
+        }
+      }
     },
     {
       "key": "en.1:401879223",
