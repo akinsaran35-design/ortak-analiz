@@ -19,6 +19,26 @@ jobs:
           python-version: '3.12'
       - run: python scripts/test_verified_outcome_model_replay.py
       - run: python scripts/verified_outcome_model_replay.py
+      - name: Publish research hit-rate table in run summary
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path("verified_outcome_model_replay.json").read_text())
+          assert report["productionModelValidated"] is False
+          lines = ["## Tarihsel tahmin performansı", "", "Araştırma; üretim onayı veya gelecek başarı garantisi değildir.", "", "Model | Dönem | Tahmin | Pozitif tahmin | Tutma oranı | Genel doğruluk", "--- | --- | --- | ---: | ---: | ---:"]
+          for window, data in report["windows"].items():
+              if data["status"] != "evaluated":
+                  continue
+              for model, result in data["models"].items():
+                  for market, row in result["excludedMarkets"].items():
+                      d = row["diagnostics"]
+                      hit = d["positiveHitRatePct"]
+                      rate = "—" if hit is None else f"{hit:.2f}%"
+                      lines.append(f'{model} | {window} | {market} | {d["positivePredictions"]} | {rate} | {row["accuracyPct"]:.2f}%')
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("\n".join(lines) + "\n")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: verified-outcome-model-replay
