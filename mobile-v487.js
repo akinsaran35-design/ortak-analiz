@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const FILES=["extra_historical_metric_coverage","extra_fixture_context","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
+const FILES=["extra_historical_metric_coverage","extra_fixture_context","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","archive_calendar_outcome_status","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
 const MARKETS=["1.5 Üst","2.5 Üst","KG Var"];
 const LEAGUES={"İngiltere Premier Lig":"soccer_epl","İngiltere Championship":"soccer_efl_champ","Almanya Bundesliga":"soccer_germany_bundesliga","İspanya La Liga":"soccer_spain_la_liga","İtalya Serie A":"soccer_italy_serie_a","Fransa Ligue 1":"soccer_france_ligue_one","Hollanda Eredivisie":"soccer_netherlands_eredivisie","Portekiz Primeira Liga":"soccer_portugal_primeira_liga","Türkiye Süper Lig":"soccer_turkey_super_league"};
 const arr=x=>Array.isArray(x)?x:[],num=x=>Number.isInteger(x)&&x>=0?String(x):"—";
@@ -244,6 +244,13 @@ function archivePerformance(data,now){
  const pendingDates=counts&&typeof asOf==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(asOf)&&asOf===dateTR(Date.parse(p.updatedAt))&&["past","today","future","invalidDate"].every(k=>Number.isSafeInteger(counts[k])&&counts[k]>=0)&&counts.past+counts.today+counts.future+counts.invalidDate===o.pending?{...counts,asOf}:null;
  return {...o,markets,updatedAt:p.updatedAt,pendingDates};
 }
+function calendarOutcomeResearch(data,now){
+ const r=data.archive_calendar_outcome_status;
+ if(!scheduleBound(data,"archive_calendar_outcome_status",now)||r?.version!=="4.83"||r.mode!=="research_only"||r.includedInMainValidation!==false||r.decision!=="PAS")return null;
+ const n=r.uniqueEligibleEvents;
+ if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(r.quarantinedIdentities)||r.quarantinedIdentities<0||!Number.isSafeInteger(r.conflictObservations)||r.conflictObservations<0||!Number.isSafeInteger(r.counts?.eligible_research)||r.counts.eligible_research<n)return null;
+ return {eligible:n,quarantined:r.quarantinedIdentities,conflicts:r.conflictObservations,updatedAt:r.updatedAt};
+}
 function classificationFor(x){const a=x?.classification;if(a?.threshold!==.5||a.model!=="candidate"||a.descriptiveOnly!==true||a.tested!==x.tested)return null;return accuracyCounts(a);}
 function shadowHistory(report,now){
  if(report?.version!=="4.8"||report.mode!=="shadow"||report.liveEnabled!==false||!Number.isFinite(Date.parse(report.updatedAt))||Date.parse(report.updatedAt)>now)return null;
@@ -418,7 +425,7 @@ function observedTotalsFor(row,data,now,point){
  if(pairs.length>=3){result.comparableCount=pairs.length;result.first=median(pairs.map(b=>b.firstObserved));result.current=median(pairs.map(b=>b.current));result.dropPct=median(pairs.map(b=>b.dropPct));}
  return result;
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
+if(typeof module!=="undefined"&&module.exports)module.exports={displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,calendarOutcomeResearch,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
 if(typeof document==="undefined")return;
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let data={},rows=[],loadedAt=0,refreshing=false,opened=null,listScroll=0;
@@ -682,6 +689,8 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  for(const m of MARKETS){const x=dailyArchiveStats.markets[m],a=x.accuracy,card=node("div",undefined,"simple-performance-market"),top=node("div",undefined,"simple-performance-top");
  top.append(node("h3",m+" · "+num(x.tested)+" sonuç"),node("strong",a?.tested?pct(a.rate):"—","simple-performance-rate"));
  card.append(top);if(a?.tested&&Number.isFinite(a.rate)&&a.rate>=0&&a.rate<=100){const track=node("div",undefined,"simple-rate-track"),fill=node("div",undefined,"simple-rate-fill");fill.style.width=a.rate+"%";track.setAttribute("aria-hidden","true");track.append(fill);card.append(track);}card.append(node("p",a?num(a.correct)+" doğru · "+num(a.incorrect)+" yanlış":"Doğruluk verisi bekleniyor","subtle"));rateCards.push(card);}
+ const calendarResearch=calendarOutcomeResearch(data,loadedAt);
+ if(calendarResearch){const detail=node("details",undefined,"panel");detail.append(node("summary","Tarih uyuşmazlığı · ayrı sonuç araştırması"),metrics([["Benzersiz maç",num(calendarResearch.eligible)],["Karantina kaydı",num(calendarResearch.quarantined)],["Çakışan gözlem",num(calendarResearch.conflicts)]]),node("p","Skor kanıtı bulunan düzeltilmiş fikstürler, ayrı araştırma arşividir. Bu sayılar ana performansa eklenmez ve bekleyen kayıtlardan otomatik düşülmez. Son rapor: "+dateTR(calendarResearch.updatedAt)+" "+hourTR(calendarResearch.updatedAt)+" TSİ.","subtle"));body.push(detail);}
  body.unshift(...rateCards);body.push(node("p","Maç öncesi tahminler · %50 karar eşiği · Model henüz onaylı değil. "+dateTR(dailyArchiveStats.updatedAt),"subtle"));panel(root,"Genel tahmin performansı · günlük arşiv",body);
  }else panel(root,"Genel tahmin performansı · günlük arşiv",[node("p","Bütünlüğü doğrulanmış performans raporu bekleniyor.","subtle")]);
  const primaryPerformancePanel=root.lastElementChild;
