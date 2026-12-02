@@ -2,7 +2,8 @@ name: Ortak Analiz Gunluk
 
 on:
   schedule:
-    - cron: '0 5,15 * * *'
+    # Avoid the heavily loaded top of the UTC hour; retain two daily runs.
+    - cron: '17 5,15 * * *'
     # Extra weekend snapshots at 11:10, 14:10, 16:10, 21:10 Istanbul time.
     # Keep the existing API quota guard; no continuous polling.
     - cron: '10 8,11,13,18 * * 6,0'
@@ -56,7 +57,7 @@ jobs:
           python scripts/backup_source_router.py
 
       - name: V6.89 quota-protected extra market research
-        if: github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.event.schedule == '0 5,15 * * *'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.event.schedule == '17 5,15 * * *'
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
