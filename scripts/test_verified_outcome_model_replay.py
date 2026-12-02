@@ -1,6 +1,6 @@
 import math,unittest
 from unittest.mock import patch
-from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets,blended_market_probs
+from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets,blended_market_probs,blended_score_evaluation
 class ReplayTests(unittest.TestCase):
     def test_binary_diagnostics_exposes_majority_and_calibration(self):
         d=binary_diagnostics([.8,.7,.9,.6],[1,1,1,0])
@@ -55,6 +55,14 @@ class ReplayTests(unittest.TestCase):
         for actual,expected in zip(p,(.8,.5,.5)):
             self.assertAlmostEqual(actual,expected)
         self.assertGreaterEqual(p[0],p[1])
+    def test_score_blend_ranks_mixture_not_average_ranks(self):
+        rows=[dict(date="2025-01-01",observedScore=[1,0])]
+        def mass(r,m,i,j):
+            return ({(0,0):.6,(1,0):.4} if m=="a" else {(1,0):.8,(0,1):.2}).get((i,j),0)
+        with patch("verified_outcome_model_replay.prob",side_effect=mass),patch("verified_outcome_model_replay.paired_date_bootstrap",return_value={}):
+            d=blended_score_evaluation(rows,"a","b")
+        self.assertEqual(d["top1Rate"],100)
+        self.assertAlmostEqual(d["logLoss"],-math.log(.6))
     def test_market_poisson_identity(self):
         r={"features":{"leagueHomeGoals":1.5,"leagueAwayGoals":1.,
           "home_last10_goals_for":1.5,"away_last10_goals_against":1.5,
@@ -68,7 +76,7 @@ class ReplayTests(unittest.TestCase):
         r=dict(league="ita.2",date="2025-08-01",home="a",away="b",observedScore=[1,0])
         s=dict(r,date="2026-09-01")
         def audit(group,reader):return group,dict(counts={"corroborated":len(group)})
-        with patch("verified_outcome_model_replay.prepare",return_value=[r,s]),patch("verified_outcome_model_replay.evaluate",return_value={}),patch("verified_outcome_model_replay.markets",return_value={}):
+        with patch("verified_outcome_model_replay.prepare",return_value=[r,s]),patch("verified_outcome_model_replay.evaluate",return_value={}),patch("verified_outcome_model_replay.markets",return_value={}),patch("verified_outcome_model_replay.blended_score_evaluation",return_value={}):
             result=replay([removed],auditor=audit,minimum=1)
         self.assertEqual(result["windows"]["original"]["matchedEvaluationRows"],1)
         self.assertEqual(result["windows"]["later"]["matchedEvaluationRows"],1)
