@@ -25,6 +25,9 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(rows[3]["coveragePct"],50)
         self.assertEqual(rows[3]["hitRatePct"],50)
         self.assertEqual(rows[4]["hitRatePct"],100)
+        self.assertLess(rows[4]["wilsonLowerPct"],25)
+        self.assertAlmostEqual(rows[4]["wilsonUpperPct"],100)
+        self.assertIsNone(binary_diagnostics([.4],[0])["fixedPositiveThresholds"][-1]["wilsonLowerPct"])
         self.assertIsNone(binary_diagnostics([.4],[0])["fixedPositiveThresholds"][-1]["hitRatePct"])
         self.assertFalse(d["thresholdsSelectedOnHoldout"])
     def test_binary_diagnostics_boundaries_and_invalid_values(self):
