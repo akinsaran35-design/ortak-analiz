@@ -18,6 +18,15 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(d['negativeHitRatePct'],100)
         self.assertIsNone(binary_diagnostics([.4],[0])['positiveHitRatePct'])
         self.assertIsNone(binary_diagnostics([.5],[1])['negativeHitRatePct'])
+    def test_fixed_threshold_coverage_and_empty_selection(self):
+        d=binary_diagnostics([.9,.8,.7,.4],[1,0,1,0])
+        rows=d["fixedPositiveThresholds"]
+        self.assertEqual([r["selected"] for r in rows],[3,3,3,2,1])
+        self.assertEqual(rows[3]["coveragePct"],50)
+        self.assertEqual(rows[3]["hitRatePct"],50)
+        self.assertEqual(rows[4]["hitRatePct"],100)
+        self.assertIsNone(binary_diagnostics([.4],[0])["fixedPositiveThresholds"][-1]["hitRatePct"])
+        self.assertFalse(d["thresholdsSelectedOnHoldout"])
     def test_binary_diagnostics_boundaries_and_invalid_values(self):
         d=binary_diagnostics([0,.5,1],[0,1,1])
         self.assertEqual(d["balancedAccuracyPct"],100)
