@@ -95,6 +95,8 @@ def markets(rows,model,baseline):
         n=len(rows)
         out[name]=dict(matches=n,brier=round(sum((v-z)**2 for v,_,z in pairs)/n,6),
             accuracyPct=round(100*sum((v>=.5)==bool(z) for v,_,z in pairs)/n,3),
+            baselineBrier=round(sum((q-z)**2 for _,q,z in pairs)/n,6),
+            baselineAccuracyPct=round(100*sum((q>=.5)==bool(z) for _,q,z in pairs)/n,3),
             pairedBrierImprovement=paired_date_bootstrap(by_day),
             diagnostics=binary_diagnostics(p,y))
     return out
