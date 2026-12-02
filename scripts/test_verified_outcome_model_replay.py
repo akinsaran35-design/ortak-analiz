@@ -10,6 +10,14 @@ class ReplayTests(unittest.TestCase):
         self.assertTrue(d["retrospectiveMajorityIsNotForecast"])
         self.assertEqual(sum(b["matches"] for b in d["calibrationBins"]),4)
         self.assertAlmostEqual(d["observedPositiveRate"],.75)
+    def test_hit_rates_are_not_overall_accuracy(self):
+        d=binary_diagnostics([.8,.7,.4,.3],[1,0,0,0])
+        self.assertEqual(d['positivePredictions'],2)
+        self.assertEqual(d['negativePredictions'],2)
+        self.assertEqual(d['positiveHitRatePct'],50)
+        self.assertEqual(d['negativeHitRatePct'],100)
+        self.assertIsNone(binary_diagnostics([.4],[0])['positiveHitRatePct'])
+        self.assertIsNone(binary_diagnostics([.5],[1])['negativeHitRatePct'])
     def test_binary_diagnostics_boundaries_and_invalid_values(self):
         d=binary_diagnostics([0,.5,1],[0,1,1])
         self.assertEqual(d["balancedAccuracyPct"],100)
