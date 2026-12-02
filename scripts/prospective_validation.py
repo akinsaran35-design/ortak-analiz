@@ -210,7 +210,7 @@ report = {
     "errors": errors,
     "marketResearchVersion": "4.85",
     "classificationVersion": "6.19",
-    "marketResearch": summarize(records,NOW)
+    "marketResearch": summarize(records,NOW,include_calibration=True)
 }
 
 if report["marketResearch"]["2.5 Üst"]["tested"]:

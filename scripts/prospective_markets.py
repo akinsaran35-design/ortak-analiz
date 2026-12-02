@@ -57,7 +57,20 @@ def summarize(records,now,include_calibration=False):
             n=len(rows)
             observed=sum(y for _,y,_ in rows)/n if n else None
             predicted={k:sum(p[k] for p,_,_ in rows)/n for k in MODELS} if n else {}
-            out[m]["calibration"]={"sample":n,"observedRate":observed,"meanPrediction":predicted,
+            # Compare exactly the same settled, pre-match cohort for all models.
+            comparison={}
+            for k in MODELS:
+                bins=[[] for _ in range(10)]
+                for p,y,_ in rows:
+                    bins[min(9,int(p[k]*10))].append((p[k],y))
+                ece=sum(abs(sum(p-y for p,y in b)) for b in bins)/n if n else None
+                logloss=-sum(y*math.log(max(1e-15,p[k]))+(1-y)*math.log(max(1e-15,1-p[k])) for p,y,_ in rows)/n if n else None
+                comparison[k]={"brier":scores.get(k),"logLoss":logloss,"ece10":ece,
+                    "correct":sum(int(p[k]>=.5)==y for p,y,_ in rows),"tested":n}
+            out[m]["calibration"]={"comparison":comparison,
+                "candidateBrierGainVsOld":scores["old"]-scores["candidate"] if n else None,
+                "candidateBrierGainVsBaseline":scores["baseline"]-scores["candidate"] if n else None,
+                "sample":n,"observedRate":observed,"meanPrediction":predicted,
                 "gapPP":{k:(v-observed)*100 for k,v in predicted.items()} if n else {},
                 "sampleAdequate":n>=500 and invalid==0,"descriptiveOnly":True}
     return out
