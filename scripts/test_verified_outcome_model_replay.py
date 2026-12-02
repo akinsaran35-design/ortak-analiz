@@ -1,6 +1,6 @@
 import math,unittest
 from unittest.mock import patch
-from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets
+from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets,blended_market_probs
 class ReplayTests(unittest.TestCase):
     def test_binary_diagnostics_exposes_majority_and_calibration(self):
         d=binary_diagnostics([.8,.7,.9,.6],[1,1,1,0])
@@ -49,6 +49,12 @@ class ReplayTests(unittest.TestCase):
         self.assertAlmostEqual(result["over15"]["baselineBrier"],.16)
         self.assertAlmostEqual(result["over15"]["brier"],.04)
         self.assertEqual(result["over15"]["baselineAccuracyPct"],100)
+    def test_fixed_blend_is_equal_weight_and_preserves_nested_totals(self):
+        with patch("verified_outcome_model_replay.market_probs",side_effect=[(.9,.7,.6),(.7,.3,.4)]):
+            p=blended_market_probs({},"candidate","baseline")
+        for actual,expected in zip(p,(.8,.5,.5)):
+            self.assertAlmostEqual(actual,expected)
+        self.assertGreaterEqual(p[0],p[1])
     def test_market_poisson_identity(self):
         r={"features":{"leagueHomeGoals":1.5,"leagueAwayGoals":1.,
           "home_last10_goals_for":1.5,"away_last10_goals_against":1.5,
