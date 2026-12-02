@@ -55,8 +55,16 @@ def binary_diagnostics(p, y):
     for threshold in (.5,.6,.7,.8,.9):
         selected=[(v,z) for v,z in zip(p,y) if v>=threshold]
         count=len(selected);hits=sum(z for _,z in selected)
+        # Descriptive binomial interval; does not account for correlated fixtures.
+        lower=upper=None
+        if count:
+            rate=hits/count;z=1.959963984540054
+            center=(rate+z*z/(2*count))/(1+z*z/count)
+            half=z*math.sqrt(rate*(1-rate)/count+z*z/(4*count*count))/(1+z*z/count)
+            lower=100*max(0,center-half);upper=100*min(1,center+half)
         confidence.append(dict(threshold=threshold,selected=count,hits=hits,
             coveragePct=100*count/n,hitRatePct=100*hits/count if count else None,
+            wilsonLowerPct=lower,wilsonUpperPct=upper,intervalAccountsForFixtureDependence=False,
             meanProbability=sum(v for v,_ in selected)/count if count else None))
     eps=1e-15
     loss=-sum(math.log(max(eps,v if z else 1-v)) for v,z in zip(p,y))/n
