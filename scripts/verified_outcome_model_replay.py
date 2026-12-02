@@ -50,6 +50,22 @@ def binary_diagnostics(p, y):
             bins.append(dict(lower=i/10,upper=(i+1)/10,matches=len(group),
                 meanProbability=sum(v for v,_ in group)/len(group),
                 observedFrequency=sum(z for _,z in group)/len(group)))
+    # Fixed thresholds are descriptive only; never select a threshold on these holdouts.
+    confidence=[]
+    for threshold in (.5,.6,.7,.8,.9):
+        selected=[(v,z) for v,z in zip(p,y) if v>=threshold]
+        count=len(selected);hits=sum(z for _,z in selected)
+        # Descriptive binomial interval; does not account for correlated fixtures.
+        lower=upper=None
+        if count:
+            rate=hits/count;z=1.959963984540054
+            center=(rate+z*z/(2*count))/(1+z*z/count)
+            half=z*math.sqrt(rate*(1-rate)/count+z*z/(4*count*count))/(1+z*z/count)
+            lower=100*max(0,center-half);upper=100*min(1,center+half)
+        confidence.append(dict(threshold=threshold,selected=count,hits=hits,
+            coveragePct=100*count/n,hitRatePct=100*hits/count if count else None,
+            wilsonLowerPct=lower,wilsonUpperPct=upper,intervalAccountsForFixtureDependence=False,
+            meanProbability=sum(v for v,_ in selected)/count if count else None))
     eps=1e-15
     loss=-sum(math.log(max(eps,v if z else 1-v)) for v,z in zip(p,y))/n
     return dict(positiveOutcomes=positive,negativeOutcomes=negative,
@@ -62,12 +78,35 @@ def binary_diagnostics(p, y):
         negativeHitRatePct=100*tn/(tn+positive-tp) if tn+positive-tp else None,
         sensitivity=sensitivity,specificity=specificity,
         balancedAccuracyPct=100*(sensitivity+specificity)/2 if sensitivity is not None and specificity is not None else None,
-        logLoss=loss,calibrationBins=bins,
+        logLoss=loss,calibrationBins=bins,fixedPositiveThresholds=confidence,thresholdsSelectedOnHoldout=False,
         calibrationError=sum(b["matches"]*abs(b["meanProbability"]-b["observedFrequency"]) for b in bins)/n)
 
-def markets(rows,model,baseline):
+def blended_score_evaluation(rows,model,baseline):
+    """Fixed mixture of full score distributions, evaluated on identical outcomes."""
+    n=len(rows);top1=top3=0;loss=0.;by_day={}
+    for r in rows:
+        actual=tuple(r["observedScore"])
+        def mixture(i,j):
+            return (prob(r,model,i,j)+prob(r,baseline,i,j))/2
+        rank=sorted(((mixture(i,j),i,j) for i in range(11) for j in range(11)),
+                    key=lambda x:(-x[0],x[1],x[2]))[:3]
+        top1+=int(actual==rank[0][1:])
+        top3+=int(actual in [x[1:] for x in rank])
+        l=-math.log(max(1e-15,mixture(*actual)))
+        b=-math.log(max(1e-15,prob(r,baseline,*actual)))
+        loss+=l
+        by_day.setdefault(r["date"],[]).append(b-l)
+    return dict(matches=n,top1Rate=100*top1/n,top3Rate=100*top3/n,
+        logLoss=loss/n,pairedLogLossImprovement=paired_date_bootstrap(by_day),
+        fixedWeight=.5,productionModelValidated=False)
+
+def blended_market_probs(r,model,baseline):
+    """Fixed equal-weight probability ensemble; no fitting on replay outcomes."""
+    return tuple((p+q)/2 for p,q in zip(market_probs(r,model),market_probs(r,baseline)))
+
+def markets(rows,model,baseline,blend=False):
     out={}
-    preds=[market_probs(r,model) for r in rows]
+    preds=[blended_market_probs(r,model,baseline) if blend else market_probs(r,model) for r in rows]
     base=[market_probs(r,baseline) for r in rows]
     for i,name in enumerate(("over15","over25","btts")):
         y=[r["labels"][name] for r in rows]
@@ -79,9 +118,19 @@ def markets(rows,model,baseline):
         n=len(rows)
         out[name]=dict(matches=n,brier=round(sum((v-z)**2 for v,_,z in pairs)/n,6),
             accuracyPct=round(100*sum((v>=.5)==bool(z) for v,_,z in pairs)/n,3),
+            baselineBrier=round(sum((q-z)**2 for _,q,z in pairs)/n,6),
+            baselineAccuracyPct=round(100*sum((q>=.5)==bool(z) for _,q,z in pairs)/n,3),
             pairedBrierImprovement=paired_date_bootstrap(by_day),
             diagnostics=binary_diagnostics(p,y))
     return out
+
+def league_market_evidence(rows,model,baseline,minimum=100):
+    groups={}
+    for r in rows:
+        groups.setdefault(r["league"],[]).append(r)
+    return {code:dict(matches=len(group),status="evaluated" if len(group)>=minimum else "insufficient_data",
+        markets=markets(group,model,baseline,blend=True) if len(group)>=minimum else None)
+        for code,group in sorted(groups.items())}
 
 def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
     clean,removed=remove_administrative(rows)
@@ -105,7 +154,12 @@ def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
             baseline=MODELS["leaguePoisson"]
             result.update(status="evaluated",models={name:dict(
                 original=evaluate(original,model,baseline),excluded=evaluate(filtered,model,baseline),
-                originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline))
+                originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline),
+                fixedBlendOriginalScores=blended_score_evaluation(original,model,baseline),
+                fixedBlendExcludedScores=blended_score_evaluation(filtered,model,baseline),
+                exploratoryLeagueBlendEvidence=league_market_evidence(filtered,model,baseline),
+                fixedBlendOriginalMarkets=markets(original,model,baseline,blend=True),
+                fixedBlendExcludedMarkets=markets(filtered,model,baseline,blend=True))
                 for name,model in MODELS.items()})
         reports[name]=result
     return dict(mode="fixed_model_corroborated_outcome_sensitivity_research",windows=reports,
