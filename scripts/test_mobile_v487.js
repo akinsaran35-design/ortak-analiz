@@ -273,3 +273,14 @@ assert.equal(singleSourceSchedule(turkeyRow,turkeyData,now+86400001),null);
  assert.equal(teamLogo(catalog,"Test","equipe"),null);
  assert.equal(teamLogo(catalog,"Other","CS Marítimo"),null);
 }
+
+// Calendar outcomes are separate research, never main performance settlement.
+{
+ const {calendarOutcomeResearch}=require("../mobile-v487.js");
+ const t=Date.parse("2026-12-02T06:44:10Z"), updatedAt="2026-12-02T09:44:03+03:00";
+ const report={version:"4.83",updatedAt,mode:"research_only",decision:"PAS",includedInMainValidation:false,uniqueEligibleEvents:18,quarantinedIdentities:0,conflictObservations:0,counts:{eligible_research:36}};
+ const d={archive_calendar_outcome_status:report,snapshot_integrity:{status:"PASS",errors:[],updatedAt,reportTimestamps:{"archive_calendar_outcome_status.json":updatedAt}}};
+ assert.equal(calendarOutcomeResearch(d,t).eligible,18);
+ assert.equal(calendarOutcomeResearch(d,t+86400001),null);
+ for(const patch of [{includedInMainValidation:true},{uniqueEligibleEvents:37},{conflictObservations:-1},{updatedAt:"2026-12-02T06:44:09Z"}])assert.equal(calendarOutcomeResearch({...d,archive_calendar_outcome_status:{...report,...patch}},t),null);
+}
