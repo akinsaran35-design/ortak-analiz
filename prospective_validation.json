@@ -2,18 +2,50 @@
   "version": "4.4",
   "market": "2.5 Ust",
   "candidate": "weightedBrier",
-  "updatedAt": "2026-12-01T19:41:16.905646+03:00",
-  "recorded": 278,
-  "verifiedFallbackSettled": 4,
+  "updatedAt": "2026-12-02T09:43:53.559514+03:00",
+  "recorded": 287,
+  "verifiedFallbackSettled": 0,
   "calendarDuplicatePrevented": 1,
   "captureWindowDays": 14,
   "captureFixtureSource": "ESPN",
-  "scheduleEligibleCount": 19,
+  "scheduleEligibleCount": 54,
   "captureCounts": {
-    "already_recorded": 18,
-    "calendar_blocked": 1
+    "calendar_blocked": 1,
+    "already_recorded": 42,
+    "insufficient_history": 2,
+    "new": 9,
+    "recovered_identity": 9
   },
-  "missingHistory": [],
+  "missingHistory": [
+    {
+      "league": "de.1",
+      "date": "2026-12-05",
+      "home": "FC Augsburg",
+      "away": "FC Cologne",
+      "sourceSamples": {
+        "home": 0,
+        "away": 0
+      },
+      "canonicalSamples": {
+        "home": 37,
+        "away": 0
+      }
+    },
+    {
+      "league": "es.1",
+      "date": "2026-12-05",
+      "home": "Real Racing Club de Santander",
+      "away": "Deportivo",
+      "sourceSamples": {
+        "home": 0,
+        "away": 0
+      },
+      "canonicalSamples": {
+        "home": 7,
+        "away": 0
+      }
+    }
+  ],
   "historyIdentityAudit": {
     "en.1": {
       "conflicts": 0,
@@ -53,14 +85,14 @@
     }
   },
   "tested": 68,
-  "pending": 210,
+  "pending": 219,
   "pendingDateStatus": {
-    "future": 192,
-    "today": 0,
+    "future": 189,
+    "today": 12,
     "past": 18,
     "invalidDate": 0
   },
-  "pendingDateStatusAsOf": "2026-12-01",
+  "pendingDateStatusAsOf": "2026-12-02",
   "minimumMatches": 500,
   "liveEnabled": false,
   "status": "collecting_data",
@@ -70,7 +102,7 @@
   "marketResearch": {
     "1.5 Üst": {
       "tested": 5,
-      "pending": 183,
+      "pending": 192,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
@@ -90,9 +122,9 @@
         "incorrect": 1,
         "periods": {
           "1": {
-            "tested": 2,
-            "correct": 1,
-            "incorrect": 1
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
             "tested": 5,
@@ -109,7 +141,7 @@
     },
     "2.5 Üst": {
       "tested": 68,
-      "pending": 210,
+      "pending": 219,
       "legacyWithoutForecast": 0,
       "invalid": 0,
       "scores": {
@@ -129,9 +161,9 @@
         "incorrect": 33,
         "periods": {
           "1": {
-            "tested": 4,
-            "correct": 1,
-            "incorrect": 3
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
             "tested": 68,
@@ -148,7 +180,7 @@
     },
     "KG Var": {
       "tested": 5,
-      "pending": 183,
+      "pending": 192,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
@@ -168,9 +200,9 @@
         "incorrect": 2,
         "periods": {
           "1": {
-            "tested": 2,
-            "correct": 1,
-            "incorrect": 1
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
             "tested": 5,
