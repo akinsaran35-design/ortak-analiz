@@ -81,9 +81,13 @@ def binary_diagnostics(p, y):
         logLoss=loss,calibrationBins=bins,fixedPositiveThresholds=confidence,thresholdsSelectedOnHoldout=False,
         calibrationError=sum(b["matches"]*abs(b["meanProbability"]-b["observedFrequency"]) for b in bins)/n)
 
-def markets(rows,model,baseline):
+def blended_market_probs(r,model,baseline):
+    """Fixed equal-weight probability ensemble; no fitting on replay outcomes."""
+    return tuple((p+q)/2 for p,q in zip(market_probs(r,model),market_probs(r,baseline)))
+
+def markets(rows,model,baseline,blend=False):
     out={}
-    preds=[market_probs(r,model) for r in rows]
+    preds=[blended_market_probs(r,model,baseline) if blend else market_probs(r,model) for r in rows]
     base=[market_probs(r,baseline) for r in rows]
     for i,name in enumerate(("over15","over25","btts")):
         y=[r["labels"][name] for r in rows]
@@ -123,7 +127,9 @@ def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
             baseline=MODELS["leaguePoisson"]
             result.update(status="evaluated",models={name:dict(
                 original=evaluate(original,model,baseline),excluded=evaluate(filtered,model,baseline),
-                originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline))
+                originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline),
+                fixedBlendOriginalMarkets=markets(original,model,baseline,blend=True),
+                fixedBlendExcludedMarkets=markets(filtered,model,baseline,blend=True))
                 for name,model in MODELS.items()})
         reports[name]=result
     return dict(mode="fixed_model_corroborated_outcome_sensitivity_research",windows=reports,
