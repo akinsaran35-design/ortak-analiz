@@ -20,7 +20,7 @@ function parse(doc,day,now){
   const clock=c.status?.displayClock;
   if(typeof clock!=="string"||!clock.trim())continue;
   if(rows.has(id))duplicates.add(id);
-  rows.set(id,{id,home:names[0],away:names[1],score:scores.map(Number),clock});
+  rows.set(id,{id,home:names[0],away:names[1],score:scores.map(Number),clock,kickoff:start});
  }
  return [...rows.values()].filter(r=>!duplicates.has(r.id));
 }
@@ -50,6 +50,48 @@ async function collect(fetcher=fetch,now=()=>Date.now(),codes=CODES){
  }
  return {day,results,updatedAt:now(),sourceTimestampVerified:false,predictionsEnabled:false};
 }
+const METRICS={wonCorners:"Korner",totalShots:"Şut",shotsOnTarget:"İsabetli şut",yellowCards:"Sarı kart",redCards:"Kırmızı kart",possessionPct:"Topa sahip olma"};
+function parseStats(doc,row){
+ const c=doc?.header?.competitions?.length===1?doc.header.competitions[0]:null;
+ if(!c||String(c.id)!==row.id||Date.parse(c.date)!==row.kickoff||c.status?.type?.state!=="in"||!Array.isArray(c.competitors)||c.competitors.length!==2)throw Error("summary identity");
+ const h=c.competitors.find(t=>t.homeAway==="home"),a=c.competitors.find(t=>t.homeAway==="away");
+ if(h?.team?.displayName!==row.home||a?.team?.displayName!==row.away)throw Error("team identity");
+ const ids=[h.team.id,a.team.id].map(x=>String(x??""));
+ if(ids.some(x=>!/^\d+$/.test(x))||ids[0]===ids[1])throw Error("team id");
+ const score=[h.score,a.score].map(x=>String(x??""));
+ if(score.some(x=>!/^\d+$/.test(x)||!Number.isSafeInteger(Number(x)))||typeof c.status.displayClock!=="string"||!c.status.displayClock.trim())throw Error("summary score");
+ const teams=doc?.boxscore?.teams;
+ if(!Array.isArray(teams)||teams.length!==2)throw Error("boxscore");
+ const values=[{},{}],seen=new Set();
+ for(const t of teams){
+  const i=ids.indexOf(String(t?.team?.id??""));
+  if(i<0||seen.has(i))throw Error("boxscore team");seen.add(i);
+  for(const x of t.statistics??[]){
+   if(!Object.hasOwn(METRICS,x.name))continue;
+   const raw=String(x.displayValue??"").trim().replace(/%$/,"");
+   if(!/^\d+(?:\.\d+)?$/.test(raw))continue;
+   const n=Number(raw),pos=x.name==="possessionPct";
+   if(!Number.isFinite(n)||(pos?n>100:!Number.isSafeInteger(n)))continue;
+   if(Object.hasOwn(values[i],x.name)&&values[i][x.name]!==n)throw Error("metric conflict");
+   values[i][x.name]=n;
+  }
+ }
+ const metrics={};
+ for(const k of Object.keys(METRICS))if(values.every(v=>Object.hasOwn(v,k)))metrics[k]=values.map(v=>v[k]);
+ if(metrics.possessionPct&&Math.abs(metrics.possessionPct[0]+metrics.possessionPct[1]-100)>2)delete metrics.possessionPct;
+ if(metrics.totalShots&&metrics.shotsOnTarget&&metrics.shotsOnTarget.some((v,i)=>v>metrics.totalShots[i]))delete metrics.shotsOnTarget;
+ return {score:score.map(Number),clock:c.status.displayClock,metrics};
+}
+async function collectStats(report,fetcher=fetch,now=()=>Date.now()){
+ const rows=visible(report,now()).slice(0,8),details={};
+ for(let i=0;i<rows.length;i+=4)await Promise.all(rows.slice(i,i+4).map(async row=>{
+  try{
+   const doc=await request(BASE+row.league+"/summary?event="+row.id,fetcher),parsed=parseStats(doc,row);
+   details[row.league+":"+row.id]={...parsed,receivedAt:now()};
+  }catch(_){/* Keep the valid scoreboard observation; never substitute zeros. */}
+ }));
+ return details;
+}
 function retryDelay(report,manual=false){
  if(report&&report.results.length&&report.results.every(g=>!g.ok))return manual?60000:900000;
  return manual?30000:INTERVAL;
@@ -60,11 +102,11 @@ function visible(report,now){
  const counts=new Map();for(const r of rows){const k=r.league+":"+r.id;counts.set(k,(counts.get(k)||0)+1);}
  return rows.filter(r=>counts.get(r.league+":"+r.id)===1);
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={parse,collect,visible,CODES,retryDelay};
+if(typeof module!=="undefined"&&module.exports)module.exports={parse,collect,visible,CODES,retryDelay,parseStats,collectStats};
 if(typeof document==="undefined")return;
 const host=document.getElementById("direct-radar"),view=document.getElementById("view-live");
 if(!host||!view)return;
-let report=null,busy=false,lastAttempt=0;
+let report=null,details={},busy=false,lastAttempt=0;
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;};
 const allowed=()=>!document.hidden&&!view.hidden&&view.querySelector('[data-sport="football"]')?.getAttribute("aria-pressed")==="true";
 const time=t=>new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(t);
@@ -73,7 +115,7 @@ function render(){
  if(host.hidden)return;
  const now=Date.now(),rows=visible(report,now);
  const title=el("h3","Doğrudan skor kaynağı · ESPN");
- const note=el("p","Tarayıcıdan sorgu; sağlayıcı zaman damgası doğrulanmadı. Tahmin ve xG üretmez.","subtle");
+ const note=el("p","Tarayıcıdan skor ve en fazla 8 maçın istatistikleri sorgulanır. Sağlayıcı zaman damgası doğrulanmadı; tahmin ve xG üretilmez.","subtle");
  const refresh=el("button",busy?"Sorgulanıyor…":"Skorları yenile");refresh.type="button";refresh.disabled=busy||now-lastAttempt<retryDelay(report,true);refresh.onclick=()=>run(true);
  const state=el("p",busy?"Kaynak kontrol ediliyor…":report?report.results.filter(g=>g.ok).length+"/"+report.results.length+" kaynak grubu yanıt verdi · Alım "+time(report.updatedAt)+" TSİ":"Sorgu bekleniyor.","subtle");
  host.replaceChildren(title,note,refresh,state);
@@ -81,13 +123,18 @@ function render(){
  for(const r of rows){
   const item=el("article","","panel");
   item.append(el("h3",r.home+" – "+r.away),el("p",r.score.join(" – ")+" · "+r.clock),el("p",r.league+" · Alım "+time(r.receivedAt)+" TSİ","subtle"));
+  const d=details[r.league+":"+r.id];
+  if(d&&now>=d.receivedAt&&now-d.receivedAt<=MAX_AGE){
+   item.append(el("p","İstatistik alımı: "+time(d.receivedAt)+" TSİ · "+d.score.join(" – ")+" · "+d.clock,"subtle"));
+   for(const [k,label] of Object.entries(METRICS))item.append(el("p",label+": "+(d.metrics[k]?d.metrics[k].join(" – ")+(k==="possessionPct"?" %":""):"Veri yok")));
+  }else item.append(el("p","Yeni doğrulanmış detay istatistiği yok.","subtle"));
   host.append(item);
  }
 }
 async function run(manual=false){
  if(!allowed()||busy||Date.now()-lastAttempt<retryDelay(report,manual))return;
  lastAttempt=Date.now();busy=true;render();
- try{report=await collect();}finally{busy=false;render();}
+ try{report=await collect();details={};render();details=await collectStats(report);}finally{busy=false;render();}
 }
 document.addEventListener("click",e=>{
  if(e.target.closest?.("[data-tab],[data-sport]")){render();void run();}
