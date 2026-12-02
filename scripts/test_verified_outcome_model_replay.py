@@ -1,6 +1,6 @@
 import math,unittest
 from unittest.mock import patch
-from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics
+from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets
 class ReplayTests(unittest.TestCase):
     def test_binary_diagnostics_exposes_majority_and_calibration(self):
         d=binary_diagnostics([.8,.7,.9,.6],[1,1,1,0])
@@ -42,6 +42,13 @@ class ReplayTests(unittest.TestCase):
         b=dict(a,date="2024-08-28")
         self.assertEqual(remove_administrative([a,b]),([b],[a]))
         with self.assertRaises(ValueError):remove_administrative([dict(a,score=[0,3])])
+    def test_baseline_comparison_same_rows(self):
+        rows=[dict(date="2025-01-01",labels=dict(over15=1,over25=0,btts=1))]
+        with patch("verified_outcome_model_replay.market_probs",side_effect=[(.8,.3,.7),(.6,.4,.5)]),patch("verified_outcome_model_replay.paired_date_bootstrap",return_value={}):
+            result=markets(rows,"candidate","baseline")
+        self.assertAlmostEqual(result["over15"]["baselineBrier"],.16)
+        self.assertAlmostEqual(result["over15"]["brier"],.04)
+        self.assertEqual(result["over15"]["baselineAccuracyPct"],100)
     def test_market_poisson_identity(self):
         r={"features":{"leagueHomeGoals":1.5,"leagueAwayGoals":1.,
           "home_last10_goals_for":1.5,"away_last10_goals_against":1.5,
