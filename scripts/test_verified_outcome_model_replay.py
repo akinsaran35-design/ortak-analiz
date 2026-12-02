@@ -1,6 +1,6 @@
 import math,unittest
 from unittest.mock import patch
-from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets,blended_market_probs,blended_score_evaluation
+from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets,blended_market_probs,blended_score_evaluation,league_market_evidence
 class ReplayTests(unittest.TestCase):
     def test_binary_diagnostics_exposes_majority_and_calibration(self):
         d=binary_diagnostics([.8,.7,.9,.6],[1,1,1,0])
@@ -63,6 +63,14 @@ class ReplayTests(unittest.TestCase):
             d=blended_score_evaluation(rows,"a","b")
         self.assertEqual(d["top1Rate"],100)
         self.assertAlmostEqual(d["logLoss"],-math.log(.6))
+    def test_league_evidence_requires_minimum_without_pooling(self):
+        rows=[dict(league="a"),dict(league="a"),dict(league="b")]
+        with patch("verified_outcome_model_replay.markets",return_value={"test":1}) as m:
+            result=league_market_evidence(rows,"candidate","baseline",minimum=2)
+        self.assertEqual(result["a"]["status"],"evaluated")
+        self.assertEqual(result["b"]["status"],"insufficient_data")
+        self.assertIsNone(result["b"]["markets"])
+        m.assert_called_once_with(rows[:2],"candidate","baseline",blend=True)
     def test_market_poisson_identity(self):
         r={"features":{"leagueHomeGoals":1.5,"leagueAwayGoals":1.,
           "home_last10_goals_for":1.5,"away_last10_goals_against":1.5,
