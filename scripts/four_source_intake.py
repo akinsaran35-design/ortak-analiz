@@ -1,0 +1,93 @@
+"""Bounded research intake. Preserve provider-specific xG; never settle archives."""
+import csv,io,json,math,os,hashlib
+from datetime import date,datetime,timezone
+from urllib.request import Request,urlopen
+from urllib.error import HTTPError
+from pathlib import Path
+XGM="https://raw.githubusercontent.com/ddzyx/xgmind-football-xg-dataset/main/data/european_football_xg_matches.csv"
+SB="https://raw.githubusercontent.com/hudl/open-data/master/data/"
+OP="https://github.com/nlbair/openplay/releases/download/data-v0.1.0/"
+PITCH="https://api.pitchapi.dev/v1/date/"
+def read(url,limit=32_000_000,headers=None):
+    with urlopen(Request(url,headers={"User-Agent":"OrtakAnalizResearch/1",**(headers or {})}),timeout=40) as response:
+        raw=response.read(limit+1)
+    if len(raw)>limit:raise ValueError("size_limit")
+    return raw
+def number(x):
+    if x is None or x=="":return None
+    if isinstance(x,bool):raise ValueError("boolean metric")
+    v=float(x)
+    if not math.isfinite(v) or v<0:raise ValueError("invalid metric")
+    return v
+def observation(provider,match_id,day,home,away,hx,ax):
+    date.fromisoformat(str(day))
+    if not str(match_id) or not home or not away or home==away:raise ValueError("invalid identity")
+    return dict(provider=provider,sourceMatchId=str(match_id),date=str(day),home=str(home),away=str(away),
+        xgHome=number(hx),xgAway=number(ax))
+def xgmind(reader=read):
+    raw=reader(XGM)
+    rows=[]
+    for x in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))):
+        rows.append(observation("xgmind",x["match_id"],x["match_date"],x["home_team"],x["away_team"],x["xg_home"],x["xg_away"]))
+    return rows
+def statsbomb(reader=read):
+    catalogue=json.loads(reader(SB+"competitions.json"))
+    c=sorted(catalogue,key=lambda x:(x["competition_id"],x["season_id"]))[0]
+    matches=json.loads(reader(SB+f'matches/{c["competition_id"]}/{c["season_id"]}.json'))
+    rows=[]
+    for m in sorted(matches,key=lambda x:x["match_id"])[:3]:
+        h,a=m["home_team"]["home_team_name"],m["away_team"]["away_team_name"]
+        sums={h:0.,a:0.};counts={h:0,a:0}
+        for e in json.loads(reader(SB+f'events/{m["match_id"]}.json')):
+            if e.get("type",{}).get("name")!="Shot" or e.get("period") not in (1,2):continue
+            team=e["team"]["name"];v=number(e["shot"].get("statsbomb_xg"))
+            if team not in sums or v is None or v>1:raise ValueError("invalid shot")
+            sums[team]+=v;counts[team]+=1
+        rows.append(observation("statsbomb",m["match_id"],m["match_date"],h,a,sums[h] if counts[h] else None,sums[a] if counts[a] else None))
+    return rows
+def openplay(reader=read):
+    import pyarrow.parquet as pq
+    checks={}
+    for line in reader(OP+"SHA256SUMS.txt").decode().splitlines():
+        parts=line.split(maxsplit=1)
+        if len(parts)==2:checks[parts[1].lstrip("* ")]=parts[0]
+    def table(name,columns):
+        raw=reader(OP+name)
+        if hashlib.sha256(raw).hexdigest()!=checks.get(name):raise ValueError("checksum_mismatch")
+        return pq.read_table(io.BytesIO(raw),columns=columns).to_pylist()
+    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp"])
+    teams=table("team_match_stats.parquet",["match_id","side","xg"])
+    by={}
+    for t in teams:
+        k=(t["match_id"],t["side"])
+        if k in by:raise ValueError("duplicate_team_match")
+        by[k]=t["xg"]
+    return [observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away"))) for m in matches if m["comp"] in ("eng","esp","ita","ger","fra")]
+def summarize(rows):
+    ids=[r["sourceMatchId"] for r in rows]
+    if len(ids)!=len(set(ids)):raise ValueError("duplicate_source_id")
+    return dict(rows=len(rows),pairedXg=sum(r["xgHome"] is not None and r["xgAway"] is not None for r in rows),
+        earliest=min((r["date"] for r in rows),default=None),latest=max((r["date"] for r in rows),default=None))
+def run():
+    report=dict(mode="research_only",updatedAt=datetime.now(timezone.utc).isoformat(),productionModelValidated=False,
+        rawDataPublished=False,crossProviderXgAveraged=False,uniqueCrossProviderMatches=None,sources={})
+    for name,loader in (("xgmind",xgmind),("openplay",openplay),("statsbomb",statsbomb)):
+        try:
+            rows=loader()
+            report["sources"][name]=dict(status="observed" if rows else "empty",**summarize(rows))
+        except Exception as exc:
+            report["sources"][name]=dict(status="unavailable",errorType=type(exc).__name__)
+    key=os.getenv("PITCH_API_KEY")
+    if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
+    else:
+        try:
+            payload=json.loads(read(PITCH+date.today().isoformat(),headers={"X-API-KEY":key}))
+            if "data" not in payload or "error" in payload:raise ValueError("invalid_envelope")
+            report["sources"]["pitchapi"]=dict(status="authenticated_response",fixturePayloadType=type(payload["data"]).__name__,xgVerified=False)
+        except HTTPError as exc:report["sources"]["pitchapi"]=dict(status="unavailable",httpStatus=exc.code)
+        except Exception as exc:report["sources"]["pitchapi"]=dict(status="unavailable",errorType=type(exc).__name__)
+    return report
+if __name__=="__main__":
+    report=run()
+    Path("four_source_intake.json").write_text(json.dumps(report,indent=2)+"\n")
+    print("FOUR_SOURCE_INTAKE",json.dumps(report))

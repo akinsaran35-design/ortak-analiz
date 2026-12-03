@@ -1,0 +1,28 @@
+name: Four source xG intake research
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/four_source_intake.py'
+      - 'scripts/test_four_source_intake.py'
+      - '.github/workflows/four-source-intake.yml'
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyarrow==19.0.1
+      - run: python scripts/test_four_source_intake.py
+      - run: python scripts/four_source_intake.py
+        env:
+          PITCH_API_KEY: ${{ github.event_name == 'workflow_dispatch' && secrets.PITCH_API_KEY || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-source-intake
+          path: four_source_intake.json
