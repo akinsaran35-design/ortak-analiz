@@ -23,10 +23,36 @@ jobs:
           python scripts/test_track_performance.py
           python scripts/test_verified_results.py
           python scripts/test_multi_league_results.py
+          git diff --exit-code -- prediction_archive.json prospective_archive.json daily.json performance.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("performance.json").read_text())
+          a=json.loads(Path("prediction_archive.json").read_text())
+          assert len(a)==p["overall"]["recorded"], "archive/report mismatch before refresh"
+          Path("/tmp/result-refresh-before.json").write_text(json.dumps(a))
+          PY
           python scripts/multi_league_results.py
           python scripts/track_performance.py --settle-only
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          old=json.loads(Path("/tmp/result-refresh-before.json").read_text())
+          new=json.loads(Path("prediction_archive.json").read_text())
+          p=json.loads(Path("performance.json").read_text())
+          assert old.keys()==new.keys(), "archive records changed"
+          assert not p["errors"], p["errors"]
+          for k,v in old.items():
+              assert all(new[k].get(f)==x for f,x in v.items() if f!="result"), k
+              if v["result"] is not None: assert new[k]["result"]==v["result"], k
+          assert p["overall"]["recorded"]==len(new)
+          assert p["overall"]["settled"]==sum(v["result"] is not None for v in new.values())
+          print("REAL_ARCHIVE_REFRESH",p["overall"]["recorded"],p["overall"]["settled"],p["verifiedFallbackSettled"])
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: verified-performance-preview
-          path: performance.json
+          path: |
+            performance.json
+            multi_league_results.json
           retention-days: 7
