@@ -188,7 +188,7 @@ const {chromium}=require("playwright");
   await page.waitForFunction(()=>document.querySelectorAll(".detail-hero .team-crest.has-logo img").length===2);
   assert.equal(await page.locator(".detail-tabs button:visible").count(),4);
   assert.equal(await page.getByRole("heading",{name:"Model karşılaştırması · Araştırma",exact:true}).count(),1);
-  assert.equal(await page.getByText("Poisson+CatBoost",{exact:true}).count(),3);
+  assert.equal(await page.getByText("Hibrit ML",{exact:true}).count(),3);
   assert.equal(await page.locator(".detail-more").evaluate(e=>e.open),false);
   assert.equal(await page.locator(".personal-detail").count(),0);
   await page.evaluate(()=>window.scrollTo(0,0));
