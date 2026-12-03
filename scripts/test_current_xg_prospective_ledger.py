@@ -2,12 +2,36 @@ import unittest
 from datetime import datetime,timedelta
 from current_xg_prospective_ledger import capture,settle,empty,summary,MODELS,MARKETS,match_key
 from results_source_pilot import TR
+from current_xg_prospective_ledger import capture_pairs,paired_view,PAIRED_MODELS
 class LedgerTest(unittest.TestCase):
     def setUp(self):
         self.now=datetime(2026,1,1,12,tzinfo=TR)
         self.p=dict(league="en.1",date="2026-01-02",home="Arsenal",away="Chelsea",kickoff="2026-01-02T20:00:00+03:00",capturedAt=self.now.isoformat(),models={m:{"probabilities":dict.fromkeys(MARKETS,.75)} for m in MODELS})
         self.report=dict(mode="isolated_shadow_preview",productionEnabled=False,productionModelValidated=False,updatedAt=self.now.isoformat(),completedAt=self.now.isoformat(),previews=[self.p])
         self.row=dict(league="en.1",date=self.p["date"],home="Arsenal",away="Chelsea",result=[1,1],sources=["https://one.example/a","https://two.example/b"])
+    def test_paired_capture_and_settlement(self):
+        self.p["eventId"]="123"
+        pair=dict(league=self.p["league"],date=self.p["date"],home=self.p["home"],away=self.p["away"],eventId="123",kickoff=self.p["kickoff"],recordedAt=self.now.isoformat(),baselineRecordedAt=self.now.isoformat(),shadowCapturedAt=self.now.isoformat(),result=None,models={m:dict.fromkeys(MARKETS,.75 if m!="archived_daily" else .5) for m in PAIRED_MODELS})
+        self.report["archivedBaselineComparison"]=dict(mode="read_only_same_fixture_candidates",productionEnabled=False,sameCaptureDayRequired=True,pairs=[pair])
+        l=empty()
+        self.assertEqual(capture_pairs(l,self.report,self.now),1)
+        self.assertEqual(capture_pairs(l,self.report,self.now),0)
+        self.assertEqual(summary(l)["recorded"],0)
+        pair["models"]["archived_daily"]["over15"]=.99
+        self.assertEqual(capture_pairs(l,self.report,self.now),0)
+        self.assertEqual(settle(paired_view(l),[self.row],self.now+timedelta(days=2)),1)
+        d=summary(paired_view(l),PAIRED_MODELS)
+        self.assertEqual(d["settled"],1)
+        self.assertEqual(d["models"]["archived_daily"]["over15"],.25)
+        self.assertEqual(d["models"]["fixed_blend"]["over15"],.0625)
+        pair["baselineRecordedAt"]=(self.now-timedelta(days=1)).isoformat()
+        self.assertEqual(capture_pairs(empty(),self.report,self.now),0)
+        pair["baselineRecordedAt"]=self.now.isoformat()
+        self.report["archivedBaselineComparison"]["pairs"]=[pair,pair]
+        self.assertEqual(capture_pairs(empty(),self.report,self.now),0)
+        self.report["archivedBaselineComparison"]["pairs"]=[pair]
+        pair["models"]["fixed_blend"]["over15"]=.9
+        self.assertEqual(capture_pairs(empty(),self.report,self.now),0)
     def test_capture_and_settle(self):
         l=empty()
         self.assertEqual(capture(l,self.report,self.now),1)
