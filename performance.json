@@ -1,10 +1,10 @@
 {
   "version": "2.4",
-  "updatedAt": "2026-12-02T09:43:57.454313+03:00",
+  "updatedAt": "2026-12-03T11:57:10.938839+03:00",
   "method": "First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.",
   "errors": [],
-  "verifiedFallbackSettled": 0,
-  "calendarDuplicatePrevented": 1,
+  "verifiedFallbackSettled": 1,
+  "calendarDuplicatePrevented": 0,
   "fixtureUnverifiedExcluded": 0,
   "canonicalDuplicatePrevented": 0,
   "archiveIdentityAudit": {
@@ -16,47 +16,47 @@
   },
   "overall": {
     "recorded": 196,
-    "settled": 66,
-    "pending": 130,
+    "settled": 67,
+    "pending": 129,
     "markets": {
       "1.5 Üst": {
         "classification": {
           "threshold": 0.5,
           "model": "archived_daily",
           "descriptiveOnly": true,
-          "tested": 66,
-          "correct": 49,
+          "tested": 67,
+          "correct": 50,
           "incorrect": 17
         },
-        "tested": 66,
-        "brier": 0.187569,
-        "actualRate": 74.24
+        "tested": 67,
+        "brier": 0.185175,
+        "actualRate": 74.63
       },
       "2.5 Üst": {
         "classification": {
           "threshold": 0.5,
           "model": "archived_daily",
           "descriptiveOnly": true,
-          "tested": 66,
-          "correct": 35,
+          "tested": 67,
+          "correct": 36,
           "incorrect": 31
         },
-        "tested": 66,
-        "brier": 0.240444,
-        "actualRate": 51.52
+        "tested": 67,
+        "brier": 0.238899,
+        "actualRate": 52.24
       },
       "KG Var": {
         "classification": {
           "threshold": 0.5,
           "model": "archived_daily",
           "descriptiveOnly": true,
-          "tested": 66,
+          "tested": 67,
           "correct": 37,
-          "incorrect": 29
+          "incorrect": 30
         },
-        "tested": 66,
-        "brier": 0.239518,
-        "actualRate": 53.03
+        "tested": 67,
+        "brier": 0.242152,
+        "actualRate": 52.24
       }
     }
   },
@@ -65,14 +65,14 @@
     "model": "independent_poisson",
     "descriptiveOnly": true,
     "recorded": 16,
-    "settled": 0,
-    "pending": 16,
+    "settled": 1,
+    "pending": 15,
     "missing": 180,
     "invalid": 0,
     "top1Correct": 0,
     "top3Correct": 0,
-    "top1Rate": null,
-    "top3Rate": null
+    "top1Rate": 0.0,
+    "top3Rate": 0.0
   },
   "leagues": {
     "İngiltere Premier Lig": {
@@ -215,20 +215,20 @@
     },
     "İspanya La Liga": {
       "recorded": 26,
-      "settled": 4,
-      "pending": 22,
+      "settled": 5,
+      "pending": 21,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 4,
-            "correct": 4,
+            "tested": 5,
+            "correct": 5,
             "incorrect": 0
           },
-          "tested": 4,
-          "brier": 0.030945,
+          "tested": 5,
+          "brier": 0.030201,
           "actualRate": 100.0
         },
         "2.5 Üst": {
@@ -236,26 +236,26 @@
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 4,
-            "correct": 3,
+            "tested": 5,
+            "correct": 4,
             "incorrect": 1
           },
-          "tested": 4,
-          "brier": 0.218582,
-          "actualRate": 75.0
+          "tested": 5,
+          "brier": 0.202245,
+          "actualRate": 80.0
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 4,
+            "tested": 5,
             "correct": 4,
-            "incorrect": 0
+            "incorrect": 1
           },
-          "tested": 4,
-          "brier": 0.140672,
-          "actualRate": 100.0
+          "tested": 5,
+          "brier": 0.195743,
+          "actualRate": 80.0
         }
       }
     },
@@ -492,103 +492,103 @@
   },
   "periods": {
     "30": {
-      "recorded": 84,
-      "settled": 66,
-      "pending": 18,
+      "recorded": 96,
+      "settled": 67,
+      "pending": 29,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 66,
-            "correct": 49,
+            "tested": 67,
+            "correct": 50,
             "incorrect": 17
           },
-          "tested": 66,
-          "brier": 0.187569,
-          "actualRate": 74.24
+          "tested": 67,
+          "brier": 0.185175,
+          "actualRate": 74.63
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 66,
-            "correct": 35,
+            "tested": 67,
+            "correct": 36,
             "incorrect": 31
           },
-          "tested": 66,
-          "brier": 0.240444,
-          "actualRate": 51.52
+          "tested": 67,
+          "brier": 0.238899,
+          "actualRate": 52.24
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 66,
+            "tested": 67,
             "correct": 37,
-            "incorrect": 29
+            "incorrect": 30
           },
-          "tested": 66,
-          "brier": 0.239518,
-          "actualRate": 53.03
+          "tested": 67,
+          "brier": 0.242152,
+          "actualRate": 52.24
         }
       }
     },
     "90": {
-      "recorded": 84,
-      "settled": 66,
-      "pending": 18,
+      "recorded": 96,
+      "settled": 67,
+      "pending": 29,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 66,
-            "correct": 49,
+            "tested": 67,
+            "correct": 50,
             "incorrect": 17
           },
-          "tested": 66,
-          "brier": 0.187569,
-          "actualRate": 74.24
+          "tested": 67,
+          "brier": 0.185175,
+          "actualRate": 74.63
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 66,
-            "correct": 35,
+            "tested": 67,
+            "correct": 36,
             "incorrect": 31
           },
-          "tested": 66,
-          "brier": 0.240444,
-          "actualRate": 51.52
+          "tested": 67,
+          "brier": 0.238899,
+          "actualRate": 52.24
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 66,
+            "tested": 67,
             "correct": 37,
-            "incorrect": 29
+            "incorrect": 30
           },
-          "tested": 66,
-          "brier": 0.239518,
-          "actualRate": 53.03
+          "tested": 67,
+          "brier": 0.242152,
+          "actualRate": 52.24
         }
       }
     }
   },
   "pendingDateStatus": {
-    "past": 18,
-    "today": 12,
+    "past": 29,
+    "today": 0,
     "future": 100,
     "invalidDate": 0
   },
-  "pendingDateStatusAsOf": "2026-12-02"
+  "pendingDateStatusAsOf": "2026-12-03"
 }
