@@ -8,7 +8,30 @@ from four_source_intake import shot_split,shot_split_coverage
 from four_source_intake import discipline_metrics,referee_history_coverage
 from four_source_intake import referee_card_replay
 from four_source_intake import lineup_history_coverage
+from four_source_intake import player_metrics,player_performance_coverage
 class IntakeTest(unittest.TestCase):
+    def test_player_performance_coverage(self):
+        v=dict(xg=.3,npxg=.3,xa=.2,shots=2,shots_on_target=1,goals=0,key_passes=1,minutes_played=90)
+        self.assertIsNone(player_metrics(dict(v,npxg=.5)))
+        self.assertIsNone(player_metrics(dict(v,xa=None)))
+        self.assertIsNone(player_metrics(dict(v,shots_on_target=3)))
+        matches=[];rows=[]
+        for i in range(1,7):
+            matches.append(dict(sourceMatchId=str(i),date=f"2025-01-{i:02d}",competition="L",homeId=1,awayId=2))
+            for side,tid,opp in (("home",1,2),("away",2,1)):
+                for p in range(11):
+                    rows.append(dict(v,match_id=i,side=side,team_id=tid,opponent_id=opp,player_id=tid*100+p,is_starter=True))
+        d=player_performance_coverage(matches,rows)
+        self.assertEqual(d["coverage"]["completeStarterPairs"],6)
+        self.assertEqual(d["coverage"]["priorFiveStarterXgXa"],1)
+        self.assertEqual(d["uniquePlayerIdsWithHistory"],22)
+        self.assertFalse(d["starterAvailabilityBeforeKickoffVerified"])
+        d=player_performance_coverage(matches,rows+[dict(rows[-1])])
+        self.assertEqual(d["coverage"]["completeStarterPairs"],5)
+        self.assertEqual(d["coverage"]["priorFiveAllStarters"],0)
+        self.assertEqual(d["coverage"]["duplicatePlayerRows"],1)
+        self.assertEqual(player_performance_coverage([],[])["coverage"]["priorFiveAllStarters"],0)
+
     def test_lineup_history_coverage(self):
         matches=[];squads=[]
         for i in range(1,7):
