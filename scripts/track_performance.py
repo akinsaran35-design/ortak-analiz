@@ -99,6 +99,15 @@ def pending_date_status(rows,as_of):
     return counts
 
 report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"fixtureUnverifiedExcluded":fixture_unverified,"canonicalDuplicatePrevented":canonical_duplicate_prevented,"archiveIdentityAudit":audit(records),"overall":metrics(rows),"exactScoreResearch":score_summary(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90,365)}}
+# Descriptive archive cohorts, not new predictions or independent samples.
+team_groups={}
+for row in rows:
+    names=row["match"].split(" – ")
+    if len(names)!=2 or not all(names) or names[0]==names[1]:continue
+    for venue,name in zip(("home","away"),names):
+        group=team_groups.setdefault((row["league"],name),{"home":[],"away":[]})
+        group[venue].append(row)
+report["teamVenueResearch"]={"version":"1","descriptiveOnly":True,"identity":"exact archived league and team label","minimumSettledForInterpretation":20,"teams":[{"league":league,"team":name,"home":metrics(group["home"]),"away":metrics(group["away"])} for (league,name),group in sorted(team_groups.items())]}
 report["pendingDateStatus"]=pending_date_status(rows,today)
 report["pendingDateStatusAsOf"]=today.isoformat()
 archive.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
