@@ -7,7 +7,27 @@ from four_source_intake import shot_quality_replay
 from four_source_intake import shot_split,shot_split_coverage
 from four_source_intake import discipline_metrics,referee_history_coverage
 from four_source_intake import referee_card_replay
+from four_source_intake import lineup_history_coverage
 class IntakeTest(unittest.TestCase):
+    def test_lineup_history_coverage(self):
+        matches=[];squads=[]
+        for i in range(1,7):
+            matches.append(dict(sourceMatchId=str(i),date=f"2025-01-{i:02d}",competition="L",homeId=1,awayId=2,homeFormation="4231",awayFormation="433"))
+            for side,tid,opp in (("home",1,2),("away",2,1)):
+                for p in range(11):
+                    squads.append(dict(match_id=i,side=side,team_id=tid,opponent_id=opp,player_id=tid*100+p,is_starter=True,played=True,minutes_played=90))
+        d=lineup_history_coverage(matches,squads)
+        self.assertEqual(d["coverage"]["completeStartingElevens"],6)
+        self.assertEqual(d["coverage"]["priorFiveAppearancesAllStarters"],1)
+        self.assertEqual(d["coverage"]["priorStartingEleven"],5)
+        self.assertEqual(d["meanReturningStartersPerTeam"],11)
+        self.assertEqual(d["uniquePlayedPlayerIds"],22)
+        self.assertFalse(d["injuryOrSuspensionInferred"])
+        d=lineup_history_coverage(matches,squads+[dict(squads[-1])])
+        self.assertEqual(d["coverage"]["completeStartingElevens"],5)
+        self.assertEqual(d["coverage"]["priorFiveAppearancesAllStarters"],0)
+        self.assertIsNone(lineup_history_coverage([],[])["meanReturningStartersPerTeam"])
+
     def test_referee_card_replay_strict_prior_dates(self):
         d=dict(yellow_cards=2,second_yellows=1,red_cards=0,fouls_committed=10)
         rows=[dict(date=f"2025-01-{i:02d}",competition="L",homeId=1,awayId=2,refereeId=10,homeDiscipline=d,awayDiscipline=d) for i in range(1,7)]

@@ -168,6 +168,79 @@ def referee_card_replay(rows):
         refereeAssignmentAvailableBeforeKickoffVerified=False,scoreIndependentlyVerified=False,
         productionModelValidated=False)
 
+def lineup_history_coverage(matches, squad_rows):
+    """Historical lineups only; no inference of injury or pre-match availability."""
+    from collections import defaultdict,Counter
+    eligible={r["sourceMatchId"]:r for r in matches if r.get("homeId") and r.get("awayId") and r["date"]<datetime.now(timezone.utc).date().isoformat()}
+    squads=defaultdict(dict);invalid=set();seen_players=defaultdict(set)
+    n=0
+    for v in squad_rows:
+        mid=str(v.get("match_id"));m=eligible.get(mid)
+        if m is None:continue
+        n+=1
+        side=v.get("side")
+        pid=v.get("player_id");tid=v.get("team_id");opp=v.get("opponent_id")
+        if side not in ("home","away"):
+            invalid.add((mid,"home"));invalid.add((mid,"away"));continue
+        k=(mid,side)
+        if type(pid) is not int or pid<=0 or tid!=m[side+"Id"] or opp!=m[("away" if side=="home" else "home")+"Id"] or type(v.get("is_starter")) is not bool or type(v.get("played")) is not bool or type(v.get("minutes_played")) is not int or v["minutes_played"]<0:
+            invalid.add(k);continue
+        if pid in squads[k] or pid in seen_players[mid]:
+            invalid.add((mid,"home"));invalid.add((mid,"away"));continue
+        seen_players[mid].add(pid)
+        squads[k][pid]=(v["is_starter"],v["played"],v["minutes_played"])
+    days=defaultdict(list)
+    counts=dict.fromkeys(("matches","matchedSquadRows","completeStartingElevens","completeFormationPairs","invalidOrIncompleteSquads","ambiguousSameDay","priorStartingEleven","priorFiveAppearancesAllStarters"),0)
+    counts.update(matches=len(eligible),matchedSquadRows=n)
+    history=defaultdict(set);appearances=Counter();players=set()
+    for mid,m in eligible.items():
+        starters=[]
+        for side in ("home","away"):
+            k=(mid,side)
+            s={pid for pid,v in squads[k].items() if v[0] and v[1]}
+            if k in invalid or len(s)!=11:break
+            starters.append(s)
+        if len(starters)!=2:
+            counts["invalidOrIncompleteSquads"]+=1;continue
+        counts["completeStartingElevens"]+=1
+        counts["completeFormationPairs"]+=int(bool(m.get("homeFormation")) and bool(m.get("awayFormation")))
+        days[m["date"]].append((mid,m,starters))
+    overlap_sum=0
+    for day,group in sorted(days.items()):
+        day_players=Counter(pid for _,_,ss in group for s in ss for pid in s)
+        day_teams=Counter((m["competition"],m[k]) for _,m,_ in group for k in ("homeId","awayId"))
+        clean=[]
+        for mid,m,ss in group:
+            keys=[(m["competition"],m[k]) for k in ("homeId","awayId")]
+            if any(day_teams[k]!=1 for k in keys) or any(day_players[p]!=1 for s in ss for p in s):
+                counts["ambiguousSameDay"]+=1;continue
+            if all(k in history for k in keys):
+                counts["priorStartingEleven"]+=1
+                overlap_sum+=sum(len(s&history[k]) for s,k in zip(ss,keys))
+            if all(appearances[p]>=5 for s in ss for p in s):counts["priorFiveAppearancesAllStarters"]+=1
+            clean.append((mid,keys,ss))
+        for mid,keys,ss in clean:
+            for side,k,s in zip(("home","away"),keys,ss):
+                history[k]=s
+                for pid,v in squads[mid,side].items():
+                    if v[1] and v[2]>0:appearances[pid]+=1;players.add(pid)
+    return dict(coverage=counts,uniquePlayedPlayerIds=len(players),
+        meanReturningStartersPerTeam=overlap_sum/(2*counts["priorStartingEleven"]) if counts["priorStartingEleven"] else None,
+        strictEarlierDates=True,startingLineupKnownBeforeKickoffVerified=False,
+        injuryOrSuspensionInferred=False,predictiveModelTested=False,productionModelValidated=False)
+
+def openplay_lineups(matches,reader=read):
+    import pyarrow.parquet as pq
+    manifest=json.loads(reader(OP+"checksums.json"))
+    name="lineups.parquet";entry=manifest[name]
+    expected=entry["sha256"] if isinstance(entry,dict) else entry
+    raw=reader(OP+name,limit=96_000_000)
+    if hashlib.sha256(raw).hexdigest()!=expected:raise ValueError("checksum_mismatch:lineups.parquet")
+    pf=pq.ParquetFile(io.BytesIO(raw))
+    cols=["match_id","side","team_id","opponent_id","player_id","is_starter","played","minutes_played"]
+    rows=(r for batch in pf.iter_batches(batch_size=32768,columns=cols) for r in batch.to_pylist())
+    return dict(status="observed",fileRows=pf.metadata.num_rows,checksumVerified=True,**lineup_history_coverage(matches,rows))
+
 def openplay(reader=read):
     import pyarrow.parquet as pq
     manifest=json.loads(reader(OP+"checksums.json"))
@@ -180,7 +253,7 @@ def openplay(reader=read):
         rows=pq.read_table(io.BytesIO(raw),columns=columns).to_pylist()
         print("OPENPLAY_STAGE parsed",name,len(rows))
         return rows
-    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90","referee_id"])
+    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90","referee_id","home_formation","away_formation"])
     teams=table("team_match_stats.parquet",["match_id","side","xg","team_id","opponent_id",*ATTACK_FIELDS,*SHOT_SPLIT_FIELDS,*DISCIPLINE_FIELDS])
     by={}
     for t in teams:
@@ -198,7 +271,7 @@ def openplay(reader=read):
             ids=(m["home_team_id"],m["away_team_id"])
             score=[m["home_score_90"],m["away_score_90"]]
             if all(type(x) is int and x>0 for x in ids) and ids[0]!=ids[1] and all(type(x) is int and x>=0 for x in score):
-                row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score,refereeId=m["referee_id"])
+                row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score,refereeId=m["referee_id"],homeFormation=m["home_formation"],awayFormation=m["away_formation"])
                 if (ht.get("team_id"),ht.get("opponent_id"),at.get("team_id"),at.get("opponent_id"))==(ids[0],ids[1],ids[1],ids[0]):
                     row.update(homeAttack=attack_metrics(ht),awayAttack=attack_metrics(at),homeShotSplit=shot_split(ht),awayShotSplit=shot_split(at),homeDiscipline=discipline_metrics(ht),awayDiscipline=discipline_metrics(at))
             rows.append(row)
@@ -484,6 +557,10 @@ def run():
     report["openplayShotSplitCoverage"]=shot_split_coverage(datasets.get("openplay",[]))
     report["openplayRefereeCoverage"]=referee_history_coverage(datasets.get("openplay",[]))
     report["openplayRefereeCardReplay"]=referee_card_replay(datasets.get("openplay",[]))
+    if datasets.get("openplay"):
+        try:report["openplayLineupCoverage"]=openplay_lineups(datasets["openplay"])
+        except Exception as exc:report["openplayLineupCoverage"]=dict(status="unavailable",errorType=type(exc).__name__)
+    else:report["openplayLineupCoverage"]=dict(status="missing_match_inventory")
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
