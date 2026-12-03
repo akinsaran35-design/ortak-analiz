@@ -69,6 +69,24 @@ def attack_metrics(row):
         return v
     except (ValueError,TypeError,KeyError):return None
 
+SHOT_SPLIT_FIELDS=("shots_off_target","shots_blocked","shots_outside_box")
+def shot_split(row):
+    try:
+        values={k:number(row.get(k)) for k in (*SHOT_SPLIT_FIELDS,"shots","shots_on_target","shots_inside_box")}
+        if any(v is None or not v.is_integer() for v in values.values()):return None
+        if any(values[k]>values["shots"] for k in values if k!="shots"):return None
+        return dict(values,
+            outcomeCountsReconcile=values["shots_on_target"]+values["shots_off_target"]+values["shots_blocked"]==values["shots"],
+            locationCountsReconcile=values["shots_inside_box"]+values["shots_outside_box"]==values["shots"])
+    except (ValueError,TypeError,AttributeError):return None
+
+def shot_split_coverage(rows):
+    paired=[(r["homeShotSplit"],r["awayShotSplit"]) for r in rows if r.get("homeShotSplit") is not None and r.get("awayShotSplit") is not None]
+    return dict(rows=len(rows),paired=len(paired),missingOrInvalid=len(rows)-len(paired),
+        pairedOutcomeCountsReconcile=sum(all(t["outcomeCountsReconcile"] for t in p) for p in paired),
+        pairedLocationCountsReconcile=sum(all(t["locationCountsReconcile"] for t in p) for p in paired),
+        fields=list(SHOT_SPLIT_FIELDS),predictiveModelTested=False,productionModelValidated=False)
+
 def openplay(reader=read):
     import pyarrow.parquet as pq
     manifest=json.loads(reader(OP+"checksums.json"))
@@ -82,7 +100,7 @@ def openplay(reader=read):
         print("OPENPLAY_STAGE parsed",name,len(rows))
         return rows
     matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90"])
-    teams=table("team_match_stats.parquet",["match_id","side","xg","team_id","opponent_id",*ATTACK_FIELDS])
+    teams=table("team_match_stats.parquet",["match_id","side","xg","team_id","opponent_id",*ATTACK_FIELDS,*SHOT_SPLIT_FIELDS])
     by={}
     for t in teams:
         k=(t["match_id"],t["side"])
@@ -101,7 +119,7 @@ def openplay(reader=read):
             if all(type(x) is int and x>0 for x in ids) and ids[0]!=ids[1] and all(type(x) is int and x>=0 for x in score):
                 row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score)
                 if (ht.get("team_id"),ht.get("opponent_id"),at.get("team_id"),at.get("opponent_id"))==(ids[0],ids[1],ids[1],ids[0]):
-                    row.update(homeAttack=attack_metrics(ht),awayAttack=attack_metrics(at))
+                    row.update(homeAttack=attack_metrics(ht),awayAttack=attack_metrics(at),homeShotSplit=shot_split(ht),awayShotSplit=shot_split(at))
             rows.append(row)
         except (ValueError,TypeError,AttributeError) as exc:
             invalid+=1
@@ -382,6 +400,7 @@ def run():
     report["openplayReplay"]=xgmind_replay(datasets.get("openplay",[]),use_source_ids=True)
     report["openplayAttackReplay"]=attack_replay(datasets.get("openplay",[]))
     report["openplayShotQualityReplay"]=shot_quality_replay(datasets.get("openplay",[]))
+    report["openplayShotSplitCoverage"]=shot_split_coverage(datasets.get("openplay",[]))
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
