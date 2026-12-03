@@ -53,6 +53,7 @@ jobs:
         run: |
           python scripts/test_score_provenance.py
           python scripts/score_provenance.py
+          python scripts/prospective_leagues.py
           python scripts/test_snapshot_integrity.py
           python scripts/snapshot_integrity.py
       - uses: actions/upload-artifact@v4
@@ -63,4 +64,5 @@ jobs:
             multi_league_results.json
             score_provenance.json
             snapshot_integrity.json
+            prospective_leagues.json
           retention-days: 7
