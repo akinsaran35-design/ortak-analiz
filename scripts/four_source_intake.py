@@ -159,6 +159,9 @@ def xgmind_replay(rows, use_source_ids=False):
         else:errors+=1
     totals={m:{"goal":0.0,"xg":0.0,"blend":0.0} for m in ("over15","over25","btts")}
     n=0;ambiguous=0;insufficient=0
+    venue=defaultdict(list);venue_n=0
+    venue_totals={m:dict.fromkeys(("goal","xg","blend","venueGoal","venueXg","venueBlend"),0.0) for m in totals}
+    venue_excluded=0
     def probs(h,a):
         h=max(.15,min(4.,h));a=max(.15,min(4.,a))
         z=h+a
@@ -181,14 +184,28 @@ def xgmind_replay(rows, use_source_ids=False):
             for i,m in enumerate(totals):
                 for k,p in (("goal",g[i]),("xg",x[i]),("blend",(g[i]+x[i])/2)):totals[m][k]+=(p-int(actual[i]))**2
             n+=1
+            vh,va=venue[l,h,"home"][-10:],venue[l,a,"away"][-10:]
+            if min(len(vh),len(va))<5:
+                venue_excluded+=1
+                continue
+            vg,vx=forecast(vh,va,0),forecast(vh,va,2)
+            for i,m in enumerate(totals):
+                for k,p in (("goal",g[i]),("xg",x[i]),("blend",(g[i]+x[i])/2),
+                    ("venueGoal",vg[i]),("venueXg",vx[i]),("venueBlend",(vg[i]+vx[i])/2)):
+                    venue_totals[m][k]+=(p-int(actual[i]))**2
+            venue_n+=1
         for r in clean:
             l,h,a=r["competition"],team(r,"home"),team(r,"away");g1,g2=r["score"];x1,x2=r["xgHome"],r["xgAway"]
             history[l,h].append((g1,g2,x1,x2));history[l,a].append((g2,g1,x2,x1))
+            venue[l,h,"home"].append((g1,g2,x1,x2));venue[l,a,"away"].append((g2,g1,x2,x1))
     return dict(mode="single_source_retrospective_research",matched=n,missingOrInvalid=errors,
         ambiguous=ambiguous,insufficientHistory=insufficient,strictEarlierDates=True,
         minimumPriorMatches=5,maximumPriorMatches=10,fixedBlendWeight=.5,
         scoreIndependentlyVerified=False,teamIdentityVerified=False,sourceTeamIdsUsed=use_source_ids,productionModelValidated=False,
-        markets={m:{k:v/n if n else None for k,v in t.items()} for m,t in totals.items()})
+        markets={m:{k:v/n if n else None for k,v in t.items()} for m,t in totals.items()},
+        venueComparison=dict(matched=venue_n,excludedInsufficientVenueHistory=venue_excluded,
+            identicalEvaluationCohort=True,minimumPriorVenueMatches=5,maximumPriorVenueMatches=10,
+            markets={m:{k:v/venue_n if venue_n else None for k,v in t.items()} for m,t in venue_totals.items()}))
 
 def run():
     report=dict(mode="research_only",updatedAt=datetime.now(timezone.utc).isoformat(),productionModelValidated=False,
