@@ -2,7 +2,29 @@ import unittest
 from four_source_intake import observation,summarize,xgmind
 from four_source_intake import identity_history_audit
 from four_source_intake import xgmind_replay
+from four_source_intake import attack_metrics,attack_history,ATTACK_FIELDS
 class IntakeTest(unittest.TestCase):
+    def test_attack_metrics_and_prior_features(self):
+        raw=dict.fromkeys(ATTACK_FIELDS,1)
+        raw["xg"]=1
+        metrics=attack_metrics(raw)
+        self.assertIsNotNone(metrics)
+        self.assertIsNone(attack_metrics(dict(raw,shots_on_target=2)))
+        self.assertIsNone(attack_metrics(dict(raw,npxg=2)))
+        rows=[]
+        for i in range(1,7):
+            r=observation("openplay",i,f"2020-01-{i:02d}","A","B",1,1)
+            r.update(competition="L",homeId=1,awayId=2,score=[1,1],homeAttack=metrics,awayAttack=metrics)
+            rows.append(r)
+        examples,d=attack_history(rows)
+        self.assertEqual(d["eligible"],1)
+        self.assertEqual(d["completeAttackPairs"],6)
+        before=examples[0][2]
+        rows[-1]["homeAttack"]=dict(metrics,big_chances=0)
+        self.assertEqual(attack_history(rows)[0][0][2],before)
+        rows[-1]["homeAttack"]=None
+        self.assertEqual(attack_history(rows)[1]["eligible"],0)
+
     def test_similarity_pool_is_strictly_earlier_and_same_competition(self):
         rows=[]
         for i in range(1,8):

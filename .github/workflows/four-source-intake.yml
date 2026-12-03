@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pyarrow==19.0.1
+      - run: pip install pyarrow==19.0.1 scikit-learn==1.6.1
       - run: python scripts/test_four_source_intake.py
       - run: python scripts/four_source_intake.py
         env:
