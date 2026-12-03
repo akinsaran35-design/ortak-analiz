@@ -1,7 +1,20 @@
 import math,unittest
 from unittest.mock import patch
 from verified_outcome_model_replay import remove_administrative,market_probs,replay,MODELS,binary_diagnostics,markets,blended_market_probs,blended_score_evaluation,league_market_evidence
+from verified_outcome_model_replay import similar_match_research,SIMILAR_FEATURES
 class ReplayTests(unittest.TestCase):
+    def test_similar_matches_exclude_same_day_future_and_other_leagues(self):
+        def row(day,league,home,y):
+            return dict(date=day,league=league,home=home,away="B",features=dict.fromkeys(SIMILAR_FEATURES,1.0),
+                        labels=dict(over15=y,over25=y,btts=y))
+        rows=[row("2025-01-01","x","A",1),row("2025-01-01","x","C",0),row("2025-01-01","y","A",0),row("2025-01-02","x","A",1)]
+        with patch("verified_outcome_model_replay.market_probs",return_value=(.5,.5,.5)),patch("verified_outcome_model_replay.paired_date_bootstrap",return_value={}):
+            d=similar_match_research(rows,k=2)
+        self.assertEqual(d["matched"],1)
+        self.assertEqual(d["insufficientHistory"],3)
+        self.assertAlmostEqual(d["markets"]["over15"]["brier"],.25)
+        self.assertFalse(d["productionModelValidated"])
+
     def test_binary_diagnostics_exposes_majority_and_calibration(self):
         d=binary_diagnostics([.8,.7,.9,.6],[1,1,1,0])
         self.assertEqual(d["retrospectiveMajorityAccuracyPct"],75)
