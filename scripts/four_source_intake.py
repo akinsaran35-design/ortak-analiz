@@ -315,6 +315,55 @@ def attack_replay(rows):
         result["markets"][m]=metrics
     return result
 
+def shot_quality_replay(rows):
+    """Compare npxG with xG on matched earlier-date attack histories."""
+    from collections import defaultdict,Counter
+    from statistics import mean
+    coverage=dict.fromkeys(("rows","pairedAttackMetrics","pairedXgPerShot","missingOrInvalid","ambiguous","insufficientHistory","matched","completePriorShotQuality"),0)
+    coverage["rows"]=len(rows)
+    days=defaultdict(list);history=defaultdict(list)
+    totals={m:dict.fromkeys(("xg","npxg"),0.) for m in ("over15","over25","btts")}
+    for r in rows:
+        if not (r.get("competition") and type(r.get("homeId")) is int and type(r.get("awayId")) is int and r["homeId"]>0 and r["awayId"]>0 and r["homeId"]!=r["awayId"] and r.get("score") is not None and r["date"]<datetime.now(timezone.utc).date().isoformat()):
+            coverage["missingOrInvalid"]+=1;continue
+        days[r["date"]].append(r)
+    def probs(h,a):
+        h=max(.15,min(4.,h));a=max(.15,min(4.,a));z=h+a
+        return (1-math.exp(-z)*(1+z),1-math.exp(-z)*(1+z+z*z/2),(1-math.exp(-h))*(1-math.exp(-a)))
+    for day,group in sorted(days.items()):
+        counts=Counter((r["competition"],r[k]) for r in group for k in ("homeId","awayId"))
+        clean=[]
+        for r in group:
+            l,h,a=r["competition"],r["homeId"],r["awayId"]
+            if counts[l,h]!=1 or counts[l,a]!=1:
+                coverage["ambiguous"]+=1;continue
+            hm,am=r.get("homeAttack"),r.get("awayAttack")
+            x,y=r["xgHome"],r["xgAway"]
+            if hm is None or am is None or x is None or y is None:
+                coverage["missingOrInvalid"]+=1;continue
+            coverage["pairedAttackMetrics"]+=1
+            hq=x/hm["shots"] if hm["shots"]>0 else None
+            aq=y/am["shots"] if am["shots"]>0 else None
+            if hq is not None and aq is not None:coverage["pairedXgPerShot"]+=1
+            clean.append((l,h,a,(x,y,hm["npxg"],am["npxg"],hq,aq),(y,x,am["npxg"],hm["npxg"],aq,hq)))
+            hs,aws=history[l,h][-10:],history[l,a][-10:]
+            if min(len(hs),len(aws))<5:
+                coverage["insufficientHistory"]+=1;continue
+            coverage["matched"]+=1
+            if all(v[4] is not None and v[5] is not None for v in hs+aws):coverage["completePriorShotQuality"]+=1
+            g1,g2=r["score"];actual=(g1+g2>=2,g1+g2>=3,g1>0 and g2>0)
+            for k,i in (("xg",0),("npxg",2)):
+                p=probs((mean(v[i] for v in hs)+mean(v[i+1] for v in aws))/2,(mean(v[i] for v in aws)+mean(v[i+1] for v in hs))/2)
+                for j,m in enumerate(totals):totals[m][k]+=(p[j]-int(actual[j]))**2
+        for l,h,a,hv,av in clean:
+            history[l,h].append(hv);history[l,a].append(av)
+    n=coverage["matched"]
+    return dict(mode="single_source_retrospective_research",coverage=coverage,
+        strictEarlierDates=True,minimumPriorMatches=5,maximumPriorMatches=10,identicalEvaluationCohort=True,
+        xgPerShotDefinition="xG divided by all shots; undefined for zero shots",
+        xgotIncluded=False,scoreIndependentlyVerified=False,productionModelValidated=False,
+        markets={m:{k:v/n if n else None for k,v in t.items()} for m,t in totals.items()})
+
 def run():
     report=dict(mode="research_only",updatedAt=datetime.now(timezone.utc).isoformat(),productionModelValidated=False,
         rawDataPublished=False,crossProviderXgAveraged=False,uniqueCrossProviderMatches=None,sources={})
@@ -332,6 +381,7 @@ def run():
     report["xgmindReplay"]=xgmind_replay(datasets.get("xgmind",[]))
     report["openplayReplay"]=xgmind_replay(datasets.get("openplay",[]),use_source_ids=True)
     report["openplayAttackReplay"]=attack_replay(datasets.get("openplay",[]))
+    report["openplayShotQualityReplay"]=shot_quality_replay(datasets.get("openplay",[]))
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
