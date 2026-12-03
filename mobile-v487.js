@@ -329,6 +329,24 @@ function matchedMlSummary(pairs,ledger,manifest,now){
  return {paired:Object.keys(pairs.pairs).length,settled:n,pending,quarantined,days:dates.size,closeTiming,stats};
 }
 // V6.77: archive coverage is not current evidence; compute again at view time.
+function fixtureMlComparison(row,data,now){
+ const l=data.main_ml_prospective_ledger,p=data.main_ml_matched_pairs,m=data.main_ml_frozen_manifest;
+ if(!row.candidate||prematchState(row,data,now)||!matchedMlSummary(p,l,m,now)||!scheduleBound(data,"fixture_coverage_audit",now)||!scheduleBound(data,"daily",now))return null;
+ const audit=data.fixture_coverage_audit;
+ if(audit?.version!=="4.92"||audit.source!=="ESPN"||audit.archivesModified!==false||audit.mode!=="research_only"||audit.dailyUpdatedAt!==data.daily.updatedAt)return null;
+ const events=arr(audit.rows).filter(x=>x.status==="same_date"&&arr(x.published).length===1&&key(x.published[0])===key(row)&&arr(x.espn).length===1);
+ if(events.length!==1)return null;
+ const a=events[0],e=a.espn[0],kickoff=Date.parse(e.kickoff);
+ if(e.date!==row.date||dateTR(e.kickoff)!==row.date||!Number.isFinite(kickoff)||kickoff<=now||kickoff!==Date.parse(scheduleFor(row))||typeof e.eventId!=="string"||!/^\d+$/.test(e.eventId))return null;
+ const matches=Object.entries(p.pairs).filter(([k,v])=>{
+  const f=l.forecasts[k];let legacy;
+  try{legacy=JSON.parse(v.legacyKey);}catch(_){return false;}
+  return JSON.stringify(legacy)===key(row)&&f.league===a.league&&f.eventId===e.eventId&&f.date===row.date&&Date.parse(f.kickoff)===kickoff&&!Object.hasOwn(l.quarantine,k)&&!Object.hasOwn(l.settlements,k);
+ });
+ if(matches.length!==1)return null;
+ const [k,v]=matches[0],forecast=l.forecasts[k];
+ return {legacy:v.legacy,poisson:forecast.poisson,catboost:forecast.catboost,candidate:forecast.candidate,legacyRecordedAt:v.legacyRecordedAt,recordedAt:forecast.recordedAt,historyThrough:forecast.historyThrough,featureCount:forecast.featureCount};
+}
 function extraMarketCoverage(data,now){
  const s=data?.extra_markets,a=data?.extra_market_archive;
  const stamp=x=>typeof x==="string"&&/(Z|[+-]\d{2}:\d{2})$/.test(x)&&Number.isFinite(Date.parse(x));
@@ -427,7 +445,7 @@ function observedTotalsFor(row,data,now,point){
  if(pairs.length>=3){result.comparableCount=pairs.length;result.first=median(pairs.map(b=>b.firstObserved));result.current=median(pairs.map(b=>b.current));result.dropPct=median(pairs.map(b=>b.dropPct));}
  return result;
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,calendarOutcomeResearch,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
+if(typeof module!=="undefined"&&module.exports)module.exports={fixtureMlComparison,displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,calendarOutcomeResearch,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
 if(typeof document==="undefined")return;
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let data={},rows=[],loadedAt=0,refreshing=false,opened=null,listScroll=0;
@@ -554,7 +572,17 @@ const views={
  meta.append(node("h3","Tahmin altyapısı"),node("p","Mevcut model: "+(data.daily?.method||"Yöntem bilgisi yok."),"subtle"));
  if(Number.isSafeInteger(c.sample?.home)&&Number.isSafeInteger(c.sample?.away)&&c.sample.home>=0&&c.sample.away>=0)meta.append(metrics([["Ev sahibi örneklem",num(c.sample.home)],["Deplasman örneklem",num(c.sample.away)]]));
  if(typeof c.historyThrough==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(c.historyThrough))meta.append(node("p","Son geçmiş maç tarihi: "+c.historyThrough,"subtle"));
- meta.append(node("p","Yeni xG ve hibrit model: araştırma modunda. Bu maç için yayımlanmış doğrulanabilir karşılaştırma yok. Oyuncu ve gelişmiş hücum modeli bu olasılıklara dahil değil.","subtle"));
+ meta.append(node("p","Yeni xG, oyuncu ve gelişmiş hücum modelleri mevcut olasılıklara dahil değil.","subtle"));
+ const ml=fixtureMlComparison(r,data,Date.now()),cmp=node("div",undefined,"panel");
+ cmp.append(node("h3","Model karşılaştırması · Araştırma"));
+ if(ml){
+  cmp.append(node("p","Maç öncesinde arşivlenmiş karşılaştırma; güncel tahmin veya üretim onayı değildir. Eğitim verisi tek kaynaklıdır. xG modeli değildir.","subtle"));
+  for(const [k,label] of [["over15","1.5 Üst"],["over25","2.5 Üst"],["btts","KG Var"]]){
+   cmp.append(node("h4",label),metrics([["Arşiv ana model",pct(100*ml.legacy[k])],["CatBoost",pct(100*ml.catboost[k])],["Poisson+CatBoost",pct(100*ml.candidate[k])]]));
+  }
+  cmp.append(node("p","Ana kayıt: "+dateTR(ml.legacyRecordedAt)+" "+hourTR(ml.legacyRecordedAt)+" TSİ · ML kaydı: "+dateTR(ml.recordedAt)+" "+hourTR(ml.recordedAt)+" TSİ. Farklı kayıt saatleri; aynı veri girdileri kanıtlanmadı. "+num(ml.featureCount)+" değişken.","subtle"));
+ }else cmp.append(node("p","Bu maç için güvenli şekilde eşleşen arşivlenmiş ML karşılaştırması bulunamadı.","subtle"));
+ meta.append(cmp);
  probabilities.append(meta);
  }
  else probabilities.append(node("p",state?"Maç öncesi olasılıklar gizlendi.":"Model tahmini yok.","subtle"));
