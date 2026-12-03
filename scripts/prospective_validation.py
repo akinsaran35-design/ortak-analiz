@@ -210,6 +210,7 @@ report = {
     "errors": errors,
     "marketResearchVersion": "4.85",
     "classificationVersion": "6.19",
+    "calibrationVersion": "1",
     "marketResearch": summarize(records,NOW,include_calibration=True)
 }
 
