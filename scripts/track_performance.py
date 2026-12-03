@@ -110,6 +110,43 @@ for row in rows:
 report["teamVenueResearch"]={"version":"1","descriptiveOnly":True,"identity":"exact archived league and team label","minimumSettledForInterpretation":20,"teams":[{"league":league,"team":name,"home":metrics(group["home"]),"away":metrics(group["away"])} for (league,name),group in sorted(team_groups.items())]}
 report["pendingDateStatus"]=pending_date_status(rows,today)
 report["pendingDateStatusAsOf"]=today.isoformat()
+def pending_evidence(rows,root,now):
+    from collections import Counter, defaultdict
+    from multi_league_results import archive_identity, observed_sources, APPROVED
+    counts=Counter()
+    lookup=defaultdict(list)
+    try:
+        source=json.loads((root/"multi_league_results.json").read_text())
+        stamp=datetime.fromisoformat(source["updatedAt"])
+        if source["version"]!="4.70" or not timedelta(0)<=now-stamp<=timedelta(minutes=30):
+            raise ValueError("stale source")
+        for g in source["groups"]:
+            if g["league"] not in APPROVED:continue
+            for x in g["rows"]:
+                if x["date"]==g["date"]:
+                    lookup[archive_identity(g["league"],x["date"],x["home"],x["away"])].append((g,x))
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        lookup.clear()
+    for row in rows:
+        if row["result"] is not None or row["date"]>=now.date().isoformat():continue
+        try:
+            code=leagues[row["league"]]
+            h,a=row["match"].split(" – ")
+            matches=lookup[archive_identity(code,row["date"],h,a)]
+            if len(matches)!=1:
+                counts["missingOrAmbiguousEvidence"]+=1
+                continue
+            g,x=matches[0]
+            pairs=observed_sources(g,x)
+            if x["status"] in ("conflict","archive_conflict","ambiguous") or len({tuple(s) for _,s in pairs})>1:reason="conflictOrAmbiguous"
+            elif not pairs:reason="noObservedScore"
+            elif len(pairs)==1:reason="singleSource"
+            else:reason="multipleSourcesPendingGuard"
+            counts[reason]+=1
+        except (KeyError,TypeError,ValueError,AttributeError):
+            counts["missingOrAmbiguousEvidence"]+=1
+    return {"version":"1","descriptiveOnly":True,"counts":dict(counts),"settlementRulesChanged":False}
+report["pendingEvidence"]=pending_evidence(rows,root,now)
 archive.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
 (root/"performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False))
