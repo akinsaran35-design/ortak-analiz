@@ -47,13 +47,11 @@ def statsbomb(reader=read):
     return rows
 def openplay(reader=read):
     import pyarrow.parquet as pq
-    checks={}
-    for line in reader(OP+"SHA256SUMS.txt").decode().splitlines():
-        parts=line.split(maxsplit=1)
-        if len(parts)==2:checks[parts[1].lstrip("* ")]=parts[0]
+    checks=json.loads(reader(OP+"checksums.json"))
     def table(name,columns):
-        raw=reader(OP+name)
-        if hashlib.sha256(raw).hexdigest()!=checks.get(name):raise ValueError("checksum_mismatch")
+        expected=checks[name]["sha256"]
+        raw=reader(OP+name,limit=64_000_000)
+        if hashlib.sha256(raw).hexdigest()!=expected:raise ValueError("checksum_mismatch")
         return pq.read_table(io.BytesIO(raw),columns=columns).to_pylist()
     matches=table("matches.parquet",["match_id","date","home_team","away_team","comp"])
     teams=table("team_match_stats.parquet",["match_id","side","xg"])
@@ -76,8 +74,8 @@ def run():
             rows=loader()
             report["sources"][name]=dict(status="observed" if rows else "empty",**summarize(rows))
         except Exception as exc:
-            report["sources"][name]=dict(status="unavailable",errorType=type(exc).__name__)
-    key=os.getenv("PITCH_API_KEY")
+            report["sources"][name]=dict(status="unavailable",errorType=type(exc).__name__,reason=str(exc) if isinstance(exc,ValueError) and str(exc) in ("checksum_mismatch","size_limit","duplicate_team_match","invalid identity","invalid metric","duplicate_source_id") else None)
+    key=os.getenv("PITCHAPI_KEY") or os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
         try:
