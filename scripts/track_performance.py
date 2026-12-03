@@ -41,7 +41,7 @@ from archive_fixture_gate import load as load_fixture_gate,evidence as fixture_e
 fixture_index=load_fixture_gate(root,now,daily.get('updatedAt'))
 fixture_unverified=0
 # Future dates must match independently observed scheduled kickoff.
-for c in daily.get("candidates",[]):
+for c in ([] if "--settle-only" in __import__("sys").argv else daily.get("candidates",[])):
     if c["date"] <= today.isoformat() or c["league"] not in leagues:
         continue
     k = key(c["date"],c["league"],c["match"])
