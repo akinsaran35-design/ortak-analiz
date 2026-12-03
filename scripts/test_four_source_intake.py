@@ -4,7 +4,22 @@ from four_source_intake import identity_history_audit
 from four_source_intake import xgmind_replay
 from four_source_intake import attack_metrics,attack_history,ATTACK_FIELDS
 from four_source_intake import shot_quality_replay
+from four_source_intake import shot_split,shot_split_coverage
 class IntakeTest(unittest.TestCase):
+    def test_shot_split_coverage(self):
+        row=dict(shots=10,shots_on_target=4,shots_off_target=3,shots_blocked=3,shots_inside_box=7,shots_outside_box=3)
+        s=shot_split(row)
+        self.assertTrue(s["outcomeCountsReconcile"])
+        self.assertTrue(s["locationCountsReconcile"])
+        self.assertFalse(shot_split(dict(row,shots_outside_box=2))["locationCountsReconcile"])
+        self.assertIsNone(shot_split(dict(row,shots_off_target=None)))
+        self.assertIsNone(shot_split(dict(row,shots_blocked=11)))
+        d=shot_split_coverage([dict(homeShotSplit=s,awayShotSplit=s),dict(homeShotSplit=s)])
+        self.assertEqual(d["paired"],1)
+        self.assertEqual(d["missingOrInvalid"],1)
+        self.assertEqual(d["pairedOutcomeCountsReconcile"],1)
+        self.assertEqual(shot_split_coverage([])["paired"],0)
+
     def test_shot_quality_replay_reports_zero_counts(self):
         empty=shot_quality_replay([])
         self.assertEqual(empty["coverage"]["matched"],0)
