@@ -11,7 +11,12 @@ function validate(r,now){
  if(!Number.isFinite(t)||t>now)return false;
  return models.every(([m])=>markets.every(([k])=>unit(r.models?.[m]?.[k]?.accuracy)&&(k==="top3"||unit(r.models[m][k].brier))));
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={validate};
+function validateProspective(r,now){
+ const counts=x=>x&&["recorded","settled","pending"].every(k=>Number.isSafeInteger(x[k])&&x[k]>=0)&&x.recorded===x.settled+x.pending;
+ if(!r||r.version!==1||r.mode!=="experimental_xg_prospective_aggregate"||r.productionEnabled!==false||r.automaticApproval!==false||r.upstreamRightsVerified!==false||!Number.isFinite(Date.parse(r.updatedAt))||Date.parse(r.updatedAt)>now||!counts(r.overall)||!counts(r.matched)||r.matched.recorded>r.overall.recorded)return false;
+ return ["archived_daily",...models.map(([m])=>m)].every(m=>markets.slice(0,3).every(([k])=>r.matched.settled===0?r.brier?.[m]?.[k]===null:unit(r.brier?.[m]?.[k])));
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={validate,validateProspective};
 if(typeof document==="undefined")return;
 const root=document.getElementById("experimental-xg-report");
 if(!root)return;
@@ -30,7 +35,19 @@ async function load(){
   const fmt=v=>"%"+(v*100).toLocaleString("tr-TR",{maximumFractionDigits:2});
   const parts=[el("p",r.replayMatches+" geçmiş maç · "+(r.snapshotSource?"Arşiv raporu (son doğrulanmış test)":age>86400000?"Eski rapor":"Son araştırma raporu")),
     el("p","Güncelleme: "+new Date(r.updatedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ"),
-    el("p","İleriye dönük doğrulama: 0 maç. Üretim modeli kapalı.")];
+    el("p","Üretim modeli kapalı. Geçmiş test ve ileriye dönük doğrulama ayrı değerlendirilir.")];
+  try{
+   const res=await fetch("./current_xg_prospective_public.json?ts="+Date.now(),{cache:"no-store"});
+   if(!res.ok)throw Error("missing ledger");
+   const p=await res.json();
+   if(!validateProspective(p,Date.now()))throw Error("invalid ledger");
+   parts.push(el("h3","İleriye dönük xG sonuç takibi"),el("p","Kayıt: "+p.overall.recorded+" · Sonuçlanan: "+p.overall.settled+" · Bekleyen: "+p.overall.pending),
+    el("p","Ana modelle eşleşen: "+p.matched.recorded+" · Sonucu doğrulanan: "+p.matched.settled),
+    el("p","Son araştırma kaydı: "+new Date(p.updatedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ. "+(Date.now()-Date.parse(p.updatedAt)>86400000?"Rapor eski olabilir.":"")),
+    el("p",p.matched.settled?"Aynı maç grubunda Brier hata karşılaştırması; düşük değer daha iyi.":"Henüz eşleşmiş sonuç yok; başarı oranı hesaplanamaz."));
+   if(p.matched.settled)for(const [k,label] of markets.slice(0,3)){parts.push(el("h3",label+" · İleriye dönük"));for(const [m,name] of [["archived_daily","Ana model"],...models])parts.push(el("p",name+": "+p.brier[m][k].toFixed(4)));}
+  }catch(_){parts.push(el("p","İleriye dönük xG kayıt raporu doğrulanamadı; sayı gösterilmiyor."));}
+  if(id!==serial)return;
   for(const [k,label] of markets){
    parts.push(el("h3",label));
    for(const [m,name] of models){
