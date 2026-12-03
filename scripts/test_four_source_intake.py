@@ -6,7 +6,21 @@ from four_source_intake import attack_metrics,attack_history,ATTACK_FIELDS
 from four_source_intake import shot_quality_replay
 from four_source_intake import shot_split,shot_split_coverage
 from four_source_intake import discipline_metrics,referee_history_coverage
+from four_source_intake import referee_card_replay
 class IntakeTest(unittest.TestCase):
+    def test_referee_card_replay_strict_prior_dates(self):
+        d=dict(yellow_cards=2,second_yellows=1,red_cards=0,fouls_committed=10)
+        rows=[dict(date=f"2025-01-{i:02d}",competition="L",homeId=1,awayId=2,refereeId=10,homeDiscipline=d,awayDiscipline=d) for i in range(1,7)]
+        rows[-1]["homeDiscipline"]=dict(d,yellow_cards=4)
+        out=referee_card_replay(rows)
+        self.assertEqual(out["coverage"]["matched"],1)
+        self.assertEqual(out["meanAbsoluteError"],{"teamOnly":2.0,"refereeOnly":2.0,"equalBlend":2.0})
+        self.assertFalse(out["refereeAssignmentAvailableBeforeKickoffVerified"])
+        self.assertEqual(referee_card_replay(rows+[dict(rows[-1])])["coverage"]["matched"],0)
+        self.assertIsNone(referee_card_replay([])["meanAbsoluteError"]["teamOnly"])
+        rows[-1]["refereeId"]=11
+        self.assertEqual(referee_card_replay(rows)["coverage"]["matched"],0)
+
     def test_referee_history_prior_dates_and_missingness(self):
         d=discipline_metrics(dict(yellow_cards=2,second_yellows=1,red_cards=0,fouls_committed=10))
         self.assertEqual(d["second_yellows"],1)
