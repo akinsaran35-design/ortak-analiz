@@ -2,7 +2,31 @@ import unittest
 from four_source_intake import observation,summarize,xgmind
 from four_source_intake import identity_history_audit
 from four_source_intake import xgmind_replay
+from four_source_intake import SHOT_FIELDS,shot_metrics,shot_history_research
 class IntakeTest(unittest.TestCase):
+    def test_shot_metric_guards_and_history(self):
+        v=dict.fromkeys(SHOT_FIELDS,0)
+        v.update(xg=1,npxg=1,shots_on_target=2,big_chances=1)
+        m=shot_metrics(v)
+        self.assertEqual(m["xgPerShot"],.5)
+        self.assertIsNone(shot_metrics(dict(v,big_chances_missed=2)))
+        self.assertIsNone(shot_metrics(dict(v,npxg=2)))
+        self.assertIsNone(shot_metrics(dict(v,shots_on_target=None)))
+        zero=shot_metrics(dict(dict.fromkeys(SHOT_FIELDS,0),xg=0))
+        self.assertIsNone(zero["xgPerShot"])
+        rows=[]
+        for i in range(1,7):
+            r=observation("openplay",i,f"2025-01-{i:02d}","A","B",1,1)
+            r.update(competition="L",homeId=101,awayId=102,score=[1,1],homeShotMetrics=m,awayShotMetrics=m)
+            rows.append(r)
+        d=shot_history_research(rows)
+        self.assertEqual(d["coverage"]["matched"],1)
+        self.assertEqual(d["coverage"]["completePriorShotQuality"],1)
+        self.assertAlmostEqual(d["markets"]["over15"]["xg"],d["markets"]["over15"]["npxg"])
+        self.assertFalse(d["bigChancesModelTested"])
+        rows[-1]["homeShotMetrics"]=None
+        self.assertEqual(shot_history_research(rows)["coverage"]["matched"],0)
+
     def test_similarity_pool_is_strictly_earlier_and_same_competition(self):
         rows=[]
         for i in range(1,8):
