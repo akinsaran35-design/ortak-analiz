@@ -3,6 +3,24 @@ from four_source_intake import observation,summarize,xgmind
 from four_source_intake import identity_history_audit
 from four_source_intake import xgmind_replay
 class IntakeTest(unittest.TestCase):
+    def test_similarity_pool_is_strictly_earlier_and_same_competition(self):
+        rows=[]
+        for i in range(1,8):
+            for pair in (("A","B"),("C","D")):
+                r=observation("xgmind",f"{i}-{pair[0]}",f"2025-01-{i:02d}",*pair,1,1)
+                r.update(competition="L",score=[1,1])
+                rows.append(r)
+        d=xgmind_replay(rows,similarity_k=1)["similarityComparison"]
+        self.assertEqual(d["matched"],2)
+        self.assertEqual(d["excludedInsufficientNeighbors"],2)
+        self.assertAlmostEqual(d["markets"]["over15"]["goalXgKnn"],1/9)
+        self.assertAlmostEqual(d["markets"]["over25"]["xgKnn"],1/9)
+        for r in rows:
+            if r["date"]=="2025-01-07":r["competition"]="OTHER"
+        d=xgmind_replay(rows,similarity_k=1)["similarityComparison"]
+        self.assertEqual(d["matched"],0)
+        self.assertIsNone(d["markets"]["over15"]["xgKnn"])
+
     def test_venue_comparison_matched_cohort_no_same_day_history(self):
         rows=[]
         for i in range(1,7):
