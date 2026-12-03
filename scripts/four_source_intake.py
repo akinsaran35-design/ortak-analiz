@@ -241,6 +241,75 @@ def openplay_lineups(matches,reader=read):
     rows=(r for batch in pf.iter_batches(batch_size=32768,columns=cols) for r in batch.to_pylist())
     return dict(status="observed",fileRows=pf.metadata.num_rows,checksumVerified=True,**lineup_history_coverage(matches,rows))
 
+PLAYER_FIELDS=("xg","npxg","xa","shots","shots_on_target","goals","key_passes","minutes_played")
+def player_metrics(row):
+    try:
+        v={k:number(row.get(k)) for k in PLAYER_FIELDS}
+        if any(x is None for x in v.values()):return None
+        if any(not v[k].is_integer() for k in PLAYER_FIELDS if k not in ("xg","npxg","xa")):return None
+        if v["npxg"]>v["xg"]+.0001 or v["shots_on_target"]>v["shots"] or v["goals"]>v["shots"]:return None
+        return v
+    except (ValueError,TypeError,AttributeError):return None
+
+def player_performance_coverage(matches,player_rows):
+    """Historical provider-specific player metrics, with no future lineup assumptions."""
+    from collections import defaultdict,Counter
+    eligible={r["sourceMatchId"]:r for r in matches if r.get("competition") and r.get("homeId") and r.get("awayId") and r["date"]<datetime.now(timezone.utc).date().isoformat()}
+    by=defaultdict(dict);bad=set()
+    counts=dict.fromkeys(("matches","matchedPlayerRows","invalidPlayerRows","duplicatePlayerRows","completeStarterPairs","incompleteOrInvalidMatches","priorFiveAllStarters","priorFiveStarterXgXa","ambiguousSameDay"),0)
+    counts["matches"]=len(eligible)
+    for p in player_rows:
+        mid=str(p.get("match_id"));m=eligible.get(mid)
+        if m is None:continue
+        counts["matchedPlayerRows"]+=1
+        side=p.get("side");pid=p.get("player_id")
+        metrics=player_metrics(p)
+        if side not in ("home","away") or type(pid) is not int or pid<=0 or p.get("team_id")!=m[side+"Id"] or p.get("opponent_id")!=m[("away" if side=="home" else "home")+"Id"] or type(p.get("is_starter")) is not bool or metrics is None:
+            bad.add(mid);counts["invalidPlayerRows"]+=1;continue
+        if pid in by[mid]:
+            bad.add(mid);counts["duplicatePlayerRows"]+=1;continue
+        by[mid][pid]=(side,p["is_starter"],metrics)
+    days=defaultdict(list)
+    for mid,m in eligible.items():
+        data=by[mid]
+        starters={p for p,(side,s,v) in data.items() if s}
+        if mid in bad or any(sum(s and side==t for side,s,v in data.values())!=11 for t in ("home","away")):
+            counts["incompleteOrInvalidMatches"]+=1;continue
+        counts["completeStarterPairs"]+=1
+        days[m["date"]].append((mid,m,starters))
+    past=defaultdict(list)
+    for day,group in sorted(days.items()):
+        seen=Counter(p for mid,_,_ in group for p in by[mid])
+        team_seen=Counter((m["competition"],m[k]) for _,m,_ in group for k in ("homeId","awayId"))
+        clean=[]
+        for mid,m,starters in group:
+            if any(seen[p]!=1 for p in by[mid]) or any(team_seen[m["competition"],m[k]]!=1 for k in ("homeId","awayId")):
+                counts["ambiguousSameDay"]+=1;continue
+            if all(len(past[p])>=5 for p in starters):
+                counts["priorFiveAllStarters"]+=1
+                if all(sum(v["minutes_played"] for v in past[p][-5:])>0 for p in starters):
+                    counts["priorFiveStarterXgXa"]+=1
+            clean.append(mid)
+        for mid in clean:
+            for pid,(_,_,v) in by[mid].items():
+                if v["minutes_played"]>0:past[pid].append(v)
+    return dict(coverage=counts,uniquePlayerIdsWithHistory=len(past),fields=list(PLAYER_FIELDS),
+        strictEarlierDates=True,minimumPriorAppearances=5,playerIdentityCrossProviderVerified=False,
+        starterAvailabilityBeforeKickoffVerified=False,injuryOrSuspensionInferred=False,
+        predictiveModelTested=False,productionModelValidated=False)
+
+def openplay_player_performance(matches,reader=read):
+    import pyarrow.parquet as pq
+    manifest=json.loads(reader(OP+"checksums.json"))
+    name="player_match_stats.parquet";entry=manifest[name]
+    expected=entry["sha256"] if isinstance(entry,dict) else entry
+    raw=reader(OP+name,limit=128_000_000)
+    if hashlib.sha256(raw).hexdigest()!=expected:raise ValueError("checksum_mismatch:player_match_stats.parquet")
+    pf=pq.ParquetFile(io.BytesIO(raw))
+    cols=["match_id","side","team_id","opponent_id","player_id","is_starter",*PLAYER_FIELDS]
+    rows=(r for batch in pf.iter_batches(batch_size=32768,columns=cols) for r in batch.to_pylist())
+    return dict(status="observed",fileRows=pf.metadata.num_rows,checksumVerified=True,**player_performance_coverage(matches,rows))
+
 def openplay(reader=read):
     import pyarrow.parquet as pq
     manifest=json.loads(reader(OP+"checksums.json"))
@@ -561,6 +630,10 @@ def run():
         try:report["openplayLineupCoverage"]=openplay_lineups(datasets["openplay"])
         except Exception as exc:report["openplayLineupCoverage"]=dict(status="unavailable",errorType=type(exc).__name__)
     else:report["openplayLineupCoverage"]=dict(status="missing_match_inventory")
+    if datasets.get("openplay"):
+        try:report["openplayPlayerPerformanceCoverage"]=openplay_player_performance(datasets["openplay"])
+        except Exception as exc:report["openplayPlayerPerformanceCoverage"]=dict(status="unavailable",errorType=type(exc).__name__)
+    else:report["openplayPlayerPerformanceCoverage"]=dict(status="missing_match_inventory")
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
