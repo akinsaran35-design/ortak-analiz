@@ -18,7 +18,7 @@ def audit(data):
         n=sum(x["result"] is not None for x in a.values())
         check((v["recorded"],v["tested"],v["pending"])==(len(a),n,len(a)-n),"prospective_count")
         from prospective_markets import summarize
-        reference=summarize(a,datetime.fromisoformat(v["updatedAt"]))
+        reference=summarize(a,datetime.fromisoformat(v["updatedAt"]),include_calibration=v.get("calibrationVersion")=="1")
         from prospective_leagues import build
         league_reference=build(a,datetime.fromisoformat(v["updatedAt"]))
         # Old published snapshots predate classification; verify exactly the old schema.
