@@ -128,6 +128,51 @@ def summary(ledger,models=MODELS):
         models={m:{k:v/n if n else None for k,v in t.items()} for m,t in totals.items()},
         productionEnabled=False,automaticApproval=False,upstreamRightsVerified=False)
 
+def paired_evidence(ledger):
+    """Date-block paired Brier improvement vs the actual archived model.
+    Descriptive research, not an automatic release gate or proof of calibration.
+    """
+    from collections import defaultdict
+    import random
+    done=[r for r in validate_ledger(ledger).values() if r["result"] is not None]
+    n=len(done);min_matches=100;min_days=20;draws=2048
+    output=dict(settled=n,minimumSettledForReview=min_matches,minimumDateBlocksForReview=min_days,
+        bootstrapDraws=draws,baseline="archived_daily",productionEnabled=False,automaticApproval=False,
+        independentFutureValidationRequired=True,markets={})
+    for k in MARKETS:
+        buckets={m:defaultdict(lambda:[0.,0]) for m in MODELS}
+        scores={m:dict(correct=0,positive=0,positiveCorrect=0) for m in PAIRED_MODELS}
+        for r in done:
+            h,a=r["result"]
+            actual=int({"over15":h+a>=2,"over25":h+a>=3,"btts":h>0 and a>0}[k])
+            base=r["probabilities"]["archived_daily"][k]
+            for m in PAIRED_MODELS:
+                p=r["probabilities"][m][k]
+                predicted=p>=.5
+                s=scores[m];s["correct"]+=int(predicted==actual);s["positive"]+=int(predicted);s["positiveCorrect"]+=int(predicted and actual)
+                if m in MODELS:
+                    block=buckets[m][r["date"]];block[0]+=(base-actual)**2-(p-actual)**2;block[1]+=1
+        blocks=len({r["date"] for r in done})
+        result=dict(settled=n,dateBlocks=blocks,reviewSampleSufficient=n>=min_matches and blocks>=min_days,
+            models={m:dict(classificationAccuracy=s["correct"]/n if n else None,positiveCount=s["positive"],
+                positiveHitRate=s["positiveCorrect"]/s["positive"] if s["positive"] else None) for m,s in scores.items()},
+            comparisons={})
+        for m in MODELS:
+            seq=[v for _,v in sorted(buckets[m].items())]
+            improvement=sum(v[0] for v in seq)/n if n else None
+            interval=None
+            if result["reviewSampleSufficient"]:
+                rng=random.Random(583)
+                boot=[]
+                for _ in range(draws):
+                    sample=rng.choices(seq,k=len(seq))
+                    boot.append(sum(x[0] for x in sample)/sum(x[1] for x in sample))
+                boot.sort();interval=[boot[int(.025*(draws-1))],boot[int(.975*(draws-1))]]
+            status="insufficient_sample" if interval is None else ("positive_interval_research" if interval[0]>0 else "negative_interval_research" if interval[1]<0 else "inconclusive")
+            result["comparisons"][m]=dict(meanBrierImprovement=improvement,interval95=interval,status=status)
+        output["markets"][k]=result
+    return output
+
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()
@@ -148,6 +193,7 @@ if __name__=="__main__":
     paired_settled=settle(paired_view(ledger),verified,now)
     out=summary(ledger)
     out["archivedBaselineComparison"]=dict(summary(paired_view(ledger),PAIRED_MODELS),added=paired_added,newlySettled=paired_settled,sameCaptureDayRequired=True,sameSourceDataEstablished=False)
+    out["pairedEvidence"]=paired_evidence(paired_view(ledger))
     p.write_text(json.dumps(ledger,allow_nan=False,separators=(",",":"))+"\n")
     Path(args.summary).write_text(json.dumps(out,allow_nan=False)+"\n")
     print("XG_PROSPECTIVE_SUMMARY",json.dumps(dict(out,added=added,newlySettled=settled)))

@@ -3,7 +3,27 @@ from datetime import datetime,timedelta
 from current_xg_prospective_ledger import capture,settle,empty,summary,MODELS,MARKETS,match_key
 from results_source_pilot import TR
 from current_xg_prospective_ledger import capture_pairs,paired_view,PAIRED_MODELS
+from current_xg_prospective_ledger import paired_evidence
 class LedgerTest(unittest.TestCase):
+    def test_paired_evidence_requires_sample_and_keeps_empty_metrics_null(self):
+        l=empty()
+        d=paired_evidence(l)
+        self.assertIsNone(d["markets"]["over15"]["models"]["archived_daily"]["classificationAccuracy"])
+        self.assertIsNone(d["markets"]["over15"]["comparisons"]["fixed_blend"]["meanBrierImprovement"])
+        for i in range(100):
+            l["records"][str(i)]=dict(date=(self.now+timedelta(days=i//5)).date().isoformat(),result=[1,1],probabilities={m:dict.fromkeys(MARKETS,.75 if m!="archived_daily" else .5) for m in PAIRED_MODELS})
+        d=paired_evidence(l)
+        o=d["markets"]["over15"]
+        self.assertTrue(o["reviewSampleSufficient"])
+        self.assertEqual(o["dateBlocks"],20)
+        self.assertEqual(o["comparisons"]["fixed_blend"]["meanBrierImprovement"],.1875)
+        self.assertEqual(o["comparisons"]["fixed_blend"]["interval95"],[.1875,.1875])
+        self.assertEqual(o["comparisons"]["fixed_blend"]["status"],"positive_interval_research")
+        self.assertFalse(d["automaticApproval"])
+        self.assertEqual(d["markets"]["over25"]["comparisons"]["fixed_blend"]["status"],"negative_interval_research")
+        del l["records"]["99"]
+        self.assertIsNone(paired_evidence(l)["markets"]["over15"]["comparisons"]["fixed_blend"]["interval95"])
+
     def setUp(self):
         self.now=datetime(2026,1,1,12,tzinfo=TR)
         self.p=dict(league="en.1",date="2026-01-02",home="Arsenal",away="Chelsea",kickoff="2026-01-02T20:00:00+03:00",capturedAt=self.now.isoformat(),models={m:{"probabilities":dict.fromkeys(MARKETS,.75)} for m in MODELS})
