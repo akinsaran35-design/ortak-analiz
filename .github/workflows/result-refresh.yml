@@ -4,7 +4,7 @@ on:
     paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py']
   push:
     branches: [main]
-    paths: ['.github/workflows/result-refresh.yml']
+    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/test_track_performance.py']
   workflow_dispatch:
   schedule:
     - cron: '43 */3 * * *'
