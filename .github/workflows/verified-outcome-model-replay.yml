@@ -1,6 +1,8 @@
 name: Verified outcome model replay
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
   pull_request:
     paths:
       - 'scripts/verified_outcome_model_replay.py'
@@ -8,6 +10,9 @@ on:
       - '.github/workflows/verified-outcome-model-replay.yml'
 permissions:
   contents: read
+concurrency:
+  group: verified-replay-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   audit:
     runs-on: ubuntu-latest
