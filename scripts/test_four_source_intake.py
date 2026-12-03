@@ -3,6 +3,20 @@ from four_source_intake import observation,summarize,xgmind
 from four_source_intake import identity_history_audit
 from four_source_intake import xgmind_replay
 class IntakeTest(unittest.TestCase):
+    def test_openplay_replay_uses_provider_ids_not_changing_labels(self):
+        rows=[]
+        for i in range(1,7):
+            r=observation("openplay",i,f"2025-01-{i:02d}",f"A{i}","B",1,1)
+            r.update(competition="L",homeId=101,awayId=102,score=[1,1])
+            rows.append(r)
+        d=xgmind_replay(rows,use_source_ids=True)
+        self.assertEqual(d["matched"],1)
+        self.assertTrue(d["sourceTeamIdsUsed"])
+        self.assertFalse(d["scoreIndependentlyVerified"])
+        self.assertEqual(xgmind_replay(rows)["matched"],0)
+        rows[-1]["homeId"]=None
+        self.assertEqual(xgmind_replay(rows,use_source_ids=True)["matched"],0)
+
     def test_xg_replay_uses_only_prior_dates_and_matched_inputs(self):
         rows=[]
         for i in range(1,7):

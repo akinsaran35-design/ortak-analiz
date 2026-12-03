@@ -69,7 +69,7 @@ def openplay(reader=read):
         rows=pq.read_table(io.BytesIO(raw),columns=columns).to_pylist()
         print("OPENPLAY_STAGE parsed",name,len(rows))
         return rows
-    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events"])
+    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90"])
     teams=table("team_match_stats.parquet",["match_id","side","xg"])
     by={}
     for t in teams:
@@ -82,7 +82,12 @@ def openplay(reader=read):
         if not (m["comp"] in ("eng","esp","ita","ger","fra") and m["status_code"]==6 and m["max_period"]==2 and m["in_v1_scope"] and m["score_matches_events"]):continue
         eligible+=1
         try:
-            rows.append(observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away"))))
+            row=observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away")))
+            ids=(m["home_team_id"],m["away_team_id"])
+            score=[m["home_score_90"],m["away_score_90"]]
+            if all(type(x) is int and x>0 for x in ids) and ids[0]!=ids[1] and all(type(x) is int and x>=0 for x in score):
+                row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score)
+            rows.append(row)
         except (ValueError,TypeError,AttributeError) as exc:
             invalid+=1
             reason=str(exc) if str(exc) in ("invalid_date","invalid identity","invalid metric","boolean metric") else type(exc).__name__
@@ -142,13 +147,14 @@ def identity_history_audit(datasets):
         crossProviderIdentityVerified=False,teamIdentityVerified=False,xgAveraged=False,
         trainingRowsPublished=False,productionModelValidated=False)
 
-def xgmind_replay(rows):
+def xgmind_replay(rows, use_source_ids=False):
     """Fixed chronological comparison; single-provider scores and xG, not independent validation."""
     from collections import defaultdict,Counter
     from statistics import mean
     days=defaultdict(list);history=defaultdict(list);errors=0
+    def team(r,s):return r[s+"Id"] if use_source_ids else r[s]
     for r in rows:
-        if r.get("competition") and r.get("score") is not None and r["date"]<datetime.now(timezone.utc).date().isoformat():
+        if r.get("competition") and r.get("score") is not None and r["date"]<datetime.now(timezone.utc).date().isoformat() and (not use_source_ids or all(type(r.get(s+"Id")) is int and r[s+"Id"]>0 for s in ("home","away")) and r["homeId"]!=r["awayId"]):
             days[r["date"]].append(r)
         else:errors+=1
     totals={m:{"goal":0.0,"xg":0.0,"blend":0.0} for m in ("over15","over25","btts")}
@@ -161,10 +167,10 @@ def xgmind_replay(rows):
         return probs((mean(t[i] for t in h)+mean(t[i+1] for t in a))/2,
             (mean(t[i] for t in a)+mean(t[i+1] for t in h))/2)
     for day,group in sorted(days.items()):
-        ids=Counter((r["competition"],r[s]) for r in group for s in ("home","away"))
+        ids=Counter((r["competition"],team(r,s)) for r in group for s in ("home","away"))
         clean=[]
         for r in group:
-            l,h,a=r["competition"],r["home"],r["away"]
+            l,h,a=r["competition"],team(r,"home"),team(r,"away")
             if ids[l,h]!=1 or ids[l,a]!=1:ambiguous+=1;continue
             if r["xgHome"] is None or r["xgAway"] is None:errors+=1;continue
             clean.append(r)
@@ -176,12 +182,12 @@ def xgmind_replay(rows):
                 for k,p in (("goal",g[i]),("xg",x[i]),("blend",(g[i]+x[i])/2)):totals[m][k]+=(p-int(actual[i]))**2
             n+=1
         for r in clean:
-            l,h,a=r["competition"],r["home"],r["away"];g1,g2=r["score"];x1,x2=r["xgHome"],r["xgAway"]
+            l,h,a=r["competition"],team(r,"home"),team(r,"away");g1,g2=r["score"];x1,x2=r["xgHome"],r["xgAway"]
             history[l,h].append((g1,g2,x1,x2));history[l,a].append((g2,g1,x2,x1))
     return dict(mode="single_source_retrospective_research",matched=n,missingOrInvalid=errors,
         ambiguous=ambiguous,insufficientHistory=insufficient,strictEarlierDates=True,
         minimumPriorMatches=5,maximumPriorMatches=10,fixedBlendWeight=.5,
-        scoreIndependentlyVerified=False,teamIdentityVerified=False,productionModelValidated=False,
+        scoreIndependentlyVerified=False,teamIdentityVerified=False,sourceTeamIdsUsed=use_source_ids,productionModelValidated=False,
         markets={m:{k:v/n if n else None for k,v in t.items()} for m,t in totals.items()})
 
 def run():
@@ -199,6 +205,7 @@ def run():
                 report["sources"][name]["reason"]=str(exc)
     report["identityHistoryAudit"]=identity_history_audit(datasets)
     report["xgmindReplay"]=xgmind_replay(datasets.get("xgmind",[]))
+    report["openplayReplay"]=xgmind_replay(datasets.get("openplay",[]),use_source_ids=True)
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
