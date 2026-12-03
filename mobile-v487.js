@@ -549,7 +549,14 @@ function detail(r){if(r.confirmed){
  if(state){const notice=node("article",undefined,"panel");notice.append(node("h3",state.label),node("p",state.score!==null?"Son skor görüntüsü: "+state.score+(state.clock?" · "+state.clock:""):"Güncel skor doğrulanmadı."),node("p",(state.observedAt?"Görüntü: "+hourTR(state.observedAt)+" TSİ · ESPN. ":"")+"Maç öncesi model artık güncel tahmin değildir. Canlı model doğrulanmadı.","subtle"));x.append(notice);}
 const views={
 "Analiz":()=>{const probabilities=node("article",undefined,"panel analysis-panel");probabilities.append(node("h3","◉ Model olasılıkları"));
- if(c)probabilities.append(probabilityBars(c.markets),node("p","Kalibre edilmemiş model; kazanma garantisi değildir.","subtle"));
+ if(c){probabilities.append(probabilityBars(c.markets),node("p","Kalibre edilmemiş model; kazanma garantisi değildir.","subtle"));
+ const meta=node("div",undefined,"panel");
+ meta.append(node("h3","Tahmin altyapısı"),node("p","Mevcut model: "+(data.daily?.method||"Yöntem bilgisi yok."),"subtle"));
+ if(Number.isSafeInteger(c.sample?.home)&&Number.isSafeInteger(c.sample?.away)&&c.sample.home>=0&&c.sample.away>=0)meta.append(metrics([["Ev sahibi örneklem",num(c.sample.home)],["Deplasman örneklem",num(c.sample.away)]]));
+ if(typeof c.historyThrough==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(c.historyThrough))meta.append(node("p","Son geçmiş maç tarihi: "+c.historyThrough,"subtle"));
+ meta.append(node("p","Yeni xG ve hibrit model: araştırma modunda. Bu maç için yayımlanmış doğrulanabilir karşılaştırma yok. Oyuncu ve gelişmiş hücum modeli bu olasılıklara dahil değil.","subtle"));
+ probabilities.append(meta);
+ }
  else probabilities.append(node("p",state?"Maç öncesi olasılıklar gizlendi.":"Model tahmini yok.","subtle"));
  const scores=topScores(c?.expectedGoals?.home,c?.expectedGoals?.away),score=node("article",undefined,"panel score-panel");score.append(node("h3","▥ En olası skorlar"),node("strong",scores.length?scores.map(s=>s.score).join(", "):"—","score-line"),node("p","Poisson model senaryoları","subtle"));
  out.append(probabilities,overviewPanel(r),score);},

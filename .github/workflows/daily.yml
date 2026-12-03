@@ -29,6 +29,9 @@ jobs:
     steps:
       - name: Dosyalari al
         uses: actions/checkout@v4
+        with:
+          # The serialized job may start after a previous publisher advanced main.
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || '' }}
 
       - name: Python kur
         uses: actions/setup-python@v5
