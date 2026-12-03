@@ -1,0 +1,57 @@
+name: Isolated current xG prospective ledger
+on:
+  pull_request:
+    paths:
+      - 'scripts/current_xg_prospective_ledger.py'
+      - 'scripts/test_current_xg_prospective_ledger.py'
+      - '.github/workflows/current-xg-prospective-ledger.yml'
+  schedule:
+    - cron: '28 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: xg-prospective-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_current_xg_prospective_ledger.py
+      - run: python scripts/current_xg_shadow_preview.py
+      - name: Restore previous research ledger
+        id: restore
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/current-xg-prospective-ledger.yml/runs?branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].id // empty')
+          if [ -n "$previous" ]; then
+            gh run download "$previous" --repo "$GITHUB_REPOSITORY" --name xg-prospective-ledger --dir /tmp/xg-ledger
+            test -s /tmp/xg-ledger/ledger.json
+          else
+            echo "bootstrap=--bootstrap" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Capture and settle (research only)
+        env:
+          BOOTSTRAP: ${{ steps.restore.outputs.bootstrap }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/xg-ledger
+          if [ "$EVENT" = "pull_request" ] || [ "$REF" != "refs/heads/main" ]; then BOOTSTRAP=--bootstrap; fi
+          python scripts/current_xg_prospective_ledger.py --preview current_xg_shadow_preview.json --ledger /tmp/xg-ledger/ledger.json --summary /tmp/xg-ledger/summary.json $BOOTSTRAP
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: xg-prospective-ledger
+          path: /tmp/xg-ledger/
+          retention-days: 90
