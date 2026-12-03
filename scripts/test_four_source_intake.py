@@ -3,7 +3,27 @@ from four_source_intake import observation,summarize,xgmind
 from four_source_intake import identity_history_audit
 from four_source_intake import xgmind_replay
 from four_source_intake import attack_metrics,attack_history,ATTACK_FIELDS
+from four_source_intake import shot_quality_replay
 class IntakeTest(unittest.TestCase):
+    def test_shot_quality_replay_reports_zero_counts(self):
+        empty=shot_quality_replay([])
+        self.assertEqual(empty["coverage"]["matched"],0)
+        self.assertIsNone(empty["markets"]["over15"]["npxg"])
+        rows=[]
+        for i in range(1,7):
+            r=observation("openplay",i,f"2025-01-{i:02d}","A","B",1,1)
+            r.update(competition="L",homeId=101,awayId=102,score=[1,1],
+                homeAttack={"shots":2,"npxg":1},awayAttack={"shots":2,"npxg":1})
+            rows.append(r)
+        d=shot_quality_replay(rows)
+        self.assertEqual(d["coverage"]["matched"],1)
+        self.assertEqual(d["coverage"]["completePriorShotQuality"],1)
+        self.assertAlmostEqual(d["markets"]["over15"]["xg"],d["markets"]["over15"]["npxg"])
+        rows[-1]["homeAttack"]=None
+        self.assertEqual(shot_quality_replay(rows)["coverage"]["matched"],0)
+        rows[0]["homeAttack"]={"shots":0,"npxg":0}
+        self.assertEqual(shot_quality_replay(rows)["coverage"]["pairedXgPerShot"],4)
+
     def test_attack_metrics_and_prior_features(self):
         raw=dict.fromkeys(ATTACK_FIELDS,1)
         raw["xg"]=1
