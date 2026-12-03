@@ -94,13 +94,15 @@ class ReplayTests(unittest.TestCase):
         self.assertAlmostEqual(p[2],(1-math.exp(-1.5))*(1-math.exp(-1)))
     def test_replay_uses_same_verified_rows_and_does_not_fit(self):
         removed=dict(league="ita.2",date="2024-08-27",home="cittadella",away="pisa",score=[1,1])
-        r=dict(league="ita.2",date="2025-08-01",home="a",away="b",observedScore=[1,0])
+        r=dict(league="ita.2",date="2025-08-01",home="a",away="b",observedScore=[1,0],features=dict.fromkeys(SIMILAR_FEATURES,1.0),labels=dict(over15=0,over25=0,btts=0))
         s=dict(r,date="2026-09-01")
         def audit(group,reader):return group,dict(counts={"corroborated":len(group)})
         with patch("verified_outcome_model_replay.prepare",return_value=[r,s]),patch("verified_outcome_model_replay.evaluate",return_value={}),patch("verified_outcome_model_replay.markets",return_value={}),patch("verified_outcome_model_replay.blended_score_evaluation",return_value={}):
             result=replay([removed],auditor=audit,minimum=1)
         self.assertEqual(result["windows"]["original"]["matchedEvaluationRows"],1)
         self.assertEqual(result["windows"]["later"]["matchedEvaluationRows"],1)
+        self.assertEqual(result["windows"]["original"]["similarMatchResearch"]["matched"],0)
+        self.assertEqual(result["windows"]["later"]["similarMatchResearch"]["insufficientHistory"],1)
         self.assertFalse(result["refitted"])
         self.assertFalse(result["productionModelValidated"])
 if __name__=="__main__":unittest.main()
