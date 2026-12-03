@@ -3,6 +3,26 @@ from four_source_intake import observation,summarize,xgmind
 from four_source_intake import identity_history_audit
 from four_source_intake import xgmind_replay
 class IntakeTest(unittest.TestCase):
+    def test_venue_comparison_matched_cohort_no_same_day_history(self):
+        rows=[]
+        for i in range(1,7):
+            r=observation("xgmind",i,f"2025-01-{i:02d}","A","B",1,1)
+            r.update(competition="L",score=[1,1])
+            rows.append(r)
+        d=xgmind_replay(rows)
+        v=d["venueComparison"]
+        self.assertEqual(v["matched"],1)
+        self.assertEqual(v["excludedInsufficientVenueHistory"],0)
+        self.assertTrue(v["identicalEvaluationCohort"])
+        self.assertAlmostEqual(v["markets"]["over15"]["xg"],v["markets"]["over15"]["venueXg"])
+        for i,r in enumerate(rows):
+            if i%2==0:r["home"],r["away"]=r["away"],r["home"]
+        d=xgmind_replay(rows)
+        self.assertEqual(d["matched"],1)
+        self.assertEqual(d["venueComparison"]["matched"],0)
+        self.assertEqual(d["venueComparison"]["excludedInsufficientVenueHistory"],1)
+        self.assertIsNone(d["venueComparison"]["markets"]["over15"]["venueXg"])
+
     def test_openplay_replay_uses_provider_ids_not_changing_labels(self):
         rows=[]
         for i in range(1,7):
