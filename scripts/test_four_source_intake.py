@@ -5,7 +5,23 @@ from four_source_intake import xgmind_replay
 from four_source_intake import attack_metrics,attack_history,ATTACK_FIELDS
 from four_source_intake import shot_quality_replay
 from four_source_intake import shot_split,shot_split_coverage
+from four_source_intake import discipline_metrics,referee_history_coverage
 class IntakeTest(unittest.TestCase):
+    def test_referee_history_prior_dates_and_missingness(self):
+        d=discipline_metrics(dict(yellow_cards=2,second_yellows=1,red_cards=0,fouls_committed=10))
+        self.assertEqual(d["second_yellows"],1)
+        self.assertIsNone(discipline_metrics(dict(d,red_cards=None)))
+        self.assertIsNone(discipline_metrics(dict(d,yellow_cards=1.5)))
+        rows=[dict(date=f"2025-01-{i:02d}",competition="L",refereeId=10,homeDiscipline=d,awayDiscipline=d) for i in range(1,7)]
+        report=referee_history_coverage(rows)
+        self.assertEqual(report["coverage"]["priorFive"],1)
+        self.assertEqual(report["uniqueRefereeIds"],1)
+        self.assertFalse(report["predictiveModelTested"])
+        self.assertEqual(referee_history_coverage(rows+[dict(rows[-1])])["coverage"]["priorFive"],0)
+        self.assertEqual(referee_history_coverage([])["coverage"]["priorFive"],0)
+        rows[-1]["refereeId"]=None
+        self.assertEqual(referee_history_coverage(rows)["coverage"]["validRefereeId"],5)
+
     def test_shot_split_coverage(self):
         row=dict(shots=10,shots_on_target=4,shots_off_target=3,shots_blocked=3,shots_inside_box=7,shots_outside_box=3)
         s=shot_split(row)
