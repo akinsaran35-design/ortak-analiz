@@ -132,6 +132,43 @@ def league_market_evidence(rows,model,baseline,minimum=100):
         markets=markets(group,model,baseline,blend=True) if len(group)>=minimum else None)
         for code,group in sorted(groups.items())}
 
+SIMILAR_FEATURES=("home_last10_goals_for","home_last10_goals_against","away_last10_goals_for","away_last10_goals_against")
+def similar_match_research(rows,k=50):
+    """Fixed nearest-neighbor replay on earlier corroborated outcomes in the same league."""
+    if type(k) is not int or k<1:raise ValueError("invalid neighbor count")
+    pools={};evaluated=[];skipped=0
+    def vector(r):
+        v=tuple(r["features"][x] for x in SIMILAR_FEATURES)
+        if not all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in v):raise ValueError("invalid form feature")
+        return v
+    ordered=sorted(rows,key=lambda r:(r["date"],r["league"],r["home"],r["away"]))
+    for r in ordered:
+        v=vector(r)
+        pool=pools.setdefault(r["league"],[])
+        earlier=[(sum((a-b)**2 for a,b in zip(v,w)),s) for w,s in pool if s["date"]<r["date"]]
+        if len(earlier)>=k:
+            nearest=[s for _,s in sorted(earlier,key=lambda pair:pair[0])[:k]]
+            names=("over15","over25","btts")
+            p=tuple((1+sum(s["labels"][m] for s in nearest))/(k+2) for m in names)
+            base=market_probs(r,MODELS["leaguePoisson"])
+            evaluated.append((r,p,base))
+        else:skipped+=1
+        pool.append((v,r))
+    out={}
+    for i,m in enumerate(("over15","over25","btts")):
+        by_day={}
+        for r,p,b in evaluated:
+            y=r["labels"][m]
+            by_day.setdefault(r["date"],[]).append((b[i]-y)**2-(p[i]-y)**2)
+        n=len(evaluated)
+        out[m]=dict(matches=n,brier=sum((p[i]-r["labels"][m])**2 for r,p,b in evaluated)/n if n else None,
+            baselineBrier=sum((b[i]-r["labels"][m])**2 for r,p,b in evaluated)/n if n else None,
+            accuracyPct=100*sum((p[i]>=.5)==bool(r["labels"][m]) for r,p,b in evaluated)/n if n else None,
+            pairedBrierImprovement=paired_date_bootstrap(by_day) if n else None)
+    return dict(mode="retrospective_research_only",neighbors=k,features=list(SIMILAR_FEATURES),
+        sameLeagueOnly=True,strictEarlierDates=True,availabilityAtForecastTimeEstablished=False,
+        parametersTuned=False,productionModelValidated=False,matched=len(evaluated),insufficientHistory=skipped,markets=out)
+
 def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
     clean,removed=remove_administrative(rows)
     if len(removed)!=len(ADMINISTRATIVE_EVIDENCE):raise ValueError("expected reviewed fixture absent or duplicated")
@@ -152,7 +189,7 @@ def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
             agreedButMissingAfterExclusion=len(agreed)-len(common),status="insufficient_data")
         if len(common)>=minimum:
             baseline=MODELS["leaguePoisson"]
-            result.update(status="evaluated",models={name:dict(
+            result.update(status="evaluated",similarMatchResearch=similar_match_research(filtered),models={name:dict(
                 original=evaluate(original,model,baseline),excluded=evaluate(filtered,model,baseline),
                 originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline),
                 fixedBlendOriginalScores=blended_score_evaluation(original,model,baseline),
