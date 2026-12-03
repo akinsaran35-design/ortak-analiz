@@ -133,12 +133,23 @@ def league_market_evidence(rows,model,baseline,minimum=100):
         for code,group in sorted(groups.items())}
 
 SIMILAR_FEATURES=("home_last10_goals_for","home_last10_goals_against","away_last10_goals_for","away_last10_goals_against")
-def similar_match_research(rows,k=50):
+RICH_SCALES={**dict.fromkeys(SIMILAR_FEATURES,1.0),**{f"{side}_last10_{metric}_{direction}":scale
+    for side in ("home","away","homeVenue","awayVenue")
+    for metric,scale in (("goals",1.0),("shots",10.0),("shotsOnTarget",4.0))
+    for direction in ("for","against")}}
+def rich_eligible(r):
+    f=r["features"]
+    return all(type(f.get(key)) in (int,float) and math.isfinite(f[key]) and f[key]>=0
+        and type(f.get(key.rsplit("_",1)[0]+"_sample")) is int
+        and f[key.rsplit("_",1)[0]+"_sample"]>=5 for key in RICH_SCALES)
+
+def similar_match_research(rows,k=50,scales=None):
     """Fixed nearest-neighbor replay on earlier corroborated outcomes in the same league."""
     if type(k) is not int or k<1:raise ValueError("invalid neighbor count")
+    scales=dict.fromkeys(SIMILAR_FEATURES,1.0) if scales is None else scales
     pools={};evaluated=[];skipped=0
     def vector(r):
-        v=tuple(r["features"][x] for x in SIMILAR_FEATURES)
+        v=tuple(r["features"][x]/scale for x,scale in scales.items())
         if not all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in v):raise ValueError("invalid form feature")
         return v
     ordered=sorted(rows,key=lambda r:(r["date"],r["league"],r["home"],r["away"]))
@@ -165,9 +176,21 @@ def similar_match_research(rows,k=50):
             baselineBrier=sum((b[i]-r["labels"][m])**2 for r,p,b in evaluated)/n if n else None,
             accuracyPct=100*sum((p[i]>=.5)==bool(r["labels"][m]) for r,p,b in evaluated)/n if n else None,
             pairedBrierImprovement=paired_date_bootstrap(by_day) if n else None)
-    return dict(mode="retrospective_research_only",neighbors=k,features=list(SIMILAR_FEATURES),
+    return dict(mode="retrospective_research_only",neighbors=k,features=list(scales),distanceScales=scales,
         sameLeagueOnly=True,strictEarlierDates=True,availabilityAtForecastTimeEstablished=False,
         parametersTuned=False,productionModelValidated=False,matched=len(evaluated),insufficientHistory=skipped,markets=out)
+
+def richer_similarity_comparison(rows,k=50):
+    # Compare only identical complete-feature cohorts; never fill missing statistics.
+    eligible=[r for r in rows if rich_eligible(r)]
+    simple=similar_match_research(eligible,k)
+    rich=similar_match_research(eligible,k,RICH_SCALES)
+    if simple["matched"]!=rich["matched"]:raise ValueError("unmatched comparison cohort")
+    return dict(mode="retrospective_research_only",inputMatches=len(rows),
+        completeFeatureRows=len(eligible),excludedMissingOrSparse=len(rows)-len(eligible),
+        minimumMetricSamples=5,xgIncluded=False,missingValuesEstimated=False,
+        featureStatisticsIndependentlyVerified=False,productionModelValidated=False,
+        matchedGoalOnly=simple,matchedRicher=rich)
 
 def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
     clean,removed=remove_administrative(rows)
@@ -189,7 +212,7 @@ def replay(rows,reader=read,auditor=audit,minimum=MIN_TEST):
             agreedButMissingAfterExclusion=len(agreed)-len(common),status="insufficient_data")
         if len(common)>=minimum:
             baseline=MODELS["leaguePoisson"]
-            result.update(status="evaluated",similarMatchResearch=similar_match_research(filtered),models={name:dict(
+            result.update(status="evaluated",similarMatchResearch=similar_match_research(filtered),richerSimilarityResearch=richer_similarity_comparison(filtered),models={name:dict(
                 original=evaluate(original,model,baseline),excluded=evaluate(filtered,model,baseline),
                 originalMarkets=markets(original,model,baseline),excludedMarkets=markets(filtered,model,baseline),
                 fixedBlendOriginalScores=blended_score_evaluation(original,model,baseline),
