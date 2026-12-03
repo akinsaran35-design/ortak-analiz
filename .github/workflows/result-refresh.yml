@@ -2,6 +2,9 @@ name: Independent result refresh
 on:
   pull_request:
     paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/result-refresh.yml']
   workflow_dispatch:
   schedule:
     - cron: '43 */3 * * *'
