@@ -147,10 +147,13 @@ def identity_history_audit(datasets):
         crossProviderIdentityVerified=False,teamIdentityVerified=False,xgAveraged=False,
         trainingRowsPublished=False,productionModelValidated=False)
 
-def xgmind_replay(rows, use_source_ids=False):
+def xgmind_replay(rows, use_source_ids=False, similarity_k=50):
     """Fixed chronological comparison; single-provider scores and xG, not independent validation."""
     from collections import defaultdict,Counter
     from statistics import mean
+    from heapq import nsmallest
+    from collections import deque
+    if type(similarity_k) is not int or not 1<=similarity_k<=1000:raise ValueError('invalid similarity_k')
     days=defaultdict(list);history=defaultdict(list);errors=0
     def team(r,s):return r[s+"Id"] if use_source_ids else r[s]
     for r in rows:
@@ -162,6 +165,14 @@ def xgmind_replay(rows, use_source_ids=False):
     venue=defaultdict(list);venue_n=0
     venue_totals={m:dict.fromkeys(("goal","xg","blend","venueGoal","venueXg","venueBlend"),0.0) for m in totals}
     venue_excluded=0
+    pool=defaultdict(lambda:deque(maxlen=1000))
+    similar_n=0;similar_excluded=0
+    similar_totals={m:dict.fromkeys(("goal","xg","blend","goalKnn","xgKnn","goalXgKnn"),0.0) for m in totals}
+    def features(h,a):
+        return tuple(mean(t[i] for t in side) for i in range(4) for side in (h,a))
+    def neighbors(f,previous,part):
+        nearest=nsmallest(similarity_k,previous,key=lambda item:math.dist(f[part],item[0][part]))
+        return tuple((1+sum(item[1][i] for item in nearest))/(similarity_k+2) for i in range(3))
     def probs(h,a):
         h=max(.15,min(4.,h));a=max(.15,min(4.,a))
         z=h+a
@@ -171,8 +182,8 @@ def xgmind_replay(rows, use_source_ids=False):
             (mean(t[i] for t in a)+mean(t[i+1] for t in h))/2)
     for day,group in sorted(days.items()):
         ids=Counter((r["competition"],team(r,s)) for r in group for s in ("home","away"))
-        clean=[]
-        for r in group:
+        clean=[];new_examples=[]
+        for r in sorted(group,key=lambda row:row["sourceMatchId"]):
             l,h,a=r["competition"],team(r,"home"),team(r,"away")
             if ids[l,h]!=1 or ids[l,a]!=1:ambiguous+=1;continue
             if r["xgHome"] is None or r["xgAway"] is None:errors+=1;continue
@@ -184,6 +195,19 @@ def xgmind_replay(rows, use_source_ids=False):
             for i,m in enumerate(totals):
                 for k,p in (("goal",g[i]),("xg",x[i]),("blend",(g[i]+x[i])/2)):totals[m][k]+=(p-int(actual[i]))**2
             n+=1
+            feature=features(hs,aws)
+            previous=pool[l]
+            if len(previous)>=similarity_k:
+                kg=neighbors(feature,previous,slice(0,4))
+                kx=neighbors(feature,previous,slice(4,8))
+                kb=neighbors(feature,previous,slice(None))
+                for i,m in enumerate(totals):
+                    for k,p in (("goal",g[i]),("xg",x[i]),("blend",(g[i]+x[i])/2),
+                        ("goalKnn",kg[i]),("xgKnn",kx[i]),("goalXgKnn",kb[i])):
+                        similar_totals[m][k]+=(p-int(actual[i]))**2
+                similar_n+=1
+            else:similar_excluded+=1
+            new_examples.append((l,feature,actual))
             vh,va=venue[l,h,"home"][-10:],venue[l,a,"away"][-10:]
             if min(len(vh),len(va))<5:
                 venue_excluded+=1
@@ -194,6 +218,8 @@ def xgmind_replay(rows, use_source_ids=False):
                     ("venueGoal",vg[i]),("venueXg",vx[i]),("venueBlend",(vg[i]+vx[i])/2)):
                     venue_totals[m][k]+=(p-int(actual[i]))**2
             venue_n+=1
+        # Never allow another fixture on the same date into a neighbor pool.
+        for l,feature,actual in new_examples:pool[l].append((feature,actual))
         for r in clean:
             l,h,a=r["competition"],team(r,"home"),team(r,"away");g1,g2=r["score"];x1,x2=r["xgHome"],r["xgAway"]
             history[l,h].append((g1,g2,x1,x2));history[l,a].append((g2,g1,x2,x1))
@@ -203,6 +229,11 @@ def xgmind_replay(rows, use_source_ids=False):
         minimumPriorMatches=5,maximumPriorMatches=10,fixedBlendWeight=.5,
         scoreIndependentlyVerified=False,teamIdentityVerified=False,sourceTeamIdsUsed=use_source_ids,productionModelValidated=False,
         markets={m:{k:v/n if n else None for k,v in t.items()} for m,t in totals.items()},
+        similarityComparison=dict(matched=similar_n,excludedInsufficientNeighbors=similar_excluded,
+            identicalEvaluationCohort=True,k=similarity_k,maximumPoolPerCompetition=1000,
+            sameCompetitionOnly=True,strictEarlierDates=True,features="prior goal and xG for/against both teams",
+            featureScaling="fixed equal units",laplaceSmoothing=True,
+            markets={m:{k:v/similar_n if similar_n else None for k,v in t.items()} for m,t in similar_totals.items()}),
         venueComparison=dict(matched=venue_n,excludedInsufficientVenueHistory=venue_excluded,
             identicalEvaluationCohort=True,minimumPriorVenueMatches=5,maximumPriorVenueMatches=10,
             markets={m:{k:v/venue_n if venue_n else None for k,v in t.items()} for m,t in venue_totals.items()}))
