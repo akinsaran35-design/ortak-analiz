@@ -57,6 +57,18 @@ def statsbomb(reader=read):
             sums[team]+=v;counts[team]+=1
         rows.append(observation("statsbomb",m["match_id"],m["match_date"],h,a,sums[h] if counts[h] else None,sums[a] if counts[a] else None))
     return rows
+ATTACK_FIELDS=("npxg","shots","shots_on_target","shots_inside_box","big_chances","big_chances_missed","big_chances_created","passes_into_box","key_passes","xa")
+def attack_metrics(row):
+    if row is None:return None
+    try:
+        v={k:number(row.get(k)) for k in ATTACK_FIELDS}
+        if any(x is None for x in v.values()):return None
+        if any(v[k]!=int(v[k]) for k in ATTACK_FIELDS if k not in ("npxg","xa")):return None
+        if any(v[k]>v["shots"] for k in ("shots_on_target","shots_inside_box","big_chances")) or v["big_chances_missed"]>v["big_chances"]:return None
+        if v["npxg"]>number(row["xg"])+.0001:return None
+        return v
+    except (ValueError,TypeError,KeyError):return None
+
 def openplay(reader=read):
     import pyarrow.parquet as pq
     manifest=json.loads(reader(OP+"checksums.json"))
@@ -70,23 +82,26 @@ def openplay(reader=read):
         print("OPENPLAY_STAGE parsed",name,len(rows))
         return rows
     matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90"])
-    teams=table("team_match_stats.parquet",["match_id","side","xg"])
+    teams=table("team_match_stats.parquet",["match_id","side","xg","team_id","opponent_id",*ATTACK_FIELDS])
     by={}
     for t in teams:
         k=(t["match_id"],t["side"])
         if k in by:raise ValueError("duplicate_team_match")
-        by[k]=t["xg"]
+        by[k]=t
     from collections import Counter
     rows=[];invalid=0;eligible=0;reasons=Counter()
     for m in matches:
         if not (m["comp"] in ("eng","esp","ita","ger","fra") and m["status_code"]==6 and m["max_period"]==2 and m["in_v1_scope"] and m["score_matches_events"]):continue
         eligible+=1
         try:
-            row=observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away")))
+            ht,at=by.get((m["match_id"],"home"),{}),by.get((m["match_id"],"away"),{})
+            row=observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],ht.get("xg"),at.get("xg"))
             ids=(m["home_team_id"],m["away_team_id"])
             score=[m["home_score_90"],m["away_score_90"]]
             if all(type(x) is int and x>0 for x in ids) and ids[0]!=ids[1] and all(type(x) is int and x>=0 for x in score):
                 row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score)
+                if (ht.get("team_id"),ht.get("opponent_id"),at.get("team_id"),at.get("opponent_id"))==(ids[0],ids[1],ids[1],ids[0]):
+                    row.update(homeAttack=attack_metrics(ht),awayAttack=attack_metrics(at))
             rows.append(row)
         except (ValueError,TypeError,AttributeError) as exc:
             invalid+=1
@@ -238,6 +253,68 @@ def xgmind_replay(rows, use_source_ids=False, similarity_k=50):
             identicalEvaluationCohort=True,minimumPriorVenueMatches=5,maximumPriorVenueMatches=10,
             markets={m:{k:v/venue_n if venue_n else None for k,v in t.items()} for m,t in venue_totals.items()}))
 
+def attack_history(rows):
+    """Complete cases, same competition and native IDs, strictly earlier match dates."""
+    from collections import defaultdict,Counter
+    from statistics import mean
+    days=defaultdict(list);past=defaultdict(list);examples=[]
+    invalid=0;ambiguous=0;insufficient=0;complete=0
+    for r in rows:
+        if not (r.get("competition") and r.get("homeId") and r.get("awayId") and r.get("score") is not None and r["date"]<datetime.now(timezone.utc).date().isoformat()):
+            invalid+=1;continue
+        days[r["date"]].append(r)
+    for day,group in sorted(days.items()):
+        counts=Counter((r["competition"],r[k]) for r in group for k in ("homeId","awayId"))
+        clean=[]
+        for r in group:
+            l,h,a=r["competition"],r["homeId"],r["awayId"]
+            if counts[l,h]!=1 or counts[l,a]!=1:ambiguous+=1;continue
+            if r.get("homeAttack") is None or r.get("awayAttack") is None or r["xgHome"] is None or r["xgAway"] is None:invalid+=1;continue
+            complete+=1
+            y,z=r["score"]
+            hm,am=r["homeAttack"],r["awayAttack"]
+            # Features from previous completed matches, never target-match statistics.
+            def vector(for_,against,gf,ga,xf,xa):
+                return (gf,ga,xf,xa,*[for_[k] for k in ATTACK_FIELDS],*[against[k] for k in ATTACK_FIELDS])
+            clean.append((l,h,a,vector(hm,am,y,z,r["xgHome"],r["xgAway"]),vector(am,hm,z,y,r["xgAway"],r["xgHome"])))
+            hs,aws=past[l,h][-10:],past[l,a][-10:]
+            if min(len(hs),len(aws))<5:insufficient+=1;continue
+            def features(history):
+                means=tuple(mean(v[i] for v in history) for i in range(len(history[0])))
+                # Aggregate npxG/shot is a proxy, not post-shot xG or xGOT.
+                q=means[4]/means[5] if means[5]>0 else 0.0
+                return means+(q,)
+            hf,af=features(hs),features(aws)
+            examples.append((day,hf[:4]+af[:4],hf+af,(y+z>=2,y+z>=3,y>0 and z>0)))
+        for l,h,a,hv,av in clean:
+            past[l,h].append(hv);past[l,a].append(av)
+    return examples,dict(rows=len(rows),completeAttackPairs=complete,missingOrInvalid=invalid,ambiguous=ambiguous,
+        insufficientPriorHistory=insufficient,eligible=len(examples),fields=list(ATTACK_FIELDS),
+        strictEarlierDates=True,minimumPriorMatches=5,maximumPriorMatches=10,xgotIncluded=False)
+
+def attack_replay(rows):
+    examples,coverage=attack_history(rows)
+    # Fixed date cut; never tune on evaluation data.
+    cutoff="2023-07-01"
+    train=[r for r in examples if r[0]<cutoff];test=[r for r in examples if r[0]>=cutoff]
+    result=dict(mode="single_source_retrospective_research",coverage=coverage,cutoff=cutoff,train=len(train),test=len(test),
+        scoreIndependentlyVerified=False,productionModelValidated=False,markets={})
+    if len(train)<100 or len(test)<100:return result
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.linear_model import LogisticRegression
+    for i,m in enumerate(("over15","over25","btts")):
+        labels=[r[3][i] for r in train];actual=[r[3][i] for r in test]
+        if len(set(labels))!=2:continue
+        metrics={}
+        for k,j in (("goalXgLogistic",1),("richAttackLogistic",2)):
+            model=make_pipeline(StandardScaler(),LogisticRegression(C=1.0,max_iter=1000,solver="lbfgs"))
+            model.fit([r[j] for r in train],labels)
+            p=model.predict_proba([r[j] for r in test])[:,1]
+            metrics[k]=float(sum((v-int(y))**2 for v,y in zip(p,actual))/len(test))
+        result["markets"][m]=metrics
+    return result
+
 def run():
     report=dict(mode="research_only",updatedAt=datetime.now(timezone.utc).isoformat(),productionModelValidated=False,
         rawDataPublished=False,crossProviderXgAveraged=False,uniqueCrossProviderMatches=None,sources={})
@@ -254,6 +331,7 @@ def run():
     report["identityHistoryAudit"]=identity_history_audit(datasets)
     report["xgmindReplay"]=xgmind_replay(datasets.get("xgmind",[]))
     report["openplayReplay"]=xgmind_replay(datasets.get("openplay",[]),use_source_ids=True)
+    report["openplayAttackReplay"]=attack_replay(datasets.get("openplay",[]))
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
