@@ -576,9 +576,9 @@ const views={
  const ml=fixtureMlComparison(r,data,Date.now()),cmp=node("div",undefined,"panel");
  cmp.append(node("h3","Model karşılaştırması · Araştırma"));
  if(ml){
-  cmp.append(node("p","Maç öncesinde arşivlenmiş karşılaştırma; güncel tahmin veya üretim onayı değildir. Eğitim verisi tek kaynaklıdır. xG modeli değildir.","subtle"));
+  cmp.append(node("p","Maç öncesinde arşivlenmiş karşılaştırma; güncel tahmin veya üretim onayı değildir. Hibrit ML = %50 Poisson + %50 CatBoost. Eğitim verisi tek kaynaklıdır; xG modeli değildir.","subtle"));
   for(const [k,label] of [["over15","1.5 Üst"],["over25","2.5 Üst"],["btts","KG Var"]]){
-   cmp.append(node("h4",label),metrics([["Arşiv ana model",pct(100*ml.legacy[k])],["CatBoost",pct(100*ml.catboost[k])],["Poisson+CatBoost",pct(100*ml.candidate[k])]]));
+   cmp.append(node("h4",label),metrics([["Ana model",pct(100*ml.legacy[k])],["CatBoost",pct(100*ml.catboost[k])],["Hibrit ML",pct(100*ml.candidate[k])]]));
   }
   cmp.append(node("p","Ana kayıt: "+dateTR(ml.legacyRecordedAt)+" "+hourTR(ml.legacyRecordedAt)+" TSİ · ML kaydı: "+dateTR(ml.recordedAt)+" "+hourTR(ml.recordedAt)+" TSİ. Farklı kayıt saatleri; aynı veri girdileri kanıtlanmadı. "+num(ml.featureCount)+" değişken.","subtle"));
  }else cmp.append(node("p","Bu maç için güvenli şekilde eşleşen arşivlenmiş ML karşılaştırması bulunamadı.","subtle"));
