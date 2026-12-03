@@ -57,6 +57,22 @@ def statsbomb(reader=read):
             sums[team]+=v;counts[team]+=1
         rows.append(observation("statsbomb",m["match_id"],m["match_date"],h,a,sums[h] if counts[h] else None,sums[a] if counts[a] else None))
     return rows
+SHOT_FIELDS=("npxg","big_chances","big_chances_missed","shots_on_target","shots_off_target","shots_blocked","shots_inside_box","shots_outside_box")
+def shot_metrics(t):
+    if not t:return None
+    try:
+        vals={k:number(t.get(k)) for k in SHOT_FIELDS}
+        if any(v is None for v in vals.values()):return None
+        if any(not vals[k].is_integer() for k in SHOT_FIELDS if k!="npxg"):return None
+        if vals["big_chances_missed"]>vals["big_chances"]:return None
+        shots=sum(vals[k] for k in ("shots_on_target","shots_off_target","shots_blocked"))
+        if vals["big_chances"]>shots:return None
+        xg=number(t.get("xg"))
+        if xg is None or vals["npxg"]>xg+1e-5:return None
+        if shots==0 and xg>1e-5:return None
+        return dict(**vals,shots=shots,xgPerShot=xg/shots if shots else None)
+    except (ValueError,TypeError,AttributeError):return None
+
 def openplay(reader=read):
     import pyarrow.parquet as pq
     manifest=json.loads(reader(OP+"checksums.json"))
@@ -70,23 +86,26 @@ def openplay(reader=read):
         print("OPENPLAY_STAGE parsed",name,len(rows))
         return rows
     matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90"])
-    teams=table("team_match_stats.parquet",["match_id","side","xg"])
+    teams=table("team_match_stats.parquet",["match_id","side","xg","team_id","opponent_id",*SHOT_FIELDS])
     by={}
     for t in teams:
         k=(t["match_id"],t["side"])
         if k in by:raise ValueError("duplicate_team_match")
-        by[k]=t["xg"]
+        by[k]=t
     from collections import Counter
     rows=[];invalid=0;eligible=0;reasons=Counter()
     for m in matches:
         if not (m["comp"] in ("eng","esp","ita","ger","fra") and m["status_code"]==6 and m["max_period"]==2 and m["in_v1_scope"] and m["score_matches_events"]):continue
         eligible+=1
         try:
-            row=observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away")))
+            ht,at=by.get((m["match_id"],"home"),{}),by.get((m["match_id"],"away"),{})
+            row=observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],ht.get("xg"),at.get("xg"))
             ids=(m["home_team_id"],m["away_team_id"])
             score=[m["home_score_90"],m["away_score_90"]]
             if all(type(x) is int and x>0 for x in ids) and ids[0]!=ids[1] and all(type(x) is int and x>=0 for x in score):
                 row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score)
+                if (ht.get("team_id"),ht.get("opponent_id"),at.get("team_id"),at.get("opponent_id"))==(ids[0],ids[1],ids[1],ids[0]):
+                    row.update(homeShotMetrics=shot_metrics(ht),awayShotMetrics=shot_metrics(at))
             rows.append(row)
         except (ValueError,TypeError,AttributeError) as exc:
             invalid+=1
@@ -238,6 +257,48 @@ def xgmind_replay(rows, use_source_ids=False, similarity_k=50):
             identicalEvaluationCohort=True,minimumPriorVenueMatches=5,maximumPriorVenueMatches=10,
             markets={m:{k:v/venue_n if venue_n else None for k,v in t.items()} for m,t in venue_totals.items()}))
 
+def shot_history_research(rows):
+    """Fixed npxG alternative; shot/chance coverage without inventing coefficients."""
+    from collections import defaultdict,Counter
+    from statistics import mean
+    days=defaultdict(list);history=defaultdict(list)
+    coverage=Counter();totals={m:dict.fromkeys(("xg","npxg"),0.) for m in ("over15","over25","btts")}
+    for r in rows:
+        if r.get("homeShotMetrics") is None or r.get("awayShotMetrics") is None:
+            coverage["missingOrInvalidMetrics"]+=1;continue
+        if r["date"]>=datetime.now(timezone.utc).date().isoformat() or not r.get("competition") or not r.get("score") or not r.get("homeId") or not r.get("awayId"):
+            coverage["invalidIdentityOrDate"]+=1;continue
+        coverage["pairedShotMetrics"]+=1
+        if all(r[k]["xgPerShot"] is not None for k in ("homeShotMetrics","awayShotMetrics")):coverage["pairedXgPerShot"]+=1
+        days[r["date"]].append(r)
+    def probs(h,a):
+        h=max(.15,min(4.,h));a=max(.15,min(4.,a));z=h+a
+        return (1-math.exp(-z)*(1+z),1-math.exp(-z)*(1+z+z*z/2),(1-math.exp(-h))*(1-math.exp(-a)))
+    for day,group in sorted(days.items()):
+        ids=Counter((r["competition"],r[s]) for r in group for s in ("homeId","awayId"))
+        clean=[]
+        for r in group:
+            l,h,a=r["competition"],r["homeId"],r["awayId"]
+            if ids[l,h]!=1 or ids[l,a]!=1:coverage["ambiguous"]+=1;continue
+            clean.append(r)
+            hs,aws=history[l,h][-10:],history[l,a][-10:]
+            if min(len(hs),len(aws))<5:coverage["insufficientHistory"]+=1;continue
+            coverage["matched"]+=1
+            if all(v[4] is not None and v[5] is not None for v in hs+aws):coverage["completePriorShotQuality"]+=1
+            y,z=r["score"];actual=(y+z>=2,y+z>=3,y>0 and z>0)
+            for name,i in (("xg",0),("npxg",2)):
+                p=probs((mean(v[i] for v in hs)+mean(v[i+1] for v in aws))/2,(mean(v[i] for v in aws)+mean(v[i+1] for v in hs))/2)
+                for j,m in enumerate(totals):totals[m][name]+=(p[j]-int(actual[j]))**2
+        for r in clean:
+            l,h,a=r["competition"],r["homeId"],r["awayId"];hm,am=r["homeShotMetrics"],r["awayShotMetrics"]
+            history[l,h].append((r["xgHome"],r["xgAway"],hm["npxg"],am["npxg"],hm["xgPerShot"],am["xgPerShot"]))
+            history[l,a].append((r["xgAway"],r["xgHome"],am["npxg"],hm["npxg"],am["xgPerShot"],hm["xgPerShot"]))
+    n=coverage["matched"]
+    return dict(mode="single_source_retrospective_research",coverage=dict(coverage),strictEarlierDates=True,
+        minimumPriorMatches=5,maximumPriorMatches=10,identicalEvaluationCohort=True,
+        bigChancesModelTested=False,xgotAvailable=False,scoreIndependentlyVerified=False,productionModelValidated=False,
+        markets={m:{k:v/n if n else None for k,v in t.items()} for m,t in totals.items()})
+
 def run():
     report=dict(mode="research_only",updatedAt=datetime.now(timezone.utc).isoformat(),productionModelValidated=False,
         rawDataPublished=False,crossProviderXgAveraged=False,uniqueCrossProviderMatches=None,sources={})
@@ -254,6 +315,7 @@ def run():
     report["identityHistoryAudit"]=identity_history_audit(datasets)
     report["xgmindReplay"]=xgmind_replay(datasets.get("xgmind",[]))
     report["openplayReplay"]=xgmind_replay(datasets.get("openplay",[]),use_source_ids=True)
+    report["openplayShotResearch"]=shot_history_research(datasets.get("openplay",[]))
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
