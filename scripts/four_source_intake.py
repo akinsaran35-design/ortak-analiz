@@ -20,9 +20,15 @@ def number(x):
     if not math.isfinite(v) or v<0:raise ValueError("invalid metric")
     return v
 def observation(provider,match_id,day,home,away,hx,ax):
-    date.fromisoformat(str(day))
-    if not str(match_id) or not home or not away or home==away:raise ValueError("invalid identity")
-    return dict(provider=provider,sourceMatchId=str(match_id),date=str(day),home=str(home),away=str(away),
+    # Parquet dates may materialize as datetime rather than date objects.
+    try:
+        if isinstance(day,datetime):day=day.date()
+        elif not isinstance(day,date):
+            try:day=date.fromisoformat(str(day))
+            except ValueError:day=datetime.fromisoformat(str(day)).date()
+    except (ValueError,TypeError):raise ValueError("invalid_date") from None
+    if match_id is None or not str(match_id) or not home or not away or home==away:raise ValueError("invalid identity")
+    return dict(provider=provider,sourceMatchId=str(match_id),date=day.isoformat(),home=str(home),away=str(away),
         xgHome=number(hx),xgAway=number(ax))
 def xgmind(reader=read):
     raw=reader(XGM)
@@ -64,14 +70,18 @@ def openplay(reader=read):
         k=(t["match_id"],t["side"])
         if k in by:raise ValueError("duplicate_team_match")
         by[k]=t["xg"]
-    rows=[];invalid=0;eligible=0
+    from collections import Counter
+    rows=[];invalid=0;eligible=0;reasons=Counter()
     for m in matches:
         if not (m["comp"] in ("eng","esp","ita","ger","fra") and m["status_code"]==6 and m["max_period"]==2 and m["in_v1_scope"] and m["score_matches_events"]):continue
         eligible+=1
         try:
             rows.append(observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away"))))
-        except (ValueError,TypeError,AttributeError):invalid+=1
-    print("OPENPLAY_ROW_COUNTS",json.dumps(dict(eligible=eligible,invalid=invalid,accepted=len(rows))))
+        except (ValueError,TypeError,AttributeError) as exc:
+            invalid+=1
+            reason=str(exc) if str(exc) in ("invalid_date","invalid identity","invalid metric","boolean metric") else type(exc).__name__
+            reasons[reason]+=1
+    print("OPENPLAY_ROW_COUNTS",json.dumps(dict(eligible=eligible,invalid=invalid,accepted=len(rows),reasons=dict(reasons))))
     if not rows:raise ValueError("no_valid_openplay_rows")
     return rows
 
