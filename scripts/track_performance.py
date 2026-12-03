@@ -114,6 +114,7 @@ def pending_evidence(rows,root,now):
     from collections import Counter, defaultdict
     from multi_league_results import archive_identity, observed_sources, APPROVED
     counts=Counter()
+    details=[]
     lookup=defaultdict(list)
     try:
         source=json.loads((root/"multi_league_results.json").read_text())
@@ -134,19 +135,30 @@ def pending_evidence(rows,root,now):
             h,a=row["match"].split(" – ")
             matches=lookup[archive_identity(code,row["date"],h,a)]
             if len(matches)!=1:
-                counts["missingOrAmbiguousEvidence"]+=1
-                continue
-            g,x=matches[0]
-            pairs=observed_sources(g,x)
-            if x["status"] in ("conflict","archive_conflict","ambiguous") or len({tuple(s) for _,s in pairs})>1:reason="conflictOrAmbiguous"
-            elif not pairs:reason="noObservedScore"
-            elif len(pairs)==1:reason="singleSource"
-            else:reason="multipleSourcesPendingGuard"
-            counts[reason]+=1
+                reason="missingOrAmbiguousEvidence"
+            else:
+                g,x=matches[0]
+                pairs=observed_sources(g,x)
+                if x["status"] in ("conflict","archive_conflict","ambiguous") or len({tuple(s) for _,s in pairs})>1:reason="conflictOrAmbiguous"
+                elif not pairs:reason="noObservedScore"
+                elif len(pairs)==1:reason="singleSource"
+                else:reason="multipleSourcesPendingGuard"
         except (KeyError,TypeError,ValueError,AttributeError):
-            counts["missingOrAmbiguousEvidence"]+=1
-    return {"version":"1","descriptiveOnly":True,"counts":dict(counts),"settlementRulesChanged":False}
+            reason="missingOrAmbiguousEvidence"
+        counts[reason]+=1
+        details.append(dict(date=row["date"],league=row["league"],match=row["match"],reason=reason,
+            fixtureEvidencePresent=isinstance(row.get("fixtureEvidence"),dict) and bool(row["fixtureEvidence"].get("eventId"))))
+    return {"version":"1","descriptiveOnly":True,"counts":dict(counts),"settlementRulesChanged":False,
+        "details":sorted(details,key=lambda x:(x["date"],x["league"],x["match"]))}
 report["pendingEvidence"]=pending_evidence(rows,root,now)
+stamps=[]
+for row in rows:
+    if row["result"] is None:continue
+    try:
+        stamp=datetime.fromisoformat(row["settledAt"])
+        if stamp.tzinfo is not None and stamp<=now:stamps.append(stamp)
+    except (KeyError,ValueError,TypeError):continue
+report["lastVerifiedSettlementAt"]=max(stamps).isoformat() if stamps else None
 archive.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
 (root/"performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False))
