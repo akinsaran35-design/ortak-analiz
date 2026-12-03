@@ -90,17 +90,66 @@ def summarize(rows):
     if len(ids)!=len(set(ids)):raise ValueError("duplicate_source_id")
     return dict(rows=len(rows),pairedXg=sum(r["xgHome"] is not None and r["xgAway"] is not None for r in rows),
         earliest=min((r["date"] for r in rows),default=None),latest=max((r["date"] for r in rows),default=None))
+def identity_history_audit(datasets):
+    """Exact normalized-name/date candidates only; no confirmed cross-provider identity."""
+    from collections import defaultdict,Counter
+    import unicodedata
+    def name(s):
+        return " ".join(unicodedata.normalize("NFKC",s).casefold().split())
+    groups=defaultdict(list)
+    coverage={}
+    for provider,rows in sorted(datasets.items()):
+        teams=defaultdict(list)
+        days=defaultdict(list)
+        for r in rows:
+            h,a=name(r["home"]),name(r["away"])
+            if not h or not a or h==a:continue
+            groups[(r["date"],h,a)].append(provider)
+            days[r["date"]].append((r,h,a))
+        eligible=0;venue_eligible=0;ambiguous=0
+        for day,items in sorted(days.items()):
+            appearances=Counter(t for _,h,a in items for t in (h,a))
+            # Same-day ambiguous team names are excluded from history and evaluation.
+            for r,h,a in items:
+                if appearances[h]!=1 or appearances[a]!=1:
+                    ambiguous+=1
+                    continue
+                if r["xgHome"] is None or r["xgAway"] is None:continue
+                if min(len(teams[(h,"all")]),len(teams[(a,"all")]))>=5:eligible+=1
+                if min(len(teams[(h,"home")]),len(teams[(a,"away")]))>=5:venue_eligible+=1
+            for r,h,a in items:
+                if appearances[h]!=1 or appearances[a]!=1 or r["xgHome"] is None or r["xgAway"] is None:continue
+                for t,v,x,y in ((h,"home",r["xgHome"],r["xgAway"]),(a,"away",r["xgAway"],r["xgHome"])):
+                    teams[(t,"all")].append((x,y))
+                    teams[(t,v)].append((x,y))
+        coverage[provider]=dict(rows=len(rows),teamLabelsWithXg=sum(v=="all" and bool(x) for (_,v),x in teams.items()),
+            priorFiveBothTeams=eligible,priorFiveBothVenues=venue_eligible,ambiguousSameDayExcluded=ambiguous)
+    overlaps=Counter();ambiguous=0
+    for providers in groups.values():
+        if len(providers)!=len(set(providers)):
+            ambiguous+=1
+            continue
+        if len(providers)>1:overlaps[" + ".join(sorted(providers))]+=1
+    return dict(mode="research_only",candidateOverlapGroups=dict(overlaps),ambiguousIdentityGroups=ambiguous,
+        sourceHistoryCoverage=coverage,minimumPriorMatches=5,strictEarlierDates=True,
+        identity="normalized exact team labels and calendar date only; competition and score not corroborated",
+        crossProviderIdentityVerified=False,teamIdentityVerified=False,xgAveraged=False,
+        trainingRowsPublished=False,productionModelValidated=False)
+
 def run():
     report=dict(mode="research_only",updatedAt=datetime.now(timezone.utc).isoformat(),productionModelValidated=False,
         rawDataPublished=False,crossProviderXgAveraged=False,uniqueCrossProviderMatches=None,sources={})
+    datasets={}
     for name,loader in (("xgmind",xgmind),("openplay",openplay),("statsbomb",statsbomb)):
         try:
             rows=loader()
             report["sources"][name]=dict(status="observed" if rows else "empty",**summarize(rows))
+            datasets[name]=rows
         except Exception as exc:
             report["sources"][name]=dict(status="unavailable",errorType=type(exc).__name__)
             if isinstance(exc,ValueError) and str(exc) in ("size_limit","invalid_metric","invalid metric","invalid identity","duplicate_team_match","duplicate_source_id","no_valid_openplay_rows","checksum_mismatch:matches.parquet","checksum_mismatch:team_match_stats.parquet"):
                 report["sources"][name]["reason"]=str(exc)
+    report["identityHistoryAudit"]=identity_history_audit(datasets)
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
