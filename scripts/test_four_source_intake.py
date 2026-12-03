@@ -1,6 +1,24 @@
 import unittest
 from four_source_intake import observation,summarize,xgmind
+from four_source_intake import identity_history_audit
 class IntakeTest(unittest.TestCase):
+    def test_identity_and_history_audit(self):
+        a=[observation("a",i,f"2025-01-{i:02d}","A","B",1,2) for i in range(1,7)]
+        b=[observation("b",1,"2025-01-06"," a ","b",3,4)]
+        d=identity_history_audit({"a":a,"b":b})
+        self.assertEqual(d["candidateOverlapGroups"],{"a + b":1})
+        self.assertEqual(d["sourceHistoryCoverage"]["a"]["priorFiveBothTeams"],1)
+        self.assertEqual(d["sourceHistoryCoverage"]["a"]["priorFiveBothVenues"],1)
+        self.assertEqual(d["sourceHistoryCoverage"]["b"]["priorFiveBothTeams"],0)
+        self.assertFalse(d["crossProviderIdentityVerified"])
+        self.assertFalse(d["xgAveraged"])
+        duplicate=observation("a",99,"2025-01-06","A","B",1,2)
+        d=identity_history_audit({"a":a+[duplicate],"b":b})
+        self.assertEqual(d["ambiguousIdentityGroups"],1)
+        self.assertEqual(d["candidateOverlapGroups"],{})
+        self.assertEqual(d["sourceHistoryCoverage"]["a"]["ambiguousSameDayExcluded"],2)
+        self.assertEqual(d["sourceHistoryCoverage"]["a"]["priorFiveBothTeams"],0)
+
     def test_missing_not_zero(self):
         a=observation("x","1","2026-01-01","A","B","",0)
         self.assertIsNone(a["xgHome"])
