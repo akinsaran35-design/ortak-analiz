@@ -1,0 +1,32 @@
+name: Independent result refresh
+on:
+  pull_request:
+    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py']
+  workflow_dispatch:
+  schedule:
+    - cron: '43 */3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: ortak-analiz-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python scripts/test_track_performance.py
+          python scripts/test_verified_results.py
+          python scripts/test_multi_league_results.py
+          python scripts/multi_league_results.py
+          python scripts/track_performance.py --settle-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-performance-preview
+          path: performance.json
+          retention-days: 7
