@@ -2,19 +2,19 @@
   "version": "4.4",
   "market": "2.5 Ust",
   "candidate": "weightedBrier",
-  "updatedAt": "2026-12-02T09:43:53.559514+03:00",
-  "recorded": 287,
-  "verifiedFallbackSettled": 0,
-  "calendarDuplicatePrevented": 1,
+  "updatedAt": "2026-12-03T12:33:42.546846+03:00",
+  "recorded": 295,
+  "verifiedFallbackSettled": 1,
+  "calendarDuplicatePrevented": 0,
   "captureWindowDays": 14,
   "captureFixtureSource": "ESPN",
-  "scheduleEligibleCount": 54,
+  "scheduleEligibleCount": 82,
   "captureCounts": {
-    "calendar_blocked": 1,
-    "already_recorded": 42,
+    "already_recorded": 72,
+    "new": 8,
+    "recovered_identity": 5,
     "insufficient_history": 2,
-    "new": 9,
-    "recovered_identity": 9
+    "recovered_csv_history": 3
   },
   "missingHistory": [
     {
@@ -84,31 +84,32 @@
       "invalid": 0
     }
   },
-  "tested": 68,
-  "pending": 219,
+  "tested": 69,
+  "pending": 226,
   "pendingDateStatus": {
-    "future": 189,
-    "today": 12,
-    "past": 18,
+    "future": 197,
+    "today": 0,
+    "past": 29,
     "invalidDate": 0
   },
-  "pendingDateStatusAsOf": "2026-12-02",
+  "pendingDateStatusAsOf": "2026-12-03",
   "minimumMatches": 500,
   "liveEnabled": false,
   "status": "collecting_data",
   "errors": [],
   "marketResearchVersion": "4.85",
   "classificationVersion": "6.19",
+  "calibrationVersion": "1",
   "marketResearch": {
     "1.5 Üst": {
-      "tested": 5,
-      "pending": 192,
+      "tested": 6,
+      "pending": 199,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
-        "old": 0.16587399730919167,
-        "candidate": 0.15393627744284058,
-        "baseline": 0.161016593152699
+        "old": 0.14275430949485263,
+        "candidate": 0.13223998278009055,
+        "baseline": 0.13983231463105086
       },
       "minimumMatches": 500,
       "status": "research_only",
@@ -117,37 +118,78 @@
         "threshold": 0.5,
         "model": "candidate",
         "descriptiveOnly": true,
-        "tested": 5,
-        "correct": 4,
+        "tested": 6,
+        "correct": 5,
         "incorrect": 1,
         "periods": {
           "1": {
-            "tested": 0,
-            "correct": 0,
+            "tested": 1,
+            "correct": 1,
             "incorrect": 0
           },
           "7": {
-            "tested": 5,
-            "correct": 4,
+            "tested": 6,
+            "correct": 5,
             "incorrect": 1
           },
           "30": {
-            "tested": 5,
-            "correct": 4,
+            "tested": 6,
+            "correct": 5,
             "incorrect": 1
           }
         }
+      },
+      "calibration": {
+        "comparison": {
+          "old": {
+            "brier": 0.14275430949485263,
+            "logLoss": 0.4569621162833146,
+            "ece10": 0.07859658266075298,
+            "correct": 5,
+            "tested": 6
+          },
+          "candidate": {
+            "brier": 0.13223998278009055,
+            "logLoss": 0.42769482684299226,
+            "ece10": 0.20759355607617883,
+            "correct": 5,
+            "tested": 6
+          },
+          "baseline": {
+            "brier": 0.13983231463105086,
+            "logLoss": 0.4533833184970977,
+            "ece10": 0.05726157900070946,
+            "correct": 5,
+            "tested": 6
+          }
+        },
+        "candidateBrierGainVsOld": 0.010514326714762073,
+        "candidateBrierGainVsBaseline": 0.00759233185096031,
+        "sample": 6,
+        "observedRate": 0.8333333333333334,
+        "meanPrediction": {
+          "old": 0.8126922915198103,
+          "candidate": 0.8212950614798694,
+          "baseline": 0.7760717543326239
+        },
+        "gapPP": {
+          "old": -2.064104181352311,
+          "candidate": -1.2038271853463955,
+          "baseline": -5.72615790007095
+        },
+        "sampleAdequate": false,
+        "descriptiveOnly": true
       }
     },
     "2.5 Üst": {
-      "tested": 68,
-      "pending": 219,
+      "tested": 69,
+      "pending": 226,
       "legacyWithoutForecast": 0,
       "invalid": 0,
       "scores": {
-        "old": 0.23956146126941147,
-        "candidate": 0.2470098576643356,
-        "baseline": 0.24862857834430224
+        "old": 0.23806896940158512,
+        "candidate": 0.24522598842438045,
+        "baseline": 0.2481751623492476
       },
       "minimumMatches": 500,
       "status": "research_only",
@@ -156,37 +198,78 @@
         "threshold": 0.5,
         "model": "candidate",
         "descriptiveOnly": true,
-        "tested": 68,
-        "correct": 35,
+        "tested": 69,
+        "correct": 36,
         "incorrect": 33,
         "periods": {
           "1": {
-            "tested": 0,
-            "correct": 0,
+            "tested": 1,
+            "correct": 1,
             "incorrect": 0
           },
           "7": {
-            "tested": 68,
-            "correct": 35,
-            "incorrect": 33
+            "tested": 65,
+            "correct": 34,
+            "incorrect": 31
           },
           "30": {
-            "tested": 68,
-            "correct": 35,
+            "tested": 69,
+            "correct": 36,
             "incorrect": 33
           }
         }
+      },
+      "calibration": {
+        "comparison": {
+          "old": {
+            "brier": 0.23806896940158512,
+            "logLoss": 0.6673826355073841,
+            "ece10": 0.14061252218925,
+            "correct": 37,
+            "tested": 69
+          },
+          "candidate": {
+            "brier": 0.24522598842438045,
+            "logLoss": 0.6831967623868208,
+            "ece10": 0.11795766796696411,
+            "correct": 36,
+            "tested": 69
+          },
+          "baseline": {
+            "brier": 0.2481751623492476,
+            "logLoss": 0.6893203779949725,
+            "ece10": 0.04969986551678199,
+            "correct": 37,
+            "tested": 69
+          }
+        },
+        "candidateBrierGainVsOld": -0.007157019022795336,
+        "candidateBrierGainVsBaseline": 0.0029491739248671545,
+        "sample": 69,
+        "observedRate": 0.5362318840579711,
+        "meanPrediction": {
+          "old": 0.5983536960416063,
+          "candidate": 0.6059262993159236,
+          "baseline": 0.585931749574753
+        },
+        "gapPP": {
+          "old": 6.2121811983635205,
+          "candidate": 6.969441525795251,
+          "baseline": 4.969986551678196
+        },
+        "sampleAdequate": false,
+        "descriptiveOnly": true
       }
     },
     "KG Var": {
-      "tested": 5,
-      "pending": 192,
+      "tested": 6,
+      "pending": 199,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
-        "old": 0.2512985411470076,
-        "candidate": 0.22664926007163738,
-        "baseline": 0.2457525263133329
+        "old": 0.2787159288605651,
+        "candidate": 0.25853993494774036,
+        "baseline": 0.26368010703788874
       },
       "minimumMatches": 500,
       "status": "research_only",
@@ -195,33 +278,74 @@
         "threshold": 0.5,
         "model": "candidate",
         "descriptiveOnly": true,
-        "tested": 5,
+        "tested": 6,
         "correct": 3,
-        "incorrect": 2,
+        "incorrect": 3,
         "periods": {
           "1": {
-            "tested": 0,
+            "tested": 1,
             "correct": 0,
-            "incorrect": 0
+            "incorrect": 1
           },
           "7": {
-            "tested": 5,
+            "tested": 6,
             "correct": 3,
-            "incorrect": 2
+            "incorrect": 3
           },
           "30": {
-            "tested": 5,
+            "tested": 6,
             "correct": 3,
-            "incorrect": 2
+            "incorrect": 3
           }
         }
+      },
+      "calibration": {
+        "comparison": {
+          "old": {
+            "brier": 0.2787159288605651,
+            "logLoss": 0.7517268489050796,
+            "ece10": 0.2722337487242444,
+            "correct": 2,
+            "tested": 6
+          },
+          "candidate": {
+            "brier": 0.25853993494774036,
+            "logLoss": 0.7105190892956196,
+            "ece10": 0.13192324822818444,
+            "correct": 3,
+            "tested": 6
+          },
+          "baseline": {
+            "brier": 0.26368010703788874,
+            "logLoss": 0.7209386617904507,
+            "ece10": 0.03586309021091629,
+            "correct": 3,
+            "tested": 6
+          }
+        },
+        "candidateBrierGainVsOld": 0.020175993912824763,
+        "candidateBrierGainVsBaseline": 0.005140172090148387,
+        "sample": 6,
+        "observedRate": 0.5,
+        "meanPrediction": {
+          "old": 0.6021533732064472,
+          "candidate": 0.6054220008036341,
+          "baseline": 0.5358630902109163
+        },
+        "gapPP": {
+          "old": 10.215337320644725,
+          "candidate": 10.542200080363406,
+          "baseline": 3.586309021091627
+        },
+        "sampleAdequate": false,
+        "descriptiveOnly": true
       }
     }
   },
   "scores": {
-    "old": 0.23956146126941147,
-    "candidate": 0.2470098576643356,
-    "baseline": 0.24862857834430224
+    "old": 0.23806896940158512,
+    "candidate": 0.24522598842438045,
+    "baseline": 0.2481751623492476
   },
-  "improvement": 0.0016187206799666287
+  "improvement": 0.0029491739248671545
 }
