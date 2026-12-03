@@ -126,6 +126,48 @@ def referee_history_coverage(rows):
         refereeAssignmentAvailableBeforeKickoffVerified=False,predictiveModelTested=False,
         productionModelValidated=False)
 
+def referee_card_replay(rows):
+    """Compare team-only vs referee-adjusted historical yellow-card counts."""
+    from collections import defaultdict,Counter
+    from statistics import mean
+    days=defaultdict(list);teams=defaultdict(list);refs=defaultdict(list)
+    counts=dict.fromkeys(("rows","missingOrInvalid","ambiguous","insufficientHistory","matched"),0)
+    counts["rows"]=len(rows)
+    errors={k:0.0 for k in ("teamOnly","refereeOnly","equalBlend")}
+    for r in rows:
+        ids=[r.get(k) for k in ("homeId","awayId","refereeId")]
+        if not (all(type(v) is int and v>0 for v in ids) and ids[0]!=ids[1] and r.get("competition") and r.get("homeDiscipline") is not None and r.get("awayDiscipline") is not None and r["date"]<datetime.now(timezone.utc).date().isoformat()):
+            counts["missingOrInvalid"]+=1;continue
+        days[r["date"]].append(r)
+    for day,group in sorted(days.items()):
+        appearances=Counter((r["competition"],r[k]) for r in group for k in ("homeId","awayId"))
+        officials=Counter(r["refereeId"] for r in group)
+        clean=[]
+        for r in group:
+            l,h,a,ref=r["competition"],r["homeId"],r["awayId"],r["refereeId"]
+            if appearances[l,h]!=1 or appearances[l,a]!=1 or officials[ref]!=1:
+                counts["ambiguous"]+=1;continue
+            actual=r["homeDiscipline"]["yellow_cards"]+r["awayDiscipline"]["yellow_cards"]
+            clean.append((l,h,a,ref,actual))
+            hp,ap,rp=teams[l,h][-10:],teams[l,a][-10:],refs[l,ref][-10:]
+            if min(len(hp),len(ap),len(rp))<5:
+                counts["insufficientHistory"]+=1;continue
+            t=(mean(hp)+mean(ap))/2
+            q=mean(rp)
+            for k,p in (("teamOnly",t),("refereeOnly",q),("equalBlend",(t+q)/2)):
+                errors[k]+=abs(p-actual)
+            counts["matched"]+=1
+        for l,h,a,ref,actual in clean:
+            teams[l,h].append(actual);teams[l,a].append(actual);refs[l,ref].append(actual)
+    n=counts["matched"]
+    return dict(mode="single_source_retrospective_research",coverage=counts,
+        target="source yellow_cards field summed for both teams; no extra red or second-yellow weighting",
+        strictEarlierDates=True,sameCompetitionOnly=True,identicalEvaluationCohort=True,
+        minimumPriorMatches=5,maximumPriorMatches=10,fixedBlendWeight=.5,
+        meanAbsoluteError={k:v/n if n else None for k,v in errors.items()},
+        refereeAssignmentAvailableBeforeKickoffVerified=False,scoreIndependentlyVerified=False,
+        productionModelValidated=False)
+
 def openplay(reader=read):
     import pyarrow.parquet as pq
     manifest=json.loads(reader(OP+"checksums.json"))
@@ -441,6 +483,7 @@ def run():
     report["openplayShotQualityReplay"]=shot_quality_replay(datasets.get("openplay",[]))
     report["openplayShotSplitCoverage"]=shot_split_coverage(datasets.get("openplay",[]))
     report["openplayRefereeCoverage"]=referee_history_coverage(datasets.get("openplay",[]))
+    report["openplayRefereeCardReplay"]=referee_card_replay(datasets.get("openplay",[]))
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
