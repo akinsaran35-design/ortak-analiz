@@ -5,6 +5,16 @@ on:
       - 'scripts/current_xg_prospective_ledger.py'
       - 'scripts/test_current_xg_prospective_ledger.py'
       - '.github/workflows/current-xg-prospective-ledger.yml'
+      - 'scripts/current_xg_shadow_preview.py'
+      - 'scripts/test_current_xg_shadow_preview.py'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/current_xg_prospective_ledger.py'
+      - 'scripts/test_current_xg_prospective_ledger.py'
+      - 'scripts/current_xg_shadow_preview.py'
+      - 'scripts/test_current_xg_shadow_preview.py'
+      - '.github/workflows/current-xg-prospective-ledger.yml'
   schedule:
     - cron: '28 6 * * *'
   workflow_dispatch:
@@ -23,6 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python scripts/test_current_xg_shadow_preview.py
       - run: python scripts/test_current_xg_prospective_ledger.py
       - run: python scripts/current_xg_shadow_preview.py
       - name: Restore previous research ledger
@@ -32,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/current-xg-prospective-ledger.yml/runs?branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].id // empty')
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/current-xg-prospective-ledger.yml/runs?branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch" or .event == "push")][0].id // empty')
           if [ -n "$previous" ]; then
             gh run download "$previous" --repo "$GITHUB_REPOSITORY" --name xg-prospective-ledger --dir /tmp/xg-ledger
             test -s /tmp/xg-ledger/ledger.json
@@ -55,3 +66,4 @@ jobs:
           name: xg-prospective-ledger
           path: /tmp/xg-ledger/
           retention-days: 90
+          if-no-files-found: error
