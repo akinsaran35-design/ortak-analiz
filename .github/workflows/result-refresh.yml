@@ -49,10 +49,20 @@ jobs:
           assert p["overall"]["settled"]==sum(v["result"] is not None for v in new.values())
           print("REAL_ARCHIVE_REFRESH",p["overall"]["recorded"],p["overall"]["settled"],p["verifiedFallbackSettled"])
           PY
+      - name: Rebuild dependent score evidence and verify complete snapshot
+        run: |
+          python scripts/test_score_provenance.py
+          python scripts/score_provenance.py
+          python scripts/prospective_leagues.py
+          python scripts/test_snapshot_integrity.py
+          python scripts/snapshot_integrity.py
       - uses: actions/upload-artifact@v4
         with:
           name: verified-performance-preview
           path: |
             performance.json
             multi_league_results.json
+            score_provenance.json
+            snapshot_integrity.json
+            prospective_leagues.json
           retention-days: 7
