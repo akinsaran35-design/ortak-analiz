@@ -87,6 +87,45 @@ def shot_split_coverage(rows):
         pairedLocationCountsReconcile=sum(all(t["locationCountsReconcile"] for t in p) for p in paired),
         fields=list(SHOT_SPLIT_FIELDS),predictiveModelTested=False,productionModelValidated=False)
 
+DISCIPLINE_FIELDS=("yellow_cards","second_yellows","red_cards","fouls_committed")
+def discipline_metrics(row):
+    try:
+        v={k:number(row.get(k)) for k in DISCIPLINE_FIELDS}
+        if any(x is None or not x.is_integer() for x in v.values()):return None
+        return v
+    except (ValueError,TypeError,AttributeError):return None
+
+def referee_history_coverage(rows):
+    from collections import defaultdict,Counter
+    days=defaultdict(list);history=defaultdict(list);refs=set()
+    counts=dict.fromkeys(("rows","pairedDiscipline","validRefereeId","completePairs","ambiguous","priorFive","priorTen"),0)
+    counts["rows"]=len(rows)
+    for r in rows:
+        paired=r.get("homeDiscipline") is not None and r.get("awayDiscipline") is not None
+        rid=r.get("refereeId")
+        valid=type(rid) is int and rid>0
+        counts["pairedDiscipline"]+=int(paired)
+        counts["validRefereeId"]+=int(valid)
+        if paired and valid and r.get("competition") and r["date"]<datetime.now(timezone.utc).date().isoformat():
+            counts["completePairs"]+=1;days[r["date"]].append(r);refs.add(rid)
+    for day,group in sorted(days.items()):
+        appearances=Counter(r["refereeId"] for r in group)
+        for r in group:
+            rid=r["refereeId"]
+            if appearances[rid]!=1:counts["ambiguous"]+=1;continue
+            prior=history[r["competition"],rid]
+            counts["priorFive"]+=int(len(prior)>=5)
+            counts["priorTen"]+=int(len(prior)>=10)
+        for r in group:
+            rid=r["refereeId"]
+            if appearances[rid]!=1:continue
+            h,a=r["homeDiscipline"],r["awayDiscipline"]
+            history[r["competition"],rid].append(tuple(h[k]+a[k] for k in DISCIPLINE_FIELDS))
+    return dict(coverage=counts,uniqueRefereeIds=len(refs),fields=list(DISCIPLINE_FIELDS),
+        strictEarlierDates=True,sameCompetitionOnly=True,secondYellowSeparate=True,
+        refereeAssignmentAvailableBeforeKickoffVerified=False,predictiveModelTested=False,
+        productionModelValidated=False)
+
 def openplay(reader=read):
     import pyarrow.parquet as pq
     manifest=json.loads(reader(OP+"checksums.json"))
@@ -99,8 +138,8 @@ def openplay(reader=read):
         rows=pq.read_table(io.BytesIO(raw),columns=columns).to_pylist()
         print("OPENPLAY_STAGE parsed",name,len(rows))
         return rows
-    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90"])
-    teams=table("team_match_stats.parquet",["match_id","side","xg","team_id","opponent_id",*ATTACK_FIELDS,*SHOT_SPLIT_FIELDS])
+    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events","home_team_id","away_team_id","home_score_90","away_score_90","referee_id"])
+    teams=table("team_match_stats.parquet",["match_id","side","xg","team_id","opponent_id",*ATTACK_FIELDS,*SHOT_SPLIT_FIELDS,*DISCIPLINE_FIELDS])
     by={}
     for t in teams:
         k=(t["match_id"],t["side"])
@@ -117,9 +156,9 @@ def openplay(reader=read):
             ids=(m["home_team_id"],m["away_team_id"])
             score=[m["home_score_90"],m["away_score_90"]]
             if all(type(x) is int and x>0 for x in ids) and ids[0]!=ids[1] and all(type(x) is int and x>=0 for x in score):
-                row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score)
+                row.update(competition=m["comp"],homeId=ids[0],awayId=ids[1],score=score,refereeId=m["referee_id"])
                 if (ht.get("team_id"),ht.get("opponent_id"),at.get("team_id"),at.get("opponent_id"))==(ids[0],ids[1],ids[1],ids[0]):
-                    row.update(homeAttack=attack_metrics(ht),awayAttack=attack_metrics(at),homeShotSplit=shot_split(ht),awayShotSplit=shot_split(at))
+                    row.update(homeAttack=attack_metrics(ht),awayAttack=attack_metrics(at),homeShotSplit=shot_split(ht),awayShotSplit=shot_split(at),homeDiscipline=discipline_metrics(ht),awayDiscipline=discipline_metrics(at))
             rows.append(row)
         except (ValueError,TypeError,AttributeError) as exc:
             invalid+=1
@@ -401,6 +440,7 @@ def run():
     report["openplayAttackReplay"]=attack_replay(datasets.get("openplay",[]))
     report["openplayShotQualityReplay"]=shot_quality_replay(datasets.get("openplay",[]))
     report["openplayShotSplitCoverage"]=shot_split_coverage(datasets.get("openplay",[]))
+    report["openplayRefereeCoverage"]=referee_history_coverage(datasets.get("openplay",[]))
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:
