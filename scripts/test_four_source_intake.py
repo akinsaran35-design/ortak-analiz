@@ -1,7 +1,22 @@
 import unittest
 from four_source_intake import observation,summarize,xgmind
 from four_source_intake import identity_history_audit
+from four_source_intake import xgmind_replay
 class IntakeTest(unittest.TestCase):
+    def test_xg_replay_uses_only_prior_dates_and_matched_inputs(self):
+        rows=[]
+        for i in range(1,7):
+            r=observation("xgmind",i,f"2025-01-{i:02d}","A","B",1,1)
+            r.update(competition="L",score=[1,1])
+            rows.append(r)
+        d=xgmind_replay(rows)
+        self.assertEqual(d["matched"],1)
+        self.assertEqual(d["insufficientHistory"],5)
+        self.assertAlmostEqual(d["markets"]["over15"]["goal"],d["markets"]["over15"]["xg"])
+        self.assertFalse(d["productionModelValidated"])
+        rows[-1]["xgHome"]=None
+        self.assertEqual(xgmind_replay(rows)["matched"],0)
+
     def test_identity_and_history_audit(self):
         a=[observation("a",i,f"2025-01-{i:02d}","A","B",1,2) for i in range(1,7)]
         b=[observation("b",1,"2025-01-06"," a ","b",3,4)]
