@@ -61,6 +61,8 @@ class TrackingTest(unittest.TestCase):
                 runpy.run_path(str(script))
                 report=json.loads((root/"performance.json").read_text())
                 self.assertEqual(report["overall"]["settled"],1)
+                self.assertEqual(report["periods"]["365"]["settled"],1)
+                self.assertEqual(report["periods"]["365"]["markets"],report["periods"]["90"]["markets"])
                 self.assertEqual(report["overall"]["pending"],1)
                 self.assertEqual(report["pendingDateStatus"],{"past":0,"today":0,"future":1,"invalidDate":0})
                 for market,expected in zip(probs,[0.04,0.16,0.25]):
