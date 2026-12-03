@@ -20,9 +20,15 @@ def number(x):
     if not math.isfinite(v) or v<0:raise ValueError("invalid metric")
     return v
 def observation(provider,match_id,day,home,away,hx,ax):
-    date.fromisoformat(str(day))
-    if not str(match_id) or not home or not away or home==away:raise ValueError("invalid identity")
-    return dict(provider=provider,sourceMatchId=str(match_id),date=str(day),home=str(home),away=str(away),
+    # Parquet dates may materialize as datetime rather than date objects.
+    try:
+        if isinstance(day,datetime):day=day.date()
+        elif not isinstance(day,date):
+            try:day=date.fromisoformat(str(day))
+            except ValueError:day=datetime.fromisoformat(str(day)).date()
+    except (ValueError,TypeError):raise ValueError("invalid_date") from None
+    if match_id is None or not str(match_id) or not home or not away or home==away:raise ValueError("invalid identity")
+    return dict(provider=provider,sourceMatchId=str(match_id),date=day.isoformat(),home=str(home),away=str(away),
         xgHome=number(hx),xgAway=number(ax))
 def xgmind(reader=read):
     raw=reader(XGM)
@@ -47,22 +53,38 @@ def statsbomb(reader=read):
     return rows
 def openplay(reader=read):
     import pyarrow.parquet as pq
-    checks={}
-    for line in reader(OP+"SHA256SUMS.txt").decode().splitlines():
-        parts=line.split(maxsplit=1)
-        if len(parts)==2:checks[parts[1].lstrip("* ")]=parts[0]
+    manifest=json.loads(reader(OP+"checksums.json"))
+    print("OPENPLAY_STAGE manifest")
+    checks={name:entry["sha256"] if isinstance(entry,dict) else entry for name,entry in manifest.items()}
     def table(name,columns):
         raw=reader(OP+name)
-        if hashlib.sha256(raw).hexdigest()!=checks.get(name):raise ValueError("checksum_mismatch")
-        return pq.read_table(io.BytesIO(raw),columns=columns).to_pylist()
-    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp"])
+        if hashlib.sha256(raw).hexdigest()!=checks.get(name):raise ValueError("checksum_mismatch:"+name)
+        print("OPENPLAY_STAGE verified",name)
+        rows=pq.read_table(io.BytesIO(raw),columns=columns).to_pylist()
+        print("OPENPLAY_STAGE parsed",name,len(rows))
+        return rows
+    matches=table("matches.parquet",["match_id","date","home_team","away_team","comp","status_code","max_period","in_v1_scope","score_matches_events"])
     teams=table("team_match_stats.parquet",["match_id","side","xg"])
     by={}
     for t in teams:
         k=(t["match_id"],t["side"])
         if k in by:raise ValueError("duplicate_team_match")
         by[k]=t["xg"]
-    return [observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away"))) for m in matches if m["comp"] in ("eng","esp","ita","ger","fra")]
+    from collections import Counter
+    rows=[];invalid=0;eligible=0;reasons=Counter()
+    for m in matches:
+        if not (m["comp"] in ("eng","esp","ita","ger","fra") and m["status_code"]==6 and m["max_period"]==2 and m["in_v1_scope"] and m["score_matches_events"]):continue
+        eligible+=1
+        try:
+            rows.append(observation("openplay",m["match_id"],m["date"],m["home_team"],m["away_team"],by.get((m["match_id"],"home")),by.get((m["match_id"],"away"))))
+        except (ValueError,TypeError,AttributeError) as exc:
+            invalid+=1
+            reason=str(exc) if str(exc) in ("invalid_date","invalid identity","invalid metric","boolean metric") else type(exc).__name__
+            reasons[reason]+=1
+    print("OPENPLAY_ROW_COUNTS",json.dumps(dict(eligible=eligible,invalid=invalid,accepted=len(rows),reasons=dict(reasons))))
+    if not rows:raise ValueError("no_valid_openplay_rows")
+    return rows
+
 def summarize(rows):
     ids=[r["sourceMatchId"] for r in rows]
     if len(ids)!=len(set(ids)):raise ValueError("duplicate_source_id")
@@ -77,6 +99,8 @@ def run():
             report["sources"][name]=dict(status="observed" if rows else "empty",**summarize(rows))
         except Exception as exc:
             report["sources"][name]=dict(status="unavailable",errorType=type(exc).__name__)
+            if isinstance(exc,ValueError) and str(exc) in ("size_limit","invalid_metric","invalid metric","invalid identity","duplicate_team_match","duplicate_source_id","no_valid_openplay_rows","checksum_mismatch:matches.parquet","checksum_mismatch:team_match_stats.parquet"):
+                report["sources"][name]["reason"]=str(exc)
     key=os.getenv("PITCH_API_KEY")
     if not key:report["sources"]["pitchapi"]=dict(status="missing_key")
     else:

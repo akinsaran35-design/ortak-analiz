@@ -10,6 +10,11 @@ class IntakeTest(unittest.TestCase):
     def test_invalid(self):
         for v in ("nan",-1,True):
             with self.assertRaises(ValueError):observation("x","1","2026-01-01","A","B",v,1)
+    def test_parquet_date_normalization(self):
+        from datetime import datetime,date
+        for day in (datetime(2026,1,1,12),date(2026,1,1),"2026-01-01T12:00:00"):
+            self.assertEqual(observation("x",1,day,"A","B",1,0)["date"],"2026-01-01")
+        with self.assertRaises(ValueError):observation("x",1,"not-a-date","A","B",1,0)
     def test_csv(self):
         raw=b"match_id,match_date,home_team,away_team,xg_home,xg_away\n1,2026-01-01,A,B,1.5,0.4\n"
         self.assertEqual(summarize(xgmind(lambda url:raw))["pairedXg"],1)
