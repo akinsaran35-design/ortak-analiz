@@ -64,4 +64,20 @@ class WeightTests(unittest.TestCase):
         changed=[dict(test[0],labels=dict(over15=0,over25=0,btts=0))]
         self.assertEqual(report["globalChoice"],over25_distribution_trial([row],q,changed,q)["globalChoice"])
         with self.assertRaises(ValueError):over25_distribution_trial([row],q,[row],q)
+    def test_regularized_calibration_frozen_before_holdout(self):
+        from main_ml_weight_research import calibrated_probabilities,probability_calibration_trial
+        q=calibrated_probabilities((.7,.6,.55),1.25,(-.25,.25,.25))
+        self.assertTrue(all(0<=v<=1 for v in q))
+        self.assertGreaterEqual(q[0],max(q[1:]))
+        tune=[("2025-01-01",(.9,.8,.75),(.9,.8,.75),(0,0,0))]*50
+        test=[("2025-02-01",(.9,.8,.75),(.9,.8,.75),(0,0,0))]*10
+        result=probability_calibration_trial(tune,test)
+        self.assertLess(result["tuningCalibratedBrier"],result["tuningReferenceBrier"])
+        self.assertLess(result["markets"]["over25"]["calibrated"]["brier"],result["markets"]["over25"]["reference"]["brier"])
+        changed=probability_calibration_trial(tune,[(d,a,b,(1,1,1)) for d,a,b,y in test])
+        self.assertEqual((result["temperature"],result["marketOffsets"]),(changed["temperature"],changed["marketOffsets"]))
+        self.assertEqual(result["markets"]["btts"]["calibrated"]["n"],10)
+        self.assertFalse(result["automaticApproval"])
+        with self.assertRaises(ValueError):probability_calibration_trial(tune,tune)
+        with self.assertRaises(ValueError):calibrated_probabilities((.5,.5,.5),0,(0,0,0))
 if __name__=="__main__":unittest.main()

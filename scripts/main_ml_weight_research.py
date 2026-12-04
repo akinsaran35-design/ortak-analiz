@@ -216,6 +216,54 @@ def over25_distribution_trial(tune,tp,test,vp):
         minimumLeagueTuningMatches=150,globalShrinkMatches=200,tuningOnly=True,repeatedHoldout=True,
         automaticApproval=False,productionModelValidated=False)
 
+def calibrated_probabilities(values,temperature,offsets):
+    """Regularized logit calibration; keep logical event containment."""
+    if temperature<=0 or not math.isfinite(temperature) or len(values)!=3 or len(offsets)!=3:
+        raise ValueError("calibration parameters")
+    out=[]
+    for p,b in zip(values,offsets):
+        if not math.isfinite(p) or not 0<=p<=1 or not math.isfinite(b):raise ValueError("probability")
+        p=max(1e-6,min(1-1e-6,p))
+        z=max(-35,min(35,math.log(p/(1-p))/temperature+b))
+        out.append(1/(1+math.exp(-z)))
+    # Both teams scoring and at least three goals imply at least two goals.
+    return (out[0],min(out[0],out[1]),min(out[0],out[2]))
+
+
+def probability_calibration_trial(tune,test):
+    """Fit a small regularized grid on tuning dates; freeze before holdout."""
+    from itertools import product
+    if not tune or not test or max(r[0] for r in tune)>=min(r[0] for r in test):
+        raise ValueError("overlapping or empty calibration split")
+    reference=(1.,0.,0.,0.)
+    options=list(product((.8,1.,1.25,1.5),(-.25,0.,.25),(-.25,0.,.25),(-.25,0.,.25)))
+    def predict(a,b,params):
+        q=blend(a,b,REFERENCE)
+        return q if params==reference else calibrated_probabilities(q,params[0],params[1:])
+    def loss(sample,params):
+        return sum((p-y)**2 for _,a,b,ys in sample for p,y in zip(predict(a,b,params),ys))/(3*len(sample))
+    raw=loss(tune,reference)
+    # Penalize deviations to reduce fitting noise; prefer no correction on ties.
+    def penalized(o):
+        return loss(tune,o)+.002*((math.log(o[0]))**2+sum(x*x for x in o[1:]))
+    best=min(options,key=lambda o:(penalized(o),o!=reference,sum(abs(x) for x in o[1:]),abs(o[0]-1)))
+    chosen=best if raw-loss(tune,best)>=MIN_GAIN else reference
+    markets={}
+    for i,m in enumerate(MARKETS):
+        pairs=[(d,predict(a,b,reference)[i],predict(a,b,chosen)[i],ys[i]) for d,a,b,ys in test]
+        blocks=defaultdict(list)
+        for d,p,q,y in pairs:blocks[d].append((p-y)**2-(q-y)**2)
+        def summary(j):
+            data=[(x[j],x[3]) for x in pairs]
+            r=reliability(data)
+            return dict(n=r["n"],brier=r["brier"],logLoss=r["logLoss"],ece10=r["ece10"],
+                accuracyPct=100*sum((p>=.5)==bool(y) for p,y in data)/len(data))
+        markets[m]=dict(reference=summary(1),calibrated=summary(2),pairedBootstrap=paired_date_bootstrap(blocks))
+    return dict(temperature=chosen[0],marketOffsets=dict(zip(MARKETS,chosen[1:])),optionsTested=len(options),
+        tuningMatches=len(tune),testMatches=len(test),tuningReferenceBrier=raw,tuningCalibratedBrier=loss(tune,chosen),
+        markets=markets,tuningOnly=True,repeatedHoldout=True,automaticApproval=False,productionModelValidated=False)
+
+
 def evaluate(rows,fit=alternative_fit):
     train,tune,test=partition(feature_rows(rows))
     if min(len(train)/MIN_TRAIN,len(tune)/MIN_TUNE,len(test)/MIN_TEST)<1:raise ValueError("insufficient sample")
@@ -230,6 +278,7 @@ def evaluate(rows,fit=alternative_fit):
     return dict(trainingMatches=len(train),tuningMatches=len(tune),testMatches=len(test),featureCount=len(keys),
         trainingThrough=train[-1]["date"],tuningThrough=tune[-1]["date"],testStart=test[0]["date"],testThrough=test[-1]["date"],
         fixedWeight=REFERENCE,tunedWeight=w,tuningLosses=losses,minimumTuningGain=MIN_GAIN,markets=result,
+        probabilityCalibrationResearch=probability_calibration_trial(tuning_sample,test_sample),
         teamStrengthResearch=team_strength_trial(tune,tp,test,vp),
         over25DistributionResearch=over25_distribution_trial(tune,tp,test,vp),
         marketSpecificResearch=dict(weights=dict(zip(MARKETS,weights)),sharedTuningBrier=shared_loss,
