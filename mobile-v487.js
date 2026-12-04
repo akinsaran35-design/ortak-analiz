@@ -251,7 +251,9 @@ function calendarOutcomeResearch(data,now){
  if(!scheduleBound(data,"archive_calendar_outcome_status",now)||r?.version!=="4.83"||r.mode!=="research_only"||r.includedInMainValidation!==false||r.decision!=="PAS")return null;
  const n=r.uniqueEligibleEvents;
  if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(r.quarantinedIdentities)||r.quarantinedIdentities<0||!Number.isSafeInteger(r.conflictObservations)||r.conflictObservations<0||!Number.isSafeInteger(r.counts?.eligible_research)||r.counts.eligible_research<n)return null;
- return {eligible:n,quarantined:r.quarantinedIdentities,conflicts:r.conflictObservations,updatedAt:r.updatedAt};
+ const markets={};
+ for(const m of MARKETS){const x=r.metrics?.performance?.[m],a=x?.classification;if(a?.threshold!==.5||a.descriptiveOnly!==true||a.tested!==x.tested||a.tested>n)continue;const c=accuracyCounts(a);if(c)markets[m]=c;}
+ return {eligible:n,quarantined:r.quarantinedIdentities,conflicts:r.conflictObservations,updatedAt:r.updatedAt,markets};
 }
 // Corrected-date scores are research evidence, not main model settlement.
 function calendarPendingScores(data,now){
@@ -763,7 +765,8 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  body.push(detail);
  }}
  const calendarResearch=calendarOutcomeResearch(data,loadedAt);
- if(calendarResearch){const detail=node("details",undefined,"panel");detail.append(node("summary","Tarih uyuşmazlığı · ayrı sonuç araştırması"),metrics([["Benzersiz maç",num(calendarResearch.eligible)],["Karantina kaydı",num(calendarResearch.quarantined)],["Çakışan gözlem",num(calendarResearch.conflicts)]]),node("p","Skor kanıtı bulunan düzeltilmiş fikstürler, ayrı araştırma arşividir. Bu sayılar ana performansa eklenmez ve bekleyen kayıtlardan otomatik düşülmez. Son rapor: "+dateTR(calendarResearch.updatedAt)+" "+hourTR(calendarResearch.updatedAt)+" TSİ.","subtle"));body.push(detail);}
+ if(calendarResearch){const detail=node("details",undefined,"panel");detail.append(node("summary","Tarih uyuşmazlığı · ayrı sonuç araştırması"),metrics([["Benzersiz maç",num(calendarResearch.eligible)],["Karantina kaydı",num(calendarResearch.quarantined)],["Çakışan gözlem",num(calendarResearch.conflicts)]]),node("p","Skor kanıtı bulunan düzeltilmiş fikstürler, ayrı araştırma arşividir. Bu sayılar ana performansa eklenmez ve bekleyen kayıtlardan otomatik düşülmez. Son rapor: "+dateTR(calendarResearch.updatedAt)+" "+hourTR(calendarResearch.updatedAt)+" TSİ.","subtle"));for(const m of MARKETS){const a=calendarResearch.markets[m];if(a?.tested)detail.append(node("p",m+" · "+pct(a.rate)+" · "+num(a.correct)+"/"+num(a.tested)+" · ayrı araştırma","subtle"));}
+ if(Object.keys(calendarResearch.markets).length)detail.append(node("p","%50 karar eşiği; otomatik çift kaynaklı araştırma. Elle doğrulanan skorlar bu yüzdelere dahil değildir.","subtle"));body.push(detail);}
  for(const [days,q] of Object.entries(dailyArchiveStats.periods)){const detail=node("details",undefined,"panel");detail.append(node("summary","Son "+days+" gün · "+num(q.settled)+" doğrulanmış maç"));for(const m of MARKETS){const a=q.rows[m];detail.append(node("p",m+": "+(a.tested?pct(a.rate)+" · "+a.correct+"/"+a.tested:"Veri bekleniyor"),"subtle"));}detail.append(node("p","Mevcut arşiv kapsamı; tam "+days+" günlük veri garantisi değildir.","subtle"));body.push(detail);} const tr=data.performance?.teamVenueResearch;
  if(tr?.version==="1"&&tr.descriptiveOnly===true&&Array.isArray(tr.teams)&&tr.teams.length<=5000){
  const valid=tr.teams.filter(t=>typeof t.team==="string"&&typeof t.league==="string"&&["home","away"].every(v=>{const q=t[v];return q&&["recorded","settled","pending"].every(k=>Number.isSafeInteger(q[k])&&q[k]>=0&&q[k]<=dailyArchiveStats[k])&&q.recorded===q.settled+q.pending&&MARKETS.every(m=>{const x=q.markets?.[m],a=x?.classification;return x?.tested===q.settled&&a?.tested===q.settled&&a.threshold===.5&&a.model==="archived_daily"&&a.descriptiveOnly===true&&accuracyCounts(a);});}));
