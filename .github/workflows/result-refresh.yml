@@ -1,10 +1,10 @@
 name: Independent result refresh
 on:
   pull_request:
-    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py']
+    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/test_archive_calendar_result_replay.py', 'scripts/test_archive_calendar_outcomes.py']
   push:
     branches: [main]
-    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/test_track_performance.py']
+    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/test_track_performance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/test_archive_calendar_result_replay.py', 'scripts/test_archive_calendar_outcomes.py']
   workflow_dispatch:
   schedule:
     - cron: '43 */3 * * *'
@@ -58,6 +58,20 @@ jobs:
           PY
       - name: Rebuild dependent score evidence and verify complete snapshot
         run: |
+          python scripts/test_archive_calendar_result_replay.py
+          python scripts/test_archive_calendar_outcomes.py
+          python scripts/archive_calendar_result_replay.py
+          python scripts/archive_calendar_outcomes.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("archive_calendar_outcome_status.json").read_text())
+          assert r["includedInMainValidation"] is False and r["decision"]=="PAS"
+          for m in r["metrics"].get("performance",{}).values():
+              a=m["classification"]
+              assert a["tested"]==m["tested"]==a["correct"]+a["incorrect"]
+          print("CALENDAR_RESEARCH_REFRESH",r["uniqueEligibleEvents"],r["newObservations"])
+          PY
           python scripts/test_score_provenance.py
           python scripts/score_provenance.py
           python scripts/prospective_leagues.py
@@ -68,7 +82,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add prediction_archive.json performance.json multi_league_results.json score_provenance.json prospective_leagues.json snapshot_integrity.json
+          git add prediction_archive.json performance.json multi_league_results.json score_provenance.json prospective_leagues.json snapshot_integrity.json archive_calendar_result_replay.json archive_calendar_outcomes.json archive_calendar_outcome_status.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Publish verified result-only snapshot"
           git push origin HEAD:main
@@ -77,6 +91,8 @@ jobs:
           name: verified-performance-preview
           path: |
             performance.json
+            archive_calendar_result_replay.json
+            archive_calendar_outcome_status.json
             multi_league_results.json
             score_provenance.json
             snapshot_integrity.json
