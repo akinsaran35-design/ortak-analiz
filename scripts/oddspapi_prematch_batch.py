@@ -109,7 +109,7 @@ def run(key,enabled=False,reader=read_json,batch_reader=read_batch,clock=None):
     report={"mode":"research_only","status":"disabled","productionEnabled":False,
             "rawPublished":False,"quotaChargedCallsAttempted":0,
             "fixtureCount":None,"tournamentsQueried":None,"coverage":None,
-            "requestStage":None,"providerErrorCode":None}
+            "requestStage":None,"providerErrorCode":None,"fixturesQueried":0,"strategy":"direct_fixture_coverage"}
     if not enabled:
         return report
     clock=clock or (lambda:datetime.now(timezone.utc))
@@ -128,22 +128,27 @@ def run(key,enabled=False,reader=read_json,batch_reader=read_batch,clock=None):
         rows=inventory(request("fixtures",{"sportId":10,"statusId":0,"hasOdds":"true",
                             "from":start.isoformat(),"to":end.isoformat()},reader),start,end)
         report["fixtureCount"]=len(rows)
-        # Initial pilot only: earliest future tournament, no country allowlist.
+        # Select one future fixture with at least 15 minutes before kickoff.
         if not rows:
             report["status"]="no_future_fixtures"
             return report
-        tid=min(rows.values(),key=lambda v:(v[1],v[0]))[0]
-        expected={k:v for k,v in rows.items() if v[0]==tid}
-        report["tournamentsQueried"]=1
-        data=request("odds-by-tournaments",{"tournamentIds":str(tid),"bookmaker":"pinnacle","verbosity":3,"language":"en"},batch_reader)
+        eligible={k:v for k,v in rows.items() if v[1]>clock()+timedelta(minutes=15)}
+        if not eligible:
+            report["status"]="no_eligible_fixture"
+            return report
+        fid=min(eligible,key=lambda k:(eligible[k][1],k))
+        expected={fid:eligible[fid]}
+        report["tournamentsQueried"]=0
+        report["fixturesQueried"]=1
+        data=request("odds",{"fixtureId":fid,"verbosity":3,"language":"en","oddsFormat":"decimal"},batch_reader)
         report["coverage"]=summarize(data,expected,clock(),end)
-        report["status"]="batch_received"
+        report["status"]="direct_coverage_received" if report["coverage"]["fixturesWithValidPrices"] else "no_valid_prices"
     except HTTPError as exc:
         report["status"]="http_"+str(exc.code)
         try:
             body=json.loads(exc.read(8192))
             code=body.get("code")
-            if code in ("MISSING_PARAMETER","MISSING_PARAMETERS","INVALID_PARAMETER","RESTRICTED_ACCESS","RATE_LIMIT_EXCEEDED","UNAUTHORIZED"):
+            if isinstance(code,str) and code in ("MISSING_PARAMETER","MISSING_PARAMETERS","INVALID_PARAMETER","RESTRICTED_ACCESS","RATE_LIMIT_EXCEEDED","UNAUTHORIZED"):
                 report["providerErrorCode"]=code
         except (ValueError,TypeError,AttributeError,OSError):
             pass

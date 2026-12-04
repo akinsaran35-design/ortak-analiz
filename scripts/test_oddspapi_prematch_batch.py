@@ -40,13 +40,17 @@ class BatchTests(unittest.TestCase):
         def batch(req):
             from urllib.parse import parse_qs, urlsplit
             q=parse_qs(urlsplit(req.full_url).query)
-            self.assertEqual(q["bookmaker"],["pinnacle"])
-            self.assertEqual(q["tournamentIds"],["12"])
+            self.assertEqual(urlsplit(req.full_url).path,"/v4/odds")
+            self.assertEqual(q["fixtureId"],["f"])
             self.assertNotIn("bookmakers",q)
-            return [board()]
+            self.assertNotIn("tournamentIds",q)
+            return board()
         report=run("key",True,read,batch,lambda:NOW)
         self.assertEqual(report["quotaChargedCallsAttempted"],2)
         self.assertEqual(report["coverage"]["fixturesWithValidPrices"],1)
+        self.assertEqual(report["status"],"direct_coverage_received")
+        self.assertEqual(report["fixturesQueried"],1)
+        self.assertEqual(report["tournamentsQueried"],0)
 
 if __name__=="__main__":
     unittest.main()
