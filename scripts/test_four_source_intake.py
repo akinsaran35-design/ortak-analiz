@@ -233,4 +233,25 @@ class IntakeTest(unittest.TestCase):
     def test_csv(self):
         raw=b"match_id,match_date,home_team,away_team,xg_home,xg_away\n1,2026-01-01,A,B,1.5,0.4\n"
         self.assertEqual(summarize(xgmind(lambda url:raw))["pairedXg"],1)
+    def test_recent_attack_ablation_has_fixed_season_boundary(self):
+        from four_source_intake import recent_attack_ablation
+        from datetime import date
+        width=4+2*len(ATTACK_FIELDS)+1
+        def row(day,i):
+            v=tuple(float((j+i)%7) for j in range(width*2))
+            return (day,(),v,(i%2==0,i%3==0,i%4==0))
+        train=[row("2024-08-01",i) for i in range(110)]
+        test=[row("2025-08-01",i) for i in range(110)]
+        as_of=date(2026,12,4)
+        extra=[row("2023-08-01",0),row("2026-08-01",0)]
+        r=recent_attack_ablation(train+test+extra,as_of)
+        self.assertEqual((r["train"],r["test"]),(110,110))
+        self.assertEqual(r["status"],"evaluated")
+        self.assertEqual(r["featureCounts"]["goalsXg"],8)
+        self.assertEqual(r["featureCounts"]["allAttack"],width*2)
+        self.assertEqual(set(r["markets"]["btts"]),set(r["featureCounts"]))
+        self.assertTrue(all(v["n"]==110 for v in r["markets"]["over25"].values()))
+        self.assertFalse(r["productionModelValidated"])
+        self.assertEqual(recent_attack_ablation(train,as_of)["status"],"insufficient_sample")
+
 if __name__=="__main__":unittest.main()

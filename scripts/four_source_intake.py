@@ -533,13 +533,65 @@ def attack_history(rows):
         insufficientPriorHistory=insufficient,eligible=len(examples),fields=list(ATTACK_FIELDS),
         strictEarlierDates=True,minimumPriorMatches=5,maximumPriorMatches=10,xgotIncluded=False)
 
+def recent_attack_ablation(examples,as_of=None):
+    """Compare fixed feature groups on the last two completed July-June seasons."""
+    from datetime import date
+    as_of=as_of or datetime.now(timezone.utc).date()
+    end=date(as_of.year-(as_of.month<7),7,1)
+    split=date(end.year-1,7,1)
+    start=date(end.year-2,7,1)
+    train=[r for r in examples if start.isoformat()<=r[0]<split.isoformat()]
+    test=[r for r in examples if split.isoformat()<=r[0]<end.isoformat()]
+    width=4+2*len(ATTACK_FIELDS)+1
+    def indices(fields,quality=False):
+        local=list(range(4))
+        local += [4+ATTACK_FIELDS.index(k)+off for k in fields for off in (0,len(ATTACK_FIELDS))]
+        if quality:local.append(width-1)
+        return tuple(i+off for off in (0,width) for i in local)
+    groups={
+        "goalsXg":indices(()),
+        "shotVolume":indices(("shots","shots_on_target","shots_inside_box")),
+        "shotQuality":indices(("npxg","shots"),True),
+        "chanceCreation":indices(("big_chances","big_chances_missed","big_chances_created","passes_into_box","key_passes","xa")),
+        "allAttack":tuple(range(width*2)),
+    }
+    report=dict(mode="recent_two_completed_season_research",trainingStart=start.isoformat(),
+        testStart=split.isoformat(),endExclusive=end.isoformat(),train=len(train),test=len(test),
+        featureCounts={k:len(v) for k,v in groups.items()},identicalEvaluationCohort=True,
+        strictEarlierDates=True,sourceScoresIndependentlyVerified=False,productionModelValidated=False,
+        status="insufficient_sample",markets={})
+    if min(len(train),len(test))<100:return report
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.linear_model import LogisticRegression
+    from math import log
+    def data(rows,cols):
+        return [[r[2][j] for j in cols] for r in rows]
+    for i,m in enumerate(("over15","over25","btts")):
+        labels=[int(r[3][i]) for r in train];actual=[int(r[3][i]) for r in test]
+        if len(set(labels))!=2:continue
+        metrics={}
+        for name,cols in groups.items():
+            model=make_pipeline(StandardScaler(),LogisticRegression(C=1.0,max_iter=1000,solver="lbfgs"))
+            model.fit(data(train,cols),labels)
+            p=[float(v) for v in model.predict_proba(data(test,cols))[:,1]]
+            q=[max(1e-9,min(1-1e-9,v)) for v in p]
+            metrics[name]=dict(n=len(test),brier=sum((v-y)**2 for v,y in zip(p,actual))/len(test),
+                logLoss=-sum(y*log(v)+(1-y)*log(1-v) for v,y in zip(q,actual))/len(test),
+                accuracy=sum((v>=.5)==bool(y) for v,y in zip(p,actual))/len(test))
+        report["markets"][m]=metrics
+    report["status"]="evaluated" if len(report["markets"])==3 else "partial_labels"
+    return report
+
+
 def attack_replay(rows):
     examples,coverage=attack_history(rows)
     # Fixed date cut; never tune on evaluation data.
     cutoff="2023-07-01"
     train=[r for r in examples if r[0]<cutoff];test=[r for r in examples if r[0]>=cutoff]
     result=dict(mode="single_source_retrospective_research",coverage=coverage,cutoff=cutoff,train=len(train),test=len(test),
-        scoreIndependentlyVerified=False,productionModelValidated=False,markets={})
+        scoreIndependentlyVerified=False,productionModelValidated=False,markets={},
+        recentFeatureAblation=recent_attack_ablation(examples))
     if len(train)<100 or len(test)<100:return result
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
