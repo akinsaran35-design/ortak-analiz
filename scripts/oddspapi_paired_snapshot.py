@@ -6,6 +6,7 @@ import os
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 from urllib.request import Request
 from urllib.parse import urlencode
 from urllib.error import HTTPError
@@ -46,6 +47,7 @@ def compare(first, second, t1, t2):
     counts = dict(paired=len(common), removed=len(first.keys()-second.keys()),
                   added=len(second.keys()-first.keys()), unchanged=0,
                   decreased=0, increased=0, inconsistent=0, refreshedSamePrice=0)
+    magnitudes = []
     for k in common:
         p1,s1=first[k]
         p2,s2=second[k]
@@ -53,17 +55,25 @@ def compare(first, second, t1, t2):
             counts["inconsistent"] += 1
         elif p2 < p1:
             counts["decreased"] += 1
+            magnitudes.append((p1-p2)/p1*100)
         elif p2 > p1:
             counts["increased"] += 1
+            magnitudes.append((p2-p1)/p1*100)
         else:
             counts["unchanged"] += 1
             counts["refreshedSamePrice"] += s2 > s1
+    counts["medianAbsoluteChangePct"] = round(median(magnitudes), 4) if magnitudes else None
+    counts["validPairs"] = counts["paired"] - counts["inconsistent"]
+    counts["changedSharePct"] = round(100*len(magnitudes)/counts["validPairs"], 4) if counts["validPairs"] else None
     return counts
 
-def run(key, enabled=False, reader=read_json, board_reader=read_batch, clock=None, sleeper=time.sleep):
+def run(key, enabled=False, reader=read_json, board_reader=read_batch, clock=None, sleeper=time.sleep, interval_minutes=1):
     report={"mode":"research_only","status":"disabled","productionEnabled":False,
             "rawPublished":False,"quotaCallsAttempted":0,"coverage":None,
             "verifiedForeignBookmakers":None,"independentBookmakers":None}
+    if type(interval_minutes) is not int or interval_minutes not in (1,15,30,60):
+        raise ValueError("unsupported_interval")
+    report["requestedIntervalMinutes"]=interval_minutes
     if not enabled:
         return report
     clock=clock or (lambda:datetime.now(timezone.utc))
@@ -79,7 +89,7 @@ def run(key, enabled=False, reader=read_json, board_reader=read_batch, clock=Non
         return read(req)
     try:
         rows=inventory(request("fixtures",{"sportId":10,"statusId":0,"hasOdds":"true","from":start.isoformat(),"to":end.isoformat()},reader),start,end)
-        eligible={k:v for k,v in rows.items() if v[1]>clock()+timedelta(minutes=20)}
+        eligible={k:v for k,v in rows.items() if v[1]>clock()+timedelta(minutes=max(20,interval_minutes+10))}
         report["eligibleFixtures"]=len(eligible)
         if not eligible:
             report["status"]="no_eligible_fixture"
@@ -94,7 +104,10 @@ def run(key, enabled=False, reader=read_json, board_reader=read_batch, clock=Non
         if not first:
             report["status"]="empty_first_snapshot"
             return report
-        sleeper(60)
+        if clock()+timedelta(minutes=interval_minutes+5)>=eligible[fid][1]:
+            report["status"]="kickoff_guard"
+            return report
+        sleeper(interval_minutes*60)
         if clock()+timedelta(minutes=5)>=eligible[fid][1]:
             report["status"]="kickoff_guard"
             return report
@@ -104,7 +117,7 @@ def run(key, enabled=False, reader=read_json, board_reader=read_batch, clock=Non
         report["secondCount"]=len(second)
         report["intervalSeconds"]=round((t2-t1).total_seconds(),2)
         report["coverage"]=compare(first,second,t1,t2)
-        report["status"]="paired_observations_received" if report["coverage"]["paired"] else "no_matching_observations"
+        report["status"]="paired_observations_received" if report["coverage"]["validPairs"] else "no_valid_matching_observations"
     except HTTPError as exc:
         report["status"]="http_"+str(exc.code)
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
@@ -116,6 +129,7 @@ def run(key, enabled=False, reader=read_json, board_reader=read_batch, clock=Non
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--probe",action="store_true")
+    p.add_argument("--interval-minutes",type=int,choices=(1,15,30,60),default=1)
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe),indent=2),encoding="utf-8")
+    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe,interval_minutes=a.interval_minutes),indent=2),encoding="utf-8")
