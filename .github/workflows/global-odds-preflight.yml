@@ -1,0 +1,27 @@
+name: Global odds source preflight
+on:
+  pull_request:
+    paths:
+      - 'scripts/global_odds_source_preflight.py'
+      - 'scripts/test_global_odds_source_preflight.py'
+      - '.github/workflows/global-odds-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline source contract tests
+        run: python -m unittest discover -s scripts -p test_global_odds_source_preflight.py -v
+      - name: Verify disabled default
+        run: |
+          python scripts/global_odds_source_preflight.py --output /tmp/global-odds-preflight.json
+          python -c 'import json; d=json.load(open("/tmp/global-odds-preflight.json")); assert not d["productionEnabled"] and not d["oddsCollectionVerified"] and all(p["status"]=="disabled" for p in d["providers"].values())'
