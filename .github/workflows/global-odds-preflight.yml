@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/global_odds_source_preflight.py'
       - 'scripts/test_global_odds_source_preflight.py'
+      - 'scripts/global_odds_account_guard.py'
+      - 'scripts/test_global_odds_account_guard.py'
       - '.github/workflows/global-odds-preflight.yml'
   workflow_dispatch:
     inputs:
@@ -26,6 +28,8 @@ jobs:
           python-version: '3.12'
       - name: Offline source contract tests
         run: python -m unittest discover -s scripts -p test_global_odds_source_preflight.py -v
+      - name: Account guard offline tests
+        run: python -m unittest discover -s scripts -p test_global_odds_account_guard.py -v
       - name: Verify disabled default
         run: |
           python scripts/global_odds_source_preflight.py --output /tmp/global-odds-preflight.json
@@ -35,7 +39,7 @@ jobs:
         env:
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
           ODDFEEDS_API_KEY: ${{ secrets.ODDFEEDS_API_KEY }}
-        run: python scripts/global_odds_source_preflight.py --probe --output /tmp/global-odds-combined.json
+        run: python scripts/global_odds_source_preflight.py --probe --guarded --output /tmp/global-odds-combined.json
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
         with:
