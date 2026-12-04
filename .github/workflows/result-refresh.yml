@@ -1,10 +1,10 @@
 name: Independent result refresh
 on:
   pull_request:
-    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/test_archive_calendar_result_replay.py', 'scripts/test_archive_calendar_outcomes.py']
+    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/test_archive_calendar_result_replay.py', 'scripts/test_archive_calendar_outcomes.py', 'scripts/verified_results.py', 'scripts/multi_league_results.py', 'scripts/test_verified_results.py', 'scripts/test_multi_league_results.py']
   push:
     branches: [main]
-    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/test_track_performance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/test_archive_calendar_result_replay.py', 'scripts/test_archive_calendar_outcomes.py']
+    paths: ['.github/workflows/result-refresh.yml', 'scripts/track_performance.py', 'scripts/test_track_performance.py', 'scripts/archive_calendar_result_replay.py', 'scripts/archive_calendar_outcomes.py', 'scripts/test_archive_calendar_result_replay.py', 'scripts/test_archive_calendar_outcomes.py', 'scripts/verified_results.py', 'scripts/multi_league_results.py', 'scripts/test_verified_results.py', 'scripts/test_multi_league_results.py']
   workflow_dispatch:
   schedule:
     - cron: '43 */3 * * *'

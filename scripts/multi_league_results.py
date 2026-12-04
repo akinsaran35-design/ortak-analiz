@@ -162,14 +162,18 @@ def observed_sources(group,row):
         elif row.get("openMatchday")!=row.get("openLigaDB"):return []
     return pairs
 
-def verified_rows(report,now):
+def verified_rows(report,now,include_today=False):
     try:
         stamp=datetime.fromisoformat(report["updatedAt"])
         if report["version"]!="4.70" or not timedelta(0)<=now-stamp<=timedelta(minutes=30): return []
         out=[]
-        for group in report["groups"]:
+        groups=list(report["groups"])
+        if include_today and report.get("observationDate")==now.date().isoformat():
+            groups+=list(report.get("todayObservations",[]))
+        for group in groups:
             code,day=group["league"],group["date"]
-            if code not in APPROVED or not within_window(day,now): continue
+            same_day=day==now.date().isoformat()
+            if code not in APPROVED or not (within_window(day,now) or (include_today and same_day and report.get("observationDate")==day)): continue
             urls=source_urls(code,day)
             if group["sources"]!=list(urls): continue
             for r in group["rows"]:
@@ -177,7 +181,10 @@ def verified_rows(report,now):
                 pairs=observed_sources(group,r)
                 if len(pairs)<2 or len({tuple(score) for _,score in pairs})!=1:continue
                 result=pairs[0][1]
-                out.append(dict(date=day,league=code,home=r["home"],away=r["away"],result=result,sources=[url for url,_ in pairs]))
+                if same_day and not any(url==urls[1] for url,_ in pairs):continue
+                item=dict(date=day,league=code,home=r["home"],away=r["away"],result=result,sources=[url for url,_ in pairs])
+                if same_day:item["sameDayFinalObservedAt"]=report["updatedAt"]
+                out.append(item)
         return out
     except (ValueError,TypeError,KeyError,AttributeError): return []
 

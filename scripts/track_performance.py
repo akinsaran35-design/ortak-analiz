@@ -70,7 +70,7 @@ errors = []
 # No single-source settlement; use corroborated results only.
 from verified_results import load_verified, settle_verified
 try:
-    verified_count = settle_verified(records, load_verified(root,now), now, leagues)
+    verified_count = settle_verified(records, load_verified(root,now,include_today=True), now, leagues,allow_today=True)
 except (OSError, ValueError, KeyError, TypeError) as exc:
     verified_count = 0
     errors.append(f"verified_results: {exc}")
@@ -98,7 +98,7 @@ def pending_date_status(rows,as_of):
         except (ValueError,TypeError,KeyError):counts["invalidDate"]+=1
     return counts
 
-report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"fixtureUnverifiedExcluded":fixture_unverified,"canonicalDuplicatePrevented":canonical_duplicate_prevented,"archiveIdentityAudit":audit(records),"overall":metrics(rows),"exactScoreResearch":score_summary(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<today.isoformat()]) for n in (30,90,365)}}
+report={"version":"2.4","updatedAt":now.isoformat(),"method":"First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.","errors":errors,"verifiedFallbackSettled":verified_count,"calendarDuplicatePrevented":calendar_duplicate_prevented,"fixtureUnverifiedExcluded":fixture_unverified,"canonicalDuplicatePrevented":canonical_duplicate_prevented,"archiveIdentityAudit":audit(records),"overall":metrics(rows),"exactScoreResearch":score_summary(rows),"leagues":{l:metrics([r for r in rows if r["league"]==l]) for l in leagues},"periods":{str(n):metrics([r for r in rows if r["date"] >= (today-timedelta(days=n)).isoformat() and r["date"]<=today.isoformat()]) for n in (30,90,365)}}
 # Descriptive archive cohorts, not new predictions or independent samples.
 team_groups={}
 for row in rows:
