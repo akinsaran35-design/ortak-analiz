@@ -86,6 +86,24 @@ def probe(provider, key, reader=read_json):
     except Exception:
         return {"status": "connection_error", "metrics": None}
 
+def combined_status(providers):
+    """Combine access evidence, never add incompatible coverage counts."""
+    received = [name for name, row in providers.items() if row["status"] == "catalog_received"]
+    nonempty = []
+    for name in received:
+        metrics = providers[name]["metrics"]
+        field = "catalogEntries" if name == "OddsPapi" else "fixtureCountriesWithPrematchLeagues"
+        if metrics[field] > 0:
+            nonempty.append(name)
+    mode = ("dual_catalog" if len(nonempty) == 2 else
+            "single_catalog" if len(nonempty) == 1 else "no_usable_catalog")
+    return {"status": mode, "catalogResponses": received, "nonemptyCatalogs": nonempty,
+            "fallbackCatalogAvailable": len(nonempty) == 1,
+            "uniqueBookmakers": None, "verifiedForeignBookmakers": None,
+            "overlapCount": None, "combinedOddsAvailable": False,
+            "oddsFallbackVerified": False,
+            "reason": "catalog_only_no_verified_cross_provider_identity"}
+
 def run(enabled=False, environ=None, reader=read_json):
     env = os.environ if environ is None else environ
     providers = {}
@@ -94,6 +112,7 @@ def run(enabled=False, environ=None, reader=read_json):
                            else {"status": "disabled", "metrics": None})
     return {"updatedAt": datetime.now(timezone.utc).isoformat(), "mode": "research_only",
             "scope": "all_catalog_entries_no_country_allowlist", "providers": providers,
+            "combined": combined_status(providers),
             "oddsCollectionVerified": False, "productionEnabled": False,
             "redistributionRightsVerified": False}
 
