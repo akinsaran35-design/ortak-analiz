@@ -38,5 +38,30 @@ class GlobalSourcePreflightTests(unittest.TestCase):
             raise HTTPError(req.full_url, 429, "quota", {}, None)
         self.assertEqual(probe("OddsPapi","secret",denied), {"status":"http_429","metrics":None})
 
+    def test_combined_catalogs_never_add_incompatible_counts(self):
+        def reader(req):
+            if "oddspapi.io" in req.full_url:
+                return [{"slug":"a","bookmakerName":"A","liveOdds":True}]
+            return {"status":"ok","data":[{"id":1,"name":"Kenya","prematch_leagues_cnt":3,"inplay_leagues_cnt":0}]}
+        report = run(True, {"ODDSPAPI_API_KEY":"x","ODDFEEDS_API_KEY":"y"}, reader)
+        combined = report["combined"]
+        self.assertEqual(combined["status"], "dual_catalog")
+        self.assertIsNone(combined["uniqueBookmakers"])
+        self.assertIsNone(combined["verifiedForeignBookmakers"])
+        self.assertFalse(combined["combinedOddsAvailable"])
+    def test_single_catalog_survives_other_provider_failure(self):
+        def reader(req):
+            if "oddspapi.io" in req.full_url:
+                raise HTTPError(req.full_url, 429, "quota", {}, None)
+            return {"status":"ok","data":[{"id":1,"name":"Brazil","prematch_leagues_cnt":3,"inplay_leagues_cnt":0}]}
+        combined = run(True, {"ODDSPAPI_API_KEY":"x","ODDFEEDS_API_KEY":"y"}, reader)["combined"]
+        self.assertEqual(combined["status"], "single_catalog")
+        self.assertTrue(combined["fallbackCatalogAvailable"])
+        self.assertFalse(combined["oddsFallbackVerified"])
+    def test_empty_catalog_is_not_usable(self):
+        combined = run(True, {"ODDSPAPI_API_KEY":"x"}, lambda req: [])["combined"]
+        self.assertEqual(combined["status"], "no_usable_catalog")
+        self.assertFalse(combined["fallbackCatalogAvailable"])
+
 if __name__ == "__main__":
     unittest.main()
