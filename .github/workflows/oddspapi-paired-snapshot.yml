@@ -1,0 +1,43 @@
+name: OddsPapi paired snapshot audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/oddspapi_paired_snapshot.py'
+      - 'scripts/test_oddspapi_paired_snapshot.py'
+      - '.github/workflows/oddspapi-paired-snapshot.yml'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Confirm free entitlement and authorized internal research (up to three calls)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: oddspapi-prematch-batch
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_oddspapi_paired_snapshot.py
+      - name: Opt-in aggregate research
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+        run: |
+          python scripts/oddspapi_paired_snapshot.py --probe --output /tmp/paired-audit.json
+          cat /tmp/paired-audit.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        with:
+          name: paired-audit
+          path: /tmp/paired-audit.json
+          retention-days: 7
