@@ -299,3 +299,13 @@ assert.equal(singleSourceSchedule(turkeyRow,turkeyData,now+86400001),null);
  assert.equal(calendarPendingScores(d,now+86400001),null);
  assert.equal(calendarPendingScores({...d,archive_calendar_result_replay:{...d.archive_calendar_result_replay,rows:[{...row,status:"research_score_verified",verifiedScore:[1,1],sources:manual.sources}]}},now).rows.length,1);
 }
+
+{
+ const {calendarOutcomeResearch}=require("../mobile-v487.js");
+ const t=Date.parse("2026-12-04T06:22:00Z"),updatedAt="2026-12-04T06:16:30Z";
+ const report={version:"4.83",updatedAt,mode:"research_only",decision:"PAS",includedInMainValidation:false,uniqueEligibleEvents:19,quarantinedIdentities:0,conflictObservations:0,counts:{eligible_research:38},metrics:{performance:{"1.5 Üst":{tested:19,classification:{threshold:.5,descriptiveOnly:true,tested:19,correct:14,incorrect:5}}}}};
+ const d={archive_calendar_outcome_status:report,snapshot_integrity:{status:"PASS",errors:[],updatedAt,reportTimestamps:{"archive_calendar_outcome_status.json":updatedAt}}};
+ assert.equal(calendarOutcomeResearch(d,t).markets["1.5 Üst"].correct,14);
+ report.metrics.performance["1.5 Üst"].classification.correct=20;
+ assert.equal(calendarOutcomeResearch(d,t).markets["1.5 Üst"],undefined);
+}

@@ -100,6 +100,8 @@ def collect(ledger,replay,archives,now):
     metrics={kind:{} for kind in archives}
     for (kind,market),rows in pairs.items():
         metrics[kind][market]={"tested":len(rows),"brier":sum((p-y)**2 for p,y in rows)/len(rows)}
+        correct=sum((p>=.5)==bool(y) for p,y in rows)
+        metrics[kind][market]["classification"]={"threshold":.5,"descriptiveOnly":True,"tested":len(rows),"correct":correct,"incorrect":len(rows)-correct}
     return out,{"version":"4.83","updatedAt":now.isoformat(),"mode":"research_only","observations":len(score_observations),"newObservations":len(score_observations)-sum(e.get("observationType")!="conflict" for e in ledger.values()),"conflictObservations":len(out)-len(score_observations),"quarantinedIdentities":len(quarantine),"archiveIdentities":len(groups),"uniqueEligibleEvents":len(eligible_events),"counts":dict(status),"metrics":metrics,"decision":"PAS","includedInMainValidation":False}
 
 def main():
