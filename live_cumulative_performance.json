@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-04T11:54:34.307Z",
+  "updatedAt": "2026-12-04T13:02:14.748Z",
   "recorded": 22,
   "counts": {
-    "evaluated": 9,
-    "pending": 13,
+    "evaluated": 10,
+    "pending": 12,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 9,
-      "correct": 6,
+      "tested": 10,
+      "correct": 7,
       "incorrect": 3,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.6666666666666666,
-      "brier": 0.24666568848938553
+      "accuracy": 0.7,
+      "brier": 0.2404085397057774
     },
     "over15": {
-      "tested": 6,
-      "correct": 3,
+      "tested": 7,
+      "correct": 4,
       "incorrect": 3,
       "excludedAlreadyReached": 3,
-      "accuracy": 0.5,
-      "brier": 0.21481776708690337
+      "accuracy": 0.5714285714285714,
+      "brier": 0.21042868616781776
     },
     "over25": {
-      "tested": 9,
-      "correct": 3,
+      "tested": 10,
+      "correct": 4,
       "incorrect": 6,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.3333333333333333,
-      "brier": 0.34407252135398303
+      "accuracy": 0.4,
+      "brier": 0.3139869088563382
     }
   },
   "rows": [
@@ -707,7 +707,32 @@
         "over15": 0.5709379990568912,
         "over25": 0.20788553672041477
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5709379990568912
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5709379990568912
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.20788553672041477
+        }
+      }
     },
     {
       "key": "jpn.1:401877522",
