@@ -19,6 +19,17 @@ class PairTests(unittest.TestCase):
     def test_stable_not_movement(self):
         r=compare({KEY:(2,T)},{KEY:(2,T2)},T,T2)
         self.assertEqual((r["unchanged"],r["decreased"],r["increased"],r["refreshedSamePrice"]),(1,0,0,1))
+    def test_aggregate_magnitude(self):
+        r=compare({KEY:(2,T)},{KEY:(1.8,T2)},T,T2)
+        self.assertEqual(r["medianAbsoluteChangePct"],10)
+        self.assertEqual(r["changedSharePct"],100)
+    def test_missing_valid_pairs(self):
+        r=compare({KEY:(2,T)},{KEY:(1.8,T)},T,T2)
+        self.assertEqual(r["validPairs"],0)
+        self.assertIsNone(r["changedSharePct"])
+    def test_unsupported_interval(self):
+        with self.assertRaises(ValueError):
+            run("key",False,interval_minutes=5)
     def test_disabled(self):
         self.assertEqual(run("key",False,lambda req:self.fail("network"))["status"],"disabled")
     def test_wrong_fixture(self):
@@ -38,7 +49,9 @@ class PairTests(unittest.TestCase):
             return dict(fixture,bookmakerOdds={"a":{"bookmakerIsActive":True,"suspended":False,"markets":{"m":{"marketActive":True,"outcomes":{"o":{"players":{"0":price}}}}}}})
         def sleep(seconds):
             now[0]+=timedelta(seconds=seconds)
-        r=run("key",True,reader,board,lambda:now[0],sleep)
+        r=run("key",True,reader,board,lambda:now[0],sleep,interval_minutes=15)
+        self.assertEqual(r["intervalSeconds"],900)
+        self.assertEqual(r["requestedIntervalMinutes"],15)
         self.assertEqual(r["status"],"paired_observations_received")
         self.assertEqual(r["quotaCallsAttempted"],3)
         self.assertEqual(r["coverage"]["decreased"],1)
