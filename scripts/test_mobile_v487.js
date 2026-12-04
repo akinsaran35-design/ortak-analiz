@@ -284,3 +284,18 @@ assert.equal(singleSourceSchedule(turkeyRow,turkeyData,now+86400001),null);
  assert.equal(calendarOutcomeResearch(d,t+86400001),null);
  for(const patch of [{includedInMainValidation:true},{uniqueEligibleEvents:37},{conflictObservations:-1},{updatedAt:"2026-12-02T06:44:09Z"}])assert.equal(calendarOutcomeResearch({...d,archive_calendar_outcome_status:{...report,...patch}},t),null);
 }
+
+{
+ const {calendarPendingScores}=require("../mobile-v487.js");
+ const now=Date.parse("2026-12-04T06:24:00Z"),updatedAt="2026-12-04T06:16:30Z";
+ const row={archive:"performance",league:"en.1",home:"Tottenham Hotspur FC",away:"Fulham FC",archivedDate:"2026-12-02",corroboratedDate:"2026-12-03",kickoff:"2026-12-03T20:00:00Z",recordedAt:"2026-11-26T13:53:31Z",eventId:"test",status:"incomplete",espn:[1,1]};
+ const manual={eventId:"test",league:"en.1",date:"2026-12-03",home:row.home,away:row.away,score:[1,1],sources:["https://example.org/match","https://example.net/match"],observedAt:"2026-12-04T06:22:00Z"};
+ const d={performance:{updatedAt,pendingEvidence:{details:[{date:row.archivedDate,league:"İngiltere Premier Lig",match:row.home+" – "+row.away}]}},archive_calendar_result_replay:{version:"4.72",mode:"research_only",decision:"PAS",updatedAt,rows:[row]},calendar_manual_score_evidence:{version:"1",mode:"research_only",includedInMainValidation:false,rows:[manual]},snapshot_integrity:{status:"PASS",errors:[],updatedAt,reportTimestamps:{"performance.json":updatedAt,"archive_calendar_result_replay.json":updatedAt}}};
+ assert.equal(calendarPendingScores(d,now).rows.length,1);
+ assert.equal(calendarPendingScores(d,now).unresolved,0);
+ assert.equal(calendarPendingScores({...d,calendar_manual_score_evidence:{...d.calendar_manual_score_evidence,rows:[{...manual,score:[2,1]}]}},now).unresolved,1);
+ assert.equal(calendarPendingScores({...d,archive_calendar_result_replay:{...d.archive_calendar_result_replay,rows:[{...row,status:"conflict"}]}},now).unresolved,1);
+ assert.equal(calendarPendingScores({...d,archive_calendar_result_replay:{...d.archive_calendar_result_replay,rows:[row,row]}},now).unresolved,1);
+ assert.equal(calendarPendingScores(d,now+86400001),null);
+ assert.equal(calendarPendingScores({...d,archive_calendar_result_replay:{...d.archive_calendar_result_replay,rows:[{...row,status:"research_score_verified",verifiedScore:[1,1],sources:manual.sources}]}},now).rows.length,1);
+}
