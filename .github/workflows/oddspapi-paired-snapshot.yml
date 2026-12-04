@@ -11,6 +11,15 @@ on:
         description: Confirm free entitlement and authorized internal research (up to three calls)
         type: boolean
         default: false
+      interval_minutes:
+        description: Observation interval (minutes)
+        type: choice
+        options:
+          - '1'
+          - '15'
+          - '30'
+          - '60'
+        default: '15'
 permissions:
   contents: read
 concurrency:
@@ -19,7 +28,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,9 +40,10 @@ jobs:
       - name: Opt-in aggregate research
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
         env:
+          INTERVAL_MINUTES: ${{ inputs.interval_minutes }}
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
         run: |
-          python scripts/oddspapi_paired_snapshot.py --probe --output /tmp/paired-audit.json
+          python scripts/oddspapi_paired_snapshot.py --probe --interval-minutes "$INTERVAL_MINUTES" --output /tmp/paired-audit.json
           cat /tmp/paired-audit.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
