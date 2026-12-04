@@ -3,7 +3,7 @@
   "decision": "PAS",
   "picks": [],
   "version": "1.6",
-  "updatedAt": "2026-12-04T10:27:23+03:00",
+  "updatedAt": "2026-12-04T19:17:13+03:00",
   "source": "https://github.com/openfootball/football.json",
   "fixtureSource": "ESPN",
   "additionalSources": {
@@ -46,11 +46,11 @@
       "fallbackCandidates": 1,
       "fallbackSourceComparison": {
         "primaryRows": 398,
-        "secondaryRows": 129,
+        "secondaryRows": 130,
         "matched": 45,
         "agreed": 45,
         "primaryOnly": 353,
-        "secondaryOnly": 84,
+        "secondaryOnly": 85,
         "internalConflicts": 0,
         "invalidRows": 0,
         "eligible": true,
@@ -308,9 +308,9 @@
       },
       "scheduleHealthyDays": 4,
       "fixtureSources": [
-        "ESPN"
+        "The Odds API"
       ],
-      "fixtureScope": "independent_espn_fallback",
+      "fixtureScope": "fresh_odds_events_only",
       "fallbackCandidates": 0
     }
   ],
@@ -25235,6 +25235,14 @@
           "sample": 5,
           "rows": [
             {
+              "date": "2026-12-03",
+              "opponent": "tottenham hotspur",
+              "gf": 1,
+              "ga": 1,
+              "venue": "away",
+              "result": "D"
+            },
+            {
               "date": "2026-11-29",
               "opponent": "bournemouth",
               "gf": 1,
@@ -25265,23 +25273,15 @@
               "ga": 1,
               "venue": "away",
               "result": "D"
-            },
-            {
-              "date": "2026-10-24",
-              "opponent": "coventry city",
-              "gf": 1,
-              "ga": 0,
-              "venue": "away",
-              "result": "W"
             }
           ],
-          "wins": 1,
-          "draws": 3,
+          "wins": 0,
+          "draws": 4,
           "losses": 1,
           "goalsFor": 5,
-          "goalsAgainst": 5,
+          "goalsAgainst": 6,
           "source": "football-data.co.uk",
-          "latestCompletedDate": "2026-11-29"
+          "latestCompletedDate": "2026-12-03"
         },
         "h2h": [
           {
@@ -25851,6 +25851,14 @@
           "sample": 5,
           "rows": [
             {
+              "date": "2026-12-03",
+              "opponent": "fulham",
+              "gf": 1,
+              "ga": 1,
+              "venue": "home",
+              "result": "D"
+            },
+            {
               "date": "2026-11-29",
               "opponent": "sunderland",
               "gf": 2,
@@ -25881,23 +25889,15 @@
               "ga": 0,
               "venue": "home",
               "result": "W"
-            },
-            {
-              "date": "2026-10-24",
-              "opponent": "chelsea",
-              "gf": 2,
-              "ga": 0,
-              "venue": "away",
-              "result": "W"
             }
           ],
-          "wins": 4,
-          "draws": 0,
+          "wins": 3,
+          "draws": 1,
           "losses": 1,
-          "goalsFor": 8,
-          "goalsAgainst": 1,
+          "goalsFor": 7,
+          "goalsAgainst": 2,
           "source": "football-data.co.uk",
-          "latestCompletedDate": "2026-11-29"
+          "latestCompletedDate": "2026-12-03"
         },
         "away": {
           "sample": 5,
@@ -33246,7 +33246,7 @@
         "2.5 Üst": 37.2,
         "KG Var": 42.4
       },
-      "historyThrough": "2026-12-02",
+      "historyThrough": "2026-12-03",
       "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
         "home": 7,
@@ -34519,5 +34519,5 @@
   "reason": "PAS — 9/9 lig okundu; bugün 8, 4 günlük pencerede 87 fikstür; 85 istatistiksel aday. Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından otomatik bahis seçimi yapılmadı.",
   "forecastTimingVersion": "6.82",
   "historyCutoffExclusive": "2026-12-04",
-  "generationCompletedAt": "2026-12-04T10:27:30.535238+03:00"
+  "generationCompletedAt": "2026-12-04T19:17:18.950934+03:00"
 }
