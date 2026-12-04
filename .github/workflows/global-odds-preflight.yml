@@ -6,6 +6,11 @@ on:
       - 'scripts/test_global_odds_source_preflight.py'
       - '.github/workflows/global-odds-preflight.yml'
   workflow_dispatch:
+    inputs:
+      probe:
+        description: 'Confirm free entitlement and permission; probe both catalogs once'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -25,3 +30,15 @@ jobs:
         run: |
           python scripts/global_odds_source_preflight.py --output /tmp/global-odds-preflight.json
           python -c 'import json; d=json.load(open("/tmp/global-odds-preflight.json")); assert not d["productionEnabled"] and not d["oddsCollectionVerified"] and all(p["status"]=="disabled" for p in d["providers"].values())'
+      - name: Opt-in combined catalog access probe
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          ODDFEEDS_API_KEY: ${{ secrets.ODDFEEDS_API_KEY }}
+        run: python scripts/global_odds_source_preflight.py --probe --output /tmp/global-odds-combined.json
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        with:
+          name: global-odds-combined
+          path: /tmp/global-odds-combined.json
+          retention-days: 7
