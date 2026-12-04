@@ -35,7 +35,39 @@ def summarize(report):
         out["models"][name]=metrics
     return out
 
+def prospective_summary(report,updated_at):
+    """Allowlist aggregate fields; never publish fixture identities or forecasts."""
+    stamp=datetime.fromisoformat(updated_at)
+    if stamp.tzinfo is None or stamp>datetime.now(timezone.utc):
+        raise ValueError("invalid artifact timestamp")
+    def counts(row):
+        if row.get("mode")!="isolated_xg_prospective_research" or row.get("productionEnabled") is not False or row.get("automaticApproval") is not False or row.get("identicalEvaluationCohort") is not True:
+            raise ValueError("unexpected ledger mode")
+        out={k:row[k] for k in ("recorded","settled","pending")}
+        if any(type(n) is not int or n<0 for n in out.values()) or out["recorded"]!=out["settled"]+out["pending"]:
+            raise ValueError("invalid counts")
+        return out
+    total=counts(report)
+    pair=report["archivedBaselineComparison"]
+    matched=counts(pair)
+    if matched["recorded"]>total["recorded"] or pair.get("sameCaptureDayRequired") is not True or pair.get("sameSourceDataEstablished") is not False:
+        raise ValueError("invalid pair coverage")
+    metrics={}
+    for m in ("archived_daily",*MODELS):
+        metrics[m]={}
+        for k in MARKETS:
+            v=pair["models"][m][k]
+            if matched["settled"]==0:
+                if v is not None:raise ValueError("metric without results")
+            elif type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=1:
+                raise ValueError("invalid Brier")
+            metrics[m][k]=v
+    return dict(version=1,mode="experimental_xg_prospective_aggregate",updatedAt=stamp.isoformat(),
+        productionEnabled=False,automaticApproval=False,upstreamRightsVerified=False,
+        overall=total,matched=matched,brier=metrics)
+
 if __name__=="__main__":
     import sys
     report=json.loads(Path(sys.argv[1]).read_text())
-    Path(sys.argv[2]).write_text(json.dumps(summarize(report),allow_nan=False)+"\n")
+    out=prospective_summary(report,sys.argv[3]) if len(sys.argv)==4 else summarize(report)
+    Path(sys.argv[2]).write_text(json.dumps(out,allow_nan=False)+"\n")

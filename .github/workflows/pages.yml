@@ -15,6 +15,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -60,6 +61,20 @@ jobs:
           python scripts/current_xg_shadow_preview.py
           python scripts/current_xg_public_summary.py current_xg_shadow_preview.json /tmp/current_xg_public_summary.json
           mv /tmp/current_xg_public_summary.json _site/current_xg_public_summary.json
+      - name: Publish aggregate from latest successful main xG ledger
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -f _site/current_xg_prospective_public.json
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/current-xg-prospective-ledger.yml/runs?branch=main&status=success&per_page=100" --jq '[.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch" or .event == "push")][0].id // empty')
+          test -n "$run"
+          stamp=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.updated_at')
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name xg-prospective-ledger --dir /tmp/pages-xg-ledger
+          python scripts/current_xg_public_summary.py /tmp/pages-xg-ledger/summary.json /tmp/current_xg_prospective_public.json "$stamp"
+          mv /tmp/current_xg_prospective_public.json _site/current_xg_prospective_public.json
       - name: Generate isolated corner and card research aggregate
         timeout-minutes: 5
         continue-on-error: true
