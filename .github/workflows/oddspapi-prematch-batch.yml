@@ -35,3 +35,9 @@ jobs:
         run: |
           python scripts/oddspapi_prematch_batch.py --probe --output /tmp/prematch-coverage.json
           cat /tmp/prematch-coverage.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        with:
+          name: prematch-coverage
+          path: /tmp/prematch-coverage.json
+          retention-days: 7
