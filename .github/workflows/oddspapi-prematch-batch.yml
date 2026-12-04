@@ -1,0 +1,37 @@
+name: OddsPapi prematch batch coverage
+on:
+  pull_request:
+    paths:
+      - 'scripts/oddspapi_prematch_batch.py'
+      - 'scripts/test_oddspapi_prematch_batch.py'
+      - '.github/workflows/oddspapi-prematch-batch.yml'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Confirm free plan and authorized internal research (up to two quota calls)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: oddspapi-prematch-batch
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_oddspapi_prematch_batch.py
+      - name: Opt-in aggregate coverage
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+        run: |
+          python scripts/oddspapi_prematch_batch.py --probe --output /tmp/prematch-coverage.json
+          cat /tmp/prematch-coverage.json >> "$GITHUB_STEP_SUMMARY"
