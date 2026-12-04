@@ -104,21 +104,30 @@ def combined_status(providers):
             "oddsFallbackVerified": False,
             "reason": "catalog_only_no_verified_cross_provider_identity"}
 
-def run(enabled=False, environ=None, reader=read_json):
+def run(enabled=False, environ=None, reader=read_json, guarded=False):
     env = os.environ if environ is None else environ
     providers = {}
+    account = None
+    if enabled and guarded:
+        from global_odds_account_guard import check_account
+        account = check_account(env.get("ODDSPAPI_API_KEY", "").strip(), reader)
     for name, var in (("OddsPapi", "ODDSPAPI_API_KEY"), ("OddFeeds", "ODDFEEDS_API_KEY")):
+        if name == "OddsPapi" and account is not None and not account["catalogAllowed"]:
+            providers[name] = {"status": "account_guard_blocked", "metrics": None}
+            continue
         providers[name] = (probe(name, env.get(var, "").strip(), reader) if enabled
                            else {"status": "disabled", "metrics": None})
     return {"updatedAt": datetime.now(timezone.utc).isoformat(), "mode": "research_only",
             "scope": "all_catalog_entries_no_country_allowlist", "providers": providers,
             "combined": combined_status(providers),
+            "oddsPapiAccountCheck": account,
             "oddsCollectionVerified": False, "productionEnabled": False,
             "redistributionRightsVerified": False}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--probe", action="store_true", help="Explicit opt-in: at most one request per configured provider")
+    parser.add_argument("--guarded", action="store_true", help="Check account quota before OddsPapi catalog request")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(run(args.probe), indent=2), encoding="utf-8")
+    args.output.write_text(json.dumps(run(args.probe, guarded=args.guarded), indent=2), encoding="utf-8")
