@@ -14,11 +14,13 @@ def record_id(record,league_codes):
     else:league=league_codes.get(record["league"]);h,a=record["match"].split(" – ")
     return canonical_id(record["date"],league,h,a)
 
-def load_verified(root,now=None):
+def load_verified(root,now=None,include_today=False):
     p=Path(root)/"verified_results.json"
     data=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"records":[]}
     rows=data["records"]
     if not isinstance(rows,list): raise ValueError("verified result records")
+    # Same-day authorization is created only by the fresh automated feed, never manual rows.
+    rows=[{k:v for k,v in row.items() if k!="sameDayFinalObservedAt"} if isinstance(row,dict) else row for row in rows]
     auto=Path(root)/"results_source_pilot.json"
     if now is not None and auto.exists():
         from automatic_results import verified_rows
@@ -27,11 +29,14 @@ def load_verified(root,now=None):
     if now is not None and multi.exists():
         from multi_league_results import verified_rows as multi_verified_rows
         report=json.loads(multi.read_text(encoding="utf-8"))
-        rows=rows+multi_verified_rows(report,now)
+        rows=rows+multi_verified_rows(report,now,include_today=include_today)
         from multi_league_results import APPROVED,source_urls
         blocked=set()
         if report.get("version") in ("4.69","4.70") and timedelta(0)<=now-datetime.fromisoformat(report["updatedAt"])<=timedelta(minutes=30):
-            for g in report["groups"]:
+            groups=list(report["groups"])
+            if include_today and report.get("observationDate")==now.date().isoformat():
+                groups+=report.get("todayObservations",[])
+            for g in groups:
                 code,day=g["league"],g["date"]
                 if code not in APPROVED or g["sources"]!=list(source_urls(code,day)): continue
                 for item in g["rows"]:
@@ -46,14 +51,21 @@ def load_verified(root,now=None):
         rows=allowed
     return rows
 
-def settle_verified(records,rows,now,league_codes=None):
+def settle_verified(records,rows,now,league_codes=None,allow_today=False):
     today=now.date()
     found={}
     conflicts=set()
     for row in rows:
         try:
             ident=canonical_id(row["date"],row["league"],row["home"],row["away"])
-            if date.fromisoformat(row["date"])>=today: continue
+            day=date.fromisoformat(row["date"])
+            if day>today:continue
+            if day==today:
+                if not allow_today:continue
+                observed=datetime.fromisoformat(row["sameDayFinalObservedAt"])
+                if observed.tzinfo is None or observed.astimezone(now.tzinfo).date()!=today or not timedelta(0)<=now-observed<=timedelta(minutes=30):continue
+                from multi_league_results import source_urls
+                if source_urls(row["league"],row["date"])[1] not in row["sources"]:continue
             result=row["result"]
             sources=row["sources"]
             if not isinstance(result,list) or len(result)!=2 or not all(type(x) is int and x>=0 for x in result): continue
@@ -75,6 +87,15 @@ def settle_verified(records,rows,now,league_codes=None):
             recorded=datetime.fromisoformat(record["recordedAt"])
             if recorded.tzinfo is None or recorded>now or recorded.astimezone(now.tzinfo).date()>=date.fromisoformat(record["date"]): continue
             row=found[ident]
+            if date.fromisoformat(record["date"])==today:
+                # Legacy records without a pre-match kickoff observation wait for next-day review.
+                ev=record["fixtureEvidence"]
+                kickoff=datetime.fromisoformat(ev["kickoff"])
+                observed=datetime.fromisoformat(ev["observedAt"])
+                final_seen=datetime.fromisoformat(row["sameDayFinalObservedAt"])
+                if ev["source"]!="ESPN" or not str(ev["eventId"]).isdigit():continue
+                if kickoff.tzinfo is None or observed.tzinfo is None or not observed<=recorded<kickoff:continue
+                if kickoff.astimezone(now.tzinfo).date()!=today or kickoff+timedelta(minutes=90)>final_seen:continue
             record["result"]=list(row["result"])
             record["settledAt"]=now.isoformat()
             record["resultSources"]=list(row["sources"])

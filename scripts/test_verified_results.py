@@ -47,4 +47,23 @@ class VerifiedResultsTests(unittest.TestCase):
             (p/"multi_league_results.json").write_text(json.dumps(feed))
             self.assertEqual(load_verified(p,self.now),[])
 
+    def test_same_day_requires_fresh_final_and_pre_match_evidence(self):
+        from multi_league_results import source_urls
+        day=self.now.date().isoformat()
+        evidence=dict(source="ESPN",eventId="123",kickoff=day+"T12:00:00+03:00",observedAt="2026-11-25T10:00:00+03:00")
+        original=dict(self.record,date=day,recordedAt="2026-11-25T18:00:00+03:00",fixtureEvidence=evidence)
+        result=dict(self.result,date=day,sources=list(source_urls("en.2",day)),sameDayFinalObservedAt=self.now.isoformat())
+        for r in (dict(result,sameDayFinalObservedAt="2026-11-26T15:00:00+03:00"),dict(result,sources=["https://example.org/a","https://example.net/b"]),{k:v for k,v in result.items() if k!="sameDayFinalObservedAt"}):
+            self.assertEqual(settle_verified({"key":copy.deepcopy(original)},[r],self.now,allow_today=True),0)
+        self.assertEqual(settle_verified({"key":copy.deepcopy(original)},[result],self.now),0)
+        self.assertEqual(settle_verified({"key":dict(original,fixtureEvidence=dict(evidence,kickoff=day+"T16:00:00+03:00"))},[result],self.now,allow_today=True),0)
+        archive={"key":copy.deepcopy(original)}
+        self.assertEqual(settle_verified(archive,[result],self.now,allow_today=True),1)
+        self.assertEqual(archive["key"]["result"],[2,1])
+        self.assertEqual(settle_verified(archive,[result],self.now,allow_today=True),0)
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            (p/"verified_results.json").write_text(json.dumps({"records":[result]}))
+            self.assertNotIn("sameDayFinalObservedAt",load_verified(p,self.now,include_today=True)[0])
+
 if __name__=="__main__": unittest.main()
