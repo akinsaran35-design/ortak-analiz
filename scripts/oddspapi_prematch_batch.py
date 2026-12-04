@@ -108,7 +108,8 @@ def read_batch(req):
 def run(key,enabled=False,reader=read_json,batch_reader=read_batch,clock=None):
     report={"mode":"research_only","status":"disabled","productionEnabled":False,
             "rawPublished":False,"quotaChargedCallsAttempted":0,
-            "fixtureCount":None,"tournamentsQueried":None,"coverage":None}
+            "fixtureCount":None,"tournamentsQueried":None,"coverage":None,
+            "requestStage":None,"providerErrorCode":None}
     if not enabled:
         return report
     clock=clock or (lambda:datetime.now(timezone.utc))
@@ -119,6 +120,7 @@ def run(key,enabled=False,reader=read_json,batch_reader=read_batch,clock=None):
     start=clock()
     end=start+timedelta(hours=12)
     def request(path,params,read):
+        report["requestStage"]=path
         report["quotaChargedCallsAttempted"]+=1
         req=Request("https://api.oddspapi.io/v4/"+path+"?"+urlencode({"apiKey":key,**params}),headers={"Accept":"application/json"})
         return read(req)
@@ -133,11 +135,18 @@ def run(key,enabled=False,reader=read_json,batch_reader=read_batch,clock=None):
         tid=min(rows.values(),key=lambda v:(v[1],v[0]))[0]
         expected={k:v for k,v in rows.items() if v[0]==tid}
         report["tournamentsQueried"]=1
-        data=request("odds-by-tournaments",{"tournamentIds":str(tid),"verbosity":3,"oddsFormat":"decimal"},batch_reader)
+        data=request("odds-by-tournaments",{"tournamentIds":str(tid),"bookmaker":"pinnacle","verbosity":3,"language":"en"},batch_reader)
         report["coverage"]=summarize(data,expected,clock(),end)
         report["status"]="batch_received"
     except HTTPError as exc:
         report["status"]="http_"+str(exc.code)
+        try:
+            body=json.loads(exc.read(8192))
+            code=body.get("code")
+            if code in ("MISSING_PARAMETER","MISSING_PARAMETERS","INVALID_PARAMETER","RESTRICTED_ACCESS","RATE_LIMIT_EXCEEDED","UNAUTHORIZED"):
+                report["providerErrorCode"]=code
+        except (ValueError,TypeError,AttributeError,OSError):
+            pass
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
         report["status"]="invalid_or_oversized_response"
     except Exception:

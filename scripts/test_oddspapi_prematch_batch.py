@@ -37,7 +37,14 @@ class BatchTests(unittest.TestCase):
             if "/account?" in req.full_url:
                 return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
             return [FIX]
-        report=run("key",True,read,lambda req:[board()],lambda:NOW)
+        def batch(req):
+            from urllib.parse import parse_qs, urlsplit
+            q=parse_qs(urlsplit(req.full_url).query)
+            self.assertEqual(q["bookmaker"],["pinnacle"])
+            self.assertEqual(q["tournamentIds"],["12"])
+            self.assertNotIn("bookmakers",q)
+            return [board()]
+        report=run("key",True,read,batch,lambda:NOW)
         self.assertEqual(report["quotaChargedCallsAttempted"],2)
         self.assertEqual(report["coverage"]["fixturesWithValidPrices"],1)
 
