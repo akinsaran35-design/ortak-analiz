@@ -2,7 +2,7 @@ name: Basketball daily public feed
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/basketball-daily.yml','scripts/basketball_public_feed.py']
+    paths: ['.github/workflows/basketball-daily.yml','scripts/basketball_public_feed.py','scripts/basketball_highlightly_feed.py']
   workflow_dispatch:
   schedule:
     - cron: '0 5,11,17,21 * * *'
@@ -17,9 +17,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/basketball_public_feed.py
+      - name: Refresh Highlightly or fallback public feed
         env:
-          BASKETBALL_HISTORY_DAYS: ${{ github.event_name == 'push' && '60' || '2' }}
+          HIGHLIGHTLY_API_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
+        run: |
+          python3 scripts/basketball_highlightly_feed.py || python3 scripts/basketball_public_feed.py
       - name: Publish archive
         run: |
           git config user.name 'github-actions[bot]'
