@@ -58,12 +58,12 @@ def ingest(e):
     seen+=1
 today=now.date()
 days=[(today+timedelta(days=i)).isoformat() for i in (0,1,-1)]
-days += [(today-timedelta(days=i)).isoformat() for i in range(2,61) if (today-timedelta(days=i)).isoformat() not in done][:10]
+days += [(today-timedelta(days=i)).isoformat() for i in range(2,181) if (today-timedelta(days=i)).isoformat() not in done][:10]
 for day in days:
     historical=day<(today-timedelta(days=1)).isoformat()
     offset=max(0,int(cursors.get(day,0))) if historical else 0
     complete=False
-    while calls<min(14,budget) and not stopped:
+    while calls<min(8 if historical else 14,budget) and not stopped:
         try: doc=fetch(day,offset)
         except (OSError,ValueError) as exc:
             print("Provider stopped:",type(exc).__name__)
@@ -93,10 +93,10 @@ targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g[
 # Bulk league-season history first; resume pagination across runs.
 league_offsets=old.get("highlightly_league_offsets",{})
 league_done=set(old.get("highlightly_league_done",[]))
-league_rank=Counter(g["league_id"] for g in targets)
+league_rank=Counter(g["league_id"] for g in targets if any(counts[(g["league_id"],t)]<10 for t in (g["home_id"],g["away_id"])))
 season= today.year
-for lid,_ in league_rank.most_common():
-    if stopped or calls>=max(0,budget-4): break
+for lid,_ in sorted(league_rank.items(),key=lambda item:(int(league_offsets.get(f'{item[0]}:{season}',0))==0,-item[1],str(item[0]))):
+    if stopped or calls>=max(0,budget-6): break
     token=f"{lid}:{season}"
     if token in league_done: continue
     offset=int(league_offsets.get(token,0))
