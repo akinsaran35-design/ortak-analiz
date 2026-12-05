@@ -12,6 +12,8 @@ rows=old["rows"]
 idx={str(r["highlightly_id"]):r for r in rows if r.get("highlightly_id")}
 other=[r for r in rows if not r.get("highlightly_id")]
 done=set(old.get("highlightly_history_dates",[]))
+cursors=old.get("highlightly_history_offsets",{})
+if not isinstance(cursors,dict): cursors={}
 calls=0
 seen=0
 def fetch(day,offset):
@@ -43,7 +45,8 @@ today=now.date()
 days=[(today+timedelta(days=i)).isoformat() for i in (0,1,-1)]
 days += [(today-timedelta(days=i)).isoformat() for i in range(2,61) if (today-timedelta(days=i)).isoformat() not in done][:10]
 for day in days:
-    offset=0
+    historical=day<(today-timedelta(days=1)).isoformat()
+    offset=max(0,int(cursors.get(day,0))) if historical else 0
     complete=False
     while calls<20:
         try: doc=fetch(day,offset)
@@ -57,22 +60,39 @@ for day in days:
             except (KeyError,TypeError,ValueError): continue
         total=doc.get("pagination",{}).get("totalCount")
         offset+=len(data)
+        if historical: cursors[day]=offset
         if not data or (isinstance(total,int) and offset>=total): complete=True; break
-    if complete and day< (today-timedelta(days=1)).isoformat(): done.add(day)
+    if complete and historical:
+        done.add(day)
+        cursors.pop(day,None)
     if not complete: break
 if not seen: raise SystemExit("No Highlightly records; archive preserved")
-finals=[g for g in idx.values() if type(g.get("actual")) is int]
+finals=[g for g in idx.values() if type(g.get("actual")) is int and g.get("state") in ("Finished","Finished after over time")]
+from collections import defaultdict
+by_team=defaultdict(list)
+by_pair=defaultdict(list)
+for x in finals:
+    if x["date"]>=today.isoformat(): continue
+    for tid in (x["home_id"],x["away_id"]): by_team[(x["league_id"],tid)].append(x)
+    by_pair[(x["league_id"],frozenset((x["home_id"],x["away_id"])))].append(x)
+for bucket in (by_team,by_pair):
+    for v in bucket.values(): v.sort(key=lambda x:(x["date"],x["time"]),reverse=True)
 for g in idx.values():
     if g.get("prediction") is not None or g.get("actual") is not None or g.get("state") not in ("Not started","Not Started","Scheduled"): continue
     tip=datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)
     if tip<=now: continue
     histories=[]
     for tid in (g["home_id"],g["away_id"]):
-        past=sorted([x for x in finals if x["league_id"]==g["league_id"] and x["date"]<today.isoformat() and tid in (x["home_id"],x["away_id"])],key=lambda x:(x["date"],x["time"]),reverse=True)[:10]
+        past=by_team[(g["league_id"],tid)][:10]
         histories.append(past)
     g["home_n"],g["away_n"]=map(len,histories)
     if min(map(len,histories))<10: continue
-    g.update(prediction=round(mean(x["actual"] for p in histories for x in p),1),arithmetic=round(mean(x["actual"] for p in histories for x in p),2),prediction_at=now.isoformat(),model="highlightly-last10-total-v1")
-old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_updated_at=now.isoformat(),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
+    if tip<=datetime.now(now.tzinfo): continue
+    h2h=by_pair[(g["league_id"],frozenset((g["home_id"],g["away_id"])))][:10]
+    base=mean(x["actual"] for p in histories for x in p)
+    # Only use full H2H history; otherwise label the two-team baseline separately.
+    expected=.4*mean(x["actual"] for x in histories[0])+.4*mean(x["actual"] for x in histories[1])+.2*mean(x["actual"] for x in h2h) if len(h2h)==10 else base
+    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=datetime.now(now.tzinfo).isoformat(),model="highlightly-last10-h2h-v2" if len(h2h)==10 else "highlightly-last10-total-v1")
+old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat(),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print(json.dumps({"requests":calls,"records":seen,"finals":len(finals),"predictions":sum(bool(g.get("prediction_at")) for g in idx.values()),"states":sorted(set(str(g.get("state")) for g in idx.values()))}))
