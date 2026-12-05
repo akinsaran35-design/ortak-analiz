@@ -5,6 +5,7 @@ from pathlib import Path
 
 PATH=Path("football_history_cache.json")
 MAX_AGE=timedelta(hours=72)
+SCORE_SUPPLEMENT=Path(__file__).resolve().parents[1]/"research/licensed-premier-league-2025-26-supplement.json"
 
 def read():
     try:
@@ -27,9 +28,38 @@ def rows_only(rows,season,cutoff):
         except (KeyError,ValueError,TypeError,AttributeError):continue
     return [dict(date=k[0],team1=k[1],team2=k[2],score={"ft":v[0]}) for k,v in sorted(grouped.items()) if len({tuple(x) for x in v})==1]
 
+def merge_score_supplement(scores,code,season,cutoff):
+    """Keep reviewed missing scores in the historical cache only."""
+    if (code,season)!=("en.1","2025-26"):
+        return scores
+    from licensed_sample_event_audit import identity
+    doc=json.loads(SCORE_SUPPLEMENT.read_text(encoding="utf-8"))
+    if (doc.get("league"),doc.get("season"),doc.get("license"),doc.get("sampleSha256"))!=(code,season,"CC BY 4.0","4b3ace44b3808bf1ade80161038af6f8b25bbd5e6b002f2db2a5e04d6fad6e1d"):
+        raise ValueError("invalid_score_supplement_metadata")
+    supplement=doc["rows"]
+    if len(supplement)!=19 or any(r["score"]["ft"]!=[0,0] for r in supplement):
+        raise ValueError("invalid_score_supplement")
+    if len(rows_only(supplement,season,date(2026,7,1)))!=19:
+        raise ValueError("invalid_score_supplement_rows")
+    def pair(r):
+        return identity(r["team1"]),identity(r["team2"])
+    pairs={pair(r) for r in scores}
+    extra_pairs=[pair(r) for r in supplement]
+    if any(None in p or p[0]==p[1] for p in extra_pairs) or len(set(extra_pairs))!=19:
+        raise ValueError("invalid_score_supplement_identity")
+    if any(None in p for p in pairs):
+        return scores
+    added=[]
+    for r in supplement:
+        if date.fromisoformat(r["date"])<cutoff and pair(r) not in pairs:
+            added.append(r)
+            pairs.add(pair(r))
+    return sorted([*scores,*added],key=lambda r:(r["date"],r["team1"],r["team2"]))
+
 def remember(doc,code,season,rows,now):
     scores=rows_only(rows,season,now.date())
     if not scores:return False
+    scores=merge_score_supplement(scores,code,season,now.date())
     key=code+"|"+season
     old=doc["seasons"].get(key)
     # A suspiciously incomplete refresh must not erase known historical scores.
