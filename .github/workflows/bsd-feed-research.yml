@@ -1,0 +1,31 @@
+name: BSD bounded football feed research
+on:
+  pull_request:
+    paths:
+      - 'scripts/bsd_feed_observations.py'
+      - '.github/workflows/bsd-feed-research.yml'
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bsd-feed-research
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m py_compile scripts/bsd_feed_observations.py
+      - uses: actions/cache@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: bsd_feed_observations.json
+          key: bsd-feed-${{ github.run_id }}
+          restore-keys: bsd-feed-
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          BSD_TOKEN: ${{ secrets.BZZOIRO_API_KEY }}
+        run: python scripts/bsd_feed_observations.py
