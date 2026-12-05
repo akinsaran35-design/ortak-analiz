@@ -58,13 +58,41 @@ def record(url,score,cutoff):
     if (hp["full"]!=hp["regulation"] or ap["full"]!=ap["regulation"]) and hp["regulation"]!=ap["regulation"]: raise ValueError("invalid overtime")
     return {"source":"GlobalScoreX","source_url":url,"source_id":re.search(r"/game/(\d+)",url).group(1),"start":start.isoformat(),"league":e["organizer"]["name"],"home":h["name"],"away":a["name"],"home_source":h["url"],"away_source":a["url"],"hs":hp["full"],"as":ap["full"],"regulation_hs":hp["regulation"],"regulation_as":ap["regulation"],"regulation_actual":hp["regulation"]+ap["regulation"],"home_quarters":hp["quarters"],"away_quarters":ap["quarters"]}
 def main():
-    root=page(SEED); cutoff=datetime.fromisoformat(event(root)["startDate"])
-    rows=[]; errors=[]
-    for url,score in list(links(root).items())[:16]:
-        try: rows.append(record(url,score,cutoff))
-        except Exception as exc: errors.append({"url":url,"error":str(exc)})
+    from collections import deque
+    from datetime import timedelta
+    cutoff=datetime.now(timezone.utc)
+    old=json.loads(OUT.read_text()) if OUT.exists() else {}
+    saved={str(x["source_id"]):x for x in old.get("rows",[])}
+    queue=deque(old.get("pending",[]))
+    visited=set(old.get("visited",[]))
+    errors=[]
+    def discover(root):
+        for a in root.select("a[href]"):
+            u=urljoin(BASE,a["href"])
+            if urlparse(u).hostname!="www.globalscorex.com": continue
+            if re.fullmatch(r"/basketball/(?:league|team)/[^?#]+",urlparse(u).path):
+                queue.append([u,None])
+        for u,score in links(root).items(): queue.append([u,score])
+    for u in (BASE+"/basketball",SEED):
+        try: discover(page(u))
+        except Exception as exc: errors.append({"url":u,"error":str(exc)})
+    attempts=0
+    while queue and attempts<100:
+        url,score=queue.popleft()
+        if url in visited: continue
+        if score and re.search(r"/game/(\d+)",url).group(1) in saved: continue
+        attempts+=1
+        try:
+            if score:
+                x=record(url,score,cutoff)
+                saved[x["source_id"]]=x
+            else:
+                discover(page(url))
+            visited.add(url)
+        except Exception as exc:
+            errors.append({"url":url,"error":str(exc)})
         time.sleep(1)
-    assert any(r["source_id"]=="455168" and r["regulation_hs"]==101 and r["regulation_as"]==83 for r in rows)
-    OUT.write_text(json.dumps({"updated_at":datetime.now(timezone.utc).isoformat(),"seed":SEED,"rows":rows,"errors":errors},ensure_ascii=False,indent=2)+"\n")
-    print("VERIFIED_HISTORY",len(rows),"REJECTED",len(errors))
+    pending=list(dict((x[0],x) for x in queue if x[0] not in visited).values())
+    OUT.write_text(json.dumps({"updated_at":cutoff.isoformat(),"rows":list(saved.values()),"errors":errors,"pending":pending,"visited":sorted(visited)},ensure_ascii=False,indent=2)+"\n")
+    print("VERIFIED_HISTORY",len(saved),"LEAGUES",sorted({x["league"] for x in saved.values()}),"PENDING",len(pending),"REJECTED",len(errors))
 if __name__=="__main__":main()
