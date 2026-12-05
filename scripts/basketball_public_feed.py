@@ -9,11 +9,15 @@ old=json.loads(path.read_text())
 rows=old["rows"]
 idx={(r["date"],r["home"],r["away"]):r for r in rows}
 count=0
-for offset in (-1,0,1):
+import os, time
+# Backfill in bounded batches; scheduled refresh remains small.
+backfill = min(60, max(2, int(os.getenv("BASKETBALL_HISTORY_DAYS", "2"))))
+for offset in range(-backfill,2):
     day=(now.date()+timedelta(days=offset)).isoformat()
     url="https://www.thesportsdb.com/api/v1/json/123/eventsday.php?"+urllib.parse.urlencode({"d":day,"s":"Basketball"})
     with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"OrtakAnaliz/1.0"}),timeout=30) as response:
         events=json.load(response).get("events") or []
+    if backfill > 2: time.sleep(1)
     for e in events:
         if e.get("strSport")!="Basketball": continue
         try:
