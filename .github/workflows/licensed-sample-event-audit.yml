@@ -1,0 +1,27 @@
+name: Licensed sample event integrity
+on:
+  pull_request:
+    paths:
+      - 'scripts/licensed_sample_event_audit.py'
+      - 'scripts/test_licensed_sample_event_audit.py'
+      - '.github/workflows/licensed-sample-event-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_licensed_sample_event_audit.py
+      - name: Inspect public CC BY sample event file
+        run: |
+          trap 'rm -f /tmp/licensed-events.csv' EXIT
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --max-redirs 3 --max-time 30 --max-filesize 2097152 'https://huggingface.co/datasets/odds-api-io/historical-closing-odds-sample/resolve/main/events.csv' -o /tmp/licensed-events.csv
+          python scripts/licensed_sample_event_audit.py /tmp/licensed-events.csv
