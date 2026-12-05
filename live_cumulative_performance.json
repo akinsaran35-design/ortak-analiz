@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-05T07:52:41.005Z",
+  "updatedAt": "2026-12-05T08:40:52.975Z",
   "recorded": 52,
   "counts": {
-    "evaluated": 13,
-    "pending": 39,
+    "evaluated": 14,
+    "pending": 38,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 13,
-      "correct": 9,
+      "tested": 14,
+      "correct": 10,
       "incorrect": 4,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.6923076923076923,
-      "brier": 0.24445186043896402
+      "accuracy": 0.7142857142857143,
+      "brier": 0.22907725579607338
     },
     "over15": {
       "tested": 10,
       "correct": 6,
       "incorrect": 4,
-      "excludedAlreadyReached": 3,
+      "excludedAlreadyReached": 4,
       "accuracy": 0.6,
       "brier": 0.2305439443327713
     },
     "over25": {
-      "tested": 13,
-      "correct": 7,
+      "tested": 14,
+      "correct": 8,
       "incorrect": 6,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.5384615384615384,
-      "brier": 0.27165586284227783
+      "accuracy": 0.5714285714285714,
+      "brier": 0.254338115170579
     }
   },
   "rows": [
@@ -824,7 +824,30 @@
         "over15": 1,
         "over25": 0.8290982871984751
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261204",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8290982871984751
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8290982871984751
+        }
+      }
     },
     {
       "key": "nor.1:401843502",
