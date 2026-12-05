@@ -61,6 +61,8 @@ class XgMlTests(unittest.TestCase):
         self.assertEqual(first[0][7],second[0][7])
         self.assertEqual(first[0][2],second[0][2])
         self.assertEqual(first[0][8],second[0][8])
+        self.assertEqual(features(first[0],"compact_strength_venue"),features(second[0],"compact_strength_venue"))
+        self.assertLess(len(features(first[0],"compact_strength_venue")),len(features(first[0],"strength_xg")))
         with self.assertRaises(ValueError):enrich(changed,ref,"en.1",lambda c,n:n)
     def test_extended_comparison_preserves_matched_rows(self):
         train=[(*row(2024),{"feature":1.})]*5
@@ -102,7 +104,7 @@ class XgMlTests(unittest.TestCase):
         a=select(train,test,fake,minimum=1)
         self.assertEqual(a["selected"]["mode"],"compact_goals")
         self.assertEqual(a["selected"]["columns"],6)
-        self.assertEqual(len(calls),13)
+        self.assertEqual(len(calls),15)
         self.assertEqual(calls[-1][:2],(10,5))
         b=select(train,[rich(r[0],0,0) for r in test],fake,minimum=1)
         self.assertEqual(a["selected"],b["selected"])
@@ -112,4 +114,13 @@ class XgMlTests(unittest.TestCase):
         self.assertEqual(compare([],[])["status"],"insufficient_data")
         with self.assertRaises(ValueError):compare([row(2025)],[row(2024)],minimum=1)
         with self.assertRaises(ValueError):compare([row(2024)],[row(2025)],lambda *a:[(.1,.8,.2)],minimum=1)
+    def test_compact_strength_venue_uses_selected_inputs_only(self):
+        r=(*row(2025),{"homeVenue_last10_goals_for":1.6,"awayVenue_last10_goals_against":1.2,
+            "home_restDays":4,"home_last5_corners_for":8,"homeVenue_last10_goals_sample":10},
+            {"elo_difference":50,"elo_home_expected":.6,"home_strength5_adjusted_xgf":1.8,
+            "home_strength5_xg_matches":5,"home_strength10_adjusted_xgf":9})
+        v=features(r,"compact_strength_venue")
+        self.assertEqual(v,(1.,1.,2.,1.,1.2,1.6,4.,50.,.6,1.8,5.))
+        changed=(*r[:4],9,9,*r[6:])
+        self.assertEqual(features(changed,"compact_strength_venue"),v)
 if __name__=="__main__":unittest.main()
