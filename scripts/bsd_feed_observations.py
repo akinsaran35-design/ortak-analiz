@@ -73,4 +73,6 @@ if __name__=="__main__":
     previous=json.loads(output.read_text()) if output.exists() else {}
     report=capture(get,datetime.now(timezone.utc),previous)
     output.write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print(json.dumps({k:v for k,v in report.items() if k!="observations"}))
+    summary={k:v for k,v in report.items() if k!="observations"}
+    Path("bsd_feed_summary.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
+    print(json.dumps(summary))
