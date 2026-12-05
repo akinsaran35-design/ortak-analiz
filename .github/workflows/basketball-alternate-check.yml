@@ -30,3 +30,35 @@ jobs:
               except Exception as e:
                   print(json.dumps({'source':name,'error':type(e).__name__}))
           PY
+      - name: Validate structured basketball history and regulation scores
+        run: |
+          python3 -m pip install beautifulsoup4
+          python3 - <<'PY'
+          import urllib.request, re, json
+          from bs4 import BeautifulSoup
+          from urllib.parse import urljoin
+          base='https://www.globalscorex.com'
+          def page(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  return BeautifulSoup(r.read(),'html.parser')
+          root=page(base+'/basketball/game/518239/jl-bourg-vs-dijon-2026-12-05')
+          urls={}
+          for a in root.select('a[href]'):
+              href=a['href']
+              if re.search(r'/basketball/game/\d+/',href) and re.fullmatch(r'\s*\d+\s*[-–]\s*\d+\s*',a.get_text(' ',strip=True)):
+                  urls[urljoin(base,href)]=a.get_text(' ',strip=True)
+          print('HISTORY_LINKS',len(urls))
+          assert urls, 'No historical links extracted'
+          detail=page(base+'/basketball/game/455168/dijon-vs-jl-bourg-2026-05-09')
+          found=[]
+          for table in detail.find_all('table'):
+              headers=[c.get_text(' ',strip=True) for c in table.select('th')]
+              if not all(q in headers for q in ('Q1','Q2','Q3','Q4')): continue
+              for row in table.select('tr'):
+                  cells=[c.get_text(' ',strip=True) for c in row.select('td')]
+                  if len(cells)>=5 and all(c.isdigit() for c in cells[1:5]):
+                      found.append({'team':cells[0],'quarters':list(map(int,cells[1:5])),'regulation':sum(map(int,cells[1:5]))})
+          print('REGULATION_ROWS',json.dumps(found,ensure_ascii=False))
+          assert sorted(x['regulation'] for x in found)==[83,101], 'Quarter parsing not validated'
+          PY
