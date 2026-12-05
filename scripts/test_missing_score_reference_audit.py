@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from missing_score_reference_audit import compare,reference_index,key,probe,choose_days
+from missing_score_reference_audit import compare,reference_index,key,probe,choose_days,reconcile_cache
 from urllib.error import HTTPError
 
 DAY="2026-01-01"
@@ -34,6 +34,15 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["stopReason"],"reference_access_or_rate_limit")
         self.assertEqual(result["errors"][0]["httpStatus"],429)
         self.assertEqual(result["inventoryMissingScores"],4)
+    def test_cache_reconciliation(self):
+        old=[row("Arsenal","Chelsea",[0,0]),row("Liverpool","Everton",[1,0]),dict(row("Fulham","Brentford",[1,1]),date="2026-01-02"),row("Burnley","Sunderland",[0,0]),row("Burnley","Sunderland",[0,0])]
+        candidates=[(key("en.1",DAY,h,a),score) for h,a,score in [
+            ("Arsenal","Chelsea",(0,0)),("Liverpool","Everton",(2,0)),("Fulham","Brentford",(1,1)),
+            ("Burnley","Sunderland",(0,0)),("Newcastle","Tottenham",(0,0))]]
+        result=reconcile_cache(candidates,old,"en.1")
+        self.assertEqual([result[k] for k in ("alreadyPresent","cacheConflict","samePairDifferentDate","cacheAmbiguous","newReferenceOnly","newGoalless")],[1,1,1,1,1,1])
+        self.assertEqual(result["candidateCount"],5)
+        self.assertFalse(result["cacheModified"])
     def test_reference_final_only(self):
         comp={"date":DAY+"T15:00:00Z","status":{"type":{"completed":True,"name":"STATUS_FULL_TIME"}},
             "competitors":[{"homeAway":"home","team":{"displayName":"Arsenal"},"score":"0"},{"homeAway":"away","team":{"displayName":"Chelsea"},"score":"0"}]}
