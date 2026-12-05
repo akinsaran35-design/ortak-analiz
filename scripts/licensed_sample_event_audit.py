@@ -31,7 +31,7 @@ def audit(raw):
         if not eid.isascii() or not eid.isdecimal() or int(eid)<=0 or int(eid) in ids:
             raise ValueError("invalid_or_duplicate_event")
         ids.add(int(eid))
-        if row["league"].strip().casefold() not in {"premier league","english premier league"}:
+        if row["league"].strip().casefold() not in {"premier league","english premier league","england premier league","england - premier league"}:
             continue
         stamp=datetime.fromisoformat(row["kickoff_utc"].replace("Z","+00:00"))
         if stamp.tzinfo is None or stamp.utcoffset().total_seconds()!=0:
