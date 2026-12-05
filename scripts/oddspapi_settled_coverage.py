@@ -28,15 +28,15 @@ def fixture_inventory(data, start, end):
         fid = item.get("fixtureId")
         if not isinstance(fid, str) or not fid.strip() or fid in rows:
             raise ValueError("invalid_or_duplicate_id")
-        if item.get("sportId") != 10 or item.get("statusId") != 2 or item.get("hasOdds") is not True:
-            raise ValueError("not_settled_soccer_with_odds")
+        if item.get("sportId") != 10 or item.get("statusId") != 2 or type(item.get("hasOdds")) is not bool:
+            raise ValueError("not_settled_soccer")
         kickoff = instant(item["startTime"])
         if not start <= kickoff < end:
             raise ValueError("outside_requested_window")
         category = item.get("categorySlug")
         if not isinstance(category, str) or not category.strip():
             raise ValueError("missing_category")
-        rows[fid] = (kickoff, category)
+        rows[fid] = (kickoff, category, item["hasOdds"])
     return rows
 
 def history_coverage(data, fixture, kickoff):
@@ -67,9 +67,12 @@ def history_coverage(data, fixture, kickoff):
 
 def run(key, enabled=False, reader=read_json, now=None):
     report = {"mode":"research_only","productionEnabled":False,"rawPublished":False,
-              "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled"}
+              "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled",
+              "stage":"disabled","providerErrorCode":None,"requestsAttempted":0,
+              "settledFixtureCount":None}
     if not enabled:
         return report
+    report["stage"] = "account"
     account = check_account(key, reader)
     if not account["catalogAllowed"]:
         report["status"] = account["status"]
@@ -78,10 +81,14 @@ def run(key, enabled=False, reader=read_json, now=None):
     end = now.replace(hour=0,minute=0,second=0,microsecond=0)
     start = end-timedelta(days=1)
     def get(path, params):
+        report["stage"] = path
+        report["requestsAttempted"] += 1
         return reader(Request("https://api.oddspapi.io/v4/"+path+"?"+urlencode({"apiKey":key,**params}),headers={"Accept":"application/json"}))
     try:
-        data = get("fixtures",{"sportId":10,"statusId":2,"hasOdds":"true","from":start.isoformat(),"to":end.isoformat()})
-        rows = fixture_inventory(data,start,end)
+        data = get("fixtures",{"sportId":10,"statusId":2,"language":"en","from":start.strftime("%Y-%m-%dT%H:%M:%SZ"),"to":end.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        inventory = fixture_inventory(data,start,end)
+        report["settledFixtureCount"] = len(inventory)
+        rows = {fid: v for fid,v in inventory.items() if v[2]}
         report.update(fixtureCount=len(rows),fixtureCategories=len(set(v[1] for v in rows.values())),status="fixture_inventory_received")
         if not rows:
             return report
@@ -92,6 +99,15 @@ def run(key, enabled=False, reader=read_json, now=None):
         report["status"] = "sample_received"
     except HTTPError as exc:
         report["status"] = "http_"+str(exc.code)
+        # Do not log response text, URLs, account details or any raw records.
+        try:
+            body = json.loads(exc.read(16384))
+            err = body.get("error", {})
+            code = err.get("code") if isinstance(err, dict) else None
+            if code in ("FIXTURE_NOT_FOUND","NOT_FOUND","INVALID_PARAMETER","MISSING_PARAMETER","MISSING_PARAMETERS","RESTRICTED_ACCESS","REQUEST_LIMIT_EXCEEDED","RATE_LIMITED"):
+                report["providerErrorCode"] = code
+        except Exception:
+            pass
     except (ValueError,TypeError,KeyError,AttributeError):
         report["status"] = "invalid_response"
     except Exception:

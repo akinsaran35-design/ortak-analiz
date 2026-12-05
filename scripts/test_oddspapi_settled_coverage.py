@@ -1,4 +1,7 @@
 import unittest
+import io
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
 from datetime import datetime, timezone, timedelta
 from oddspapi_settled_coverage import fixture_inventory, history_coverage, run
 
@@ -17,6 +20,29 @@ class CoverageTests(unittest.TestCase):
     def test_unsettled(self):
         with self.assertRaises(ValueError):
             fixture_inventory([dict(ROW,statusId=0)],START,NOW)
+    def test_missing_odds_flag_rejected(self):
+        with self.assertRaises(ValueError):
+            fixture_inventory([dict(ROW,hasOdds=None)],START,NOW)
+    def test_inventory_without_odds_is_distinct(self):
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            self.assertNotIn("hasOdds",parse_qs(urlsplit(req.full_url).query))
+            return [dict(ROW,hasOdds=False)]
+        report=run("key",True,reader,NOW)
+        self.assertEqual(report["settledFixtureCount"],1)
+        self.assertEqual(report["fixtureCount"],0)
+        self.assertEqual(report["requestsAttempted"],1)
+    def test_sanitized_fixture_error(self):
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            raise HTTPError(req.full_url,404,"not found",{},io.BytesIO(b'{"error":{"code":"FIXTURE_NOT_FOUND","message":"secret"}}'))
+        report=run("key",True,reader,NOW)
+        self.assertEqual(report["stage"],"fixtures")
+        self.assertEqual(report["providerErrorCode"],"FIXTURE_NOT_FOUND")
+        self.assertIsNone(report["fixtureCount"])
+        self.assertNotIn("secret",str(report))
     def test_wrong_fixture(self):
         with self.assertRaises(ValueError):
             history_coverage({"fixtureId":"wrong"},"sample",START)
