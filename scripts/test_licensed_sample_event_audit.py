@@ -54,6 +54,23 @@ class Tests(unittest.TestCase):
         def unavailable(_):
             raise OSError("unavailable")
         self.assertEqual(corroborate([(key,(2,1),None)],unavailable)["sourceError"],1)
+    def test_stage_only_supported_unique_season_pairs(self):
+        rows=[dict(ROW,event_id=str(i+1),home_team=h,away_team=a,kickoff_utc="2026-01-01T12:00:00Z") for i,(h,a) in enumerate([("Arsenal","Chelsea"),("Liverpool","Chelsea"),("Everton","Chelsea")])]
+        cache={"seasons":{"en.1|2025-26":{"rows":[
+            {"date":"2025-12-20","team1":"Arsenal FC","team2":"Chelsea FC","score":{"ft":[2,1]}},
+            {"date":"2025-12-21","team1":"Liverpool FC","team2":"Arsenal FC","score":{"ft":[1,0]}},
+            {"date":"2025-12-22","team1":"Everton FC","team2":"Arsenal FC","score":{"ft":[1,0]}}
+        ]}}}
+        def ref(day):
+            return {"events":[{"competitions":[{"date":day+"T15:00:00Z","status":{"type":{"completed":True,"name":"STATUS_FULL_TIME"}},"competitors":[{"homeAway":"home","team":{"displayName":h},"score":str(v)},{"homeAway":"away","team":{"displayName":"Chelsea"},"score":"1"}]}]} for h,v in [("Arsenal",2),("Liverpool",2),("Everton",0)]]}
+        staged=[]
+        before=repr(cache)
+        result=audit(payload(rows),cache,ref,staged)["cacheComparison"]
+        self.assertEqual(result["thirdSourceCheck"]["sampleSupportedMissing"],2)
+        self.assertEqual(result["staging"]["blockedPairOrName"],1)
+        self.assertEqual(result["staging"]["eligible"],1)
+        self.assertEqual(staged,[{"date":"2026-01-01","team1":"Liverpool FC","team2":"Chelsea FC","score":{"ft":[2,1]}}])
+        self.assertEqual(repr(cache),before)
     def test_duplicate_event(self):
         with self.assertRaises(ValueError):
             audit(payload([ROW,ROW]))
