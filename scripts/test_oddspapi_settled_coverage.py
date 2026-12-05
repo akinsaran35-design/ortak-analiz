@@ -103,6 +103,7 @@ class CoverageTests(unittest.TestCase):
     def test_bounded_multi_fixture_coverage(self):
         rows=[dict(ROW,fixtureId=str(i),categorySlug=str(i%3),hasOdds=False) for i in range(6)]
         calls=[]
+        waits=[]
         def reader(req):
             if "/account?" in req.full_url:
                 return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
@@ -113,8 +114,10 @@ class CoverageTests(unittest.TestCase):
             if fid=="1":
                 raise HTTPError(req.full_url,404,"missing",{},io.BytesIO(b'{}'))
             return {"fixtureId":fid,"bookmakers":{}}
-        report=run("key",True,reader,NOW,sample_count=3)
+        report=run("key",True,reader,NOW,sample_count=3,sleeper=waits.append)
         self.assertEqual(calls,["0","1","2"])
+        self.assertEqual(waits,[6,6])
+        self.assertEqual(report["spacingWaits"],2)
         q=report["historicalCoverage"]
         self.assertEqual(q["selectedCategories"],3)
         self.assertEqual(q["attemptedFixtures"],3)
