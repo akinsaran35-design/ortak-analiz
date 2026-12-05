@@ -23,6 +23,15 @@ class Tests(unittest.TestCase):
         r=audit(payload([dict(ROW,league="England Premier League"),dict(ROW,event_id="2",league="England Championship")]))
         self.assertEqual(r["premierLeagueEvents"],1)
         self.assertEqual(r["excludedOtherEvents"],1)
+    def test_cache_reconciliation(self):
+        rows=[dict(ROW,event_id=str(i+1),home_team=home,away_team="Chelsea",kickoff_utc=f"2026-01-0{i+1}T12:00:00Z") for i,home in enumerate(["Arsenal","Liverpool","Everton","Unknown"])]
+        cache={"seasons":{"en.1|2025-26":{"rows":[
+            {"date":"2026-01-01","team1":"Arsenal FC","team2":"Chelsea FC","score":{"ft":[2,1]}},
+            {"date":"2026-01-02","team1":"Liverpool FC","team2":"Chelsea FC","score":{"ft":[1,0]}}
+        ]}}}
+        report=audit(payload(rows),cache)["cacheComparison"]
+        self.assertEqual([report[k] for k in ("scoreAgreement","scoreConflict","notInCache","unresolvedTeamIdentity")],[1,1,1,1])
+        self.assertFalse(report["cacheModified"])
     def test_duplicate_event(self):
         with self.assertRaises(ValueError):
             audit(payload([ROW,ROW]))
