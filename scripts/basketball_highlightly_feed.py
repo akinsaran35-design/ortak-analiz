@@ -126,14 +126,14 @@ from collections import Counter
 counts=Counter()
 for x in idx.values():
     if type(x.get("regulation_actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
-    for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
+        for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
 targets=[g for g in idx.values() if g.get("state") in ("Not started","Not Started","Scheduled") and g["date"] in (today.isoformat(),(today+timedelta(days=1)).isoformat()) and g.get("prediction") is None]
 targets=[g for g in targets if datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)>datetime.now(now.tzinfo)]
-targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
+targets.sort(key=lambda g:(sum(max(0,5-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
 # Bulk league-season history first; resume pagination across runs.
 league_offsets=old.get("highlightly_league_offsets",{})
 league_done=set(old.get("highlightly_league_done",[]))
-league_rank=Counter(g["league_id"] for g in targets if any(counts[(g["league_id"],t)]<10 for t in (g["home_id"],g["away_id"])))
+league_rank=Counter(g["league_id"] for g in targets if any(counts[(g["league_id"],t)]<5 for t in (g["home_id"],g["away_id"])))
 season= today.year
 for lid,_ in sorted(league_rank.items(),key=lambda item:(int(league_offsets.get(f'{item[0]}:{season}',0))==0,-item[1],str(item[0]))):
     if stopped or calls>=max(0,budget-6): break
@@ -166,14 +166,14 @@ counts.clear()
 for x in idx.values():
     if type(x.get("regulation_actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
         for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
-targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
+targets.sort(key=lambda g:(sum(max(0,5-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
 attempted=set()
 for g in targets:
     if stopped or calls>=budget: break
     for tid in (g["home_id"],g["away_id"]):
         if stopped or calls>=budget: break
-        if counts[(g["league_id"],tid)]>=10 or tid in attempted: continue
-        attempted.add(tid)
+        if counts[(g["league_id"],tid)]>=5 or (g["league_id"],tid) in attempted: continue
+        attempted.add((g["league_id"],tid))
         for role in ("homeTeamId","awayTeamId"):
             if stopped or calls>=budget: break
             try:
