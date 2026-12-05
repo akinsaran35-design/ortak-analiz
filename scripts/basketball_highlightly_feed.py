@@ -201,17 +201,27 @@ sidecar=Path("basketball-globalscorex-history.json")
 extra_count=0
 if sidecar.exists():
     try:
-        mapping={"LNB Pro A":2486}
+        # Match league names only when both teams resolve uniquely in that league.
+        # Explicit aliases are restricted to known equivalent competitions.
+        aliases={"LNB Pro A":"FR LNB","Liga ACB":"ES ACB","NBA":"US NBA","NBA G League":"US NBA G League","Turkish Basketball Super League":"TR Super Ligi","Basketbol Super Ligi":"TR Super Ligi","Basketball Bundesliga":"DE BBL","Lega Basket Serie A":"IT Lega A"}
+        league_names={}
         names={}
         for g in idx.values():
+            league_names.setdefault(norm_name(g["league"]),set()).add(g["league_id"])
+            label=re.sub(r"^[A-Z]{2} ","",g["league"])
+            league_names.setdefault(norm_name(label),set()).add(g["league_id"])
             for role in ("home","away"):
                 names.setdefault((g["league_id"],norm_name(g[role])),set()).add(g[role+"_id"])
         existing={(g["league_id"],frozenset((g["home_id"],g["away_id"])),g["date"]) for g in finals}
         for x in json.loads(sidecar.read_text())["rows"]:
-            lid=mapping.get(x["league"])
-            h=names.get((lid,norm_name(x["home"])),set())
-            a=names.get((lid,norm_name(x["away"])),set())
-            if len(h)!=1 or len(a)!=1 or h==a: continue
+            candidates=league_names.get(norm_name(aliases.get(x["league"],x["league"])),set())
+            matched=[]
+            for lid in candidates:
+                h=names.get((lid,norm_name(x["home"])),set())
+                a=names.get((lid,norm_name(x["away"])),set())
+                if len(h)==1 and len(a)==1 and h!=a: matched.append((lid,h,a))
+            if len(matched)!=1: continue
+            lid,h,a=matched[0]
             hi,ai=next(iter(h)),next(iter(a))
             ts=datetime.fromisoformat(x["start"]).astimezone(now.tzinfo)
             day=ts.date().isoformat()
