@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'scripts/licensed_sample_event_audit.py'
+      - 'scripts/football_history_cache.py'
+      - 'scripts/test_score_supplement_cache.py'
+      - 'research/licensed-premier-league-2025-26-supplement.json'
       - 'scripts/test_licensed_sample_event_audit.py'
       - '.github/workflows/licensed-sample-event-audit.yml'
   workflow_dispatch:
@@ -20,6 +23,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test_licensed_sample_event_audit.py
+      - run: python scripts/test_score_supplement_cache.py
       - name: Inspect public CC BY sample event file
         run: |
           trap 'rm -f /tmp/licensed-events.csv' EXIT
