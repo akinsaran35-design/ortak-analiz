@@ -11,6 +11,11 @@ on:
         description: Confirm free plan and permitted internal research
         type: boolean
         default: false
+      sample_count:
+        description: Number of settled fixtures for coverage audit
+        type: choice
+        options: ['1', '3', '5']
+        default: '1'
 permissions:
   contents: read
 jobs:
@@ -29,8 +34,9 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
         env:
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          SAMPLE_COUNT: ${{ inputs.sample_count }}
         run: |
-          python scripts/oddspapi_settled_coverage.py --probe --output /tmp/coverage.json
+          python scripts/oddspapi_settled_coverage.py --probe --sample-count "$SAMPLE_COUNT" --output /tmp/coverage.json
           cat /tmp/coverage.json >> "$GITHUB_STEP_SUMMARY"
           cat /tmp/coverage.json
       - uses: actions/upload-artifact@v4
