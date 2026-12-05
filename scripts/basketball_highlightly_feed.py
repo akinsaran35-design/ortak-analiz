@@ -192,6 +192,41 @@ if probe and calls and not old.get("highlightly_dec05_probe"): old["highlightly_
 old["highlightly_quota"]={"day":budget_day,"used":90 if stopped else min(90,used+calls)}
 
 finals=[g for g in idx.values() if type(g.get("regulation_actual")) is int and g.get("state") in ("Finished","Finished after over time")]
+# Import independently verified GlobalScoreX history only for explicitly matched leagues.
+# Exact normalized team names must map to a single ID within that league.
+import unicodedata
+def norm_name(v):
+    return "".join(c for c in unicodedata.normalize("NFKD",v.casefold()) if c.isalnum() and not unicodedata.combining(c))
+sidecar=Path("basketball-globalscorex-history.json")
+extra_count=0
+if sidecar.exists():
+    try:
+        mapping={"LNB Pro A":2486}
+        names={}
+        for g in idx.values():
+            for role in ("home","away"):
+                names.setdefault((g["league_id"],norm_name(g[role])),set()).add(g[role+"_id"])
+        existing={(g["league_id"],frozenset((g["home_id"],g["away_id"])),g["date"]) for g in finals}
+        for x in json.loads(sidecar.read_text())["rows"]:
+            lid=mapping.get(x["league"])
+            h=names.get((lid,norm_name(x["home"])),set())
+            a=names.get((lid,norm_name(x["away"])),set())
+            if len(h)!=1 or len(a)!=1 or h==a: continue
+            hi,ai=next(iter(h)),next(iter(a))
+            ts=datetime.fromisoformat(x["start"]).astimezone(now.tzinfo)
+            day=ts.date().isoformat()
+            if day>=today.isoformat(): continue
+            # Reject adjacent-date collisions too, to avoid cross-provider timezone duplicates.
+            if any((lid,frozenset((hi,ai)),(ts.date()+timedelta(days=k)).isoformat()) in existing for k in (-1,0,1)): continue
+            hs,as_=x["regulation_hs"],x["regulation_as"]
+            if type(hs) is not int or type(as_) is not int or not (0<=hs<=300 and 0<=as_<=300): continue
+            if sum(x["home_quarters"])!=hs or sum(x["away_quarters"])!=as_ or hs+as_!=x["regulation_actual"]: continue
+            finals.append(dict(date=day,time=ts.strftime("%H:%M"),league_id=lid,home_id=hi,away_id=ai,regulation_hs=hs,regulation_as=as_,regulation_actual=hs+as_,source=x["source_url"]))
+            existing.add((lid,frozenset((hi,ai)),day))
+            extra_count+=1
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        print("GlobalScoreX import stopped:",type(exc).__name__)
+print("GLOBALSCOREX_HISTORY_IMPORTED",extra_count)
 from collections import defaultdict
 by_team=defaultdict(list)
 by_pair=defaultdict(list)
