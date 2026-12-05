@@ -221,6 +221,20 @@ for g in idx.values():
     expected10=.8*base+.2*mean(x["regulation_actual"] for x in h2h10) if len(h2h10)==10 else base
     stamped=datetime.now(now.tzinfo)
     if stamped>=tip: continue
+    # Estimate scoring shares from each team's scoring and opponent's conceded points.
+    def points_for_against(matches, tid):
+        return [(x["regulation_hs"],x["regulation_as"]) if x["home_id"]==tid else (x["regulation_as"],x["regulation_hs"]) for x in matches]
+    hp=points_for_against(histories[0],g["home_id"])
+    ap=points_for_against(histories[1],g["away_id"])
+    raw_home=(mean(p[0] for p in hp)+mean(p[1] for p in ap))/2
+    raw_away=(mean(p[0] for p in ap)+mean(p[1] for p in hp))/2
+    if len(h2h)==5:
+        pp=points_for_against(h2h,g["home_id"])
+        raw_home=.8*raw_home+.2*mean(p[0] for p in pp)
+        raw_away=.8*raw_away+.2*mean(p[1] for p in pp)
+    if raw_home+raw_away>0:
+        home_expected=round(round(expected,1)*raw_home/(raw_home+raw_away),1)
+        g.update(expected_home=home_expected,expected_away=round(round(expected,1)-home_expected,1))
     g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=stamped.isoformat(),prediction_scope="regulation",model="highlightly-regulation-last10-h2h5-v4" if len(h2h)==5 else "highlightly-regulation-last10-total-v2")
     g["model_comparison"]={"scope":"regulation","at":stamped.isoformat(),"h2h5":round(expected,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":10,"away_n":10}
 old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat() if seen else old.get('highlightly_updated_at'),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
