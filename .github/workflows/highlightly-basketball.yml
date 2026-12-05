@@ -1,0 +1,38 @@
+name: Highlightly basketball access
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/highlightly-basketball.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify basketball fixtures without revealing key
+        env:
+          HIGHLIGHTLY_API_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error
+          from datetime import datetime,timedelta
+          from zoneinfo import ZoneInfo
+          key=os.environ.get("HIGHLIGHTLY_API_KEY","")
+          if not key: raise SystemExit("Missing secret")
+          for offset in (0,1,-1):
+              day=(datetime.now(ZoneInfo("Europe/Istanbul")).date()+timedelta(days=offset)).isoformat()
+              req=urllib.request.Request("https://sports.highlightly.net/basketball/matches?date="+day,headers={"x-rapidapi-key":key})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r: doc=json.load(r)
+              except urllib.error.HTTPError as e:
+                  print("HTTP",e.code); raise SystemExit(1)
+              rows=doc if isinstance(doc,list) else doc.get("data",[])
+              if not isinstance(rows,list): raise SystemExit("Unexpected response")
+              leagues=set()
+              for row in rows:
+                  league=row.get("league") or {}
+                  if isinstance(league,dict): leagues.add(str(league.get("name","Unknown")))
+              print(json.dumps({"date":day,"count":len(rows),"leagues":sorted(leagues),"fields":sorted(rows[0]) if rows else [],"response_fields":sorted(doc) if isinstance(doc,dict) else []},ensure_ascii=False))
+          PY
