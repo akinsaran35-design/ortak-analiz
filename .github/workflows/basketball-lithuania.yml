@@ -1,0 +1,36 @@
+name: Basketball Lithuania source validation
+on:
+  pull_request:
+    paths:
+      - 'basketbol/lkl-source.mjs'
+      - '.github/workflows/basketball-lithuania.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        season: [2026, 2027]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Import LKL historical results
+        run: node basketbol/lkl-source.mjs ${{ matrix.season }}
+      - name: Verify season and final scores
+        env:
+          YEAR: ${{ matrix.season }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const year=Number(process.env.YEAR);
+          const rows=JSON.parse(fs.readFileSync('basketbol/lkl-'+year+'-private.json','utf8'));
+          if(!rows.length||rows.some(g=>g.league!=='LT:LKL'||g.season!==year||g.source!=='LKL'||!Number.isInteger(g.home_score)||!Number.isInteger(g.away_score)||g.home_score===g.away_score)||new Set(rows.map(g=>g.source_id)).size!==rows.length)throw Error('Invalid LKL dataset');
+          console.log(JSON.stringify({verified:rows.length,season:year,teams:new Set(rows.flatMap(g=>[g.home,g.away])).size},null,2));
+          JS
