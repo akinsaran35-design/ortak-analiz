@@ -31,6 +31,44 @@ class GlobalSourcePreflightTests(unittest.TestCase):
         row = {"slug":"a","bookmakerName":"A","liveOdds":False}
         with self.assertRaises(ValueError):
             odds_papi_catalog([row,row])
+    def test_clone_chain_and_country_not_inferred(self):
+        rows = [
+            {"slug":"a","bookmakerName":"Root","cloneOf":None},
+            {"slug":"b","bookmakerName":"Copy","cloneOf":"Root"},
+            {"slug":"c","bookmakerName":"Copy2","cloneOf":" copy "},
+            {"slug":"d","bookmakerName":"Unknown"},
+            {"slug":"e","bookmakerName":"Missing","cloneOf":"Not in catalogue"},
+        ]
+        a=odds_papi_catalog(rows)["identityAudit"]
+        self.assertEqual(a["explicitNoClone"],1)
+        self.assertEqual(a["resolvedClone"],2)
+        self.assertEqual(a["catalogueRootGroups"],1)
+        self.assertEqual(a["missingCloneMetadata"],1)
+        self.assertEqual(a["unresolvedCloneTarget"],1)
+        self.assertIsNone(a["independentlyVerifiedCompanies"])
+        self.assertIsNone(a["verifiedOriginCountries"])
+        self.assertFalse(a["rawIdentityPublished"])
+
+    def test_cycles_and_ambiguous_names_not_resolved(self):
+        rows=[
+            {"slug":"a","bookmakerName":"A","cloneOf":"B"},
+            {"slug":"b","bookmakerName":"B","cloneOf":"A"},
+            {"slug":"c","bookmakerName":"Same","cloneOf":None},
+            {"slug":"d","bookmakerName":"same","cloneOf":None},
+            {"slug":"e","bookmakerName":"E","cloneOf":"Same"},
+        ]
+        a=odds_papi_catalog(rows)["identityAudit"]
+        self.assertEqual(a["cyclicClone"],2)
+        self.assertEqual(a["ambiguousCloneTarget"],1)
+        self.assertEqual(a["resolvedClone"],0)
+
+    def test_whitespace_duplicate_slug_rejected(self):
+        with self.assertRaises(ValueError):
+            odds_papi_catalog([
+                {"slug":"a","bookmakerName":"A"},
+                {"slug":" A ","bookmakerName":"B"},
+            ])
+
     def test_unknown_response_not_zero(self):
         self.assertIsNone(probe("OddsPapi","key",lambda req: {})["metrics"])
     def test_http_error_sanitized(self):
