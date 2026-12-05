@@ -5,6 +5,8 @@ on:
       - 'scripts/oddspapi_multifixture_freshness.py'
       - 'scripts/test_oddspapi_multifixture_freshness.py'
       - '.github/workflows/oddspapi-multifixture-freshness.yml'
+  schedule:
+    - cron: '10 8 * * *'
   workflow_dispatch:
     inputs:
       probe:
@@ -29,14 +31,14 @@ jobs:
           python-version: '3.12'
       - run: python scripts/test_oddspapi_multifixture_freshness.py
       - name: Opt-in aggregate freshness research
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.probe) || (github.event_name == 'schedule' && vars.ODDSPAPI_FREE_RESEARCH_APPROVED == 'true'))
         env:
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
         run: |
           python scripts/oddspapi_multifixture_freshness.py --probe --output /tmp/freshness.json
           cat /tmp/freshness.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.probe) || (github.event_name == 'schedule' && vars.ODDSPAPI_FREE_RESEARCH_APPROVED == 'true'))
         with:
           name: freshness-audit
           path: /tmp/freshness.json
