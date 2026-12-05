@@ -781,6 +781,14 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  body.unshift(...rateCards);body.push(node("p","Maç öncesi tahminler · %50 karar eşiği · Model henüz onaylı değil. "+dateTR(dailyArchiveStats.updatedAt),"subtle"));panel(root,"Genel tahmin performansı · günlük arşiv",body);
  }else panel(root,"Genel tahmin performansı · günlük arşiv",[node("p","Bütünlüğü doğrulanmış performans raporu bekleniyor.","subtle")]);
  const primaryPerformancePanel=root.lastElementChild;
+// Reviewed legacy cohort remains descriptive and separate from official validation.
+ const reviewed=data.performance?.reviewedCalendarCohort;
+ if(dailyArchiveStats&&reviewed?.status==="research_only"&&reviewed.includedInMainValidation===false&&Number.isSafeInteger(reviewed.eligible)&&reviewed.eligible>0&&reviewed.metrics?.settled===reviewed.eligible){
+ const n=dailyArchiveStats.settled,m=reviewed.eligible;
+ const pairs=MARKETS.map(k=>{const x=dailyArchiveStats.markets[k]?.accuracy,y=reviewed.metrics.markets?.[k]?.classification;return x&&y?.threshold===.5&&y.model==="archived_daily"&&y.descriptiveOnly===true&&x.tested===n&&y.tested===m&&Number.isSafeInteger(x.correct)&&Number.isSafeInteger(y.correct)&&x.correct>=0&&x.correct<=n&&y.correct>=0&&y.correct<=m?{k,correct:x.correct+y.correct}:null;});
+ if(pairs.every(Boolean)){const body=[metrics([["Birleşik maç",num(n+m)],["Resmî",num(n)],["Tarih düzeltmeli",num(m)]])];for(const p of pairs){const card=node("div",undefined,"simple-performance-market"),top=node("div",undefined,"simple-performance-top"),rate=100*p.correct/(n+m);top.append(node("h3",p.k+" / karşıtı"),node("strong",pct(rate),"simple-performance-rate"));card.append(top,node("p",num(p.correct)+" / "+num(n+m)+" doğru","subtle"));body.push(card);}body.push(node("p","Birleşik betimleyici doğruluk; model onayı değildir.","subtle"));panel(root,"Birleşik başarı · "+num(n+m)+" maç",body);root.prepend(root.lastElementChild);}
+ }
+
  const classificationAvailable=scheduleBound(data,"prospective_validation",loadedAt)&&v?.classificationVersion==="6.19"&&Array.isArray(v.errors)&&!v.errors.length;
  const cards=[];
  if(classificationAvailable){
@@ -868,7 +876,7 @@ async function refreshRadar(manual=false){
   if(radarVisible())renderRadar();
  }
 }
-async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store"});if(r.ok)next[k]=await r.json();}catch(_){}}));if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
+async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(r.ok)next[k]=await r.json();}catch(_){}}));if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
 let sport="football";
 function setSport(value){
  sport=value==="basketball"?"basketball":"football";
