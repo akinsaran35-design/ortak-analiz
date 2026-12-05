@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
       - name: Check public source responses
         run: |
           python3 - <<'PY'
@@ -103,6 +104,34 @@ jobs:
                       except ValueError:
                           shape='HTML or other non-JSON response'
                       print(json.dumps({'source':name,'status':r.status,'bytes':len(raw),'shape':shape}))
+              except urllib.error.HTTPError as e:
+                  print(json.dumps({'source':name,'status':e.code}))
+              except Exception as e:
+                  print(json.dumps({'source':name,'error':type(e).__name__}))
+          PY
+      - name: Collect verified GlobalScoreX sample history
+        continue-on-error: true
+        run: |
+          python3 scripts/basketball_globalscorex_history.py
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: basketball-globalscorex-history
+          path: basketball-globalscorex-history.json
+      - name: Inspect public basketball market availability
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, re
+          from bs4 import BeautifulSoup
+          from urllib.parse import urljoin
+          sources={'Sahadan':'https://www.sahadan.com/','Nesine':'https://www.nesine.com/','Misli':'https://www.misli.com/','SporLens':'https://sporlens.com/basketbol'}
+          for name,url in sources.items():
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'}),timeout=15) as r:
+                      soup=BeautifulSoup(r.read(2500000),'html.parser')
+                      links=[{'text':a.get_text(' ',strip=True)[:100],'url':urljoin(r.url,a['href'])} for a in soup.select('a[href]') if re.search(r'basketbol|basketball',a.get_text(' ',strip=True)+' '+a['href'],re.I)]
+                      body=soup.get_text(' ',strip=True)
+                      print(json.dumps({'source':name,'status':r.status,'basketball_links':links[:12],'total_market_marker':bool(re.search(r'alt\s*/\s*üst|toplam sayı',body,re.I)),'regulation_marker':bool(re.search(r'uzatma\s*hariç|normal süre',body,re.I))},ensure_ascii=False))
               except urllib.error.HTTPError as e:
                   print(json.dumps({'source':name,'status':e.code}))
               except Exception as e:
