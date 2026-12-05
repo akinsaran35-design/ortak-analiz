@@ -34,3 +34,8 @@ jobs:
         env:
           BSD_TOKEN: ${{ secrets.BZZOIRO_API_KEY }}
         run: python scripts/bsd_feed_observations.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: bsd-feed-summary
+          path: bsd_feed_summary.json
