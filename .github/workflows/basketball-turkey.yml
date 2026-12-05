@@ -1,0 +1,38 @@
+name: Basketball Turkey source validation
+on:
+  pull_request:
+    paths:
+      - 'basketbol/tbf-source.mjs'
+      - '.github/workflows/basketball-turkey.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        competition: [bsl, tbl, kbsl]
+        season: [2026, 2027]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch bounded historical sample
+        run: node basketbol/tbf-source.mjs ${{ matrix.competition }} ${{ matrix.season }} 3
+      - name: Verify imported result counts
+        env:
+          COMP: ${{ matrix.competition }}
+          YEAR: ${{ matrix.season }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const {COMP,YEAR}=process.env;
+          const rows=JSON.parse(fs.readFileSync('basketbol/tbf-'+COMP+'-'+YEAR+'-private.json','utf8'));
+          if(!rows.length||rows.some(r=>r.league!=='TR:'+COMP.toUpperCase()||r.season!==Number(YEAR)||r.source!=='TBF'||!Number.isInteger(r.home_score)||!Number.isInteger(r.away_score)||r.home_score===r.away_score)||new Set(rows.map(r=>r.source_id)).size!==rows.length)throw Error('Invalid Turkish dataset');
+          console.log(JSON.stringify({verified:rows.length,league:COMP,season: YEAR,teams:new Set(rows.flatMap(r=>[r.home,r.away])).size},null,2));
+          JS
