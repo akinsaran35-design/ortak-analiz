@@ -141,6 +141,30 @@ class CoverageTests(unittest.TestCase):
     def test_sample_count_bound(self):
         with self.assertRaises(ValueError):
             run("key",False,sample_count=6)
+    def test_older_date_window_and_category_count(self):
+        for age in (7,30,90):
+            start=NOW-timedelta(days=age)
+            end=start+timedelta(days=1)
+            rows=[dict(ROW,fixtureId=str(i),categorySlug=str(i),startTime=start.isoformat(),hasOdds=False) for i in range(3)]
+            def reader(req):
+                if "/account?" in req.full_url:
+                    return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+                params=parse_qs(urlsplit(req.full_url).query)
+                if "/fixtures?" in req.full_url:
+                    self.assertEqual(params["from"],[start.strftime("%Y-%m-%dT%H:%M:%SZ")])
+                    self.assertEqual(params["to"],[end.strftime("%Y-%m-%dT%H:%M:%SZ")])
+                    return rows
+                return {"fixtureId":params["fixtureId"][0],"bookmakers":{}}
+            report=run("key",True,reader,NOW,days_ago=age)
+            self.assertEqual(report["requestedWindowUTC"],{"start":start.isoformat(),"endExclusive":end.isoformat()})
+            self.assertEqual(report["requestedDaysAgo"],age)
+            self.assertEqual(report["settledCategoryCount"],3)
+            self.assertEqual(report["settledFixtureCount"],3)
+            self.assertEqual(report["requestsAttempted"],2)
+    def test_unsupported_date_rejected_before_network(self):
+        for age in (0,-1,2,91,True):
+            with self.assertRaises(ValueError):
+                run("key",True,lambda req:self.fail("network"),days_ago=age)
     def test_wrong_fixture(self):
         with self.assertRaises(ValueError):
             history_coverage({"fixtureId":"wrong"},"sample",START)
