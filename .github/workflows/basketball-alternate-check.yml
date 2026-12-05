@@ -50,7 +50,27 @@ jobs:
                   urls[urljoin(base,href)]=a.get_text(' ',strip=True)
           print('HISTORY_LINKS',len(urls))
           assert urls, 'No historical links extracted'
-          detail=page(base+'/basketball/game/455168/dijon-vs-jl-bourg-2026-05-09')
+          for url,score in urls.items():
+              print('HISTORY_MATCH',url,score)
+          candidates=[url for url in urls if '2026-05-09' in url]
+          assert len(candidates)==1, 'Historical match link not uniquely resolved'
+          detail=page(candidates[0])
+          for table in detail.find_all('table'):
+              print('TABLE_LAYOUT', table.get_text(' | ',strip=True)[:1200])
+          for node in detail.find_all(string=re.compile(r'^\s*(Q1|1st Quarter|1st quarter)\s*
+          found=[]
+          for table in detail.find_all('table'):
+              headers=[c.get_text(' ',strip=True) for c in table.select('th')]
+              if not all(q in headers for q in ('Q1','Q2','Q3','Q4')): continue
+              for row in table.select('tr'):
+                  cells=[c.get_text(' ',strip=True) for c in row.select('td')]
+                  if len(cells)>=5 and all(c.isdigit() for c in cells[1:5]):
+                      found.append({'team':cells[0],'quarters':list(map(int,cells[1:5])),'regulation':sum(map(int,cells[1:5]))})
+          print('REGULATION_ROWS',json.dumps(found,ensure_ascii=False))
+          assert sorted(x['regulation'] for x in found)==[83,101], 'Quarter parsing not validated'
+          PY
+)):
+              print('QUARTER_LAYOUT',node.parent.parent.get_text(' | ',strip=True)[:900])
           found=[]
           for table in detail.find_all('table'):
               headers=[c.get_text(' ',strip=True) for c in table.select('th')]
