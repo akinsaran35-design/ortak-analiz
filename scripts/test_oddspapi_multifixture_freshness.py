@@ -1,6 +1,7 @@
 import unittest
+from copy import deepcopy
 from datetime import datetime,timedelta,timezone
-from oddspapi_multifixture_freshness import select_distinct,freshness,run
+from oddspapi_multifixture_freshness import select_distinct,freshness,run,reconcile
 T=datetime(2026,12,4,tzinfo=timezone.utc)
 K=T+timedelta(hours=2)
 KEY=("a","m","o")
@@ -56,6 +57,23 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(r["quotaCallsAttempted"],5)
         self.assertEqual(r["completedPairs"],2)
         self.assertEqual(r["status"],"complete")
+        self.assertEqual(reconcile(r)["validPairs"],2)
+        self.assertEqual(reconcile(r)["sourceTimestampMissingPct"],100)
+        for key in ("validPairs","paired","changedSharePct","refreshedSamePrice"):
+            broken=deepcopy(r)
+            broken["samples"][0]["comparison"][key]=999
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                reconcile(broken)
+        broken=deepcopy(r)
+        broken["samples"][0]["firstQuality"]["bookmakerTimestampMissing"]=0
+        with self.assertRaises(ValueError):
+            reconcile(broken)
+        broken=deepcopy(r)
+        broken["quotaCallsAttempted"]=6
+        with self.assertRaises(ValueError):
+            reconcile(broken)
+    def test_incomplete_report_not_verified(self):
+        self.assertEqual(reconcile(run("",False)),{"status":"not_complete"})
 
 if __name__=="__main__":
     unittest.main()
