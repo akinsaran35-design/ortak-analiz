@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-05T06:35:37.619Z",
+  "updatedAt": "2026-12-05T07:52:41.005Z",
   "recorded": 52,
   "counts": {
-    "evaluated": 11,
-    "pending": 41,
+    "evaluated": 13,
+    "pending": 39,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 11,
-      "correct": 7,
+      "tested": 13,
+      "correct": 9,
       "incorrect": 4,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.6363636363636364,
-      "brier": 0.2758378630063078
+      "accuracy": 0.6923076923076923,
+      "brier": 0.24445186043896402
     },
     "over15": {
-      "tested": 8,
-      "correct": 4,
+      "tested": 10,
+      "correct": 6,
       "incorrect": 4,
       "excludedAlreadyReached": 3,
-      "accuracy": 0.5,
-      "brier": 0.26289148739829205
+      "accuracy": 0.6,
+      "brier": 0.2305439443327713
     },
     "over25": {
-      "tested": 11,
-      "correct": 5,
+      "tested": 13,
+      "correct": 7,
       "incorrect": 6,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.45454545454545453,
-      "brier": 0.3053744813785957
+      "accuracy": 0.5384615384615384,
+      "brier": 0.27165586284227783
     }
   },
   "rows": [
@@ -939,7 +939,32 @@
         "over15": 0.7410137719262708,
         "over25": 0.39112845595999735
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261204",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7410137719262708
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7410137719262708
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.39112845595999735
+        }
+      }
     },
     {
       "key": "ned.2:401876065",
@@ -1261,7 +1286,32 @@
         "over15": 0.367741319149098,
         "over25": 0.1393752227743772
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261204",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7232621704477519
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.367741319149098
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.1393752227743772
+        }
+      }
     },
     {
       "key": "fr.1:401876378",
