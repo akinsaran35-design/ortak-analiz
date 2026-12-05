@@ -89,6 +89,43 @@ for x in idx.values():
         for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
 targets=[g for g in idx.values() if g.get("state") in ("Not started","Not Started","Scheduled") and g["date"] in (today.isoformat(),(today+timedelta(days=1)).isoformat()) and g.get("prediction") is None]
 targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
+# Bulk league-season history first; resume pagination across runs.
+league_offsets=old.get("highlightly_league_offsets",{})
+league_done=set(old.get("highlightly_league_done",[]))
+league_rank=Counter(g["league_id"] for g in targets)
+season= today.year
+for lid,_ in league_rank.most_common():
+    if stopped or calls>=max(0,budget-2): break
+    token=f"{lid}:{season}"
+    if token in league_done: continue
+    offset=int(league_offsets.get(token,0))
+    try:
+        doc=request({"leagueId":lid,"season":season,"limit":100,"offset":offset})
+        data=doc.get("data")
+        if not isinstance(data,list): continue
+        # Reject responses that appear to ignore the league filter.
+        if any(str((e.get("league") or {}).get("id"))!=str(lid) for e in data): continue
+        for e in data:
+            if (e.get("state") or {}).get("description") not in ("Finished","Finished after over time"): continue
+            try: ingest(e)
+            except (KeyError,TypeError,ValueError): continue
+        offset+=len(data)
+        total=doc.get("pagination",{}).get("totalCount")
+        if not data or (isinstance(total,int) and offset>=total):
+            league_done.add(token)
+            league_offsets.pop(token,None)
+        else: league_offsets[token]=offset
+    except (OSError,ValueError,RuntimeError) as exc:
+        print("League history stopped:",type(exc).__name__)
+        if stopped: break
+old["highlightly_league_offsets"]=league_offsets
+old["highlightly_league_done"]=sorted(league_done)
+# Recount distinct provider records after bulk import.
+counts.clear()
+for x in idx.values():
+    if type(x.get("actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
+        for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
+targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
 attempted=set()
 for g in targets:
     if stopped or calls>=budget: break
