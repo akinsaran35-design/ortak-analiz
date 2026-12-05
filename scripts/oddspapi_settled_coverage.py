@@ -96,7 +96,8 @@ def run(key, enabled=False, reader=read_json, now=None):
               "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled",
               "stage":"disabled","providerErrorCode":None,"requestsAttempted":0,
               "settledFixtureCount":None,"validationReason":None,"inventoryRowsReceived":None,
-              "excludedOutsideWindow":None,"requestedWindowUTC":None}
+              "excludedOutsideWindow":None,"requestedWindowUTC":None,
+              "historicalSampleAttempted":False,"sampleCurrentOddsFlag":None}
     if not enabled:
         return report
     report["stage"] = "account"
@@ -124,14 +125,18 @@ def run(key, enabled=False, reader=read_json, now=None):
         report["settledFixtureCount"] = len(inventory)
         rows = {fid: v for fid,v in inventory.items() if v[2]}
         report.update(fixtureCount=len(rows),fixtureCategories=len(set(v[1] for v in rows.values())),status="fixture_inventory_received")
-        if not rows:
-            report["status"] = "no_in_window_fixtures" if not inventory else "no_in_window_fixtures_with_odds"
+        if not inventory:
+            report["status"] = "no_in_window_fixtures"
             return report
-        fid = sorted(rows)[0]
-        kickoff = rows[fid][0]
+        # Finished fixtures may have hasOdds=false although historical data exists.
+        # Sample one settled fixture without using the current-board flag as a gate.
+        fid = sorted(inventory)[0]
+        kickoff = inventory[fid][0]
+        report["historicalSampleAttempted"] = True
+        report["sampleCurrentOddsFlag"] = inventory[fid][2]
         result = get("historical-odds",{"fixtureId":fid,"bookmakers":"pinnacle","outcomeId":101})
         report["sample"] = history_coverage(result,fid,kickoff)
-        report["status"] = "sample_received"
+        report["status"] = "sample_received" if report["sample"]["prematchActiveTimestamps"] else "sample_without_active_prematch_timestamps"
     except HTTPError as exc:
         report["status"] = "http_"+str(exc.code)
         # Do not log response text, URLs, account details or any raw records.
