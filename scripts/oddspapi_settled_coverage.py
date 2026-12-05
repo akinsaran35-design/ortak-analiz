@@ -1,0 +1,106 @@
+"""Bounded historical-data coverage research, no forecasts or raw publication."""
+import argparse
+import json
+import math
+import os
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.request import Request
+from urllib.parse import urlencode
+from urllib.error import HTTPError
+from global_odds_source_preflight import read_json
+from global_odds_account_guard import check_account
+
+def instant(s):
+    t = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        raise ValueError("timezone_required")
+    return t
+
+def fixture_inventory(data, start, end):
+    if not isinstance(data, list):
+        raise ValueError("invalid_fixtures")
+    rows = {}
+    for item in data:
+        if not isinstance(item, dict):
+            raise ValueError("invalid_fixture")
+        fid = item.get("fixtureId")
+        if not isinstance(fid, str) or not fid.strip() or fid in rows:
+            raise ValueError("invalid_or_duplicate_id")
+        if item.get("sportId") != 10 or item.get("statusId") != 2 or item.get("hasOdds") is not True:
+            raise ValueError("not_settled_soccer_with_odds")
+        kickoff = instant(item["startTime"])
+        if not start <= kickoff < end:
+            raise ValueError("outside_requested_window")
+        category = item.get("categorySlug")
+        if not isinstance(category, str) or not category.strip():
+            raise ValueError("missing_category")
+        rows[fid] = (kickoff, category)
+    return rows
+
+def history_coverage(data, fixture, kickoff):
+    if not isinstance(data, dict) or data.get("fixtureId") != fixture:
+        raise ValueError("fixture_mismatch")
+    books = data.get("bookmakers")
+    if not isinstance(books, dict):
+        raise ValueError("invalid_books")
+    # A single documented full-time outcome is a coverage sample, not a movement signal.
+    snapshots, covered = 0, 0
+    for slug, book in books.items():
+        if slug != "pinnacle":
+            raise ValueError("unexpected_book")
+        rows = book.get("markets", {}).get("101", {}).get("outcomes", {}).get("101", {}).get("players", {}).get("0", [])
+        if not isinstance(rows, list):
+            raise ValueError("invalid_history")
+        timestamps = set()
+        for row in rows:
+            stamp = instant(row["createdAt"])
+            price = row["price"]
+            if type(price) not in (int,float) or not math.isfinite(price) or price <= 1 or type(row["active"]) is not bool:
+                raise ValueError("invalid_snapshot")
+            if stamp < kickoff and row["active"]:
+                timestamps.add(stamp)
+        snapshots += len(timestamps)
+        covered += bool(timestamps)
+    return {"prematchActiveTimestamps": snapshots, "booksWithSamples": covered}
+
+def run(key, enabled=False, reader=read_json, now=None):
+    report = {"mode":"research_only","productionEnabled":False,"rawPublished":False,
+              "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled"}
+    if not enabled:
+        return report
+    account = check_account(key, reader)
+    if not account["catalogAllowed"]:
+        report["status"] = account["status"]
+        return report
+    now = now or datetime.now(timezone.utc)
+    end = now.replace(hour=0,minute=0,second=0,microsecond=0)
+    start = end-timedelta(days=1)
+    def get(path, params):
+        return reader(Request("https://api.oddspapi.io/v4/"+path+"?"+urlencode({"apiKey":key,**params}),headers={"Accept":"application/json"}))
+    try:
+        data = get("fixtures",{"sportId":10,"statusId":2,"hasOdds":"true","from":start.isoformat(),"to":end.isoformat()})
+        rows = fixture_inventory(data,start,end)
+        report.update(fixtureCount=len(rows),fixtureCategories=len(set(v[1] for v in rows.values())),status="fixture_inventory_received")
+        if not rows:
+            return report
+        fid = sorted(rows)[0]
+        kickoff = rows[fid][0]
+        result = get("historical-odds",{"fixtureId":fid,"bookmakers":"pinnacle","outcomeId":101})
+        report["sample"] = history_coverage(result,fid,kickoff)
+        report["status"] = "sample_received"
+    except HTTPError as exc:
+        report["status"] = "http_"+str(exc.code)
+    except (ValueError,TypeError,KeyError,AttributeError):
+        report["status"] = "invalid_response"
+    except Exception:
+        report["status"] = "connection_error"
+    return report
+
+if __name__ == "__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--probe",action="store_true")
+    p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args()
+    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe),indent=2))
