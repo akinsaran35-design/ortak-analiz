@@ -57,6 +57,31 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(report["validationReason"],"missing_category")
         self.assertEqual(report["inventoryRowsReceived"],1)
         self.assertIsNone(report["fixtureCount"])
+    def test_half_open_window_isolation(self):
+        before=dict(ROW,fixtureId="before",startTime=(START-timedelta(seconds=1)).isoformat())
+        boundary=dict(ROW,fixtureId="boundary",startTime=NOW.isoformat())
+        within=dict(ROW,fixtureId="within",startTime=(NOW-timedelta(seconds=1)).isoformat())
+        counts={"beforeWindow":0,"atOrAfterWindow":0}
+        result=fixture_inventory([before,ROW,boundary,within],START,NOW,counts)
+        self.assertEqual(set(result),{"sample","within"})
+        self.assertEqual(counts,{"beforeWindow":1,"atOrAfterWindow":1})
+    def test_duplicate_outside_window_rejected(self):
+        row=dict(ROW,startTime=NOW.isoformat())
+        with self.assertRaises(ValueError):
+            fixture_inventory([row,row],START,NOW)
+    def test_outside_window_only_no_history_request(self):
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            self.assertIn("/fixtures?",req.full_url)
+            return [dict(ROW,startTime=NOW.isoformat())]
+        report=run("key",True,reader,NOW)
+        self.assertEqual(report["status"],"no_in_window_fixtures")
+        self.assertEqual(report["inventoryRowsReceived"],1)
+        self.assertEqual(report["excludedOutsideWindow"],{"beforeWindow":0,"atOrAfterWindow":1})
+        self.assertEqual(report["fixtureCount"],0)
+        self.assertEqual(report["requestsAttempted"],1)
+        self.assertIsNone(report["sample"])
     def test_wrong_fixture(self):
         with self.assertRaises(ValueError):
             history_coverage({"fixtureId":"wrong"},"sample",START)
