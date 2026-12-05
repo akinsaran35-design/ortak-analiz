@@ -15,7 +15,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,9 +55,9 @@ jobs:
           key: basketball-boxscore-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             basketball-boxscore-v1-
-      - name: Validate next eight detailed boxscores against final scores
+      - name: Validate next 24 detailed boxscores against final scores
         env:
-          BOXSCORE_LIMIT: '8'
+          BOXSCORE_LIMIT: '24'
         run: node basketbol/boxscore-batch.mjs
       - name: Save validated boxscore checkpoint
         if: success()
