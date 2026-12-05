@@ -65,3 +65,16 @@ jobs:
         with:
           path: basketbol/boxscores-private.json
           key: basketball-boxscore-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Import and validate Spanish ACB open-data sample
+        run: node basketbol/skillcorner-source.mjs
+      - name: Merge European competition and national league samples for research
+        run: |
+          node basketbol/merge-sources.mjs basketbol/combined-private.json basketbol/games.json basketbol/acb-private.json
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const rows=JSON.parse(fs.readFileSync('basketbol/combined-private.json','utf8'));
+          const original=JSON.parse(fs.readFileSync('basketbol/games.json','utf8'));
+          const acb=rows.filter(g=>g.league==='ES:ACB');
+          if(!acb.length||rows.length!==original.length+acb.length)throw Error('Combined dataset count mismatch');
+          console.log(JSON.stringify({combined:rows.length,acb:acb.length,acb_model_status:acb.length<20?'insufficient history':'requires chronological evaluation'},null,2));
+          JS
