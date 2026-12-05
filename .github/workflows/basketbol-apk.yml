@@ -1,0 +1,89 @@
+name: Android Basketbol APK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/basketbol-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native Android WebView application
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          PLATFORM="$(find "$SDK/platforms" -name android.jar | sort -V | tail -1)"
+          mkdir -p build-apk/src/com/ortakanaliz/basketbol build-apk/classes build-apk/dex build-apk/res/drawable
+          cd build-apk
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ortakanaliz.basketbol" android:versionCode="1" android:versionName="1.0">
+            <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="Basketbol Analiz" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
+              <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+            </application>
+          </manifest>
+          EOF
+          cat > res/drawable/icon.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#09131B" android:pathData="M0,0H108V108H0Z"/>
+            <path android:fillColor="#FF8A16" android:pathData="M54,10A44,44 0,1 0,54 98A44,44 0,1 0,54 10"/>
+            <path android:strokeColor="#09131B" android:strokeWidth="4" android:pathData="M10,54H98M54,10V98M23,23Q65,54 23,85M85,23Q43,54 85,85"/>
+          </vector>
+          EOF
+          cat > src/com/ortakanaliz/basketbol/MainActivity.java <<'EOF'
+          package com.ortakanaliz.basketbol;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebResourceRequest;
+          import android.net.Uri;
+          public class MainActivity extends Activity {
+            WebView web;
+            @Override public void onCreate(Bundle state) {
+              super.onCreate(state);
+              web = new WebView(this);
+              web.setBackgroundColor(0xff09131b);
+              web.getSettings().setJavaScriptEnabled(true);
+              web.getSettings().setDomStorageEnabled(true);
+              web.getSettings().setUseWideViewPort(true);
+              web.getSettings().setLoadWithOverviewMode(false);
+              web.getSettings().setTextZoom(115);
+              web.getSettings().setAllowFileAccess(false);
+              web.getSettings().setAllowContentAccess(false);
+              web.setWebViewClient(new WebViewClient(){
+                @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){
+                  Uri u=r.getUrl();
+                  return !("https".equals(u.getScheme()) && "akinsaran35-design.github.io".equals(u.getHost()) && u.getPath().startsWith("/ortak-analiz/basketbol-"));
+                }
+              });
+              setContentView(web);
+              web.loadUrl("https://akinsaran35-design.github.io/ortak-analiz/basketbol-uygulama.html");
+            }
+            @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+          }
+          EOF
+          "$BT/aapt2" compile --dir res -o resources.zip
+          "$BT/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -o unsigned.apk resources.zip
+          javac -source 8 -target 8 -classpath "$PLATFORM" -d classes src/com/ortakanaliz/basketbol/MainActivity.java
+          "$BT/d8" --lib "$PLATFORM" --min-api 23 --output dex $(find classes -name '*.class')
+          zip -j unsigned.apk dex/classes.dex
+          "$BT/zipalign" -f 4 unsigned.apk aligned.apk
+          keytool -genkeypair -keystore "$RUNNER_TEMP/basketbol.jks" -storepass android -keypass android -alias basketbol -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Basketbol Analiz"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/basketbol.jks" --ks-pass pass:android --key-pass pass:android --out Basketbol-Analiz.apk aligned.apk
+          "$BT/apksigner" verify --verbose Basketbol-Analiz.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Basketbol-Analiz-APK
+          path: build-apk/Basketbol-Analiz.apk
+      - name: Publish downloadable APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create basketbol-android-v1 build-apk/Basketbol-Analiz.apk --title "Basketbol Analiz Android V1" --notes "Android WebView application; archived data and manual results. Fresh signing key; future APK upgrades require the same key." --target "$GITHUB_SHA" --latest=false
