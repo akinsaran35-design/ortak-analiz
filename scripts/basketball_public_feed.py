@@ -12,12 +12,27 @@ count=0
 import os, time
 # Backfill in bounded batches; scheduled refresh remains small.
 backfill = min(60, max(2, int(os.getenv("BASKETBALL_HISTORY_DAYS", "2"))))
-for offset in range(-backfill,2):
+# Prioritize current fixtures, then progress through historical dates without repeating successful requests.
+done=set(old.get("history_dates_checked",[]))
+history=[i for i in range(-3,-61,-1) if (now.date()+timedelta(days=i)).isoformat() not in done]
+offsets=[0,-1,1,-2]+history[:2]
+for offset in offsets:
     day=(now.date()+timedelta(days=offset)).isoformat()
     url="https://www.thesportsdb.com/api/v1/json/123/eventsday.php?"+urllib.parse.urlencode({"d":day,"s":"Basketball"})
-    with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"OrtakAnaliz/1.0"}),timeout=30) as response:
-        events=json.load(response).get("events") or []
-    if backfill > 2: time.sleep(1)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"OrtakAnaliz/1.0"}),timeout=30) as response:
+            payload=json.load(response)
+        if "events" not in payload: raise ValueError("unexpected response")
+        events=payload["events"] or []
+    except urllib.error.HTTPError as exc:
+        print("HTTP",exc.code,"date",day)
+        if exc.code==429: break
+        continue
+    except (OSError,ValueError) as exc:
+        print(type(exc).__name__,day)
+        continue
+    if offset < -2: done.add(day)
+    time.sleep(3)
     for e in events:
         if e.get("strSport")!="Basketball": continue
         try:
@@ -35,7 +50,8 @@ for offset in range(-backfill,2):
             except (ValueError,TypeError,KeyError): pass
         idx[key]=r
         count+=1
-if not count: raise SystemExit("No public basketball fixtures; existing archive preserved")
+if not count and done==set(old.get("history_dates_checked",[])): raise SystemExit("No public basketball fixtures; existing archive preserved")
+old["history_dates_checked"]=sorted(done)
 # Use only final scores observed before prediction time, from the same league.
 from statistics import mean
 for g in idx.values():
