@@ -3,7 +3,7 @@ import io
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 from datetime import datetime, timezone, timedelta
-from oddspapi_settled_coverage import fixture_inventory, history_coverage, run
+from oddspapi_settled_coverage import fixture_inventory, history_coverage, run, validation_reason
 
 NOW=datetime(2026,12,4,tzinfo=timezone.utc)
 START=NOW-timedelta(days=1)
@@ -43,6 +43,20 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(report["providerErrorCode"],"FIXTURE_NOT_FOUND")
         self.assertIsNone(report["fixtureCount"])
         self.assertNotIn("secret",str(report))
+    def test_validation_reason_sanitized(self):
+        self.assertEqual(validation_reason(ValueError("inventory_size_limit")),"inventory_size_limit")
+        self.assertEqual(validation_reason(ValueError("private payload secret")),"missing_or_invalid_field")
+        self.assertEqual(validation_reason(KeyError("private field")),"missing_or_invalid_field")
+    def test_invalid_inventory_reason(self):
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            return [dict(ROW,categorySlug=None)]
+        report=run("key",True,reader,NOW)
+        self.assertEqual(report["status"],"invalid_response")
+        self.assertEqual(report["validationReason"],"missing_category")
+        self.assertEqual(report["inventoryRowsReceived"],1)
+        self.assertIsNone(report["fixtureCount"])
     def test_wrong_fixture(self):
         with self.assertRaises(ValueError):
             history_coverage({"fixtureId":"wrong"},"sample",START)
