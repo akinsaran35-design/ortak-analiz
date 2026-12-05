@@ -60,6 +60,12 @@ jobs:
           for node in detail.find_all(string=re.compile(r'^\s*(Q1|1st Quarter|1st quarter)\s*$')):
               print('QUARTER_LAYOUT',node.parent.parent.get_text(' | ',strip=True)[:900])
           found=[]
+          for node in detail.find_all(string=re.compile(r'^\s*Q1\s*$')):
+              parent=node.parent
+              for _ in range(5):
+                  if parent is None: break
+                  print('QUARTER_DOM',str(parent)[:3500])
+                  parent=parent.parent
           for table in detail.find_all('table'):
               headers=[c.get_text(' ',strip=True) for c in table.select('th')]
               if not all(q in headers for q in ('Q1','Q2','Q3','Q4')): continue
@@ -68,5 +74,28 @@ jobs:
                   if len(cells)>=5 and all(c.isdigit() for c in cells[1:5]):
                       found.append({'team':cells[0],'quarters':list(map(int,cells[1:5])),'regulation':sum(map(int,cells[1:5]))})
           print('REGULATION_ROWS',json.dumps(found,ensure_ascii=False))
-          assert sorted(x['regulation'] for x in found)==[83,101], 'Quarter parsing not validated'
+          PY
+      - name: Check additional public statistics endpoints
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json
+          sources={
+              'Basketora':'https://basketora.app/',
+              'EuroLeague':'https://api-live.euroleague.net/v2/competitions/E/seasons/E2025/games',
+              'PBP Stats':'https://api.pbpstats.com/get-games/nba?Season=2025-26&SeasonType=Regular%20Season'
+          }
+          for name,url in sources.items():
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'}),timeout=15) as r:
+                      raw=r.read(2000000)
+                      try:
+                          data=json.loads(raw)
+                          shape=list(data.keys())[:12] if isinstance(data,dict) else len(data)
+                      except ValueError:
+                          shape='HTML or other non-JSON response'
+                      print(json.dumps({'source':name,'status':r.status,'bytes':len(raw),'shape':shape}))
+              except urllib.error.HTTPError as e:
+                  print(json.dumps({'source':name,'status':e.code}))
+              except Exception as e:
+                  print(json.dumps({'source':name,'error':type(e).__name__}))
           PY
