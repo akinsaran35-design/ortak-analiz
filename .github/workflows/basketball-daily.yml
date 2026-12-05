@@ -2,7 +2,7 @@ name: Basketball daily public feed
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/basketball-daily.yml','scripts/basketball_public_feed.py','scripts/basketball_highlightly_feed.py']
+    paths: ['.github/workflows/basketball-daily.yml','scripts/basketball_public_feed.py','scripts/basketball_highlightly_feed.py','scripts/basketball_globalscorex_history.py']
   workflow_dispatch:
   schedule:
     - cron: '0 5,11,17,21 * * *'
@@ -17,6 +17,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Collect GlobalScoreX history
+        continue-on-error: true
+        run: |
+          python3 -m pip install beautifulsoup4
+          python3 scripts/basketball_globalscorex_history.py
       - name: Refresh Highlightly or fallback public feed
         env:
           HIGHLIGHTLY_API_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
@@ -27,6 +32,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add basketbol-arsiv.json
+          if test -f basketball-globalscorex-history.json; then git add basketball-globalscorex-history.json; fi
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh basketball fixtures and results'
           git pull --rebase origin main
