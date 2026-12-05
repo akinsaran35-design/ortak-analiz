@@ -151,6 +151,47 @@ def pending_evidence(rows,root,now):
     return {"version":"1","descriptiveOnly":True,"counts":dict(counts),"settlementRulesChanged":False,
         "details":sorted(details,key=lambda x:(x["date"],x["league"],x["match"]))}
 report["pendingEvidence"]=pending_evidence(rows,root,now)
+
+# Keep date-corrected legacy observations separate from official settlement.
+# Match exact original archive identity and timestamp; never rewrite a forecast.
+def reviewed_calendar_cohort(records, root, now):
+    from verified_results import record_id, canonical_id
+    from collections import Counter
+    try:
+        review=json.loads((root/"calendar_mackolik_review.json").read_text(encoding="utf-8"))
+        if review.get("mode")!="research_only" or review.get("includedInMainValidation") is not False:
+            raise ValueError("review scope")
+        evidence=review["rows"]
+        by_id={}
+        counts=Counter()
+        for row in records.values():
+            try:
+                ident=record_id(row,leagues)
+                counts[ident]+=1
+                by_id[ident]=row
+            except (KeyError,ValueError,TypeError,AttributeError):continue
+        old_ids=Counter(canonical_id(e["archivedDate"],e["league"],e["home"],e["away"]) for e in evidence)
+        new_ids=Counter(canonical_id(e["confirmedDate"],e["league"],e["home"],e["away"]) for e in evidence)
+        cohort=[]
+        for e in evidence:
+            old=canonical_id(e["archivedDate"],e["league"],e["home"],e["away"])
+            new=canonical_id(e["confirmedDate"],e["league"],e["home"],e["away"])
+            if old==new or old_ids[old]!=1 or new_ids[new]!=1 or counts[old]!=1 or counts[new]:continue
+            row=by_id[old]
+            if row["result"] is not None or row["recordedAt"]!=e["recordedAt"]:continue
+            recorded=datetime.fromisoformat(row["recordedAt"])
+            kickoff=datetime.fromisoformat(e["kickoff"])
+            if recorded.tzinfo is None or kickoff.tzinfo is None or not recorded<kickoff<now:continue
+            if kickoff.astimezone(now.tzinfo).date().isoformat()!=e["confirmedDate"]:continue
+            if not all(type(row["markets"].get(m)) in (int,float) and 0<=row["markets"][m]<=100 for m in markets):continue
+            score=e["score"]
+            if not isinstance(score,list) or len(score)!=2 or not all(type(n) is int and n>=0 for n in score):continue
+            cohort.append(dict(row,result=score))
+        return dict(status="research_only",includedInMainValidation=False,reviewed=len(evidence),eligible=len(cohort),metrics=metrics(cohort))
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        return dict(status="unavailable",includedInMainValidation=False,eligible=0)
+report["reviewedCalendarCohort"]=reviewed_calendar_cohort(records,root,now)
+
 stamps=[]
 for row in rows:
     if row["result"] is None:continue
