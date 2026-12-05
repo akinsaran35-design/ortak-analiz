@@ -6,11 +6,33 @@ import os
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.request import Request
+from urllib.request import Request, build_opener
 from urllib.parse import urlencode
 from urllib.error import HTTPError
-from global_odds_source_preflight import read_json
+from global_odds_source_preflight import read_json, NoRedirect
 from global_odds_account_guard import check_account
+
+def read_inventory(req):
+    """Bound historical fixture lists separately from small account responses."""
+    limit = 8*1024*1024
+    with build_opener(NoRedirect()).open(req, timeout=30) as response:
+        raw = response.read(limit+1)
+    if len(raw)>limit:
+        raise ValueError("inventory_size_limit")
+    return json.loads(raw)
+
+def validation_reason(exc):
+    # Fixed labels only; never serialize exception messages from untrusted input.
+    if isinstance(exc, json.JSONDecodeError):
+        return "invalid_json"
+    allowed = {"response_size","inventory_size_limit","invalid_fixtures",
+               "invalid_fixture","invalid_or_duplicate_id","not_settled_soccer",
+               "outside_requested_window","missing_category","timezone_required",
+               "fixture_mismatch","invalid_books","unexpected_book",
+               "invalid_history","invalid_snapshot"}
+    if type(exc) is ValueError and len(exc.args)==1 and isinstance(exc.args[0],str) and exc.args[0] in allowed:
+        return exc.args[0]
+    return "missing_or_invalid_field"
 
 def instant(s):
     t = datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -69,7 +91,7 @@ def run(key, enabled=False, reader=read_json, now=None):
     report = {"mode":"research_only","productionEnabled":False,"rawPublished":False,
               "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled",
               "stage":"disabled","providerErrorCode":None,"requestsAttempted":0,
-              "settledFixtureCount":None}
+              "settledFixtureCount":None,"validationReason":None,"inventoryRowsReceived":None}
     if not enabled:
         return report
     report["stage"] = "account"
@@ -83,9 +105,11 @@ def run(key, enabled=False, reader=read_json, now=None):
     def get(path, params):
         report["stage"] = path
         report["requestsAttempted"] += 1
-        return reader(Request("https://api.oddspapi.io/v4/"+path+"?"+urlencode({"apiKey":key,**params}),headers={"Accept":"application/json"}))
+        read = read_inventory if path == "fixtures" and reader is read_json else reader
+        return read(Request("https://api.oddspapi.io/v4/"+path+"?"+urlencode({"apiKey":key,**params}),headers={"Accept":"application/json"}))
     try:
         data = get("fixtures",{"sportId":10,"statusId":2,"language":"en","from":start.strftime("%Y-%m-%dT%H:%M:%SZ"),"to":end.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        report["inventoryRowsReceived"] = len(data) if isinstance(data,list) else None
         inventory = fixture_inventory(data,start,end)
         report["settledFixtureCount"] = len(inventory)
         rows = {fid: v for fid,v in inventory.items() if v[2]}
@@ -108,8 +132,9 @@ def run(key, enabled=False, reader=read_json, now=None):
                 report["providerErrorCode"] = code
         except Exception:
             pass
-    except (ValueError,TypeError,KeyError,AttributeError):
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
         report["status"] = "invalid_response"
+        report["validationReason"] = validation_reason(exc)
     except Exception:
         report["status"] = "connection_error"
     return report
