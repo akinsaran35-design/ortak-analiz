@@ -26,21 +26,34 @@ function eloForecast(hist,home,away){
  }
  return prob(home,away);
 }
+function totalCandidates(hist,home,away){
+ const total=g=>g.home_score+g.away_score;
+ const base=avg(hist.map(total));
+ function team(t,venue,window,decay){
+  const rows=hist.filter(g=>venue==='home'?g.home===t:venue==='away'?g.away===t:g.home===t||g.away===t).slice(-window);
+  let sum=0,w=0;for(let i=0;i<rows.length;i++){const weight=decay**(rows.length-i-1);sum+=weight*total(rows[i]);w+=weight}
+  return (sum+6*base)/(w+6);
+ }
+ return {recent5:(team(home,'all',5,1)+team(away,'all',5,1))/2,
+ recent10Weighted:(team(home,'all',10,.9)+team(away,'all',10,.9))/2,
+ venue15:(team(home,'home',15,1)+team(away,'away',15,1))/2};
+}
 const report=[];
 for(const league of [...new Set(games.map(g=>g.league))]){
- const all=games.filter(g=>g.league===league);let n=0,win=0,brier=0,mae=0,marginMAE=0,baseWin=0,baseBrier=0,baseMAE=0;const candidates={elo:{correct:0,brier:0},ensemble:{correct:0,brier:0}};
+ const all=games.filter(g=>g.league===league);let n=0,win=0,brier=0,mae=0,marginMAE=0,baseWin=0,baseBrier=0,baseMAE=0;const totals={recent5:{ae:0,se:0,bias:0},recent10Weighted:{ae:0,se:0,bias:0},venue15:{ae:0,se:0,bias:0}};const candidates={elo:{correct:0,brier:0},ensemble:{correct:0,brier:0}};
  for(const g of all){
   const p=predict(league,g.home,g.away,g.date);if(!p)continue;
   const hist=all.filter(h=>h.date<g.date);const y=Number(g.home_score>g.away_score),actual=g.home_score+g.away_score;
+  for(const [name,t] of Object.entries(totalCandidates(hist,g.home,g.away))){const e=t-actual;totals[name].ae+=Math.abs(e);totals[name].se+=e*e;totals[name].bias+=e}
   const elo=eloForecast(hist,g.home,g.away);
   for(const [name,q] of Object.entries({elo,ensemble:(elo+p.p)/2})){candidates[name].correct+=Number((q>=.5)===Boolean(y));candidates[name].brier+=(q-y)**2}
   const base=avg(hist.map(h=>Number(h.home_score>h.away_score))),baseTotal=avg(hist.map(h=>h.home_score+h.away_score));
   n++;win+=Number((p.p>=.5)===Boolean(y));brier+=(p.p-y)**2;mae+=Math.abs(p.total-actual);marginMAE+=Math.abs(p.margin-(g.home_score-g.away_score));baseWin+=Number((base>=.5)===Boolean(y));baseBrier+=(base-y)**2;baseMAE+=Math.abs(baseTotal-actual);
  }
  if(!n)throw Error("No eligible historical tests for "+league);
- report.push({league,available:all.length,tested:n,skipped:all.length-n,first:all[0].date,last:all.at(-1).date,model:{winner_accuracy:win/n,brier:brier/n,total_mae:mae/n,margin_mae:marginMAE/n},baseline:{winner_accuracy:baseWin/n,brier:baseBrier/n,total_mae:baseMAE/n},candidates:Object.fromEntries(Object.entries(candidates).map(([k,v])=>[k,{winner_accuracy:v.correct/n,brier:v.brier/n}]))});
+ report.push({league,available:all.length,tested:n,skipped:all.length-n,first:all[0].date,last:all.at(-1).date,model:{winner_accuracy:win/n,brier:brier/n,total_mae:mae/n,margin_mae:marginMAE/n},baseline:{winner_accuracy:baseWin/n,brier:baseBrier/n,total_mae:baseMAE/n},total_candidates:Object.fromEntries(Object.entries(totals).map(([k,v])=>[k,{total_mae:v.ae/n,total_rmse:Math.sqrt(v.se/n),bias:v.bias/n}])),candidates:Object.fromEntries(Object.entries(candidates).map(([k,v])=>[k,{winner_accuracy:v.correct/n,brier:v.brier/n}]))});
 }
-return {generated_at:new Date().toISOString(),method:"Walk-forward, strictly earlier match dates, same league only; fixed Elo K=24 and home advantage=55; equal blend; no historical market lines",dataset_count:games.length,leagues:report};
+return {generated_at:new Date().toISOString(),method:"Walk-forward, strictly earlier match dates, same league only; fixed Elo K=24 and home advantage=55; equal blend; fixed total-score candidates with six league-average pseudo-observations; no historical market lines",dataset_count:games.length,leagues:report};
 `);
 const report=run(document,{addEventListener(){}},{},{protocol:"https:"},()=>({matches:false}),dataset);
 assert.equal(report.leagues.reduce((s,l)=>s+l.available,0),dataset.length);
