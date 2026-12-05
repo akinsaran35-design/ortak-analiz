@@ -11,7 +11,7 @@
 <details><summary>JSON veri biçimi</summary><pre>[{"date":"2026-10-01","league":"TR:BSL","home":"Takım A","away":"Takım B","home_score":null,"away_score":null}]</pre><p>Bitmiş maçlarda null yerine gerçek skorları girin. Tarih YYYY-MM-DD; skorlar uzatma dahil. Tahmin için geçmiş en az beşer maç ve ligde en az 20 maç gerekir.</p></details></section>
 <section><h2>2. Maç analizi</h2><label>Lig <select id="league"></select></label><div class="grid"><label>Ev sahibi <select id="home"></select></label><label>Deplasman <select id="away"></select></label></div><label>Maç tarihi <input type="date" id="date"></label><label>Toplam sayı çizgisi (isteğe bağlı) <input id="line" type="number" min="0" max="500" step=".5" placeholder="Örn. 165.5"></label><button id="run">Analiz et</button><div id="result" aria-live="polite"></div></section>
 <section><h2>3. Geçmiş performans</h2><p>Seçilen ligde zaman sıralı test; her maç yalnızca kendisinden önceki verilerle hesaplanır. Sonuç doğruluğu, Brier skoru ve toplam sayı mutlak hatası ölçülür. Aynı gün sonuçları eğitimde kullanılmaz.</p><button id="test">Geçmiş maçları test et</button><div id="backtest" aria-live="polite"></div></section>
-<section><h2>4. Doğrulanmış model performansı</h2><p>5 Aralık 2026 tarihli GitHub Actions geçmiş maç testi. 875 kaynak maçı; 710 test edilen, 165 yetersiz geçmiş nedeniyle dışarıda. Bu sonuçlar V1 modeli içindir ve güncel tahmin garantisi değildir.</p><div class="grid"><div>EuroLeague · 497 maç<strong>%62,98</strong><small>Toplam sayı MAE: 14,68</small></div><div>EuroCup · 213 maç<strong>%64,79</strong><small>Toplam sayı MAE: 13,91</small></div><div>Genel · 710 maç<strong>%63,52</strong><small>451 doğru kazanan tahmini</small></div></div><p>Üst/alt çizgilerinin tarihsel doğruluğu ölçülmedi; bu yüzdeler sadece maç kazananına aittir. <a href="https://github.com/akinsaran35-design/ortak-analiz/actions/runs/47489663668">Kaynak test raporu</a></p></section>
+<section><h2>4. Doğrulanmış model performansı</h2><button id="refreshReport">Güncel raporu yükle</button><p id="reportStatus" role="status">Aşağıdaki sonuçlar son kayıtlı V1 testine aittir.</p><div id="liveReport"></div><details id="historicReport" open><summary>Kayıtlı V1 testi</summary><p>5 Aralık 2026 tarihli GitHub Actions geçmiş maç testi. 875 kaynak maçı; 710 test edilen, 165 yetersiz geçmiş nedeniyle dışarıda. Bu sonuçlar V1 modeli içindir ve güncel tahmin garantisi değildir.</p><div class="grid"><div>EuroLeague · 497 maç<strong>%62,98</strong><small>Toplam sayı MAE: 14,68</small></div><div>EuroCup · 213 maç<strong>%64,79</strong><small>Toplam sayı MAE: 13,91</small></div><div>Genel · 710 maç<strong>%63,52</strong><small>451 doğru kazanan tahmini</small></div></div><p>Üst/alt çizgilerinin tarihsel doğruluğu ölçülmedi; bu yüzdeler sadece maç kazananına aittir. <a href="https://github.com/akinsaran35-design/ortak-analiz/actions/runs/47489663668">Kaynak test raporu</a></p></details></section>
 <section><h2>Veri ve model sınırları</h2><p>Model son 12 maçın sayı üretimini ve savunmasını, lig ortalamasına daraltarak birleştirir. Skor farkı ve toplam sayı için geçmiş lig varyansı kullanılır. Olasılıklar normal yaklaşım ile hesaplanan kalibre edilmemiş model çıktılarıdır. Pozisyon, kadro, sakatlık, canlı skor ve oranlar henüz bağlı değildir. Canlı veri erişimi ve tüm Avrupa kapsamı doğrulanmamıştır.</p></section>
 <script>
 'use strict';
@@ -40,5 +40,41 @@ function cards(el,items){el.replaceChildren();const box=document.createElement('
 const pct=x=>(100*x).toFixed(1)+'%';
 $('run').onclick=()=>{const el=$('result'),p=predict($('league').value,$('home').value,$('away').value,$('date').value);if(!p){el.textContent='Yetersiz veya geçersiz veri — analiz yok.';return}const items=[['Beklenen skor',p.hs.toFixed(1)+' – '+p.as.toFixed(1)],['Toplam sayı',p.total.toFixed(1)],['Ev sahibi kazanma',pct(p.p)],['Deplasman kazanma',pct(1-p.p)],['Beklenen skor farkı',p.margin.toFixed(1)],['Lig geçmişi',p.n+' maç']];const raw=$('line').value,line=Number(raw);if(raw!==''&&Number.isFinite(line)&&line>=0&&line<=500&&line%1===.5){const over=1-cdf((line-p.total)/p.st);items.push(['Model: '+line+' üst',pct(over)],['Model: '+line+' alt',pct(1-over)])}cards(el,items);const note=document.createElement('p');note.textContent='Deneysel; kalibre edilmemiş. Ev/deplasman takım örneklemi: '+p.hn+'/'+p.an+' maç. Toplam sayı olasılığı yalnızca yarım sayılı çizgiler için gösterilir.';el.append(note)};
 $('test').onclick=()=>{const el=$('backtest'),league=$('league').value,rows=games.filter(g=>g.league===league&&finished(g));let n=0,brier=0,mae=0,correct=0;for(const g of rows){const p=predict(league,g.home,g.away,g.date);if(!p)continue;const y=Number(g.home_score>g.away_score);n++;brier+=(p.p-y)**2;mae+=Math.abs(p.total-g.home_score-g.away_score);correct+=Number((p.p>=.5)===Boolean(y))}if(!n){el.textContent='Test edilebilir yeterli geçmiş maç yok.';return}cards(el,[['Test edilen',n+' / '+rows.length],['Kazanan doğruluğu',pct(correct/n)],['Brier (düşük iyi)',(brier/n).toFixed(3)],['Toplam sayı MAE',(mae/n).toFixed(1)]]);const note=document.createElement('p');note.textContent='Bu yüklenen veri üzerindeki geriye dönük testtir, gelecekteki performans garantisi değildir.';el.append(note)};
+function validateReport(r){
+ const rate=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
+ const error=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+ if(!r||!Number.isFinite(Date.parse(r.generated_at))||Date.parse(r.generated_at)>Date.now()+300000||!Number.isInteger(r.dataset_count)||r.dataset_count<1||!Array.isArray(r.leagues)||!r.leagues.length)throw Error('Geçersiz rapor');
+ const ids=new Set();
+ for(const l of r.leagues){
+  if(typeof l.league!=='string'||!l.league.trim()||ids.has(l.league)||![l.available,l.tested,l.skipped].every(n=>Number.isInteger(n)&&n>=0)||l.tested<1||l.tested+l.skipped!==l.available||!rate(l.model?.winner_accuracy)||!rate(l.model?.brier)||!error(l.model?.total_mae)||!error(l.model?.margin_mae))throw Error('Geçersiz lig ölçümleri');
+  ids.add(l.league);
+  for(const v of Object.values(l.candidates||{}))if(!rate(v.winner_accuracy)||!rate(v.brier))throw Error('Geçersiz aday model');
+  for(const v of Object.values(l.total_candidates||{}))if(!error(v.total_mae)||!error(v.total_rmse)||!Number.isFinite(v.bias))throw Error('Geçersiz sayı modeli');
+ }
+ if(r.leagues.reduce((s,l)=>s+l.available,0)!==r.dataset_count)throw Error('Maç sayıları uyuşmuyor');
+ return r;
+}
+async function refreshReport(){
+ const b=$('refreshReport');b.disabled=true;
+ try{
+  const res=await fetch('./backtest-report.json',{cache:'no-store'});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const r=validateReport(await res.json()),el=$('liveReport');
+  const wrap=document.createElement('div');
+  const n=r.leagues.reduce((s,l)=>s+l.tested,0),acc=r.leagues.reduce((s,l)=>s+l.tested*l.model.winner_accuracy,0)/n;
+  cards(wrap,[['Kaynak maç',String(r.dataset_count)],['Test edilen',String(n)],['V1 kazanan doğruluğu',pct(acc)]]);
+  for(const l of r.leagues){
+   const h=document.createElement('h3');h.textContent=l.league+' · '+l.tested+' maç';wrap.append(h);
+   const sub=document.createElement('div'),items=[['V1 kazanan',pct(l.model.winner_accuracy)],['V1 toplam MAE',l.model.total_mae.toFixed(2)]];
+   for(const [k,v] of Object.entries(l.candidates||{}))items.push([k+' kazanan',pct(v.winner_accuracy)],[k+' Brier',v.brier.toFixed(3)]);
+   for(const [k,v] of Object.entries(l.total_candidates||{}))items.push([k+' toplam MAE',v.total_mae.toFixed(2)]);
+   cards(sub,items);wrap.append(sub);
+  }
+  el.replaceChildren();el.append(wrap);$('historicReport').open=false;
+  $('reportStatus').textContent='Yayınlanan rapor: '+r.generated_at+' · Aday modeller yalnızca karşılaştırmadır; otomatik etkinleştirilmez.';
+ }catch(e){$('reportStatus').textContent='Güncel rapor alınamadı: '+e.message+' · Önceki görünüm korundu.'}
+ finally{b.disabled=false}
+}
+$('refreshReport').onclick=refreshReport;
 let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});$('install').onclick=async()=>{if(!installPrompt)return;await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true};function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}if(standalone())$('installhelp').hidden=true;window.addEventListener('appinstalled',()=>{$('install').hidden=true;$('installhelp').hidden=true});if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{$('installhelp').textContent='Çevrimdışı kurulum etkinleştirilemedi; tarayıcıdan erişebilirsiniz.'});
 </script></html>
