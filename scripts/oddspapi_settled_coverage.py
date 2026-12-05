@@ -91,19 +91,41 @@ def history_coverage(data, fixture, kickoff):
         covered += bool(timestamps)
     return {"prematchActiveTimestamps": snapshots, "booksWithSamples": covered}
 
-def run(key, enabled=False, reader=read_json, now=None):
+def select_samples(inventory, limit):
+    """Deterministic category-diverse coverage sample, not a representative survey."""
+    ordered = sorted(inventory, key=lambda fid: (inventory[fid][0], fid))
+    selected, categories = [], set()
+    for fid in ordered:
+        category = inventory[fid][1]
+        if category in categories:
+            continue
+        selected.append(fid)
+        categories.add(category)
+        if len(selected) == limit:
+            return selected
+    selected_set = set(selected)
+    return (selected + [fid for fid in ordered if fid not in selected_set])[:limit]
+
+def run(key, enabled=False, reader=read_json, now=None, sample_count=1):
+    if type(sample_count) is not int or sample_count not in (1,3,5):
+        raise ValueError("unsupported_sample_count")
     report = {"mode":"research_only","productionEnabled":False,"rawPublished":False,
               "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled",
               "stage":"disabled","providerErrorCode":None,"requestsAttempted":0,
               "settledFixtureCount":None,"validationReason":None,"inventoryRowsReceived":None,
               "excludedOutsideWindow":None,"requestedWindowUTC":None,
-              "historicalSampleAttempted":False,"sampleCurrentOddsFlag":None}
+              "historicalSampleAttempted":False,"sampleCurrentOddsFlag":None,
+              "historicalCoverage":None,"requestedSampleCount":sample_count,
+              "samplingRepresentative":False}
     if not enabled:
         return report
     report["stage"] = "account"
     account = check_account(key, reader)
     if not account["catalogAllowed"]:
         report["status"] = account["status"]
+        return report
+    if sample_count > 1 and account.get("remainingRequests",0) < sample_count+6:
+        report["status"] = "quota_reserve"
         return report
     now = now or datetime.now(timezone.utc)
     end = now.replace(hour=0,minute=0,second=0,microsecond=0)
@@ -128,15 +150,41 @@ def run(key, enabled=False, reader=read_json, now=None):
         if not inventory:
             report["status"] = "no_in_window_fixtures"
             return report
-        # Finished fixtures may have hasOdds=false although historical data exists.
-        # Sample one settled fixture without using the current-board flag as a gate.
-        fid = sorted(inventory)[0]
-        kickoff = inventory[fid][0]
-        report["historicalSampleAttempted"] = True
-        report["sampleCurrentOddsFlag"] = inventory[fid][2]
-        result = get("historical-odds",{"fixtureId":fid,"bookmakers":"pinnacle","outcomeId":101})
-        report["sample"] = history_coverage(result,fid,kickoff)
-        report["status"] = "sample_received" if report["sample"]["prematchActiveTimestamps"] else "sample_without_active_prematch_timestamps"
+        # Current odds availability does not establish historical coverage.
+        selected = sorted(inventory)[:1] if sample_count == 1 else select_samples(inventory,sample_count)
+        coverage = {"selectedFixtures":len(selected),"selectedCategories":len({inventory[f][1] for f in selected}),
+                    "attemptedFixtures":0,"fixturesWithHistory":0,"emptyFixtures":0,
+                    "failedFixtures":0,"unattemptedFixtures":len(selected),
+                    "activePrematchTimestamps":0,"failureCounts":{}}
+        report["historicalCoverage"] = coverage
+        for fid in selected:
+            report["historicalSampleAttempted"] = True
+            coverage["attemptedFixtures"] += 1
+            coverage["unattemptedFixtures"] -= 1
+            if sample_count == 1:
+                report["sampleCurrentOddsFlag"] = inventory[fid][2]
+            try:
+                result = get("historical-odds",{"fixtureId":fid,"bookmakers":"pinnacle","outcomeId":101})
+                sample = history_coverage(result,fid,inventory[fid][0])
+                if sample_count == 1:
+                    report["sample"] = sample
+                n = sample["prematchActiveTimestamps"]
+                coverage["activePrematchTimestamps"] += n
+                coverage["fixturesWithHistory" if n else "emptyFixtures"] += 1
+            except Exception as exc:
+                coverage["failedFixtures"] += 1
+                reason = ("http_"+str(exc.code) if isinstance(exc,HTTPError) else
+                          validation_reason(exc) if isinstance(exc,(ValueError,TypeError,KeyError,AttributeError,OverflowError)) else "connection_error")
+                coverage["failureCounts"][reason] = coverage["failureCounts"].get(reason,0)+1
+                # Stop immediately on rate, authorization, or transport errors.
+                if not isinstance(exc,HTTPError) or exc.code != 404 or sample_count == 1:
+                    raise
+        if coverage["failedFixtures"]:
+            report["status"] = "partial_history_coverage"
+        elif coverage["fixturesWithHistory"]:
+            report["status"] = "sample_received" if sample_count == 1 else "coverage_sample_received"
+        else:
+            report["status"] = "sample_without_active_prematch_timestamps" if sample_count == 1 else "coverage_sample_empty"
     except HTTPError as exc:
         report["status"] = "http_"+str(exc.code)
         # Do not log response text, URLs, account details or any raw records.
@@ -158,6 +206,7 @@ def run(key, enabled=False, reader=read_json, now=None):
 if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--probe",action="store_true")
+    p.add_argument("--sample-count",type=int,choices=(1,3,5),default=1)
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe),indent=2))
+    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe,sample_count=a.sample_count),indent=2))
