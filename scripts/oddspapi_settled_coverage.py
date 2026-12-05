@@ -3,6 +3,7 @@ import argparse
 import json
 import math
 import os
+import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -106,7 +107,7 @@ def select_samples(inventory, limit):
     selected_set = set(selected)
     return (selected + [fid for fid in ordered if fid not in selected_set])[:limit]
 
-def run(key, enabled=False, reader=read_json, now=None, sample_count=1):
+def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=time.sleep):
     if type(sample_count) is not int or sample_count not in (1,3,5):
         raise ValueError("unsupported_sample_count")
     report = {"mode":"research_only","productionEnabled":False,"rawPublished":False,
@@ -116,7 +117,7 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1):
               "excludedOutsideWindow":None,"requestedWindowUTC":None,
               "historicalSampleAttempted":False,"sampleCurrentOddsFlag":None,
               "historicalCoverage":None,"requestedSampleCount":sample_count,
-              "samplingRepresentative":False}
+              "samplingRepresentative":False,"historicalSpacingSeconds":6,"spacingWaits":0}
     if not enabled:
         return report
     report["stage"] = "account"
@@ -157,7 +158,13 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1):
                     "failedFixtures":0,"unattemptedFixtures":len(selected),
                     "activePrematchTimestamps":0,"failureCounts":{}}
         report["historicalCoverage"] = coverage
-        for fid in selected:
+        for index,fid in enumerate(selected):
+            # Provider documents a 5-second minimum between historical requests.
+            # Wait six seconds after the preceding response, including a 404.
+            # A 429 still terminates the run; do not retry or bypass provider limits.
+            if index:
+                sleeper(6)
+                report["spacingWaits"] += 1
             report["historicalSampleAttempted"] = True
             coverage["attemptedFixtures"] += 1
             coverage["unattemptedFixtures"] -= 1
