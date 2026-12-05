@@ -1,7 +1,13 @@
 // Node 20+, standard library only. Run manually: node basketbol/euroleague-source.mjs
 import {writeFile,rename} from 'node:fs/promises';
 function normalize(g,competition){
- if(g.played!==true || (g.gameStatus!=null && String(g.gameStatus).toLowerCase()!=='result') || g.confirmedDate===false || g.local?.club?.isVirtual===true || g.road?.club?.isVirtual===true)return null;
+ // The API documents "played" as the completed-game indicator. Do not require an undocumented enum representation.
+ if(g.played!==true || g.local?.club?.isVirtual===true || g.road?.club?.isVirtual===true)return null;
+ const status=String(g.gameStatus?.code??g.gameStatus?.name??g.gameStatus??'').trim().toLowerCase();
+ if(/^(scheduled|live|inprogress|in.progress|cancelled|canceled|postponed|abandoned)$/.test(status))return null;
+ // Exclude same-day and future rows until their final status can be verified.
+ const day=String(g.utcDate||g.date||g.localDate||'').slice(0,10);
+ if(day>=new Date().toISOString().slice(0,10))return null;
  const date=String(g.localDate||g.date||'').slice(0,10), h=g.local?.club?.code, a=g.road?.club?.code, hs=g.local?.score, as=g.road?.score;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||typeof h!=='string'||typeof a!=='string'||!h.trim()||!a.trim()||h===a||![hs,as].every(v=>Number.isInteger(v)&&v>=0&&v<=300)||hs===as)throw Error('Invalid finished game: '+g.gameCode);
  return {date,league:competition==='E'?'EU:EuroLeague':'EU:EuroCup',home:h.trim(),away:a.trim(),home_score:hs,away_score:as,source:'Euroleague v2',source_id:String(g.id||g.gameCode)};
@@ -24,7 +30,11 @@ async function fetchSeason(comp,year){
   await new Promise(r=>setTimeout(r,7000));
  }
  if(rows.length!==expected||new Set(rows.map(g=>String(g.id||g.gameCode))).size!==rows.length)throw Error('Incomplete or duplicate source pages');
- return collect(rows,comp);
+ const summary={total:rows.length,played:{},status:{},confirmedDate:{}};
+ for(const g of rows){for(const key of ['played','status','confirmedDate']){const value=JSON.stringify(key==='status'?g.gameStatus:g[key])??'missing';summary[key][value]=(summary[key][value]||0)+1}}
+ const completed=collect(rows,comp);
+ console.log(comp+year,JSON.stringify({...summary,accepted:completed.length}));
+ return completed;
 }
 const now=new Date(),year=now.getUTCFullYear()-(now.getUTCMonth()<7?1:0),rows=[];
 for(const comp of ['E','U'])for(const y of [year-1,year]){const part=await fetchSeason(comp,y);if(!part.length)throw Error('No completed games in '+comp+y+'; existing dataset retained');rows.push(...part);console.log(comp+y,part.length);await new Promise(r=>setTimeout(r,7000))}
