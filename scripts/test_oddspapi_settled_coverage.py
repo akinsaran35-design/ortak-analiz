@@ -100,6 +100,44 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(report["fixtureCount"],0)
         self.assertEqual(report["requestsAttempted"],1)
         self.assertIsNone(report["sample"])
+    def test_bounded_multi_fixture_coverage(self):
+        rows=[dict(ROW,fixtureId=str(i),categorySlug=str(i%3),hasOdds=False) for i in range(6)]
+        calls=[]
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            if "/fixtures?" in req.full_url:
+                return rows
+            fid=parse_qs(urlsplit(req.full_url).query)["fixtureId"][0]
+            calls.append(fid)
+            if fid=="1":
+                raise HTTPError(req.full_url,404,"missing",{},io.BytesIO(b'{}'))
+            return {"fixtureId":fid,"bookmakers":{}}
+        report=run("key",True,reader,NOW,sample_count=3)
+        self.assertEqual(calls,["0","1","2"])
+        q=report["historicalCoverage"]
+        self.assertEqual(q["selectedCategories"],3)
+        self.assertEqual(q["attemptedFixtures"],3)
+        self.assertEqual(q["emptyFixtures"],2)
+        self.assertEqual(q["failedFixtures"],1)
+        self.assertEqual(q["unattemptedFixtures"],0)
+        self.assertEqual(report["requestsAttempted"],4)
+        self.assertEqual(report["status"],"partial_history_coverage")
+    def test_rate_limit_stops_sampling(self):
+        rows=[dict(ROW,fixtureId=str(i),categorySlug=str(i)) for i in range(3)]
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            if "/fixtures?" in req.full_url:
+                return rows
+            raise HTTPError(req.full_url,429,"limit",{},io.BytesIO(b'{}'))
+        report=run("key",True,reader,NOW,sample_count=3)
+        self.assertEqual(report["status"],"http_429")
+        self.assertEqual(report["historicalCoverage"]["unattemptedFixtures"],2)
+        self.assertEqual(report["requestsAttempted"],2)
+    def test_sample_count_bound(self):
+        with self.assertRaises(ValueError):
+            run("key",False,sample_count=6)
     def test_wrong_fixture(self):
         with self.assertRaises(ValueError):
             history_coverage({"fixtureId":"wrong"},"sample",START)
