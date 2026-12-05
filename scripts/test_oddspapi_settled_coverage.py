@@ -3,7 +3,7 @@ import io
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 from datetime import datetime, timezone, timedelta
-from oddspapi_settled_coverage import fixture_inventory, history_coverage, run, validation_reason
+from oddspapi_settled_coverage import fixture_inventory, history_coverage, run, validation_reason, provider_error_code
 
 NOW=datetime(2026,12,4,tzinfo=timezone.utc)
 START=NOW-timedelta(days=1)
@@ -123,9 +123,28 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(q["attemptedFixtures"],3)
         self.assertEqual(q["emptyFixtures"],2)
         self.assertEqual(q["failedFixtures"],1)
+        self.assertEqual(q["providerErrorCounts"],{"unknown":1})
         self.assertEqual(q["unattemptedFixtures"],0)
         self.assertEqual(report["requestsAttempted"],4)
         self.assertEqual(report["status"],"partial_history_coverage")
+    def test_error_code_shapes_and_redaction(self):
+        for payload,expected in [(b'{"code":"FIXTURE_NOT_FOUND","message":"private"}',"FIXTURE_NOT_FOUND"),(b'{"error":{"code":"RESTRICTED_ACCESS"}}',"RESTRICTED_ACCESS"),(b'{"code":"private"}',None),(b'[]',None),(b'invalid',None)]:
+            exc=HTTPError("https://example.invalid",404,"not found",{},io.BytesIO(payload))
+            self.assertEqual(provider_error_code(exc),expected)
+    def test_restricted_404_stops_sampling(self):
+        rows=[dict(ROW,fixtureId=str(i),categorySlug=str(i)) for i in range(3)]
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            if "/fixtures?" in req.full_url:
+                return rows
+            raise HTTPError(req.full_url,404,"restricted",{},io.BytesIO(b'{"code":"RESTRICTED_ACCESS","message":"private"}'))
+        report=run("key",True,reader,NOW,sample_count=3,sleeper=lambda s:self.fail("unexpected continuation"))
+        self.assertEqual(report["providerErrorCode"],"RESTRICTED_ACCESS")
+        self.assertEqual(report["historicalCoverage"]["providerErrorCounts"],{"RESTRICTED_ACCESS":1})
+        self.assertEqual(report["historicalCoverage"]["unattemptedFixtures"],2)
+        self.assertEqual(report["requestsAttempted"],2)
+        self.assertNotIn("private",str(report))
     def test_rate_limit_stops_sampling(self):
         rows=[dict(ROW,fixtureId=str(i),categorySlug=str(i)) for i in range(3)]
         def reader(req):
