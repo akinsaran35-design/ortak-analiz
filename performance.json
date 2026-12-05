@@ -1,9 +1,9 @@
 {
   "version": "2.4",
-  "updatedAt": "2026-12-05T12:03:33.869372+03:00",
+  "updatedAt": "2026-12-05T12:25:19.979036+03:00",
   "method": "First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.",
   "errors": [],
-  "verifiedFallbackSettled": 1,
+  "verifiedFallbackSettled": 0,
   "calendarDuplicatePrevented": 0,
   "fixtureUnverifiedExcluded": 0,
   "canonicalDuplicatePrevented": 0,
@@ -17498,6 +17498,58 @@
         "fixtureEvidencePresent": false
       }
     ]
+  },
+  "reviewedCalendarCohort": {
+    "status": "research_only",
+    "includedInMainValidation": false,
+    "reviewed": 20,
+    "eligible": 20,
+    "metrics": {
+      "recorded": 20,
+      "settled": 20,
+      "pending": 0,
+      "markets": {
+        "1.5 Üst": {
+          "classification": {
+            "threshold": 0.5,
+            "model": "archived_daily",
+            "descriptiveOnly": true,
+            "tested": 20,
+            "correct": 15,
+            "incorrect": 5
+          },
+          "tested": 20,
+          "brier": 0.161953,
+          "actualRate": 75.0
+        },
+        "2.5 Üst": {
+          "classification": {
+            "threshold": 0.5,
+            "model": "archived_daily",
+            "descriptiveOnly": true,
+            "tested": 20,
+            "correct": 14,
+            "incorrect": 6
+          },
+          "tested": 20,
+          "brier": 0.213939,
+          "actualRate": 55.0
+        },
+        "KG Var": {
+          "classification": {
+            "threshold": 0.5,
+            "model": "archived_daily",
+            "descriptiveOnly": true,
+            "tested": 20,
+            "correct": 16,
+            "incorrect": 4
+          },
+          "tested": 20,
+          "brier": 0.205392,
+          "actualRate": 55.0
+        }
+      }
+    }
   },
   "lastVerifiedSettlementAt": "2026-12-05T12:03:33.869372+03:00"
 }
