@@ -48,7 +48,20 @@ jobs:
             basketbol/backtest-report.json
           if-no-files-found: error
           retention-days: 7
-      - name: Validate first eight detailed boxscores against final scores
+      - name: Restore previously validated boxscore checkpoint
+        uses: actions/cache/restore@v4
+        with:
+          path: basketbol/boxscores-private.json
+          key: basketball-boxscore-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            basketball-boxscore-v1-
+      - name: Validate next eight detailed boxscores against final scores
         env:
           BOXSCORE_LIMIT: '8'
         run: node basketbol/boxscore-batch.mjs
+      - name: Save validated boxscore checkpoint
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: basketbol/boxscores-private.json
+          key: basketball-boxscore-v1-${{ github.run_id }}-${{ github.run_attempt }}
