@@ -107,9 +107,11 @@ def select_samples(inventory, limit):
     selected_set = set(selected)
     return (selected + [fid for fid in ordered if fid not in selected_set])[:limit]
 
-def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=time.sleep):
+def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=time.sleep, days_ago=1):
     if type(sample_count) is not int or sample_count not in (1,3,5):
         raise ValueError("unsupported_sample_count")
+    if type(days_ago) is not int or days_ago not in (1,7,30,90):
+        raise ValueError("unsupported_days_ago")
     report = {"mode":"research_only","productionEnabled":False,"rawPublished":False,
               "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled",
               "stage":"disabled","providerErrorCode":None,"requestsAttempted":0,
@@ -117,7 +119,8 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=
               "excludedOutsideWindow":None,"requestedWindowUTC":None,
               "historicalSampleAttempted":False,"sampleCurrentOddsFlag":None,
               "historicalCoverage":None,"requestedSampleCount":sample_count,
-              "samplingRepresentative":False,"historicalSpacingSeconds":6,"spacingWaits":0}
+              "samplingRepresentative":False,"historicalSpacingSeconds":6,"spacingWaits":0,
+              "requestedDaysAgo":days_ago,"settledCategoryCount":None}
     if not enabled:
         return report
     report["stage"] = "account"
@@ -129,8 +132,10 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=
         report["status"] = "quota_reserve"
         return report
     now = now or datetime.now(timezone.utc)
-    end = now.replace(hour=0,minute=0,second=0,microsecond=0)
-    start = end-timedelta(days=1)
+    if now.tzinfo is None:
+        raise ValueError("timezone_required")
+    start = now.astimezone(timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0)-timedelta(days=days_ago)
+    end = start+timedelta(days=1)
     report["requestedWindowUTC"] = {"start":start.isoformat(),"endExclusive":end.isoformat()}
     def get(path, params):
         report["stage"] = path
@@ -146,6 +151,7 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=
             raise ValueError("inventory_count_mismatch")
         report["excludedOutsideWindow"] = exclusions
         report["settledFixtureCount"] = len(inventory)
+        report["settledCategoryCount"] = len({v[1] for v in inventory.values()})
         rows = {fid: v for fid,v in inventory.items() if v[2]}
         report.update(fixtureCount=len(rows),fixtureCategories=len(set(v[1] for v in rows.values())),status="fixture_inventory_received")
         if not inventory:
@@ -214,6 +220,7 @@ if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--probe",action="store_true")
     p.add_argument("--sample-count",type=int,choices=(1,3,5),default=1)
+    p.add_argument("--days-ago",type=int,choices=(1,7,30,90),default=1)
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe,sample_count=a.sample_count),indent=2))
+    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe,sample_count=a.sample_count,days_ago=a.days_ago),indent=2))
