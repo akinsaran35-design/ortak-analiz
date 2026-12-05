@@ -50,6 +50,56 @@ def freshness(data, prices, observed):
             "medianReportedChangeToRecordedChangeSeconds":round(median(delays),2) if delays else None,
             "ageAloneProvesStaleness":False}
 
+def reconcile(report):
+    """Validate aggregate counts without retaining any extra source data."""
+    def count(obj, key):
+        value = obj[key]
+        if type(value) is not int or value < 0:
+            raise ValueError("invalid_count:"+key)
+        return value
+    if report["mode"] != "research_only" or report["productionEnabled"] is not False or report["rawPublished"] is not False:
+        raise ValueError("unexpected_publication_mode")
+    if report["status"] != "complete":
+        return {"status":"not_complete"}
+    selected = count(report,"selectedFixtures")
+    if not 1 <= selected <= 2 or count(report,"eligibleFixtures") < selected or count(report,"completedPairs") != selected or len(report["samples"]) != selected:
+        raise ValueError("fixture_partition")
+    if count(report,"quotaCallsAttempted") != 1+2*selected:
+        raise ValueError("request_partition")
+    totals = dict(validPairs=0, inconsistent=0, observations=0, validBookmakerTimestamps=0, missingBookmakerTimestamps=0, invalidBookmakerTimestamps=0)
+    for sample in report["samples"]:
+        if sample["status"] != "paired":
+            raise ValueError("unpaired_sample")
+        c = sample["comparison"]
+        pairs = count(c,"paired")
+        valid = count(c,"validPairs")
+        inconsistent = count(c,"inconsistent")
+        changed = count(c,"decreased")+count(c,"increased")
+        unchanged = count(c,"unchanged")
+        if valid == 0 or pairs != valid+inconsistent or valid != changed+unchanged or count(c,"refreshedSamePrice") > unchanged:
+            raise ValueError("comparison_partition")
+        if c["changedSharePct"] != round(100*changed/valid,4):
+            raise ValueError("comparison_share")
+        for name, extra in (("firstQuality","removed"),("secondQuality","added")):
+            q = sample[name]
+            n = count(q,"observations")
+            missing = count(q,"bookmakerTimestampMissing")
+            invalid = count(q,"bookmakerTimestampInvalid")
+            observed = count(q,"validBookmakerTimestamps")
+            if n != pairs+count(c,extra) or n != missing+invalid+observed or count(q,"recordedChangesWithin15Minutes") > n:
+                raise ValueError("timestamp_or_observation_partition")
+            totals["observations"] += n
+            totals["missingBookmakerTimestamps"] += missing
+            totals["invalidBookmakerTimestamps"] += invalid
+            totals["validBookmakerTimestamps"] += observed
+        totals["validPairs"] += valid
+        totals["inconsistent"] += inconsistent
+    n = totals["observations"]
+    return dict(totals,status="reconciled",completedFixtures=selected,
+                sourceTimestampCoveragePct=round(100*totals["validBookmakerTimestamps"]/n,4) if n else None,
+                sourceTimestampMissingPct=round(100*totals["missingBookmakerTimestamps"]/n,4) if n else None,
+                provesForecastAccuracy=False)
+
 def run(key, enabled=False, reader=read_json, board_reader=read_batch, clock=None, sleeper=time.sleep):
     report={"mode":"research_only","status":"disabled","productionEnabled":False,
             "rawPublished":False,"quotaCallsAttempted":0,"eligibleFixtures":None,
@@ -118,4 +168,6 @@ if __name__=="__main__":
     p.add_argument("--probe",action="store_true")
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    a.output.write_text(json.dumps(run(os.getenv("ODDSPAPI_API_KEY",""),a.probe),indent=2),encoding="utf-8")
+    report=run(os.getenv("ODDSPAPI_API_KEY",""),a.probe)
+    report["reconciliation"]=reconcile(report)
+    a.output.write_text(json.dumps(report,indent=2),encoding="utf-8")
