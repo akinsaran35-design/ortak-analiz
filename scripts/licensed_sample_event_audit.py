@@ -70,7 +70,7 @@ def read_reference(day):
         raise ValueError("reference_size_limit")
     return json.loads(raw)
 
-def corroborate(disputed, reader):
+def corroborate(disputed, reader, supported_missing=None):
     days=sorted({k[0] for k,_,_ in disputed})
     if len(days)>25:
         raise ValueError("reference_request_limit")
@@ -93,15 +93,19 @@ def corroborate(disputed, reader):
         elif ref[k]==cache_score: label="cacheSupportedConflict"
         else: label="neitherSupportedConflict"
         counts[label]+=1
+        if label=="sampleSupportedMissing" and supported_missing is not None:
+            supported_missing.append((k,sample_score))
     if sum(counts.values())!=len(disputed):
         raise ValueError("reference_count_mismatch")
     return {"reference":"ESPN eng.1 public scoreboard","candidates":len(disputed),
             "requestedDates":len(days),"requestErrors":errors,**counts,
             "sourceIndependenceEstablished":False,"automaticCorrections":False}
 
-def compare_cache(sample, cache, reference_reader=None):
+def compare_cache(sample, cache, reference_reader=None, staged=None):
     rows=cache["seasons"]["en.1|2025-26"]["rows"]
     index={}
+    names={}
+    pairs=set()
     for row in rows:
         h,a=identity(row["team1"]),identity(row["team2"])
         score=row["score"]["ft"]
@@ -111,6 +115,9 @@ def compare_cache(sample, cache, reference_reader=None):
         if k in index:
             raise ValueError("duplicate_cache_identity")
         index[k]=tuple(score)
+        pairs.add((h,a))
+        for ident,name in ((h,row["team1"]),(a,row["team2"])):
+            names.setdefault(ident,set()).add(name)
     counts={"scoreAgreement":0,"scoreConflict":0,"notInCache":0,"unresolvedTeamIdentity":0}
     seen=set()
     disputed=[]
@@ -133,10 +140,23 @@ def compare_cache(sample, cache, reference_reader=None):
             "cacheRows":len(rows),"sampleRows":len(sample),**counts,
             "sourceIndependenceEstablished":False,"cacheModified":False}
     if reference_reader is not None:
-        report["thirdSourceCheck"]=corroborate(disputed,reference_reader)
+        supported=[]
+        report["thirdSourceCheck"]=corroborate(disputed,reference_reader,supported)
+        if staged is not None:
+            # Premier League has one home fixture per ordered team pair per season.
+            # A different date is not sufficient to declare a new fixture.
+            seen_pairs=set(pairs)
+            for (day,h,a),score in supported:
+                if (h,a) in seen_pairs or len(names.get(h,set()))!=1 or len(names.get(a,set()))!=1:
+                    continue
+                seen_pairs.add((h,a))
+                staged.append({"date":day,"team1":next(iter(names[h])),"team2":next(iter(names[a])),
+                               "score":{"ft":list(score)}})
+            report["staging"]={"eligible":len(staged),"blockedPairOrName":len(supported)-len(staged),
+                               "potentialCacheRows":len(rows)+len(staged),"cacheModified":False}
     return report
 
-def audit(raw, cache=None, reference_reader=None):
+def audit(raw, cache=None, reference_reader=None, staged=None):
     if len(raw)>LIMIT:
         raise ValueError("size_limit")
     reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig"),newline=""))
@@ -186,7 +206,7 @@ def audit(raw, cache=None, reference_reader=None):
             "matchesPublisherDeclaredCounts":total==2123 and len(keys)==231 and len(teams)==20,
             "scoreIndependentlyVerified":False,"oddsRead":False,"productionEnabled":False}
     if cache is not None:
-        report["cacheComparison"]=compare_cache(sample_rows,cache,reference_reader)
+        report["cacheComparison"]=compare_cache(sample_rows,cache,reference_reader,staged)
     return report
 
 if __name__=="__main__":
@@ -194,7 +214,10 @@ if __name__=="__main__":
     p.add_argument("file",type=Path)
     p.add_argument("--cache",type=Path)
     p.add_argument("--reference",action="store_true")
+    p.add_argument("--stage-output",type=Path)
     a=p.parse_args()
+    if a.stage_output and not (a.cache and a.reference):
+        p.error("--stage-output requires --cache and --reference")
     if a.reference and not a.cache:
         p.error("--reference requires --cache")
     with a.file.open("rb") as f:
@@ -203,4 +226,16 @@ if __name__=="__main__":
     def paced_reader(day):
         sleep(1)
         return read_reference(day)
-    print(json.dumps(audit(raw,cache,paced_reader if a.reference else None),indent=2))
+    staged=[] if a.stage_output else None
+    report=audit(raw,cache,paced_reader if a.reference else None,staged)
+    if a.stage_output:
+        if report["sha256"]!="4b3ace44b3808bf1ade80161038af6f8b25bbd5e6b002f2db2a5e04d6fad6e1d" or not report["matchesPublisherDeclaredCounts"]:
+            raise ValueError("sample_changed_review_required")
+        doc={"mode":"review_only","league":"en.1","season":"2025-26","source":SOURCE,
+             "license":"CC BY 4.0","attribution":ATTRIBUTION,
+             "sampleSha256":report["sha256"],"reference":"ESPN eng.1 scoreboard score agreement",
+             "sourceIndependenceEstablished":False,"rows":sorted(staged,key=lambda r:(r["date"],r["team1"],r["team2"])),
+             "cacheModified":False,"productionEnabled":False}
+        with a.stage_output.open("x",encoding="utf-8") as out:
+            json.dump(doc,out,ensure_ascii=False,indent=2)
+    print(json.dumps(report,indent=2))
