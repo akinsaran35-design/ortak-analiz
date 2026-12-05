@@ -126,7 +126,8 @@ from collections import Counter
 counts=Counter()
 for x in idx.values():
     if type(x.get("regulation_actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
-        for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
+        if x["date"] >= (today-timedelta(days=180)).isoformat(): by_league[x["league_id"]].append(x)
+    for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
 targets=[g for g in idx.values() if g.get("state") in ("Not started","Not Started","Scheduled") and g["date"] in (today.isoformat(),(today+timedelta(days=1)).isoformat()) and g.get("prediction") is None]
 targets=[g for g in targets if datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)>datetime.now(now.tzinfo)]
 targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
@@ -195,6 +196,7 @@ finals=[g for g in idx.values() if type(g.get("regulation_actual")) is int and g
 from collections import defaultdict
 by_team=defaultdict(list)
 by_pair=defaultdict(list)
+by_league=defaultdict(list)
 for x in finals:
     if x["date"]>=today.isoformat(): continue
     for tid in (x["home_id"],x["away_id"]): by_team[(x["league_id"],tid)].append(x)
@@ -210,15 +212,22 @@ for g in idx.values():
         past=by_team[(g["league_id"],tid)][:10]
         histories.append(past)
     g["home_n"],g["away_n"]=map(len,histories)
-    if min(map(len,histories))<5: continue
-    if tip<=datetime.now(now.tzinfo): continue
-    h2h=by_pair[(g["league_id"],frozenset((g["home_id"],g["away_id"])))][:5]
-    base=mean(mean(x["regulation_actual"] for x in p) for p in histories)
-    # Use five verified H2H games; otherwise retain the two-team baseline.
-    expected=.4*mean(x["regulation_actual"] for x in histories[0])+.4*mean(x["regulation_actual"] for x in histories[1])+.2*mean(x["regulation_actual"] for x in h2h) if len(h2h)==5 else base
-    # Freeze both models on the same information and timestamp, never after tipoff.
+    n=min(map(len,histories))
+    league=by_league[g["league_id"]]
     h2h10=by_pair[(g["league_id"],frozenset((g["home_id"],g["away_id"])))][:10]
-    expected10=.8*base+.2*mean(x["regulation_actual"] for x in h2h10) if len(h2h10)==10 else base
+    h2h=h2h10[:5]
+    if n<5 and not (n>=2 and len(league)>=20 and (n>=3 or len(h2h10)>=5)): continue
+    if tip<=datetime.now(now.tzinfo): continue
+    base=mean(mean(x["regulation_actual"] for x in p) for p in histories)
+    league_avg=mean(x["regulation_actual"] for x in league) if len(league)>=20 else None
+    def blend(pair):
+        components=[(base,.5 if n>=5 else .35)]
+        if len(pair)>=3: components.append((mean(x["regulation_actual"] for x in pair),.3*min(1,len(pair)/5)))
+        if league_avg is not None: components.append((league_avg,.2 if n>=5 else .35))
+        return sum(v*w for v,w in components)/sum(w for v,w in components)
+    expected5=blend(h2h)
+    expected10=blend(h2h10)
+    expected=expected10
     stamped=datetime.now(now.tzinfo)
     if stamped>=tip: continue
     # Estimate scoring shares from each team's scoring and opponent's conceded points.
@@ -228,8 +237,8 @@ for g in idx.values():
     ap=points_for_against(histories[1],g["away_id"])
     raw_home=(mean(p[0] for p in hp)+mean(p[1] for p in ap))/2
     raw_away=(mean(p[0] for p in ap)+mean(p[1] for p in hp))/2
-    if len(h2h)==5:
-        pp=points_for_against(h2h,g["home_id"])
+    if len(h2h10)>=3:
+        pp=points_for_against(h2h10,g["home_id"])
         raw_home=.8*raw_home+.2*mean(p[0] for p in pp)
         raw_away=.8*raw_away+.2*mean(p[1] for p in pp)
     if raw_home+raw_away>0:
@@ -237,8 +246,8 @@ for g in idx.values():
         g.update(expected_home=home_expected,expected_away=round(round(expected,1)-home_expected,1))
     n=min(map(len,histories))
     g["data_sufficiency"]="high" if n==10 and len(h2h)==5 else "medium" if n>=7 else "low"
-    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=stamped.isoformat(),prediction_scope="regulation",model="highlightly-regulation-adaptive5to10-v1")
-    g["model_comparison"]={"scope":"regulation","at":stamped.isoformat(),"h2h5":round(expected,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":len(histories[0]),"away_n":len(histories[1])}
+    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h10),league_n=len(league),league_average=round(league_avg,1) if league_avg is not None else None,prediction_at=stamped.isoformat(),prediction_scope="regulation",model="highlightly-regulation-league-h2h-v1")
+    g["model_comparison"]={"scope":"regulation","at":stamped.isoformat(),"h2h5":round(expected5,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":len(histories[0]),"away_n":len(histories[1])}
 old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat() if seen else old.get('highlightly_updated_at'),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print(json.dumps({"requests":calls,"records":seen,"finals":len(finals),"predictions":sum(bool(g.get("prediction_at")) for g in idx.values()),"states":sorted(set(str(g.get("state")) for g in idx.values()))}))
