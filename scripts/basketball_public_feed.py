@@ -32,6 +32,25 @@ for offset in (-1,0,1):
         idx[key]=r
         count+=1
 if not count: raise SystemExit("No public basketball fixtures; existing archive preserved")
+# Use only final scores observed before prediction time, from the same league.
+from statistics import mean
+for g in idx.values():
+    if not g.get("provider_id") or g.get("prediction") is not None or g.get("actual") is not None:
+        continue
+    tip=datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)
+    if tip<=now: continue
+    histories=[]
+    for team in (g["home"],g["away"]):
+        past=[x for x in idx.values() if x.get("provider_id") and x.get("league")==g.get("league") and x["date"]<now.date().isoformat() and team in (x["home"],x["away"]) and type(x.get("actual")) is int and type(x.get("hs")) is int and type(x.get("as")) is int]
+        past=sorted(past,key=lambda x:(x["date"],x["time"]),reverse=True)[:10]
+        histories.append(past)
+    g["home_n"],g["away_n"]=map(len,histories)
+    if min(map(len,histories))<10: continue
+    def averages(team,past):
+        return (mean(x["hs"] if x["home"]==team else x["as"] for x in past),mean(x["as"] if x["home"]==team else x["hs"] for x in past))
+    h,ha=averages(g["home"],histories[0])
+    a,aa=averages(g["away"],histories[1])
+    g.update(arithmetic=round(mean(x["actual"] for x in histories[0]+histories[1]),2),prediction=round((h+aa+a+ha)/2,1),prediction_at=now.isoformat(),model="last10-points-baseline-v1")
 old.update(rows=sorted(idx.values(),key=lambda r:(r["date"],r["time"],r["home"])),updated_at=now.isoformat(),note="TheSportsDB fikstür ve sonuçlar; tahmini olmayan maçlarda değer gösterilmez. Eski tahminlerin maç öncesi kayıt zamanı doğrulanmadı.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print("Source fixtures:",count)
