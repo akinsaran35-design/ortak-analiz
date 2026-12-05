@@ -23,13 +23,21 @@ quota=old.get('highlightly_quota',{})
 used=int(quota.get('used',0)) if quota.get('day')==budget_day else 0
 # Existing usage before the ledger was introduced is unknown: start on next UTC day.
 if not quota: used=90
+# Reconcile the conservative ledger exactly once with the verified provider probe.
+verified=old.get("highlightly_dec05_probe",{})
+if budget_day=="2026-12-05" and not old.get("highlightly_probe_reconciled") and verified.get("status")==200:
+    limit=verified.get("limits",{}).get("x-ratelimit-requests-limit")
+    remaining=verified.get("limits",{}).get("x-ratelimit-requests-remaining")
+    if str(limit)=="100" and str(remaining).isdigit() and 0<=int(remaining)<=100:
+        used=100-int(remaining)
+        old["highlightly_probe_reconciled"]=True
 budget=min(20,max(0,90-used))
 # One-time controlled probe authorized after dashboard inspection, not a daily reset.
 probe=(budget_day=="2026-12-05" and budget==0 and not old.get("highlightly_dec05_probe"))
 if probe: budget=1
 
 def request(params):
-    global calls,stopped
+    global calls,stopped,budget
     if stopped or calls>=budget: raise RuntimeError("budget")
     calls+=1
     url="https://sports.highlightly.net/basketball/matches?"+urllib.parse.urlencode(params)
@@ -38,6 +46,8 @@ def request(params):
         with urllib.request.urlopen(req,timeout=20) as response:
             limits={k:v for k,v in response.headers.items() if "ratelimit" in k.lower() or "rate-limit" in k.lower() or k.lower()=="retry-after"}
             if probe: old["highlightly_dec05_probe"]={"status":response.status,"limits":limits,"at":datetime.now(now.tzinfo).isoformat()}
+            remaining=limits.get("x-ratelimit-requests-remaining")
+            if str(remaining).isdigit(): budget=min(budget,calls+max(0,int(remaining)-10))
             print("Provider status:",response.status,"rate limits:",json.dumps(limits))
             return json.load(response)
     except urllib.error.HTTPError as exc:
