@@ -1,0 +1,46 @@
+name: Basketball data validation
+on:
+  pull_request:
+    paths:
+      - 'basketbol/**'
+      - '.github/workflows/basketball-data.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '20 4 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: basketball-data-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Basketball smoke tests
+        run: node basketbol/smoke-test.cjs
+      - name: Fetch real EuroLeague and EuroCup results
+        run: node basketbol/euroleague-source.mjs
+      - name: Validate dataset and show coverage
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const rows=JSON.parse(fs.readFileSync('basketbol/games.json','utf8'));
+          const count={};
+          for(const row of rows){
+            if(!Number.isInteger(row.home_score)||!Number.isInteger(row.away_score)||row.home_score===row.away_score)throw Error('Invalid final result');
+            count[row.league]=(count[row.league]||0)+1;
+          }
+          if(!count['EU:EuroLeague']||!count['EU:EuroCup'])throw Error('Missing competition');
+          console.log(JSON.stringify({total:rows.length,leagues:count,first:rows[0]?.date,last:rows.at(-1)?.date},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basketball-validated-results
+          path: basketbol/games.json
+          if-no-files-found: error
+          retention-days: 7
