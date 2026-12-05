@@ -1,7 +1,7 @@
 // Node 20+, standard library only. Run manually: node basketbol/euroleague-source.mjs
 import {writeFile,rename} from 'node:fs/promises';
 function normalize(g,competition){
- if(g.played!==true || g.confirmedDate===false || g.local?.club?.isVirtual===true || g.road?.club?.isVirtual===true)return null;
+ if(g.played!==true || (g.gameStatus!=null && String(g.gameStatus).toLowerCase()!=='result') || g.confirmedDate===false || g.local?.club?.isVirtual===true || g.road?.club?.isVirtual===true)return null;
  const date=String(g.localDate||g.date||'').slice(0,10), h=g.local?.club?.code, a=g.road?.club?.code, hs=g.local?.score, as=g.road?.score;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||typeof h!=='string'||typeof a!=='string'||!h.trim()||!a.trim()||h===a||![hs,as].every(v=>Number.isInteger(v)&&v>=0&&v<=300)||hs===as)throw Error('Invalid finished game: '+g.gameCode);
  return {date,league:competition==='E'?'EU:EuroLeague':'EU:EuroCup',home:h.trim(),away:a.trim(),home_score:hs,away_score:as,source:'Euroleague v2',source_id:String(g.id||g.gameCode)};
@@ -21,12 +21,12 @@ async function fetchSeason(comp,year){
   if(!body.data.length)throw Error('Incomplete page');
   rows.push(...body.data);offset+=body.data.length;
   if(offset>=expected){if(offset!==expected)throw Error('Unexpected page count');break}
-  await new Promise(r=>setTimeout(r,1250));
+  await new Promise(r=>setTimeout(r,7000));
  }
  if(rows.length!==expected||new Set(rows.map(g=>String(g.id||g.gameCode))).size!==rows.length)throw Error('Incomplete or duplicate source pages');
  return collect(rows,comp);
 }
 const now=new Date(),year=now.getUTCFullYear()-(now.getUTCMonth()<7?1:0),rows=[];
-for(const comp of ['E','U'])for(const y of [year-1,year]){const part=await fetchSeason(comp,y);if(!part.length)throw Error('No completed games in '+comp+y+'; existing dataset retained');rows.push(...part);console.log(comp+y,part.length);await new Promise(r=>setTimeout(r,1250))}
+for(const comp of ['E','U'])for(const y of [year-1,year]){const part=await fetchSeason(comp,y);if(!part.length)throw Error('No completed games in '+comp+y+'; existing dataset retained');rows.push(...part);console.log(comp+y,part.length);await new Promise(r=>setTimeout(r,7000))}
 rows.sort((a,b)=>a.date.localeCompare(b.date));const out=new URL('./games.json',import.meta.url),temp=new URL('./games.tmp.json',import.meta.url);
 await writeFile(temp,JSON.stringify(rows,null,2)+'\n');await rename(temp,out);console.log('Wrote '+rows.length+' finished games. Team codes are stable IDs.');
