@@ -48,3 +48,7 @@ jobs:
             basketbol/backtest-report.json
           if-no-files-found: error
           retention-days: 7
+      - name: Validate first eight detailed boxscores against final scores
+        env:
+          BOXSCORE_LIMIT: '8'
+        run: node basketbol/boxscore-batch.mjs
