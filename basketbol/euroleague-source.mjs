@@ -15,6 +15,7 @@ function normalize(g,competition,year){
 }
 function collect(rows,competition,year){const valid=rows.map(g=>normalize(g,competition,year)).filter(Boolean);const map=new Map();for(const x of valid){const key=JSON.stringify([x.league,x.date,x.home,x.away]);if(map.has(key)&&JSON.stringify(map.get(key))!==JSON.stringify(x))throw Error('Conflicting game '+key);map.set(key,x)}return [...map.values()]}
 
+const upcoming=[];
 async function fetchSeason(comp,year){
  const rows=[];let expected=null;
  for(let offset=0;offset<2000;){
@@ -34,6 +35,14 @@ async function fetchSeason(comp,year){
  const summary={total:rows.length,played:{},status:{},confirmedDate:{}};
  for(const g of rows){for(const key of ['played','status','confirmedDate']){const value=JSON.stringify(key==='status'?g.gameStatus:g[key])??'missing';summary[key][value]=(summary[key][value]||0)+1}}
  const completed=collect(rows,comp,year);
+ for(const g of rows){
+  const stamp=String(g.utcDate||'');
+  const t=Date.parse(stamp);
+  const h=g.local?.club?.code,a=g.road?.club?.code;
+  const status=String(g.gameStatus?.code??g.gameStatus?.name??g.gameStatus??'').toLowerCase();
+  if(g.played!==false||g.local?.club?.isVirtual===true||g.road?.club?.isVirtual===true||!Number.isFinite(t)||t<=Date.now()||!/(Z|[+-]\d\d:\d\d)$/.test(stamp)||typeof h!=='string'||typeof a!=='string'||h===a||/cancel|postpon|abandon|live|progress/.test(status))continue;
+  upcoming.push({date:new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'}),time:new Date(t).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}),league:comp==='E'?'EU:EuroLeague':'EU:EuroCup',home:h.trim(),away:a.trim(),homeName:g.local.club.name||h,awayName:g.road.club.name||a,source:'Euroleague v2',kickoff:stamp});
+ }
  console.log(comp+year,JSON.stringify({...summary,accepted:completed.length}));
  return completed;
 }
@@ -41,3 +50,6 @@ const now=new Date(),year=now.getUTCFullYear()-(now.getUTCMonth()<7?1:0),rows=[]
 for(const comp of ['E','U'])for(const y of [year-1,year]){const part=await fetchSeason(comp,y);if(!part.length)throw Error('No completed games in '+comp+y+'; existing dataset retained');rows.push(...part);console.log(comp+y,part.length);await new Promise(r=>setTimeout(r,7000))}
 rows.sort((a,b)=>a.date.localeCompare(b.date));const out=new URL('./games.json',import.meta.url),temp=new URL('./games.tmp.json',import.meta.url);
 await writeFile(temp,JSON.stringify(rows,null,2)+'\n');await rename(temp,out);console.log('Wrote '+rows.length+' finished games. Team codes are stable IDs.');
+const fixtures=upcoming.map(g=>({...g,history:rows.filter(r=>r.league===g.league&&r.date<g.date&&[r.home,r.away].some(x=>x===g.home||x===g.away)).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>({date:r.date,home:r.home,away:r.away,hs:r.home_score,as:r.away_score}))}));
+await writeFile(new URL('./simple-data.json',import.meta.url),JSON.stringify({generated_at:new Date().toISOString(),fixtures,errors:[],scope:'EuroLeague and EuroCup; period data unavailable'},null,2));
+console.log('Simple fixture count: '+fixtures.length);
