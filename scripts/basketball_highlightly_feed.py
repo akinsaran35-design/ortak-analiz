@@ -88,6 +88,7 @@ for x in idx.values():
     if type(x.get("actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
         for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
 targets=[g for g in idx.values() if g.get("state") in ("Not started","Not Started","Scheduled") and g["date"] in (today.isoformat(),(today+timedelta(days=1)).isoformat()) and g.get("prediction") is None]
+targets=[g for g in targets if datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)>datetime.now(now.tzinfo)]
 targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
 # Bulk league-season history first; resume pagination across runs.
 league_offsets=old.get("highlightly_league_offsets",{})
@@ -95,7 +96,7 @@ league_done=set(old.get("highlightly_league_done",[]))
 league_rank=Counter(g["league_id"] for g in targets)
 season= today.year
 for lid,_ in league_rank.most_common():
-    if stopped or calls>=max(0,budget-2): break
+    if stopped or calls>=max(0,budget-4): break
     token=f"{lid}:{season}"
     if token in league_done: continue
     offset=int(league_offsets.get(token,0))
@@ -147,7 +148,7 @@ for g in targets:
             except (OSError,ValueError,RuntimeError) as exc:
                 print("Team history stopped:",type(exc).__name__)
                 break
-old["highlightly_quota"]={"day":budget_day,"used":min(90,used+calls)}
+old["highlightly_quota"]={"day":budget_day,"used":90 if stopped else min(90,used+calls)}
 
 finals=[g for g in idx.values() if type(g.get("actual")) is int and g.get("state") in ("Finished","Finished after over time")]
 from collections import defaultdict
