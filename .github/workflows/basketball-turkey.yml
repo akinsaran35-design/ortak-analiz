@@ -83,3 +83,20 @@ jobs:
           fs.writeFileSync('basketbol/games.json',JSON.stringify(eligible));
           JS
           node basketbol/backtest.cjs
+      - name: Prepare standalone mobile evaluation bundle
+        run: |
+          mkdir -p basketball-mobile
+          cp basketbol/index.html basketbol/manifest.webmanifest basketbol/icon.svg basketbol/sw.js basketbol/backtest-report.json basketball-mobile/
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const rows=JSON.parse(fs.readFileSync('basketbol/combined-private.json','utf8'));
+          const counts={};
+          for(const r of rows)counts[r.league]=(counts[r.league]||0)+1;
+          fs.writeFileSync('basketball-mobile/coverage.json',JSON.stringify({generated_at:new Date().toISOString(),total:rows.length,leagues:counts,mode:'historical evaluation only',raw_data_included:false},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basketball-mobile-evaluation
+          path: basketball-mobile/
+          retention-days: 7
+          if-no-files-found: error
