@@ -195,7 +195,13 @@ for g in idx.values():
     base=mean(x["actual"] for p in histories for x in p)
     # Use five verified H2H games; otherwise retain the two-team baseline.
     expected=.4*mean(x["actual"] for x in histories[0])+.4*mean(x["actual"] for x in histories[1])+.2*mean(x["actual"] for x in h2h) if len(h2h)==5 else base
-    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=datetime.now(now.tzinfo).isoformat(),model="highlightly-last10-h2h5-v3" if len(h2h)==5 else "highlightly-last10-total-v1")
+    # Freeze both models on the same information and timestamp, never after tipoff.
+    h2h10=by_pair[(g["league_id"],frozenset((g["home_id"],g["away_id"])))][:10]
+    expected10=.8*base+.2*mean(x["actual"] for x in h2h10) if len(h2h10)==10 else base
+    stamped=datetime.now(now.tzinfo)
+    if stamped>=tip: continue
+    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=stamped.isoformat(),model="highlightly-last10-h2h5-v3" if len(h2h)==5 else "highlightly-last10-total-v1")
+    g["model_comparison"]={"at":stamped.isoformat(),"h2h5":round(expected,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":10,"away_n":10}
 old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat() if seen else old.get('highlightly_updated_at'),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print(json.dumps({"requests":calls,"records":seen,"finals":len(finals),"predictions":sum(bool(g.get("prediction_at")) for g in idx.values()),"states":sorted(set(str(g.get("state")) for g in idx.values()))}))
