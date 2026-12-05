@@ -1,7 +1,7 @@
 import csv
 import io
 import unittest
-from licensed_sample_event_audit import audit
+from licensed_sample_event_audit import audit, corroborate, reference_scores
 
 FIELDS=["event_id","league","kickoff_utc","home_team","away_team","home_score","away_score","home_score_regulation","away_score_regulation","result"]
 ROW=dict(zip(FIELDS,["1","Premier League","2026-01-01T12:00:00Z","A","B","2","1","2","1","home"]))
@@ -32,6 +32,28 @@ class Tests(unittest.TestCase):
         report=audit(payload(rows),cache)["cacheComparison"]
         self.assertEqual([report[k] for k in ("scoreAgreement","scoreConflict","notInCache","unresolvedTeamIdentity")],[1,1,1,1])
         self.assertFalse(report["cacheModified"])
+    def test_reference_disputed_scores(self):
+        day="2026-01-01"
+        key=(day,"arsenal","chelsea")
+        def payload_for(h,a):
+            return {"events":[{"competitions":[{"date":day+"T15:00:00Z",
+                "status":{"type":{"completed":True,"name":"STATUS_FULL_TIME"}},
+                "competitors":[{"homeAway":"home","team":{"displayName":"Arsenal"},"score":str(h)},
+                               {"homeAway":"away","team":{"displayName":"Chelsea"},"score":str(a)}]}]}]}
+        for sample,old,actual,label in [
+            ((2,1),(1,0),(2,1),"sampleSupportedConflict"),
+            ((2,1),(1,0),(1,0),"cacheSupportedConflict"),
+            ((2,1),(1,0),(0,0),"neitherSupportedConflict"),
+            ((2,1),None,(2,1),"sampleSupportedMissing"),
+            ((2,1),None,(1,0),"sampleContradictedMissing")]:
+            report=corroborate([(key,sample,old)],lambda _:payload_for(*actual))
+            self.assertEqual(report[label],1)
+            self.assertFalse(report["automaticCorrections"])
+        self.assertEqual(corroborate([(key,(2,1),None)],lambda _:{"events":[]})["unmatched"],1)
+        self.assertEqual(reference_scores(payload_for(2,1),"2026-01-02"),{})
+        def unavailable(_):
+            raise OSError("unavailable")
+        self.assertEqual(corroborate([(key,(2,1),None)],unavailable)["sourceError"],1)
     def test_duplicate_event(self):
         with self.assertRaises(ValueError):
             audit(payload([ROW,ROW]))

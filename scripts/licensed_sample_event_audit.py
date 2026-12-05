@@ -4,7 +4,9 @@ import csv
 import hashlib
 import io
 import json
-from datetime import datetime
+from datetime import datetime, date, timezone
+from urllib.request import Request, urlopen
+from time import sleep
 from pathlib import Path
 
 SOURCE = "https://huggingface.co/datasets/odds-api-io/historical-closing-odds-sample"
@@ -30,7 +32,74 @@ ALIASES = {alias: group[0] for group in TEAM_GROUPS for alias in group}
 def identity(name):
     return ALIASES.get(" ".join(name.casefold().split()))
 
-def compare_cache(sample, cache):
+def reference_scores(payload, day):
+    """Only final regulation-time results with exact UTC day and explicit identities."""
+    if not isinstance(payload,dict) or not isinstance(payload.get("events"),list):
+        raise ValueError("invalid_reference_schema")
+    index={}
+    for event in payload["events"]:
+        comp,=event["competitions"]
+        status=comp.get("status",event.get("status",{})).get("type",{})
+        if status.get("completed") is not True or status.get("name")!="STATUS_FULL_TIME":
+            continue
+        stamp=datetime.fromisoformat(comp["date"].replace("Z","+00:00"))
+        if stamp.tzinfo is None or stamp.astimezone(timezone.utc).date().isoformat()!=day:
+            continue
+        sides={x["homeAway"]:x for x in comp["competitors"]}
+        if len(comp["competitors"])!=2 or set(sides)!={"home","away"}:
+            raise ValueError("invalid_reference_sides")
+        h,a=(identity(sides[k]["team"]["displayName"]) for k in ("home","away"))
+        if not h or not a or h==a:
+            continue
+        scores=[sides[k]["score"] for k in ("home","away")]
+        if any(not isinstance(v,str) or not v.isascii() or not v.isdecimal() or int(v)>30 for v in scores):
+            raise ValueError("invalid_reference_score")
+        k=(day,h,a)
+        if k in index:
+            raise ValueError("duplicate_reference_identity")
+        index[k]=tuple(map(int,scores))
+    return index
+
+def read_reference(day):
+    if date.fromisoformat(day).isoformat()!=day or not "2025-12-08"<=day<="2026-05-24":
+        raise ValueError("reference_date_outside_sample")
+    url="https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates="+day.replace("-","")
+    with urlopen(Request(url,headers={"User-Agent":"OrtakAnaliz score research"}),timeout=8) as f:
+        raw=f.read(LIMIT+1)
+    if len(raw)>LIMIT:
+        raise ValueError("reference_size_limit")
+    return json.loads(raw)
+
+def corroborate(disputed, reader):
+    days=sorted({k[0] for k,_,_ in disputed})
+    if len(days)>25:
+        raise ValueError("reference_request_limit")
+    references={}
+    errors=0
+    for day in days:
+        try:
+            references[day]=reference_scores(reader(day),day)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError):
+            references[day]=None
+            errors+=1
+    counts={k:0 for k in ("sampleSupportedConflict","cacheSupportedConflict","neitherSupportedConflict",
+                          "sampleSupportedMissing","sampleContradictedMissing","unmatched","sourceError")}
+    for k,sample_score,cache_score in disputed:
+        ref=references[k[0]]
+        if ref is None: label="sourceError"
+        elif k not in ref: label="unmatched"
+        elif cache_score is None: label="sampleSupportedMissing" if ref[k]==sample_score else "sampleContradictedMissing"
+        elif ref[k]==sample_score: label="sampleSupportedConflict"
+        elif ref[k]==cache_score: label="cacheSupportedConflict"
+        else: label="neitherSupportedConflict"
+        counts[label]+=1
+    if sum(counts.values())!=len(disputed):
+        raise ValueError("reference_count_mismatch")
+    return {"reference":"ESPN eng.1 public scoreboard","candidates":len(disputed),
+            "requestedDates":len(days),"requestErrors":errors,**counts,
+            "sourceIndependenceEstablished":False,"automaticCorrections":False}
+
+def compare_cache(sample, cache, reference_reader=None):
     rows=cache["seasons"]["en.1|2025-26"]["rows"]
     index={}
     for row in rows:
@@ -44,6 +113,7 @@ def compare_cache(sample, cache):
         index[k]=tuple(score)
     counts={"scoreAgreement":0,"scoreConflict":0,"notInCache":0,"unresolvedTeamIdentity":0}
     seen=set()
+    disputed=[]
     for day,home,away,score in sample:
         h,a=identity(home),identity(away)
         if not h or not a:
@@ -55,13 +125,18 @@ def compare_cache(sample, cache):
         seen.add(k)
         label="notInCache" if k not in index else "scoreAgreement" if index[k]==score else "scoreConflict"
         counts[label]+=1
+        if label in {"scoreConflict","notInCache"}:
+            disputed.append((k,score,index.get(k)))
     if sum(counts.values())!=len(sample):
         raise ValueError("reconciliation_count_mismatch")
-    return {"cachePath":"football_history_cache.json","cacheSeason":"en.1|2025-26",
+    report={"cachePath":"football_history_cache.json","cacheSeason":"en.1|2025-26",
             "cacheRows":len(rows),"sampleRows":len(sample),**counts,
             "sourceIndependenceEstablished":False,"cacheModified":False}
+    if reference_reader is not None:
+        report["thirdSourceCheck"]=corroborate(disputed,reference_reader)
+    return report
 
-def audit(raw, cache=None):
+def audit(raw, cache=None, reference_reader=None):
     if len(raw)>LIMIT:
         raise ValueError("size_limit")
     reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig"),newline=""))
@@ -111,15 +186,21 @@ def audit(raw, cache=None):
             "matchesPublisherDeclaredCounts":total==2123 and len(keys)==231 and len(teams)==20,
             "scoreIndependentlyVerified":False,"oddsRead":False,"productionEnabled":False}
     if cache is not None:
-        report["cacheComparison"]=compare_cache(sample_rows,cache)
+        report["cacheComparison"]=compare_cache(sample_rows,cache,reference_reader)
     return report
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("file",type=Path)
     p.add_argument("--cache",type=Path)
+    p.add_argument("--reference",action="store_true")
     a=p.parse_args()
+    if a.reference and not a.cache:
+        p.error("--reference requires --cache")
     with a.file.open("rb") as f:
         raw=f.read(LIMIT+1)
     cache=json.loads(a.cache.read_text(encoding="utf-8")) if a.cache else None
-    print(json.dumps(audit(raw,cache),indent=2))
+    def paced_reader(day):
+        sleep(1)
+        return read_reference(day)
+    print(json.dumps(audit(raw,cache,paced_reader if a.reference else None),indent=2))
