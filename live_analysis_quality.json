@@ -3,37 +3,104 @@
     "configuredCompetitions": 30,
     "scoreboardGroups": 60,
     "failedGroups": 0,
-    "detected": 34,
-    "requested": 34,
+    "detected": 32,
+    "requested": 32,
     "unrequested": 0,
-    "observationReady": 32
+    "observationReady": 30
   },
   "version": "5.15",
   "mode": "live_analysis_quality_only",
-  "updatedAt": "2026-12-05T18:14:53.624165+03:00",
-  "sourceUpdatedAt": "2026-12-05T18:14:53.532058+03:00",
+  "updatedAt": "2026-12-05T19:01:43.366764+03:00",
+  "sourceUpdatedAt": "2026-12-05T19:01:43.297007+03:00",
   "sourceTimestampVerified": false,
   "modelCalibrated": false,
   "predictionsEnabled": false,
   "decision": "PAS",
   "counts": {
-    "observation_ready": 32,
     "conflicting_metrics": 1,
-    "incomplete_score_clock": 1
+    "source_error": 1,
+    "observation_ready": 30
   },
   "rows": [
     {
-      "league": "sco.2",
-      "eventId": "401878516",
-      "home": "Greenock Morton",
-      "away": "Inverness Caledonian Thistle",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.221985+03:00",
+      "league": "tr.1",
+      "eventId": "401888234",
+      "home": "Istanbul Basaksehir",
+      "away": "Fenerbahce",
+      "kickoff": "2026-12-05T16:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.917232+03:00",
+      "quality": "conflicting_metrics",
+      "observation": null,
+      "prediction": null
+    },
+    {
+      "league": "den.1",
+      "eventId": "401874722",
+      "home": "AGF",
+      "away": "Randers FC",
+      "kickoff": "2026-12-05T16:00:00+00:00",
+      "receivedAt": null,
+      "quality": "source_error",
+      "observation": null,
+      "prediction": null
+    },
+    {
+      "league": "pt.1",
+      "eventId": "401885379",
+      "home": "C.D. Nacional",
+      "away": "Benfica",
+      "kickoff": "2026-12-05T15:30:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.681943+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
         "status": "STATUS_FIRST_HALF",
-        "clock": "13'",
+        "clock": "30'",
+        "score": [
+          0,
+          2
+        ],
+        "metrics": {
+          "yellowCards": [
+            0,
+            0
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            0,
+            4
+          ],
+          "possession": [
+            33.2,
+            66.8
+          ],
+          "shots": [
+            0,
+            10
+          ],
+          "shotsOnTarget": [
+            0,
+            6
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "nl.1",
+      "eventId": "401875521",
+      "home": "Willem II",
+      "away": "Feyenoord Rotterdam",
+      "kickoff": "2026-12-05T15:30:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.730841+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_FIRST_HALF",
+        "clock": "30'",
         "score": [
           0,
           0
@@ -48,16 +115,151 @@
             0
           ],
           "corners": [
-            2,
+            0,
             0
           ],
           "possession": [
-            48.0,
-            52.0
+            28.4,
+            71.6
           ],
           "shots": [
             4,
+            1
+          ],
+          "shotsOnTarget": [
+            1,
+            0
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "esp.2",
+      "eventId": "401882291",
+      "home": "CD Sabadell",
+      "away": "Eibar",
+      "kickoff": "2026-12-05T15:15:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.724285+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_FIRST_HALF",
+        "clock": "45'+1'",
+        "score": [
+          0,
+          0
+        ],
+        "metrics": {
+          "yellowCards": [
+            0,
+            1
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            7,
+            3
+          ],
+          "possession": [
+            64.7,
+            35.3
+          ],
+          "shots": [
+            7,
+            4
+          ],
+          "shotsOnTarget": [
+            1,
             2
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "es.1",
+      "eventId": "401882779",
+      "home": "Rayo Vallecano",
+      "away": "Levante",
+      "kickoff": "2026-12-05T15:15:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.703456+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_FIRST_HALF",
+        "clock": "45'+1'",
+        "score": [
+          1,
+          0
+        ],
+        "metrics": {
+          "yellowCards": [
+            0,
+            0
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            2,
+            2
+          ],
+          "possession": [
+            53.7,
+            46.3
+          ],
+          "shots": [
+            9,
+            4
+          ],
+          "shotsOnTarget": [
+            2,
+            1
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "sco.2",
+      "eventId": "401878516",
+      "home": "Greenock Morton",
+      "away": "Inverness Caledonian Thistle",
+      "kickoff": "2026-12-05T15:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.721045+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+3'",
+        "score": [
+          0,
+          0
+        ],
+        "metrics": {
+          "yellowCards": [
+            1,
+            0
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            2,
+            6
+          ],
+          "possession": [
+            46.0,
+            54.0
+          ],
+          "shots": [
+            6,
+            7
           ],
           "shotsOnTarget": [
             0,
@@ -73,40 +275,40 @@
       "home": "Aberdeen",
       "away": "Dundee United",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.210239+03:00",
+      "receivedAt": "2026-12-05T19:01:42.700533+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "13'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+2'",
         "score": [
-          0,
+          1,
           0
         ],
         "metrics": {
           "yellowCards": [
             0,
-            0
+            1
           ],
           "redCards": [
             0,
             0
           ],
           "corners": [
-            0,
-            3
+            5,
+            6
           ],
           "possession": [
-            48.0,
-            52.0
+            47.5,
+            52.5
           ],
           "shots": [
-            1,
-            2
+            12,
+            8
           ],
           "shotsOnTarget": [
-            0,
-            1
+            3,
+            3
           ]
         }
       },
@@ -118,19 +320,19 @@
       "home": "Aalesund",
       "away": "Bodo/Glimt",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.245345+03:00",
+      "receivedAt": "2026-12-05T19:01:42.740398+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+8'",
         "score": [
           1,
           1
         ],
         "metrics": {
           "yellowCards": [
-            0,
+            1,
             0
           ],
           "redCards": [
@@ -138,20 +340,20 @@
             0
           ],
           "corners": [
-            0,
-            0
-          ],
-          "possession": [
-            38.8,
-            61.2
-          ],
-          "shots": [
             1,
             2
+          ],
+          "possession": [
+            28.6,
+            71.4
+          ],
+          "shots": [
+            5,
+            9
           ],
           "shotsOnTarget": [
             1,
-            2
+            3
           ]
         }
       },
@@ -163,40 +365,40 @@
       "home": "Walsall",
       "away": "Crawley Town",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.240793+03:00",
+      "receivedAt": "2026-12-05T19:01:42.761215+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "15'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+1'",
         "score": [
           0,
-          0
+          1
         ],
         "metrics": {
           "yellowCards": [
             0,
-            0
+            1
           ],
           "redCards": [
             0,
             0
           ],
           "corners": [
-            1,
-            2
+            7,
+            6
           ],
           "possession": [
-            64.0,
-            36.0
+            71.6,
+            28.4
           ],
           "shots": [
-            2,
-            2
+            10,
+            10
           ],
           "shotsOnTarget": [
-            0,
-            1
+            2,
+            2
           ]
         }
       },
@@ -208,19 +410,19 @@
       "home": "Peterborough United",
       "away": "Oxford United",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.225492+03:00",
+      "receivedAt": "2026-12-05T19:01:42.758101+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+2'",
         "score": [
           0,
           1
         ],
         "metrics": {
           "yellowCards": [
-            0,
+            2,
             0
           ],
           "redCards": [
@@ -229,19 +431,19 @@
           ],
           "corners": [
             0,
-            0
+            1
           ],
           "possession": [
-            38.4,
-            61.6
+            31.4,
+            68.6
           ],
           "shots": [
-            1,
-            2
+            3,
+            5
           ],
           "shotsOnTarget": [
-            0,
-            1
+            1,
+            3
           ]
         }
       },
@@ -253,39 +455,39 @@
       "home": "Cardiff City",
       "away": "Lincoln City",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.200771+03:00",
+      "receivedAt": "2026-12-05T19:01:42.750298+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "15'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+7'",
         "score": [
-          1,
+          3,
           0
         ],
         "metrics": {
           "yellowCards": [
             0,
-            0
+            2
           ],
           "redCards": [
             0,
             0
           ],
           "corners": [
-            0,
-            1
+            2,
+            4
           ],
           "possession": [
-            41.5,
-            58.5
+            53.9,
+            46.1
           ],
           "shots": [
-            2,
-            1
+            9,
+            5
           ],
           "shotsOnTarget": [
-            1,
+            5,
             0
           ]
         }
@@ -298,15 +500,15 @@
       "home": "AFC Bournemouth",
       "away": "Hull City",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.192846+03:00",
+      "receivedAt": "2026-12-05T19:01:42.772609+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "15'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+4'",
         "score": [
           0,
-          0
+          1
         ],
         "metrics": {
           "yellowCards": [
@@ -318,20 +520,20 @@
             0
           ],
           "corners": [
-            2,
-            0
+            8,
+            2
           ],
           "possession": [
-            82.0,
-            18.0
+            66.8,
+            33.2
           ],
           "shots": [
-            2,
-            0
+            11,
+            3
           ],
           "shotsOnTarget": [
-            0,
-            0
+            4,
+            2
           ]
         }
       },
@@ -343,12 +545,12 @@
       "home": "RB Leipzig",
       "away": "Mainz",
       "kickoff": "2026-12-05T14:30:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.187213+03:00",
+      "receivedAt": "2026-12-05T19:01:42.778953+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "45'",
+        "status": "STATUS_SECOND_HALF",
+        "clock": "73'",
         "score": [
           1,
           1
@@ -356,51 +558,6 @@
         "metrics": {
           "yellowCards": [
             0,
-            1
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            2,
-            2
-          ],
-          "possession": [
-            62.6,
-            37.4
-          ],
-          "shots": [
-            10,
-            6
-          ],
-          "shotsOnTarget": [
-            2,
-            3
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "ita.2",
-      "eventId": "401899518",
-      "home": "Cesena",
-      "away": "Carrarese",
-      "kickoff": "2026-12-05T14:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.276162+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_SECOND_HALF",
-        "clock": "57'",
-        "score": [
-          0,
-          2
-        ],
-        "metrics": {
-          "yellowCards": [
-            2,
             1
           ],
           "redCards": [
@@ -409,154 +566,19 @@
           ],
           "corners": [
             5,
-            4
-          ],
-          "possession": [
-            61.2,
-            38.8
-          ],
-          "shots": [
-            12,
-            11
-          ],
-          "shotsOnTarget": [
-            3,
-            7
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "it.1",
-      "eventId": "401874975",
-      "home": "Monza",
-      "away": "Como",
-      "kickoff": "2026-12-05T14:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.233538+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_SECOND_HALF",
-        "clock": "53'",
-        "score": [
-          1,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            0,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            1,
-            0
-          ],
-          "possession": [
-            36.0,
-            64.0
-          ],
-          "shots": [
-            8,
-            1
-          ],
-          "shotsOnTarget": [
-            3,
-            1
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "ind.1",
-      "eventId": "401925398",
-      "home": "Inter Kashi",
-      "away": "Mohun Bagan Super Giant",
-      "kickoff": "2026-12-05T14:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.265586+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_SECOND_HALF",
-        "clock": "56'",
-        "score": [
-          0,
-          1
-        ],
-        "metrics": {
-          "yellowCards": [
-            1,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            0,
-            2
-          ],
-          "possession": [
-            35.2,
-            64.8
-          ],
-          "shots": [
-            3,
-            11
-          ],
-          "shotsOnTarget": [
-            2,
             5
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "rsa.1",
-      "eventId": "401901999",
-      "home": "Golden Arrows",
-      "away": "Kruger United",
-      "kickoff": "2026-12-05T13:30:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.321264+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_SECOND_HALF",
-        "clock": "86'",
-        "score": [
-          3,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            1,
-            2
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            1,
-            2
           ],
           "possession": [
-            48.6,
-            51.4
+            60.6,
+            39.4
           ],
           "shots": [
-            10,
-            8
+            13,
+            12
           ],
           "shotsOnTarget": [
-            3,
-            3
+            5,
+            5
           ]
         }
       },
@@ -568,9 +590,43 @@
       "home": "Partick Thistle",
       "away": "Dunfermline Athletic",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.300397+03:00",
-      "quality": "conflicting_metrics",
-      "observation": null,
+      "receivedAt": "2026-12-05T19:01:42.789416+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+3'",
+        "score": [
+          0,
+          1
+        ],
+        "metrics": {
+          "yellowCards": [
+            1,
+            0
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            0,
+            1
+          ],
+          "possession": [
+            55.0,
+            45.0
+          ],
+          "shots": [
+            5,
+            4
+          ],
+          "shotsOnTarget": [
+            0,
+            0
+          ]
+        }
+      },
       "prediction": null
     },
     {
@@ -579,12 +635,12 @@
       "home": "Celtic",
       "away": "St Johnstone",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.304080+03:00",
+      "receivedAt": "2026-12-05T19:01:42.797648+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'",
         "score": [
           0,
           0
@@ -599,20 +655,20 @@
             0
           ],
           "corners": [
-            2,
-            0
+            7,
+            1
           ],
           "possession": [
-            89.6,
-            10.4
+            75.9,
+            24.1
           ],
           "shots": [
-            1,
-            0
+            11,
+            2
           ],
           "shotsOnTarget": [
-            1,
-            0
+            2,
+            1
           ]
         }
       },
@@ -624,39 +680,39 @@
       "home": "Tranmere Rovers",
       "away": "Salford City",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.334164+03:00",
+      "receivedAt": "2026-12-05T19:01:42.836474+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+2'",
         "score": [
-          0,
+          1,
           0
         ],
         "metrics": {
           "yellowCards": [
             1,
-            0
+            1
           ],
           "redCards": [
             0,
             0
           ],
           "corners": [
-            1,
-            1
-          ],
-          "possession": [
-            50.0,
-            50.0
-          ],
-          "shots": [
-            1,
+            2,
             2
           ],
+          "possession": [
+            47.9,
+            52.1
+          ],
+          "shots": [
+            5,
+            5
+          ],
           "shotsOnTarget": [
-            0,
+            1,
             0
           ]
         }
@@ -669,15 +725,15 @@
       "home": "Charlton Athletic",
       "away": "Birmingham City",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.343937+03:00",
+      "receivedAt": "2026-12-05T19:01:42.851490+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "15'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+3'",
         "score": [
-          0,
-          0
+          1,
+          1
         ],
         "metrics": {
           "yellowCards": [
@@ -689,20 +745,20 @@
             0
           ],
           "corners": [
-            1,
-            0
+            3,
+            1
           ],
           "possession": [
-            51.7,
-            48.3
+            35.0,
+            65.0
           ],
           "shots": [
-            2,
-            2
+            6,
+            8
           ],
           "shotsOnTarget": [
-            0,
-            0
+            3,
+            2
           ]
         }
       },
@@ -714,40 +770,40 @@
       "home": "Aston Villa",
       "away": "Crystal Palace",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.329810+03:00",
+      "receivedAt": "2026-12-05T19:01:42.822501+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "15'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+4'",
         "score": [
           0,
-          1
+          3
         ],
         "metrics": {
           "yellowCards": [
             0,
-            0
+            1
           ],
           "redCards": [
             0,
             0
           ],
           "corners": [
-            0,
+            4,
             0
           ],
           "possession": [
-            43.1,
-            56.9
+            57.2,
+            42.8
           ],
           "shots": [
-            0,
-            1
+            8,
+            3
           ],
           "shotsOnTarget": [
-            0,
-            1
+            2,
+            3
           ]
         }
       },
@@ -759,19 +815,19 @@
       "home": "Bayer Leverkusen",
       "away": "Borussia Mönchengladbach",
       "kickoff": "2026-12-05T14:30:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.338067+03:00",
+      "receivedAt": "2026-12-05T19:01:42.816029+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "45'",
+        "status": "STATUS_SECOND_HALF",
+        "clock": "74'",
         "score": [
           0,
           1
         ],
         "metrics": {
           "yellowCards": [
-            0,
+            1,
             0
           ],
           "redCards": [
@@ -779,110 +835,20 @@
             0
           ],
           "corners": [
-            7,
+            11,
             2
           ],
           "possession": [
-            68.2,
-            31.8
+            72.2,
+            27.8
           ],
           "shots": [
-            9,
-            6
+            17,
+            11
           ],
           "shotsOnTarget": [
-            3,
-            3
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "ita.2",
-      "eventId": "401899514",
-      "home": "Mantova",
-      "away": "Ascoli",
-      "kickoff": "2026-12-05T14:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.325749+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_SECOND_HALF",
-        "clock": "55'",
-        "score": [
-          2,
-          2
-        ],
-        "metrics": {
-          "yellowCards": [
-            2,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            6,
-            1
-          ],
-          "possession": [
-            45.1,
-            54.9
-          ],
-          "shots": [
-            16,
-            2
-          ],
-          "shotsOnTarget": [
-            4,
-            2
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "rsa.1",
-      "eventId": "401901995",
-      "home": "Milford FC",
-      "away": "Kaizer Chiefs",
-      "kickoff": "2026-12-05T13:30:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.437813+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_SECOND_HALF",
-        "clock": "87'",
-        "score": [
-          1,
-          2
-        ],
-        "metrics": {
-          "yellowCards": [
-            2,
-            1
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
             5,
-            4
-          ],
-          "possession": [
-            57.0,
-            43.0
-          ],
-          "shots": [
-            7,
-            10
-          ],
-          "shotsOnTarget": [
-            3,
-            3
+            5
           ]
         }
       },
@@ -894,19 +860,19 @@
       "home": "Queen's Park",
       "away": "Arbroath",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.375998+03:00",
+      "receivedAt": "2026-12-05T19:01:42.829431+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "13'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+1'",
         "score": [
           0,
-          1
+          3
         ],
         "metrics": {
           "yellowCards": [
-            0,
+            1,
             0
           ],
           "redCards": [
@@ -915,15 +881,15 @@
           ],
           "corners": [
             1,
-            1
+            5
           ],
           "possession": [
-            70.0,
-            30.0
+            56.0,
+            44.0
           ],
           "shots": [
-            1,
-            3
+            3,
+            10
           ],
           "shotsOnTarget": [
             0,
@@ -939,383 +905,12 @@
       "home": "Dundee",
       "away": "Falkirk",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.395234+03:00",
+      "receivedAt": "2026-12-05T19:01:42.886119+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
-        "score": [
-          0,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            0,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            0,
-            4
-          ],
-          "possession": [
-            38.1,
-            61.9
-          ],
-          "shots": [
-            1,
-            4
-          ],
-          "shotsOnTarget": [
-            0,
-            3
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "en.2",
-      "eventId": "401880118",
-      "home": "Norwich City",
-      "away": "Wrexham",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.424749+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "13'",
-        "score": [
-          0,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            0,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            0,
-            0
-          ],
-          "possession": [
-            82.6,
-            17.4
-          ],
-          "shots": [
-            0,
-            0
-          ],
-          "shotsOnTarget": [
-            0,
-            0
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "en.1",
-      "eventId": "401879211",
-      "home": "Leeds United",
-      "away": "Ipswich Town",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.419813+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
-        "score": [
-          1,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            0,
-            1
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            1,
-            0
-          ],
-          "possession": [
-            76.6,
-            23.4
-          ],
-          "shots": [
-            2,
-            0
-          ],
-          "shotsOnTarget": [
-            1,
-            0
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "de.1",
-      "eventId": "401884715",
-      "home": "SC Freiburg",
-      "away": "TSG Hoffenheim",
-      "kickoff": "2026-12-05T14:30:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.384023+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "44'",
-        "score": [
-          1,
-          1
-        ],
-        "metrics": {
-          "yellowCards": [
-            0,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            2,
-            1
-          ],
-          "possession": [
-            57.5,
-            42.5
-          ],
-          "shots": [
-            7,
-            6
-          ],
-          "shotsOnTarget": [
-            5,
-            1
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "ita.2",
-      "eventId": "401899513",
-      "home": "Modena",
-      "away": "Arezzo",
-      "kickoff": "2026-12-05T14:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.409416+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_SECOND_HALF",
-        "clock": "53'",
-        "score": [
-          1,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            1,
-            2
-          ],
-          "redCards": [
-            1,
-            0
-          ],
-          "corners": [
-            7,
-            1
-          ],
-          "possession": [
-            51.0,
-            49.0
-          ],
-          "shots": [
-            10,
-            3
-          ],
-          "shotsOnTarget": [
-            4,
-            0
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "sco.2",
-      "eventId": "401878512",
-      "home": "Stenhousemuir",
-      "away": "Ayr United",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.455167+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "12'",
-        "score": [
-          0,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            1,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            2,
-            0
-          ],
-          "possession": [
-            59.0,
-            41.0
-          ],
-          "shots": [
-            0,
-            2
-          ],
-          "shotsOnTarget": [
-            0,
-            0
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "sco.1",
-      "eventId": "401878316",
-      "home": "Motherwell",
-      "away": "Kilmarnock",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.451476+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "15'",
-        "score": [
-          0,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            0,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            1,
-            0
-          ],
-          "possession": [
-            63.5,
-            36.5
-          ],
-          "shots": [
-            2,
-            1
-          ],
-          "shotsOnTarget": [
-            1,
-            1
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "en.2",
-      "eventId": "401880117",
-      "home": "Portsmouth",
-      "away": "West Bromwich Albion",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.460720+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
-        "score": [
-          0,
-          0
-        ],
-        "metrics": {
-          "yellowCards": [
-            1,
-            0
-          ],
-          "redCards": [
-            0,
-            0
-          ],
-          "corners": [
-            0,
-            0
-          ],
-          "possession": [
-            60.4,
-            39.6
-          ],
-          "shots": [
-            1,
-            0
-          ],
-          "shotsOnTarget": [
-            1,
-            0
-          ]
-        }
-      },
-      "prediction": null
-    },
-    {
-      "league": "en.1",
-      "eventId": "401879210",
-      "home": "Manchester United",
-      "away": "Coventry City",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.428219+03:00",
-      "quality": "incomplete_score_clock",
-      "observation": null,
-      "prediction": null
-    },
-    {
-      "league": "de.1",
-      "eventId": "401884713",
-      "home": "FC Augsburg",
-      "away": "FC Cologne",
-      "kickoff": "2026-12-05T14:30:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.446508+03:00",
-      "quality": "observation_ready",
-      "observation": {
-        "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "45'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+1'",
         "score": [
           0,
           0
@@ -1331,15 +926,285 @@
           ],
           "corners": [
             3,
+            4
+          ],
+          "possession": [
+            44.2,
+            55.8
+          ],
+          "shots": [
+            9,
+            6
+          ],
+          "shotsOnTarget": [
+            0,
+            3
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "en.2",
+      "eventId": "401880118",
+      "home": "Norwich City",
+      "away": "Wrexham",
+      "kickoff": "2026-12-05T15:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.843174+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+2'",
+        "score": [
+          0,
+          0
+        ],
+        "metrics": {
+          "yellowCards": [
+            0,
+            1
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            1,
             2
           ],
           "possession": [
-            41.0,
-            59.0
+            66.1,
+            33.9
           ],
           "shots": [
+            4,
+            1
+          ],
+          "shotsOnTarget": [
+            3,
+            0
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "en.1",
+      "eventId": "401879211",
+      "home": "Leeds United",
+      "away": "Ipswich Town",
+      "kickoff": "2026-12-05T15:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.872170+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+3'",
+        "score": [
+          1,
+          0
+        ],
+        "metrics": {
+          "yellowCards": [
+            1,
+            2
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            3,
+            0
+          ],
+          "possession": [
+            67.2,
+            32.8
+          ],
+          "shots": [
+            4,
+            1
+          ],
+          "shotsOnTarget": [
+            1,
+            0
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "de.1",
+      "eventId": "401884715",
+      "home": "SC Freiburg",
+      "away": "TSG Hoffenheim",
+      "kickoff": "2026-12-05T14:30:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.907554+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_SECOND_HALF",
+        "clock": "72'",
+        "score": [
+          1,
+          1
+        ],
+        "metrics": {
+          "yellowCards": [
+            1,
+            1
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            3,
+            5
+          ],
+          "possession": [
+            56.2,
+            43.8
+          ],
+          "shots": [
+            13,
+            8
+          ],
+          "shotsOnTarget": [
             6,
-            6
+            1
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "sco.2",
+      "eventId": "401878512",
+      "home": "Stenhousemuir",
+      "away": "Ayr United",
+      "kickoff": "2026-12-05T15:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:43.012180+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+1'",
+        "score": [
+          1,
+          0
+        ],
+        "metrics": {
+          "yellowCards": [
+            2,
+            0
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            2,
+            3
+          ],
+          "possession": [
+            48.0,
+            52.0
+          ],
+          "shots": [
+            3,
+            8
+          ],
+          "shotsOnTarget": [
+            0,
+            0
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "sco.1",
+      "eventId": "401878316",
+      "home": "Motherwell",
+      "away": "Kilmarnock",
+      "kickoff": "2026-12-05T15:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.914633+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+4'",
+        "score": [
+          0,
+          1
+        ],
+        "metrics": {
+          "yellowCards": [
+            0,
+            0
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            4,
+            1
+          ],
+          "possession": [
+            63.9,
+            36.1
+          ],
+          "shots": [
+            2,
+            9
+          ],
+          "shotsOnTarget": [
+            1,
+            5
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "en.2",
+      "eventId": "401880117",
+      "home": "Portsmouth",
+      "away": "West Bromwich Albion",
+      "kickoff": "2026-12-05T15:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.947740+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+3'",
+        "score": [
+          0,
+          1
+        ],
+        "metrics": {
+          "yellowCards": [
+            1,
+            0
+          ],
+          "redCards": [
+            0,
+            0
+          ],
+          "corners": [
+            2,
+            2
+          ],
+          "possession": [
+            53.0,
+            47.0
+          ],
+          "shots": [
+            3,
+            4
           ],
           "shotsOnTarget": [
             2,
@@ -1350,17 +1215,17 @@
       "prediction": null
     },
     {
-      "league": "en.2",
-      "eventId": "401880115",
-      "home": "Stoke City",
-      "away": "Queens Park Rangers",
-      "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.488499+03:00",
+      "league": "de.1",
+      "eventId": "401884713",
+      "home": "FC Augsburg",
+      "away": "FC Cologne",
+      "kickoff": "2026-12-05T14:30:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.893494+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "14'",
+        "status": "STATUS_SECOND_HALF",
+        "clock": "73'",
         "score": [
           0,
           0
@@ -1375,20 +1240,65 @@
             0
           ],
           "corners": [
+            5,
+            2
+          ],
+          "possession": [
+            43.9,
+            56.1
+          ],
+          "shots": [
+            12,
+            6
+          ],
+          "shotsOnTarget": [
+            6,
+            2
+          ]
+        }
+      },
+      "prediction": null
+    },
+    {
+      "league": "en.2",
+      "eventId": "401880115",
+      "home": "Stoke City",
+      "away": "Queens Park Rangers",
+      "kickoff": "2026-12-05T15:00:00+00:00",
+      "receivedAt": "2026-12-05T19:01:42.925443+03:00",
+      "quality": "observation_ready",
+      "observation": {
+        "state": "in",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+2'",
+        "score": [
+          1,
+          0
+        ],
+        "metrics": {
+          "yellowCards": [
             0,
             1
           ],
-          "possession": [
-            36.4,
-            63.6
-          ],
-          "shots": [
-            1,
-            3
-          ],
-          "shotsOnTarget": [
+          "redCards": [
             0,
             0
+          ],
+          "corners": [
+            0,
+            2
+          ],
+          "possession": [
+            38.3,
+            61.7
+          ],
+          "shots": [
+            11,
+            6
+          ],
+          "shotsOnTarget": [
+            4,
+            1
           ]
         }
       },
@@ -1400,12 +1310,12 @@
       "home": "1. FC Union Berlin",
       "away": "Hamburg SV",
       "kickoff": "2026-12-05T14:30:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.469463+03:00",
+      "receivedAt": "2026-12-05T19:01:42.943676+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "44'",
+        "status": "STATUS_SECOND_HALF",
+        "clock": "70'",
         "score": [
           1,
           1
@@ -1420,20 +1330,20 @@
             0
           ],
           "corners": [
-            0,
-            2
+            3,
+            3
           ],
           "possession": [
-            41.9,
-            58.1
+            48.5,
+            51.5
           ],
           "shots": [
-            8,
-            5
+            20,
+            7
           ],
           "shotsOnTarget": [
-            2,
-            3
+            3,
+            5
           ]
         }
       },
@@ -1445,19 +1355,19 @@
       "home": "Wolverhampton Wanderers",
       "away": "Southampton",
       "kickoff": "2026-12-05T15:00:00+00:00",
-      "receivedAt": "2026-12-05T18:14:53.528160+03:00",
+      "receivedAt": "2026-12-05T19:01:43.293219+03:00",
       "quality": "observation_ready",
       "observation": {
         "state": "in",
-        "status": "STATUS_FIRST_HALF",
-        "clock": "13'",
+        "status": "STATUS_HALFTIME",
+        "clock": "45'+2'",
         "score": [
-          0,
+          2,
           0
         ],
         "metrics": {
           "yellowCards": [
-            0,
+            1,
             0
           ],
           "redCards": [
@@ -1465,19 +1375,19 @@
             0
           ],
           "corners": [
-            1,
-            0
+            3,
+            4
           ],
           "possession": [
-            54.4,
-            45.6
+            51.0,
+            49.0
           ],
           "shots": [
-            5,
-            0
+            8,
+            5
           ],
           "shotsOnTarget": [
-            2,
+            4,
             0
           ]
         }
