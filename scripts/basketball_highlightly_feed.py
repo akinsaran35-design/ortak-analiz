@@ -16,12 +16,27 @@ cursors=old.get("highlightly_history_offsets",{})
 if not isinstance(cursors,dict): cursors={}
 calls=0
 seen=0
-def fetch(day,offset):
-    global calls
+stopped=False
+# Conservative shared budget for this workflow; external calls are not counted.
+budget_day=datetime.now(ZoneInfo('UTC')).date().isoformat()
+quota=old.get('highlightly_quota',{})
+used=int(quota.get('used',0)) if quota.get('day')==budget_day else 0
+# Existing usage before the ledger was introduced is unknown: start on next UTC day.
+if not quota: used=90
+budget=min(20,max(0,90-used))
+def request(params):
+    global calls,stopped
+    if stopped or calls>=budget: raise RuntimeError("budget")
     calls+=1
-    url="https://sports.highlightly.net/basketball/matches?"+urllib.parse.urlencode({"date":day,"limit":100,"offset":offset})
+    url="https://sports.highlightly.net/basketball/matches?"+urllib.parse.urlencode(params)
     req=urllib.request.Request(url,headers={"x-rapidapi-key":key})
-    with urllib.request.urlopen(req,timeout=20) as response: return json.load(response)
+    try:
+        with urllib.request.urlopen(req,timeout=20) as response: return json.load(response)
+    except urllib.error.HTTPError as exc:
+        if exc.code==429: stopped=True
+        raise
+def fetch(day,offset):
+    return request({"date":day,"limit":100,"offset":offset})
 def ingest(e):
     global seen
     ts=datetime.fromisoformat(e["date"].replace("Z","+00:00"))
@@ -48,7 +63,7 @@ for day in days:
     historical=day<(today-timedelta(days=1)).isoformat()
     offset=max(0,int(cursors.get(day,0))) if historical else 0
     complete=False
-    while calls<20:
+    while calls<min(14,budget) and not stopped:
         try: doc=fetch(day,offset)
         except (OSError,ValueError) as exc:
             print("Provider stopped:",type(exc).__name__)
@@ -66,7 +81,37 @@ for day in days:
         done.add(day)
         cursors.pop(day,None)
     if not complete: break
-if not seen: raise SystemExit("No Highlightly records; archive preserved")
+# Target the closest-to-complete upcoming matches rather than random teams.
+from collections import Counter
+counts=Counter()
+for x in idx.values():
+    if type(x.get("actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
+        for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
+targets=[g for g in idx.values() if g.get("state") in ("Not started","Not Started","Scheduled") and g["date"] in (today.isoformat(),(today+timedelta(days=1)).isoformat()) and g.get("prediction") is None]
+targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
+attempted=set()
+for g in targets:
+    if stopped or calls>=budget: break
+    for tid in (g["home_id"],g["away_id"]):
+        if stopped or calls>=budget: break
+        if counts[(g["league_id"],tid)]>=10 or tid in attempted: continue
+        attempted.add(tid)
+        for role in ("homeTeamId","awayTeamId"):
+            if stopped or calls>=budget: break
+            try:
+                doc=request({role:tid,"limit":40})
+                data=doc.get("data",[])
+                if not isinstance(data,list): continue
+                for e in data:
+                    if str((e.get("homeTeam") or {}).get("id"))!=str(tid) and str((e.get("awayTeam") or {}).get("id"))!=str(tid): continue
+                    if (e.get("state") or {}).get("description") not in ("Finished","Finished after over time"): continue
+                    try: ingest(e)
+                    except (KeyError,TypeError,ValueError): continue
+            except (OSError,ValueError,RuntimeError) as exc:
+                print("Team history stopped:",type(exc).__name__)
+                break
+old["highlightly_quota"]={"day":budget_day,"used":min(90,used+calls)}
+
 finals=[g for g in idx.values() if type(g.get("actual")) is int and g.get("state") in ("Finished","Finished after over time")]
 from collections import defaultdict
 by_team=defaultdict(list)
@@ -93,6 +138,6 @@ for g in idx.values():
     # Only use full H2H history; otherwise label the two-team baseline separately.
     expected=.4*mean(x["actual"] for x in histories[0])+.4*mean(x["actual"] for x in histories[1])+.2*mean(x["actual"] for x in h2h) if len(h2h)==10 else base
     g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=datetime.now(now.tzinfo).isoformat(),model="highlightly-last10-h2h-v2" if len(h2h)==10 else "highlightly-last10-total-v1")
-old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat(),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
+old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat() if seen else old.get('highlightly_updated_at'),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print(json.dumps({"requests":calls,"records":seen,"finals":len(finals),"predictions":sum(bool(g.get("prediction_at")) for g in idx.values()),"states":sorted(set(str(g.get("state")) for g in idx.values()))}))
