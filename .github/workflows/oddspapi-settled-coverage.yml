@@ -32,3 +32,10 @@ jobs:
         run: |
           python scripts/oddspapi_settled_coverage.py --probe --output /tmp/coverage.json
           cat /tmp/coverage.json >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/coverage.json
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.probe
+        with:
+          name: settled-coverage-audit
+          path: /tmp/coverage.json
+          retention-days: 7
