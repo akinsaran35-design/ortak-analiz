@@ -38,9 +38,13 @@ jobs:
           if(!count['EU:EuroLeague']||!count['EU:EuroCup'])throw Error('Missing competition');
           console.log(JSON.stringify({total:rows.length,leagues:count,first:rows[0]?.date,last:rows.at(-1)?.date},null,2));
           JS
+      - name: Chronological real-game model evaluation
+        run: node basketbol/backtest.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: basketball-validated-results
-          path: basketbol/games.json
+          path: |
+            basketbol/games.json
+            basketbol/backtest-report.json
           if-no-files-found: error
           retention-days: 7
