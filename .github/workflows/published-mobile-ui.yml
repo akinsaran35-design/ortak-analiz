@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'odds-research-status.html'
       - 'mobile-v487.css'
       - 'mobile-v487.js'
       - 'live-validation-status.js'
@@ -29,7 +30,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, pathlib, time, urllib.request
           base = "https://akinsaran35-design.github.io/ortak-analiz/"
-          files = ["index.html", "mobile-v487.css", "mobile-v487.js", "live-validation-status.js", "direct-radar-v727.js", "sw.js"]
+          files = ["index.html", "odds-research-status.html", "mobile-v487.css", "mobile-v487.js", "live-validation-status.js", "direct-radar-v727.js", "sw.js"]
           expected = {f: hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files}
           for attempt in range(18):
               errors = []
@@ -43,7 +44,7 @@ jobs:
                   except Exception as exc:
                       errors.append(f + ": " + str(exc))
               if not errors:
-                  print("PASS: all six public UI files match checked-out source.")
+                  print("PASS: all public UI files match checked-out source.")
                   break
               print("Attempt", attempt + 1, errors, flush=True)
               if attempt == 17:
@@ -82,6 +83,17 @@ jobs:
                     assert.equal(await page.locator('[data-coupon-panel]:visible').count(),1);
                     assert.ok(await page.locator('[data-coupon-panel="'+key+'"]').isVisible());
                   }
+                  await page.locator('#tab-settings').click();
+                  const researchLink=page.locator('#view-settings a[href="./odds-research-status.html"]');
+                  await researchLink.waitFor({state:'visible'});
+                  await researchLink.click();
+                  await page.waitForURL('**/odds-research-status.html');
+                  await page.getByText('Canlı oran radarı henüz aktif değil.',{exact:true}).waitFor();
+                  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Research status page overflow at '+width);
+                  await page.screenshot({path:'published-preview/'+width+'-odds-research-status.png'});
+                  await page.locator('a[href="./index.html"]').click();
+                  await page.waitForURL('**/index.html');
+                  await page.locator('.brand h1').waitFor();
                   console.log('PASS: live mobile navigation and layout at '+width+'px');
                 }finally{await context.close();}
               }
