@@ -1,0 +1,35 @@
+import csv
+import io
+import unittest
+from licensed_sample_event_audit import audit
+
+FIELDS=["event_id","league","kickoff_utc","home_team","away_team","home_score","away_score","home_score_regulation","away_score_regulation","result"]
+ROW=dict(zip(FIELDS,["1","Premier League","2026-01-01T12:00:00Z","A","B","2","1","2","1","home"]))
+def payload(rows):
+    f=io.StringIO()
+    w=csv.DictWriter(f,fieldnames=FIELDS)
+    w.writeheader()
+    w.writerows(rows)
+    return f.getvalue().encode()
+
+class Tests(unittest.TestCase):
+    def test_football_only(self):
+        r=audit(payload([ROW,dict(ROW,event_id="2",league="NBA")]))
+        self.assertEqual(r["premierLeagueEvents"],1)
+        self.assertEqual(r["excludedOtherEvents"],1)
+        self.assertFalse(r["oddsRead"])
+        self.assertFalse(r["scoreIndependentlyVerified"])
+    def test_duplicate_event(self):
+        with self.assertRaises(ValueError):
+            audit(payload([ROW,ROW]))
+    def test_duplicate_fixture(self):
+        with self.assertRaises(ValueError):
+            audit(payload([ROW,dict(ROW,event_id="2")]))
+    def test_score_mismatch(self):
+        with self.assertRaises(ValueError):
+            audit(payload([dict(ROW,result="away")]))
+    def test_timezone_required(self):
+        with self.assertRaises(ValueError):
+            audit(payload([dict(ROW,kickoff_utc="2026-01-01T12:00:00")]))
+if __name__=="__main__":
+    unittest.main()
