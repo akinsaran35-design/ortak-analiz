@@ -24,6 +24,10 @@ used=int(quota.get('used',0)) if quota.get('day')==budget_day else 0
 # Existing usage before the ledger was introduced is unknown: start on next UTC day.
 if not quota: used=90
 budget=min(20,max(0,90-used))
+# One-time controlled probe authorized after dashboard inspection, not a daily reset.
+probe=(budget_day=="2026-12-05" and budget==0 and not old.get("highlightly_dec05_probe"))
+if probe: budget=1
+
 def request(params):
     global calls,stopped
     if stopped or calls>=budget: raise RuntimeError("budget")
@@ -31,9 +35,14 @@ def request(params):
     url="https://sports.highlightly.net/basketball/matches?"+urllib.parse.urlencode(params)
     req=urllib.request.Request(url,headers={"x-rapidapi-key":key})
     try:
-        with urllib.request.urlopen(req,timeout=20) as response: return json.load(response)
+        with urllib.request.urlopen(req,timeout=20) as response:
+            limits={k:v for k,v in response.headers.items() if "ratelimit" in k.lower() or "rate-limit" in k.lower() or k.lower()=="retry-after"}
+            if probe: old["highlightly_dec05_probe"]={"status":response.status,"limits":limits,"at":datetime.now(now.tzinfo).isoformat()}
+            print("Provider status:",response.status,"rate limits:",json.dumps(limits))
+            return json.load(response)
     except urllib.error.HTTPError as exc:
         if exc.code==429: stopped=True
+        if probe: old["highlightly_dec05_probe"]={"status":exc.code,"at":datetime.now(now.tzinfo).isoformat()}
         raise
 def fetch(day,offset):
     return request({"date":day,"limit":100,"offset":offset})
@@ -148,6 +157,7 @@ for g in targets:
             except (OSError,ValueError,RuntimeError) as exc:
                 print("Team history stopped:",type(exc).__name__)
                 break
+if probe and calls and not old.get("highlightly_dec05_probe"): old["highlightly_dec05_probe"]={"status":"network_error","at":datetime.now(now.tzinfo).isoformat()}
 old["highlightly_quota"]={"day":budget_day,"used":90 if stopped else min(90,used+calls)}
 
 finals=[g for g in idx.values() if type(g.get("actual")) is int and g.get("state") in ("Finished","Finished after over time")]
