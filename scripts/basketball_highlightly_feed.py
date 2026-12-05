@@ -32,7 +32,7 @@ def ingest(e):
     g.update(date=ts.date().isoformat(),time=ts.strftime("%H:%M"),home=h["name"],away=a["name"],league=(e.get("country") or {}).get("code","")+" "+l["name"],league_id=l["id"],home_id=h["id"],away_id=a["id"],highlightly_id=eid,provider_id="highlightly:"+eid,source="https://highlightly.net/",state=(e.get("state") or {}).get("description"))
     state=e.get("state") or {}
     score=(state.get("score") or {}).get("current")
-    if state.get("description")=="Finished" and isinstance(score,str):
+    if state.get("description") in ("Finished","Finished after over time") and isinstance(score,str):
         m=re.fullmatch(r"\s*(\d+)\s*-\s*(\d+)\s*",score)
         if m:
             hs,away=map(int,m.groups())
@@ -41,7 +41,7 @@ def ingest(e):
     seen+=1
 today=now.date()
 days=[(today+timedelta(days=i)).isoformat() for i in (0,1,-1)]
-days += [(today-timedelta(days=i)).isoformat() for i in range(2,61) if (today-timedelta(days=i)).isoformat() not in done][:3]
+days += [(today-timedelta(days=i)).isoformat() for i in range(2,61) if (today-timedelta(days=i)).isoformat() not in done][:10]
 for day in days:
     offset=0
     complete=False
