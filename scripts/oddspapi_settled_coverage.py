@@ -29,7 +29,7 @@ def validation_reason(exc):
                "invalid_fixture","invalid_or_duplicate_id","not_settled_soccer",
                "outside_requested_window","missing_category","timezone_required",
                "fixture_mismatch","invalid_books","unexpected_book",
-               "invalid_history","invalid_snapshot"}
+               "invalid_history","invalid_snapshot","inventory_count_mismatch"}
     if type(exc) is ValueError and len(exc.args)==1 and isinstance(exc.args[0],str) and exc.args[0] in allowed:
         return exc.args[0]
     return "missing_or_invalid_field"
@@ -40,21 +40,25 @@ def instant(s):
         raise ValueError("timezone_required")
     return t
 
-def fixture_inventory(data, start, end):
+def fixture_inventory(data, start, end, exclusions=None):
     if not isinstance(data, list):
         raise ValueError("invalid_fixtures")
     rows = {}
+    seen = set()
     for item in data:
         if not isinstance(item, dict):
             raise ValueError("invalid_fixture")
         fid = item.get("fixtureId")
-        if not isinstance(fid, str) or not fid.strip() or fid in rows:
+        if not isinstance(fid, str) or not fid.strip() or fid in seen:
             raise ValueError("invalid_or_duplicate_id")
+        seen.add(fid)
         if item.get("sportId") != 10 or item.get("statusId") != 2 or type(item.get("hasOdds")) is not bool:
             raise ValueError("not_settled_soccer")
         kickoff = instant(item["startTime"])
         if not start <= kickoff < end:
-            raise ValueError("outside_requested_window")
+            if exclusions is not None:
+                exclusions["beforeWindow" if kickoff < start else "atOrAfterWindow"] += 1
+            continue
         category = item.get("categorySlug")
         if not isinstance(category, str) or not category.strip():
             raise ValueError("missing_category")
@@ -91,7 +95,8 @@ def run(key, enabled=False, reader=read_json, now=None):
     report = {"mode":"research_only","productionEnabled":False,"rawPublished":False,
               "fixtureCount":None,"fixtureCategories":None,"sample":None,"status":"disabled",
               "stage":"disabled","providerErrorCode":None,"requestsAttempted":0,
-              "settledFixtureCount":None,"validationReason":None,"inventoryRowsReceived":None}
+              "settledFixtureCount":None,"validationReason":None,"inventoryRowsReceived":None,
+              "excludedOutsideWindow":None,"requestedWindowUTC":None}
     if not enabled:
         return report
     report["stage"] = "account"
@@ -102,6 +107,7 @@ def run(key, enabled=False, reader=read_json, now=None):
     now = now or datetime.now(timezone.utc)
     end = now.replace(hour=0,minute=0,second=0,microsecond=0)
     start = end-timedelta(days=1)
+    report["requestedWindowUTC"] = {"start":start.isoformat(),"endExclusive":end.isoformat()}
     def get(path, params):
         report["stage"] = path
         report["requestsAttempted"] += 1
@@ -110,11 +116,16 @@ def run(key, enabled=False, reader=read_json, now=None):
     try:
         data = get("fixtures",{"sportId":10,"statusId":2,"language":"en","from":start.strftime("%Y-%m-%dT%H:%M:%SZ"),"to":end.strftime("%Y-%m-%dT%H:%M:%SZ")})
         report["inventoryRowsReceived"] = len(data) if isinstance(data,list) else None
-        inventory = fixture_inventory(data,start,end)
+        exclusions = {"beforeWindow":0,"atOrAfterWindow":0}
+        inventory = fixture_inventory(data,start,end,exclusions)
+        if len(inventory)+sum(exclusions.values()) != len(data):
+            raise ValueError("inventory_count_mismatch")
+        report["excludedOutsideWindow"] = exclusions
         report["settledFixtureCount"] = len(inventory)
         rows = {fid: v for fid,v in inventory.items() if v[2]}
         report.update(fixtureCount=len(rows),fixtureCategories=len(set(v[1] for v in rows.values())),status="fixture_inventory_received")
         if not rows:
+            report["status"] = "no_in_window_fixtures" if not inventory else "no_in_window_fixtures_with_odds"
             return report
         fid = sorted(rows)[0]
         kickoff = rows[fid][0]
