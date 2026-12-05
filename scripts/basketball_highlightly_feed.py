@@ -214,7 +214,11 @@ if sidecar.exists():
                 names.setdefault((g["league_id"],norm_name(g[role])),set()).add(g[role+"_id"])
         existing={(g["league_id"],frozenset((g["home_id"],g["away_id"])),g["date"]) for g in finals}
         for x in json.loads(sidecar.read_text())["rows"]:
-            candidates=league_names.get(norm_name(aliases.get(x["league"],x["league"])),set())
+            source_league=x["league"]
+            if re.fullmatch(r"NBA 20\d\d-\d\d",source_league):
+                source_league="NBA"
+            source_league={"BSL":"TR Super Ligi","BBL":"DE BBL","Lega A":"IT Lega A"}.get(source_league,source_league)
+            candidates=league_names.get(norm_name(aliases.get(source_league,source_league)),set())
             matched=[]
             for lid in candidates:
                 h=names.get((lid,norm_name(x["home"])),set())
