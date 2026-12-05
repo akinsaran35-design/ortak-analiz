@@ -1,6 +1,6 @@
 // Node 20+, standard library only. Run manually: node basketbol/euroleague-source.mjs
 import {writeFile,rename} from 'node:fs/promises';
-function normalize(g,competition){
+function normalize(g,competition,year){
  // The API documents "played" as the completed-game indicator. Do not require an undocumented enum representation.
  if(g.played!==true || g.local?.club?.isVirtual===true || g.road?.club?.isVirtual===true)return null;
  const status=String(g.gameStatus?.code??g.gameStatus?.name??g.gameStatus??'').trim().toLowerCase();
@@ -10,9 +10,10 @@ function normalize(g,competition){
  if(day>=new Date().toISOString().slice(0,10))return null;
  const date=String(g.localDate||g.date||'').slice(0,10), h=g.local?.club?.code, a=g.road?.club?.code, hs=g.local?.score, as=g.road?.score;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||typeof h!=='string'||typeof a!=='string'||!h.trim()||!a.trim()||h===a||![hs,as].every(v=>Number.isInteger(v)&&v>=0&&v<=300)||hs===as)throw Error('Invalid finished game: '+g.gameCode);
- return {date,league:competition==='E'?'EU:EuroLeague':'EU:EuroCup',home:h.trim(),away:a.trim(),home_score:hs,away_score:as,source:'Euroleague v2',source_id:String(g.id||g.gameCode)};
+ if(!/^\d{1,4}$/.test(String(g.gameCode)))throw Error('Invalid source game code');
+ return {competition,season:competition+year,game_code:String(g.gameCode),date,league:competition==='E'?'EU:EuroLeague':'EU:EuroCup',home:h.trim(),away:a.trim(),home_score:hs,away_score:as,source:'Euroleague v2',source_id:String(g.id||g.gameCode)};
 }
-function collect(rows,competition){const valid=rows.map(g=>normalize(g,competition)).filter(Boolean);const map=new Map();for(const x of valid){const key=JSON.stringify([x.league,x.date,x.home,x.away]);if(map.has(key)&&JSON.stringify(map.get(key))!==JSON.stringify(x))throw Error('Conflicting game '+key);map.set(key,x)}return [...map.values()]}
+function collect(rows,competition,year){const valid=rows.map(g=>normalize(g,competition,year)).filter(Boolean);const map=new Map();for(const x of valid){const key=JSON.stringify([x.league,x.date,x.home,x.away]);if(map.has(key)&&JSON.stringify(map.get(key))!==JSON.stringify(x))throw Error('Conflicting game '+key);map.set(key,x)}return [...map.values()]}
 
 async function fetchSeason(comp,year){
  const rows=[];let expected=null;
@@ -32,7 +33,7 @@ async function fetchSeason(comp,year){
  if(rows.length!==expected||new Set(rows.map(g=>String(g.id||g.gameCode))).size!==rows.length)throw Error('Incomplete or duplicate source pages');
  const summary={total:rows.length,played:{},status:{},confirmedDate:{}};
  for(const g of rows){for(const key of ['played','status','confirmedDate']){const value=JSON.stringify(key==='status'?g.gameStatus:g[key])??'missing';summary[key][value]=(summary[key][value]||0)+1}}
- const completed=collect(rows,comp);
+ const completed=collect(rows,comp,year);
  console.log(comp+year,JSON.stringify({...summary,accepted:completed.length}));
  return completed;
 }
