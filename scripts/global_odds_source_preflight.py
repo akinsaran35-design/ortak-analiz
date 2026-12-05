@@ -19,6 +19,46 @@ def read_json(req):
             raise ValueError("response_size")
         return json.loads(data)
 
+def clone_identity_audit(data):
+    """Resolve only explicit catalogue links; never infer country or independence."""
+    names = {}
+    by_slug = {}
+    for row in data:
+        slug = row["slug"].strip().casefold()
+        by_slug[slug] = row
+        names.setdefault(row["bookmakerName"].strip().casefold(), set()).add(slug)
+    counts = dict(explicitNoClone=0, resolvedClone=0, missingCloneMetadata=0,
+                  unresolvedCloneTarget=0, ambiguousCloneTarget=0, cyclicClone=0)
+    roots = set()
+    for slug in by_slug:
+        current = slug
+        visited = set()
+        while True:
+            if current in visited:
+                counts["cyclicClone"] += 1
+                break
+            visited.add(current)
+            row = by_slug[current]
+            if "cloneOf" not in row:
+                counts["missingCloneMetadata"] += 1
+                break
+            target = row["cloneOf"]
+            if target is None:
+                counts["explicitNoClone" if current == slug else "resolvedClone"] += 1
+                roots.add(current)
+                break
+            matches = names.get(target.strip().casefold(), set())
+            if not matches:
+                counts["unresolvedCloneTarget"] += 1
+                break
+            if len(matches) != 1:
+                counts["ambiguousCloneTarget"] += 1
+                break
+            current = next(iter(matches))
+    return dict(counts, catalogueRootGroups=len(roots),
+                independentlyVerifiedCompanies=None, verifiedOriginCountries=None,
+                originCountryVerified=False, rawIdentityPublished=False)
+
 def odds_papi_catalog(data):
     if not isinstance(data, list):
         raise ValueError("invalid_catalog")
@@ -30,17 +70,18 @@ def odds_papi_catalog(data):
         flag, clone = row.get("liveOdds"), row.get("cloneOf")
         if not isinstance(slug, str) or not slug.strip() or not isinstance(name, str) or not name.strip():
             raise ValueError("invalid_identity")
-        if slug.casefold() in seen or (flag is not None and type(flag) is not bool):
+        if slug.strip().casefold() in seen or (flag is not None and type(flag) is not bool):
             raise ValueError("duplicate_or_invalid_flag")
         if clone is not None and (not isinstance(clone, str) or not clone.strip()):
             raise ValueError("invalid_clone")
-        seen.add(slug.casefold())
+        seen.add(slug.strip().casefold())
         clones += clone is not None
         live += flag is True
         unknown += flag is None
     return {"catalogEntries": len(seen), "declaredCloneEntries": clones,
             "liveFlagTrue": live, "liveFlagUnknown": unknown,
-            "bookmakerCountryCoverage": None, "accountEntitlementsVerified": False}
+            "bookmakerCountryCoverage": None, "accountEntitlementsVerified": False,
+            "identityAudit": clone_identity_audit(data)}
 
 def oddfeeds_catalog(data):
     if not isinstance(data, dict) or data.get("status") != "ok" or not isinstance(data.get("data"), list):
