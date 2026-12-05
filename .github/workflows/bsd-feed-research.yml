@@ -4,6 +4,11 @@ on:
     paths:
       - 'scripts/bsd_feed_observations.py'
       - '.github/workflows/bsd-feed-research.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/bsd_feed_observations.py'
+      - '.github/workflows/bsd-feed-research.yml'
   schedule:
     - cron: '17 */2 * * *'
   workflow_dispatch:
