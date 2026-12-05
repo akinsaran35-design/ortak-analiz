@@ -44,6 +44,7 @@ jobs:
           if-no-files-found: error
   combine:
     needs: probe
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -52,6 +53,7 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           pattern: tbf-research-*
           merge-multiple: true
@@ -60,10 +62,20 @@ jobs:
         run: |
           node basketbol/euroleague-source.mjs
           node basketbol/skillcorner-source.mjs
-      - name: Combine all six Turkish season samples with European results
+      - name: Combine validated available seasons and record missing coverage
+        shell: bash
         run: |
-          test "$(find basketbol -maxdepth 1 -name 'tbf-*-private.json' | wc -l)" -eq 6
-          node basketbol/merge-sources.mjs basketbol/combined-private.json basketbol/games.json basketbol/acb-private.json basketbol/tbf-*-private.json
+          shopt -s nullglob
+          files=(basketbol/tbf-*-private.json)
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const expected=['bsl','tbl','kbsl'].flatMap(c=>[2026,2027].map(y=>'tbf-'+c+'-'+y+'-private.json'));
+          const available=expected.filter(f=>fs.existsSync('basketbol/'+f));
+          const missing=expected.filter(f=>!available.includes(f));
+          fs.writeFileSync('basketbol/source-coverage.json',JSON.stringify({expected:expected.length,available,missing,complete:missing.length===0},null,2));
+          console.log(JSON.stringify({available,missing,complete:missing.length===0}));
+          JS
+          node basketbol/merge-sources.mjs basketbol/combined-private.json basketbol/games.json basketbol/acb-private.json "${files[@]}"
       - name: Evaluate eligible leagues chronologically without altering production
         run: |
           node --input-type=module <<'JS'
@@ -86,13 +98,13 @@ jobs:
       - name: Prepare standalone mobile evaluation bundle
         run: |
           mkdir -p basketball-mobile
-          cp basketbol/index.html basketbol/manifest.webmanifest basketbol/icon.svg basketbol/sw.js basketbol/backtest-report.json basketball-mobile/
+          cp basketbol/index.html basketbol/manifest.webmanifest basketbol/icon.svg basketbol/sw.js basketbol/backtest-report.json basketbol/source-coverage.json basketball-mobile/
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const rows=JSON.parse(fs.readFileSync('basketbol/combined-private.json','utf8'));
           const counts={};
           for(const r of rows)counts[r.league]=(counts[r.league]||0)+1;
-          fs.writeFileSync('basketball-mobile/coverage.json',JSON.stringify({generated_at:new Date().toISOString(),total:rows.length,leagues:counts,mode:'historical evaluation only',raw_data_included:false},null,2));
+          fs.writeFileSync('basketball-mobile/coverage.json',JSON.stringify({generated_at:new Date().toISOString(),total:rows.length,leagues:counts,mode:'historical evaluation only',raw_data_included:false,source_coverage:JSON.parse(fs.readFileSync('basketbol/source-coverage.json','utf8'))},null,2));
           JS
       - uses: actions/upload-artifact@v4
         with:
