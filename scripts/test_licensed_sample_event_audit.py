@@ -19,6 +19,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["excludedOtherEvents"],1)
         self.assertFalse(r["oddsRead"])
         self.assertFalse(r["scoreIndependentlyVerified"])
+    def test_publisher_league_label(self):
+        r=audit(payload([dict(ROW,league="England Premier League"),dict(ROW,event_id="2",league="England Championship")]))
+        self.assertEqual(r["premierLeagueEvents"],1)
+        self.assertEqual(r["excludedOtherEvents"],1)
     def test_duplicate_event(self):
         with self.assertRaises(ValueError):
             audit(payload([ROW,ROW]))
