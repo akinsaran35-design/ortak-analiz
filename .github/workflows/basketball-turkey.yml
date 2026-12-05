@@ -105,13 +105,15 @@ jobs:
           const extract=(start,end)=>{const a=html.indexOf(start),b=html.indexOf(end,a);if(a<0||b<0)throw Error('Missing model code');return html.slice(a,b)};
           const games=JSON.parse(fs.readFileSync('basketbol/combined-private.json','utf8'));
           const match=new Function(extract('function exactFixtureTeam(','\n$(\'loadFixtures\')')+';return exactFixtureTeam')();
+          const predict=new Function('games','const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;'+extract('function validDate(','function validate(')+extract('function finished(','$(\'file\').onchange')+extract('function sd(','function cards(')+';return predict')(games.slice().sort((a,b)=>a.date.localeCompare(b.date)));
           const fixtures=JSON.parse(fs.readFileSync('basketbol/fixture-snapshot-2026-12-05.json','utf8')).fixtures;
           const rows=fixtures.map(g=>{
             const hist=games.filter(x=>x.league===g.league&&x.date<g.date);
             const ids=[...new Set(hist.flatMap(x=>[x.home,x.away]))];
             const home=match(g.home,ids,g.date),away=match(g.away,ids,g.date);
             const hn=hist.filter(x=>x.home===home||x.away===home).length,an=hist.filter(x=>x.home===away||x.away===away).length;
-            return {date:g.date,time:g.time,league:g.league,home:g.home,away:g.away,eligible:!!(home&&away&&home!==away&&hist.length>=20&&hn>=5&&an>=5),reason:hist.length<20?'insufficient league history':!home||!away?'identity not verified':hn<5||an<5?'insufficient team history':'manual schedule confirmation required'};
+            const model=home&&away?predict(g.league,home,away,g.date):null;
+            return {date:g.date,time:g.time,league:g.league,home:g.home,away:g.away,eligible:!!model,model:model?{expected_home:model.hs,expected_away:model.as,expected_total:model.total,home_probability:model.p,away_probability:1-model.p,calibrated:false,schedule_verified:false}:null,reason:hist.length<20?'insufficient league history':!home||!away?'identity not verified':hn<5||an<5?'insufficient team history':'manual schedule confirmation required'};
           });
           const summary={generated_at:new Date().toISOString(),total:rows.length,eligible:rows.filter(r=>r.eligible).length,rows};
           fs.writeFileSync('basketbol/fixture-readiness.json',JSON.stringify(summary,null,2));
