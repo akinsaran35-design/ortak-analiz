@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-05T08:40:52.975Z",
-  "recorded": 52,
+  "updatedAt": "2026-12-05T09:36:08.143Z",
+  "recorded": 53,
   "counts": {
-    "evaluated": 14,
-    "pending": 38,
+    "evaluated": 16,
+    "pending": 37,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 14,
-      "correct": 10,
+      "tested": 16,
+      "correct": 12,
       "incorrect": 4,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.7142857142857143,
-      "brier": 0.22907725579607338
+      "accuracy": 0.75,
+      "brier": 0.20646535731409718
     },
     "over15": {
-      "tested": 10,
-      "correct": 6,
+      "tested": 12,
+      "correct": 8,
       "incorrect": 4,
       "excludedAlreadyReached": 4,
-      "accuracy": 0.6,
-      "brier": 0.2305439443327713
+      "accuracy": 0.6666666666666666,
+      "brier": 0.2001502982673534
     },
     "over25": {
-      "tested": 14,
-      "correct": 8,
-      "incorrect": 6,
+      "tested": 16,
+      "correct": 9,
+      "incorrect": 7,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.5714285714285714,
-      "brier": 0.254338115170579
+      "accuracy": 0.5625,
+      "brier": 0.2541385044091073
     }
   },
   "rows": [
@@ -1263,7 +1263,32 @@
         "over15": 0.780495858945067,
         "over25": 0.4476432518312592
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261204",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.780495858945067
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.780495858945067
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4476432518312592
+        }
+      }
     },
     {
       "key": "en.2:401880116",
@@ -1286,7 +1311,32 @@
         "over15": 0.7804958589450671,
         "over25": 0.4476432518312592
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261204",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7804958589450671
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7804958589450671
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.4476432518312592
+        }
+      }
     },
     {
       "key": "it.1:401874984",
@@ -1565,6 +1615,29 @@
         "atLeastOne": 0.7464116537512344,
         "over15": 0.3984775356722827,
         "over25": 0.15978724821596968
+      },
+      "status": "pending"
+    },
+    {
+      "key": "aus.1:401892130",
+      "league": "aus.1",
+      "eventId": "401892130",
+      "home": "Western Sydney Wanderers FC",
+      "away": "Perth Glory FC",
+      "minute": 45,
+      "observedClock": "45'+3'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 48,
+      "firstHalfAdded": 3,
+      "recordedAt": "2026-12-05T09:36:08.143Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6964799755703599,
+        "over15": 0.3345907156734813,
+        "over25": 0.1188490415041884
       },
       "status": "pending"
     }
