@@ -73,8 +73,29 @@ def ingest(e):
         if m:
             hs,away=map(int,m.groups())
             if 0<=hs<=300 and 0<=away<=300: g.update(actual=hs+away,hs=hs,**{"as":away})
+    if g.get("state") in ("Finished","Finished after over time") and type(g.get("actual")) is int:
+        g["period_scores"]={k:v for k,v in (state.get("score") or {}).items() if k in ("q1","q2","q3","q4","overTime") and isinstance(v,str)}
+        if g["state"]=="Finished":
+            g.update(regulation_actual=g["actual"],regulation_hs=g["hs"],regulation_as=g["as"])
+        else:
+            parts=[re.fullmatch(r"\s*(\d+)\s*-\s*(\d+)\s*",g["period_scores"].get(k,"")) for k in ("q1","q2","q3","q4")]
+            if all(parts):
+                h=sum(int(p.group(1)) for p in parts)
+                a=sum(int(p.group(2)) for p in parts)
+                if h==a and h<g["hs"] and a<g["as"]:
+                    g.update(regulation_actual=h+a,regulation_hs=h,regulation_as=a)
+            if "regulation_actual" not in g:
+                ot=re.fullmatch(r"\s*(\d+)\s*-\s*(\d+)\s*",g["period_scores"].get("overTime",""))
+                if ot:
+                    h=g["hs"]-int(ot.group(1)); a=g["as"]-int(ot.group(2))
+                    if h==a and h>0 and (h<g["hs"] or a<g["as"]):
+                        g.update(regulation_actual=h+a,regulation_hs=h,regulation_as=a)
     idx[eid]=g
     seen+=1
+# Older normal-time finals can be migrated without API calls; overtime requires evidence.
+for g in idx.values():
+    if g.get("state")=="Finished" and type(g.get("actual")) is int and type(g.get("hs")) is int and type(g.get("as")) is int:
+        g.update(regulation_actual=g["actual"],regulation_hs=g["hs"],regulation_as=g["as"])
 today=now.date()
 days=[(today+timedelta(days=i)).isoformat() for i in (0,1,-1)]
 days += [(today-timedelta(days=i)).isoformat() for i in range(2,181) if (today-timedelta(days=i)).isoformat() not in done][:10]
@@ -104,7 +125,7 @@ for day in days:
 from collections import Counter
 counts=Counter()
 for x in idx.values():
-    if type(x.get("actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
+    if type(x.get("regulation_actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
         for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
 targets=[g for g in idx.values() if g.get("state") in ("Not started","Not Started","Scheduled") and g["date"] in (today.isoformat(),(today+timedelta(days=1)).isoformat()) and g.get("prediction") is None]
 targets=[g for g in targets if datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)>datetime.now(now.tzinfo)]
@@ -143,7 +164,7 @@ old["highlightly_league_done"]=sorted(league_done)
 # Recount distinct provider records after bulk import.
 counts.clear()
 for x in idx.values():
-    if type(x.get("actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
+    if type(x.get("regulation_actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
         for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
 targets.sort(key=lambda g:(sum(max(0,10-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
 attempted=set()
@@ -170,7 +191,7 @@ for g in targets:
 if probe and calls and not old.get("highlightly_dec05_probe"): old["highlightly_dec05_probe"]={"status":"network_error","at":datetime.now(now.tzinfo).isoformat()}
 old["highlightly_quota"]={"day":budget_day,"used":90 if stopped else min(90,used+calls)}
 
-finals=[g for g in idx.values() if type(g.get("actual")) is int and g.get("state") in ("Finished","Finished after over time")]
+finals=[g for g in idx.values() if type(g.get("regulation_actual")) is int and g.get("state") in ("Finished","Finished after over time")]
 from collections import defaultdict
 by_team=defaultdict(list)
 by_pair=defaultdict(list)
@@ -192,16 +213,16 @@ for g in idx.values():
     if min(map(len,histories))<10: continue
     if tip<=datetime.now(now.tzinfo): continue
     h2h=by_pair[(g["league_id"],frozenset((g["home_id"],g["away_id"])))][:5]
-    base=mean(x["actual"] for p in histories for x in p)
+    base=mean(x["regulation_actual"] for p in histories for x in p)
     # Use five verified H2H games; otherwise retain the two-team baseline.
-    expected=.4*mean(x["actual"] for x in histories[0])+.4*mean(x["actual"] for x in histories[1])+.2*mean(x["actual"] for x in h2h) if len(h2h)==5 else base
+    expected=.4*mean(x["regulation_actual"] for x in histories[0])+.4*mean(x["regulation_actual"] for x in histories[1])+.2*mean(x["regulation_actual"] for x in h2h) if len(h2h)==5 else base
     # Freeze both models on the same information and timestamp, never after tipoff.
     h2h10=by_pair[(g["league_id"],frozenset((g["home_id"],g["away_id"])))][:10]
-    expected10=.8*base+.2*mean(x["actual"] for x in h2h10) if len(h2h10)==10 else base
+    expected10=.8*base+.2*mean(x["regulation_actual"] for x in h2h10) if len(h2h10)==10 else base
     stamped=datetime.now(now.tzinfo)
     if stamped>=tip: continue
-    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=stamped.isoformat(),model="highlightly-last10-h2h5-v3" if len(h2h)==5 else "highlightly-last10-total-v1")
-    g["model_comparison"]={"at":stamped.isoformat(),"h2h5":round(expected,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":10,"away_n":10}
+    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=stamped.isoformat(),prediction_scope="regulation",model="highlightly-regulation-last10-h2h5-v4" if len(h2h)==5 else "highlightly-regulation-last10-total-v2")
+    g["model_comparison"]={"scope":"regulation","at":stamped.isoformat(),"h2h5":round(expected,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":10,"away_n":10}
 old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat() if seen else old.get('highlightly_updated_at'),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print(json.dumps({"requests":calls,"records":seen,"finals":len(finals),"predictions":sum(bool(g.get("prediction_at")) for g in idx.values()),"states":sorted(set(str(g.get("state")) for g in idx.values()))}))
