@@ -10,7 +10,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -22,8 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Fetch bounded historical sample
-        run: node basketbol/tbf-source.mjs ${{ matrix.competition }} ${{ matrix.season }} 3
+      - name: Fetch full available season schedule (maximum 40 weeks)
+        run: node basketbol/tbf-source.mjs ${{ matrix.competition }} ${{ matrix.season }} 40
       - name: Verify imported result counts
         env:
           COMP: ${{ matrix.competition }}
