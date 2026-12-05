@@ -3,6 +3,7 @@ import json
 from collections import Counter,defaultdict
 from datetime import date,datetime,timedelta
 from time import sleep
+from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
@@ -50,7 +51,7 @@ def reference_index(payload,code,start,stop):
         out[key(code,day.isoformat(),h["team"]["displayName"],a["team"]["displayName"])].append(tuple(map(int,scores)))
     return out
 
-def compare(rows,ref,code,start,stop):
+def compare(rows,ref,code,start,stop,matched_missing=None):
     groups=defaultdict(list)
     invalid=0
     for row in rows:
@@ -74,6 +75,8 @@ def compare(rows,ref,code,start,stop):
             else:
                 counts["missingReferenceFinal"]+=1
                 counts["missingReferenceGoalless"]+=candidates[0]==(0,0)
+                if matched_missing is not None:
+                    matched_missing.append((k,candidates[0]))
         else:
             counts["validPrimary"]+=1
             counts["primaryGoalless"]+=tuple(value)==(0,0)
@@ -103,7 +106,40 @@ def choose_days(rows,start,stop):
             continue
     return sorted(missing,key=lambda d:(-missing[d],-d.toordinal()))[:DAYS_PER_GROUP],sum(missing.values())
 
-def probe(code,season,reader=read,pace=sleep):
+def reconcile_cache(candidates,cache_rows,code):
+    """Classify reference-only scores against the cache; never edit it."""
+    indexed=defaultdict(list)
+    pairs=defaultdict(set)
+    invalid=0
+    for row in cache_rows:
+        try:
+            day=date.fromisoformat(row["date"]).isoformat()
+            k=key(code,day,row["team1"],row["team2"])
+            score=final_score(row)
+            if score is None:raise ValueError("invalid cache score")
+            indexed[k].append(tuple(score))
+            pairs[k[1:]].add(k[0])
+        except (ValueError,TypeError,KeyError,AttributeError):
+            invalid+=1
+    counts={k:0 for k in ("alreadyPresent","cacheConflict","cacheAmbiguous","samePairDifferentDate","newReferenceOnly","newGoalless")}
+    candidate_pairs=Counter(k[1:] for k,_ in candidates)
+    for k,score in candidates:
+        existing=indexed.get(k,[])
+        if len(existing)>1 or candidate_pairs[k[1:]]>1:
+            counts["cacheAmbiguous"]+=1
+        elif existing:
+            counts["alreadyPresent" if existing[0]==score else "cacheConflict"]+=1
+        elif pairs.get(k[1:]):
+            counts["samePairDifferentDate"]+=1
+        else:
+            counts["newReferenceOnly"]+=1
+            counts["newGoalless"]+=score==(0,0)
+    if sum(counts[k] for k in counts if k!="newGoalless")!=len(candidates):
+        raise ValueError("cache reconciliation count mismatch")
+    return dict(counts,cacheRows=len(cache_rows),invalidCacheRows=invalid,
+                candidateCount=len(candidates),sourceIndependenceEstablished=False,cacheModified=False)
+
+def probe(code,season,reader=read,pace=sleep,cache=None):
     start=date(int(season[:4]),7,1)
     stop=min(date(start.year+1,7,1),CUTOFF)
     p=f"https://raw.githubusercontent.com/openfootball/football.json/master/{season}/{code}.json"
@@ -134,7 +170,11 @@ def probe(code,season,reader=read,pace=sleep):
                 report["errors"].append({"day":day.isoformat(),"errorType":type(exc).__name__})
         if good:
             sampled=[row for row in rows if row.get("date") in good]
-            report.update(status="compared" if not report["errors"] else "partial",**compare(sampled,ref,code,start,stop))
+            candidates=[]
+            report.update(status="compared" if not report["errors"] else "partial",**compare(sampled,ref,code,start,stop,candidates))
+            if cache is not None:
+                cache_rows=cache["seasons"][code+"|"+season]["rows"]
+                report["cacheReconciliation"]=reconcile_cache(candidates,cache_rows,code)
         else:
             report["status"]="no_reference_dates" if not days else "unavailable"
     except HTTPError as exc:
@@ -146,10 +186,11 @@ def probe(code,season,reader=read,pace=sleep):
     return report
 
 def main():
+    cache=json.loads(Path('football_history_cache.json').read_text(encoding='utf-8'))
     groups=[]
     for code in ZONES:
         for season in SEASONS:
-            groups.append(probe(code,season))
+            groups.append(probe(code,season,cache=cache))
             if groups[-1].get("stopReason"):break
         if groups[-1].get("stopReason"):break
     numeric=("missingPrimary","missingReferenceFinal","missingReferenceGoalless","missingAmbiguous","missingUnmatched","anchorAgreement","anchorConflict")
@@ -157,6 +198,10 @@ def main():
             "partialGroups":sum(g["status"]=="partial" for g in groups),"sampleDatesPerGroup":DAYS_PER_GROUP,"representativeSample":False,
             "totals":{k:sum(g.get(k,0) for g in groups) for k in numeric},
             "referenceIndependenceEstablished":False,"newScoresPersisted":False,"productionEnabled":False}
+    cache_keys=("alreadyPresent","cacheConflict","cacheAmbiguous","samePairDifferentDate","newReferenceOnly","newGoalless","candidateCount","invalidCacheRows")
+    result["cacheTotals"]={k:sum(g.get("cacheReconciliation",{}).get(k,0) for g in groups) for k in cache_keys}
+    if result["cacheTotals"]["candidateCount"]!=result["totals"]["missingReferenceFinal"]:
+        raise ValueError("incomplete cache reconciliation")
     print(json.dumps(result,indent=2))
     if result["comparedGroups"]!=16:raise SystemExit("incomplete sampled group access")
 
