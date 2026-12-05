@@ -36,3 +36,50 @@ jobs:
           if(!rows.length||rows.some(r=>r.league!=='TR:'+COMP.toUpperCase()||r.season!==Number(YEAR)||r.source!=='TBF'||!Number.isInteger(r.home_score)||!Number.isInteger(r.away_score)||r.home_score===r.away_score)||new Set(rows.map(r=>r.source_id)).size!==rows.length)throw Error('Invalid Turkish dataset');
           console.log(JSON.stringify({verified:rows.length,league:COMP,season: YEAR,teams:new Set(rows.flatMap(r=>[r.home,r.away])).size},null,2));
           JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tbf-research-${{ matrix.competition }}-${{ matrix.season }}
+          path: basketbol/tbf-${{ matrix.competition }}-${{ matrix.season }}-private.json
+          retention-days: 1
+          if-no-files-found: error
+  combine:
+    needs: probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tbf-research-*
+          merge-multiple: true
+          path: basketbol
+      - name: Import European competition and ACB research samples
+        run: |
+          node basketbol/euroleague-source.mjs
+          node basketbol/skillcorner-source.mjs
+      - name: Combine all six Turkish season samples with European results
+        run: |
+          test "$(find basketbol -maxdepth 1 -name 'tbf-*-private.json' | wc -l)" -eq 6
+          node basketbol/merge-sources.mjs basketbol/combined-private.json basketbol/games.json basketbol/acb-private.json basketbol/tbf-*-private.json
+      - name: Evaluate eligible leagues chronologically without altering production
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const rows=JSON.parse(fs.readFileSync('basketbol/combined-private.json','utf8'));
+          const groups=Map.groupBy(rows,r=>r.league);
+          const eligible=[],excluded=[];
+          for(const [league,games] of groups){
+            const canTest=games.some(g=>{
+              const hist=games.filter(h=>h.date<g.date);
+              return hist.length>=20&&[g.home,g.away].every(t=>hist.filter(h=>h.home===t||h.away===t).length>=5);
+            });
+            if(canTest)eligible.push(...games);else excluded.push({league,matches:games.length,reason:'insufficient chronological history'});
+          }
+          console.log(JSON.stringify({combined:rows.length,eligible:eligible.length,excluded},null,2));
+          if(!eligible.length)throw Error('No eligible leagues');
+          fs.writeFileSync('basketbol/games.json',JSON.stringify(eligible));
+          JS
+          node basketbol/backtest.cjs
