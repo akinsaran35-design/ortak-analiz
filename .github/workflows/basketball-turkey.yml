@@ -4,6 +4,8 @@ on:
     paths:
       - 'basketbol/tbf-source.mjs'
       - '.github/workflows/basketball-turkey.yml'
+      - 'basketbol/index.html'
+      - 'basketbol/fixture-snapshot-2026-12-05.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -95,10 +97,30 @@ jobs:
           fs.writeFileSync('basketbol/games.json',JSON.stringify(eligible));
           JS
           node basketbol/backtest.cjs
+      - name: Evaluate screenshot fixture identity and history eligibility
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const html=fs.readFileSync('basketbol/index.html','utf8');
+          const extract=(start,end)=>{const a=html.indexOf(start),b=html.indexOf(end,a);if(a<0||b<0)throw Error('Missing model code');return html.slice(a,b)};
+          const games=JSON.parse(fs.readFileSync('basketbol/combined-private.json','utf8'));
+          const match=new Function(extract('function exactFixtureTeam(','\n$(\'loadFixtures\')')+';return exactFixtureTeam')();
+          const fixtures=JSON.parse(fs.readFileSync('basketbol/fixture-snapshot-2026-12-05.json','utf8')).fixtures;
+          const rows=fixtures.map(g=>{
+            const hist=games.filter(x=>x.league===g.league&&x.date<g.date);
+            const ids=[...new Set(hist.flatMap(x=>[x.home,x.away]))];
+            const home=match(g.home,ids,g.date),away=match(g.away,ids,g.date);
+            const hn=hist.filter(x=>x.home===home||x.away===home).length,an=hist.filter(x=>x.home===away||x.away===away).length;
+            return {date:g.date,time:g.time,league:g.league,home:g.home,away:g.away,eligible:!!(home&&away&&home!==away&&hist.length>=20&&hn>=5&&an>=5),reason:hist.length<20?'insufficient league history':!home||!away?'identity not verified':hn<5||an<5?'insufficient team history':'manual schedule confirmation required'};
+          });
+          const summary={generated_at:new Date().toISOString(),total:rows.length,eligible:rows.filter(r=>r.eligible).length,rows};
+          fs.writeFileSync('basketbol/fixture-readiness.json',JSON.stringify(summary,null,2));
+          console.log(JSON.stringify(summary,null,2));
+          JS
       - name: Prepare standalone mobile evaluation bundle
         run: |
           mkdir -p basketball-mobile
-          cp basketbol/index.html basketbol/manifest.webmanifest basketbol/icon.svg basketbol/sw.js basketbol/backtest-report.json basketbol/source-coverage.json basketball-mobile/
+          cp basketbol/index.html basketbol/manifest.webmanifest basketbol/icon.svg basketbol/sw.js basketbol/backtest-report.json basketbol/source-coverage.json basketbol/fixture-snapshot-2026-12-05.json basketbol/fixture-readiness.json basketball-mobile/
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const rows=JSON.parse(fs.readFileSync('basketbol/combined-private.json','utf8'));
