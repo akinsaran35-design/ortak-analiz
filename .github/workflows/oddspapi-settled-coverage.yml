@@ -16,6 +16,11 @@ on:
         type: choice
         options: ['1', '3', '5']
         default: '1'
+      days_ago:
+        description: Single UTC day to audit, days before today
+        type: choice
+        options: ['1', '7', '30', '90']
+        default: '1'
 concurrency:
   group: oddspapi-settled-coverage
   cancel-in-progress: false
@@ -38,8 +43,9 @@ jobs:
         env:
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
           SAMPLE_COUNT: ${{ inputs.sample_count }}
+          DAYS_AGO: ${{ inputs.days_ago }}
         run: |
-          python scripts/oddspapi_settled_coverage.py --probe --sample-count "$SAMPLE_COUNT" --output /tmp/coverage.json
+          python scripts/oddspapi_settled_coverage.py --probe --sample-count "$SAMPLE_COUNT" --days-ago "$DAYS_AGO" --output /tmp/coverage.json
           cat /tmp/coverage.json >> "$GITHUB_STEP_SUMMARY"
           cat /tmp/coverage.json
       - uses: actions/upload-artifact@v4
