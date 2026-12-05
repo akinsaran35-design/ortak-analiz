@@ -124,13 +124,15 @@ jobs:
           import urllib.request, urllib.error, json, re
           from bs4 import BeautifulSoup
           from urllib.parse import urljoin
-          sources={'Sahadan':'https://www.sahadan.com/','Nesine':'https://www.nesine.com/','Misli':'https://www.misli.com/','SporLens':'https://sporlens.com/basketbol'}
+          sources={'Sahadan':'https://www.sahadan.com/iddaa-programi/basketbol','Nesine':'https://www.nesine.com/','Misli':'https://www.misli.com/','SporLens':'https://sporlens.com/basketbol'}
           for name,url in sources.items():
               try:
                   with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'}),timeout=15) as r:
                       soup=BeautifulSoup(r.read(2500000),'html.parser')
                       links=[{'text':a.get_text(' ',strip=True)[:100],'url':urljoin(r.url,a['href'])} for a in soup.select('a[href]') if re.search(r'basketbol|basketball',a.get_text(' ',strip=True)+' '+a['href'],re.I)]
                       body=soup.get_text(' ',strip=True)
+                      for node in soup.find_all(string=re.compile(r'alt\s*/\s*üst|toplam sayı|uzatma',re.I))[:12]:
+                          print('MARKET_CONTEXT',name,node.parent.parent.get_text(' | ',strip=True)[:700])
                       print(json.dumps({'source':name,'status':r.status,'basketball_links':links[:12],'total_market_marker':bool(re.search(r'alt\s*/\s*üst|toplam sayı',body,re.I)),'regulation_marker':bool(re.search(r'uzatma\s*hariç|normal süre',body,re.I))},ensure_ascii=False))
               except urllib.error.HTTPError as e:
                   print(json.dumps({'source':name,'status':e.code}))
