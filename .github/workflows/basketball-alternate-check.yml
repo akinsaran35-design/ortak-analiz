@@ -61,19 +61,24 @@ jobs:
               print('QUARTER_LAYOUT',node.parent.parent.get_text(' | ',strip=True)[:900])
           found=[]
           for node in detail.find_all(string=re.compile(r'^\s*Q1\s*$')):
-              parent=node.parent
-              for _ in range(5):
-                  if parent is None: break
-                  print('QUARTER_DOM',str(parent)[:3500])
-                  parent=parent.parent
-          for table in detail.find_all('table'):
-              headers=[c.get_text(' ',strip=True) for c in table.select('th')]
-              if not all(q in headers for q in ('Q1','Q2','Q3','Q4')): continue
-              for row in table.select('tr'):
-                  cells=[c.get_text(' ',strip=True) for c in row.select('td')]
-                  if len(cells)>=5 and all(c.isdigit() for c in cells[1:5]):
-                      found.append({'team':cells[0],'quarters':list(map(int,cells[1:5])),'regulation':sum(map(int,cells[1:5]))})
+              header=node.parent.parent
+              labels=[x.get_text(' ',strip=True) for x in header.find_all('span',recursive=False)]
+              if not all(q in labels for q in ('Team','Q1','Q2','Q3','Q4','Total')): continue
+              parsed=[]
+              for row in header.find_next_siblings('div'):
+                  cells=[x.get_text(' ',strip=True) for x in row.find_all('span',recursive=False)]
+                  if len(cells)!=len(labels): continue
+                  q=[cells[labels.index(k)] for k in ('Q1','Q2','Q3','Q4')]
+                  total=cells[labels.index('Total')]
+                  if not all(v.isdigit() for v in q+[total]): continue
+                  points=list(map(int,q))
+                  if sum(points)>int(total): continue
+                  parsed.append({'team':cells[labels.index('Team')],'quarters':points,'regulation':sum(points),'full':int(total)})
+              if len(parsed)==2:
+                  found=parsed
+                  break
           print('REGULATION_ROWS',json.dumps(found,ensure_ascii=False))
+          assert {x['team']:x['regulation'] for x in found}=={'Dijon':101,'JL Bourg':83}, 'Quarter parsing not validated'
           PY
       - name: Check additional public statistics endpoints
         run: |
