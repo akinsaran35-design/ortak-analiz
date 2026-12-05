@@ -1,0 +1,24 @@
+name: Basketball access check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/basketball-access.yml','scripts/basketball_feed_probe.py']
+  workflow_dispatch:
+  schedule:
+    - cron: '15 4 * * *'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/basketball_feed_probe.py
+        env:
+          API_BASKETBALL_KEY: ${{ secrets.API_BASKETBALL_KEY }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basketball-access-status
+          path: basketball-access-status.json
