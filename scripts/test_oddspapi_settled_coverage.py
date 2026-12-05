@@ -27,12 +27,30 @@ class CoverageTests(unittest.TestCase):
         def reader(req):
             if "/account?" in req.full_url:
                 return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
-            self.assertNotIn("hasOdds",parse_qs(urlsplit(req.full_url).query))
+            params=parse_qs(urlsplit(req.full_url).query)
+            if "/historical-odds?" in req.full_url:
+                self.assertEqual(params["fixtureId"],["sample"])
+                return {"fixtureId":"sample","bookmakers":{"pinnacle":{"markets":{"101":{"outcomes":{"101":{"players":{"0":[{"createdAt":(START-timedelta(minutes=5)).isoformat(),"price":2.0,"active":True}]}}}}}}}}
+            self.assertNotIn("hasOdds",params)
             return [dict(ROW,hasOdds=False)]
         report=run("key",True,reader,NOW)
         self.assertEqual(report["settledFixtureCount"],1)
         self.assertEqual(report["fixtureCount"],0)
-        self.assertEqual(report["requestsAttempted"],1)
+        self.assertEqual(report["requestsAttempted"],2)
+        self.assertTrue(report["historicalSampleAttempted"])
+        self.assertFalse(report["sampleCurrentOddsFlag"])
+        self.assertEqual(report["status"],"sample_received")
+        self.assertEqual(report["sample"]["prematchActiveTimestamps"],1)
+    def test_empty_history_not_counted_as_success(self):
+        def reader(req):
+            if "/account?" in req.full_url:
+                return {"current_subscription_id":"a","subscriptions":[{"subscription_id":"a","is_active":True,"price":0,"request_limit":250,"request_count":0}]}
+            if "/historical-odds?" in req.full_url:
+                return {"fixtureId":"sample","bookmakers":{}}
+            return [dict(ROW,hasOdds=False)]
+        report=run("key",True,reader,NOW)
+        self.assertEqual(report["status"],"sample_without_active_prematch_timestamps")
+        self.assertTrue(report["historicalSampleAttempted"])
     def test_sanitized_fixture_error(self):
         def reader(req):
             if "/account?" in req.full_url:
