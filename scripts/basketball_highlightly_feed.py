@@ -210,10 +210,10 @@ for g in idx.values():
         past=by_team[(g["league_id"],tid)][:10]
         histories.append(past)
     g["home_n"],g["away_n"]=map(len,histories)
-    if min(map(len,histories))<10: continue
+    if min(map(len,histories))<5: continue
     if tip<=datetime.now(now.tzinfo): continue
     h2h=by_pair[(g["league_id"],frozenset((g["home_id"],g["away_id"])))][:5]
-    base=mean(x["regulation_actual"] for p in histories for x in p)
+    base=mean(mean(x["regulation_actual"] for x in p) for p in histories)
     # Use five verified H2H games; otherwise retain the two-team baseline.
     expected=.4*mean(x["regulation_actual"] for x in histories[0])+.4*mean(x["regulation_actual"] for x in histories[1])+.2*mean(x["regulation_actual"] for x in h2h) if len(h2h)==5 else base
     # Freeze both models on the same information and timestamp, never after tipoff.
@@ -235,8 +235,10 @@ for g in idx.values():
     if raw_home+raw_away>0:
         home_expected=round(round(expected,1)*raw_home/(raw_home+raw_away),1)
         g.update(expected_home=home_expected,expected_away=round(round(expected,1)-home_expected,1))
-    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=stamped.isoformat(),prediction_scope="regulation",model="highlightly-regulation-last10-h2h5-v4" if len(h2h)==5 else "highlightly-regulation-last10-total-v2")
-    g["model_comparison"]={"scope":"regulation","at":stamped.isoformat(),"h2h5":round(expected,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":10,"away_n":10}
+    n=min(map(len,histories))
+    g["data_sufficiency"]="high" if n==10 and len(h2h)==5 else "medium" if n>=7 else "low"
+    g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h),prediction_at=stamped.isoformat(),prediction_scope="regulation",model="highlightly-regulation-adaptive5to10-v1")
+    g["model_comparison"]={"scope":"regulation","at":stamped.isoformat(),"h2h5":round(expected,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":len(histories[0]),"away_n":len(histories[1])}
 old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat() if seen else old.get('highlightly_updated_at'),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print(json.dumps({"requests":calls,"records":seen,"finals":len(finals),"predictions":sum(bool(g.get("prediction_at")) for g in idx.values()),"states":sorted(set(str(g.get("state")) for g in idx.values()))}))
