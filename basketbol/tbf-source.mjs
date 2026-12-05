@@ -22,7 +22,13 @@ async function main(){
   if(++requests>42)throw Error('Request cap');
   if(requests>1)await new Promise(r=>setTimeout(r,2500));
   const url=new URL(base+path);for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
-  const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(30000),headers:{Accept:'application/json'}});
+  let res;
+  for(let attempt=0;attempt<3;attempt++){
+   try{res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(30000),headers:{Accept:'application/json'}})}
+   catch(e){if(attempt===2||/redirect/i.test(String(e.cause?.message||e.message)))throw e;await new Promise(r=>setTimeout(r,5000*(attempt+1)));continue}
+   if(![502,503,504].includes(res.status)||attempt===2)break;
+   await res.body?.cancel();await new Promise(r=>setTimeout(r,5000*(attempt+1)));
+  }
   if(!res.ok)throw Error('TBF HTTP '+res.status);
   const b=await res.json();if(b.isSuccess!==true||b.problemDetails!=null||!Array.isArray(b.data))throw Error('Invalid TBF response');
   return b;
