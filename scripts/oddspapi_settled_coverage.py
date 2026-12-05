@@ -35,6 +35,23 @@ def validation_reason(exc):
         return exc.args[0]
     return "missing_or_invalid_field"
 
+def provider_error_code(exc):
+    """Return an allowlisted provider code, never the response message or URL."""
+    allowed = {"FIXTURE_NOT_FOUND","NOT_FOUND","INVALID_PARAMETER","MISSING_PARAMETER",
+               "MISSING_PARAMETERS","RESTRICTED_ACCESS","REQUEST_LIMIT_EXCEEDED",
+               "RATE_LIMITED","UNAUTHORIZED","NO_ODDS_FOUND","HISTORICAL_ODDS_NOT_FOUND"}
+    try:
+        body = json.loads(exc.read(16384))
+        if not isinstance(body, dict):
+            return None
+        code = body.get("code")
+        if not isinstance(code, str):
+            nested = body.get("error")
+            code = nested.get("code") if isinstance(nested, dict) else None
+        return code if isinstance(code,str) and code in allowed else None
+    except Exception:
+        return None
+
 def instant(s):
     t = datetime.fromisoformat(s.replace("Z", "+00:00"))
     if t.tzinfo is None:
@@ -162,7 +179,7 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=
         coverage = {"selectedFixtures":len(selected),"selectedCategories":len({inventory[f][1] for f in selected}),
                     "attemptedFixtures":0,"fixturesWithHistory":0,"emptyFixtures":0,
                     "failedFixtures":0,"unattemptedFixtures":len(selected),
-                    "activePrematchTimestamps":0,"failureCounts":{}}
+                    "activePrematchTimestamps":0,"failureCounts":{},"providerErrorCounts":{}}
         report["historicalCoverage"] = coverage
         for index,fid in enumerate(selected):
             # Provider documents a 5-second minimum between historical requests.
@@ -189,8 +206,16 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=
                 reason = ("http_"+str(exc.code) if isinstance(exc,HTTPError) else
                           validation_reason(exc) if isinstance(exc,(ValueError,TypeError,KeyError,AttributeError,OverflowError)) else "connection_error")
                 coverage["failureCounts"][reason] = coverage["failureCounts"].get(reason,0)+1
-                # Stop immediately on rate, authorization, or transport errors.
-                if not isinstance(exc,HTTPError) or exc.code != 404 or sample_count == 1:
+                if isinstance(exc,HTTPError):
+                    code = provider_error_code(exc)
+                    label = code or "unknown"
+                    coverage["providerErrorCounts"][label] = coverage["providerErrorCounts"].get(label,0)+1
+                    report["providerErrorCode"] = code
+                    # Mark consumed error body so the outer handler cannot overwrite this code.
+                    exc.coverage_code_read = True
+                # Only a non-restricted 404 may be isolated; no retry of the same fixture.
+                if (not isinstance(exc,HTTPError) or exc.code != 404 or sample_count == 1 or
+                        report["providerErrorCode"] in {"RESTRICTED_ACCESS","UNAUTHORIZED","REQUEST_LIMIT_EXCEEDED","RATE_LIMITED","INVALID_PARAMETER","MISSING_PARAMETER","MISSING_PARAMETERS"}):
                     raise
         if coverage["failedFixtures"]:
             report["status"] = "partial_history_coverage"
@@ -200,15 +225,8 @@ def run(key, enabled=False, reader=read_json, now=None, sample_count=1, sleeper=
             report["status"] = "sample_without_active_prematch_timestamps" if sample_count == 1 else "coverage_sample_empty"
     except HTTPError as exc:
         report["status"] = "http_"+str(exc.code)
-        # Do not log response text, URLs, account details or any raw records.
-        try:
-            body = json.loads(exc.read(16384))
-            err = body.get("error", {})
-            code = err.get("code") if isinstance(err, dict) else None
-            if code in ("FIXTURE_NOT_FOUND","NOT_FOUND","INVALID_PARAMETER","MISSING_PARAMETER","MISSING_PARAMETERS","RESTRICTED_ACCESS","REQUEST_LIMIT_EXCEEDED","RATE_LIMITED"):
-                report["providerErrorCode"] = code
-        except Exception:
-            pass
+        if not getattr(exc,"coverage_code_read",False):
+            report["providerErrorCode"] = provider_error_code(exc)
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
         report["status"] = "invalid_response"
         report["validationReason"] = validation_reason(exc)
