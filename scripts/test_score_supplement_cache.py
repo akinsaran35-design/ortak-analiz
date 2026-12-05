@@ -2,7 +2,8 @@ import json
 import unittest
 from datetime import date, datetime, timezone
 from pathlib import Path
-from football_history_cache import merge_score_supplement, remember, SCORE_SUPPLEMENT
+from football_history_cache import merge_score_supplement, remember, SCORE_SUPPLEMENT, fresh_score_coverage, supplement_fresh_history
+from fixture_schema import final_score
 
 class SupplementTests(unittest.TestCase):
     def setUp(self):
@@ -28,6 +29,23 @@ class SupplementTests(unittest.TestCase):
         self.assertNotIn(r,merged)
         self.assertEqual(len(merged),19)
         self.assertEqual(merge_score_supplement(self.full,"en.1","2025-26",self.now.date()),self.full)
+    def test_fresh_history_uses_reviewed_scores(self):
+        base=[r for r in self.full if r not in self.rows]
+        augmented,n=supplement_fresh_history(base,"en.1","2025-26",self.now.date(),final_score)
+        self.assertEqual(n,19)
+        self.assertEqual(len(augmented),len(base)+19)
+        self.assertTrue(all(r in augmented for r in self.rows))
+        self.assertEqual(supplement_fresh_history(augmented,"en.1","2025-26",self.now.date(),final_score)[1],0)
+        changed=dict(self.rows[0],score={"ft":[1,0]})
+        merged,n=supplement_fresh_history(base+[changed],"en.1","2025-26",self.now.date(),final_score)
+        self.assertEqual(n,18)
+        self.assertIn(changed,merged)
+        self.assertNotIn(self.rows[0],merged)
+        self.assertEqual(supplement_fresh_history(base,"de.1","2025-26",self.now.date(),final_score)[1],0)
+    def test_coverage_counts_zero_and_missing_separately(self):
+        rows=[self.rows[0],dict(self.rows[1],score={}),dict(self.rows[2],date="2027-01-01"),{},dict(self.rows[3],score={"ft":[2,1]})]
+        self.assertEqual(fresh_score_coverage(rows,self.now.date(),final_score),
+            {"pastDatedRows":3,"validFinalScores":2,"missingOrInvalidFinalScores":1,"goallessFinalScores":1,"unknownDateRows":1})
     def test_cutoff_and_other_seasons(self):
         self.assertEqual(merge_score_supplement([],"en.1","2025-26",date(2025,12,1)),[])
         self.assertEqual(merge_score_supplement([],"de.1","2025-26",self.now.date()),[])

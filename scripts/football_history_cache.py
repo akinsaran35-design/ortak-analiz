@@ -56,6 +56,53 @@ def merge_score_supplement(scores,code,season,cutoff):
             pairs.add(pair(r))
     return sorted([*scores,*added],key=lambda r:(r["date"],r["team1"],r["team2"]))
 
+def fresh_score_coverage(rows,cutoff,score_parser):
+    """Past kickoff dates are not proof a match was played."""
+    report={"pastDatedRows":0,"validFinalScores":0,"missingOrInvalidFinalScores":0,
+            "goallessFinalScores":0,"unknownDateRows":0}
+    for row in rows:
+        try:
+            day=date.fromisoformat(str(row.get("date") or row.get("datetime"))[:10])
+        except (ValueError,TypeError,AttributeError):
+            report["unknownDateRows"]+=1
+            continue
+        if day>=cutoff:
+            continue
+        report["pastDatedRows"]+=1
+        score=score_parser(row)
+        if score is None:
+            report["missingOrInvalidFinalScores"]+=1
+        else:
+            report["validFinalScores"]+=1
+            report["goallessFinalScores"]+=tuple(score)==(0,0)
+    return report
+
+def supplement_fresh_history(rows,code,season,cutoff,score_parser):
+    """Append reviewed historical results, never replace a fresh valid score."""
+    if (code,season)!=("en.1","2025-26"):
+        return list(rows),0
+    scored=[]
+    for row in rows:
+        score=score_parser(row)
+        if score is None:
+            continue
+        # Fail closed on unfamiliar source shapes instead of guessing identity.
+        try:
+            day=date.fromisoformat(row["date"])
+            h,a=row["team1"],row["team2"]
+            if not isinstance(h,str) or not isinstance(a,str):
+                return list(rows),0
+        except (KeyError,ValueError,TypeError):
+            return list(rows),0
+        # Include all valid source scores in pair guards, even conflicting dates.
+        scored.append({"date":day.isoformat(),"team1":h,"team2":a,"score":{"ft":list(score)}})
+    if not scored:
+        return list(rows),0
+    combined=merge_score_supplement(scored,code,season,cutoff)
+    existing={ (r["date"],r["team1"],r["team2"],tuple(r["score"]["ft"])) for r in scored }
+    added=[r for r in combined if (r["date"],r["team1"],r["team2"],tuple(r["score"]["ft"])) not in existing]
+    return [*rows,*added],len(added)
+
 def remember(doc,code,season,rows,now):
     scores=rows_only(rows,season,now.date())
     if not scores:return False
