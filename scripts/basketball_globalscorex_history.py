@@ -72,12 +72,16 @@ def main():
             if urlparse(u).hostname!="www.globalscorex.com": continue
             if re.fullmatch(r"/basketball/(?:league|team)/[^?#]+",urlparse(u).path):
                 queue.append([u,None])
-        for u,score in links(root).items(): queue.append([u,score])
+        for u,score in reversed(list(links(root).items())): queue.appendleft([u,score])
     for u in (BASE+"/basketball",SEED):
         try: discover(page(u))
         except Exception as exc: errors.append({"url":u,"error":str(exc)})
+    # Keep score-bearing match links ahead of directory discovery.
+    # Deduplicate before spending requests, and cap total wall time.
+    queue=deque(sorted(dict((x[0],x) for x in queue if x[0] not in visited).values(),key=lambda x: x[1] is None))
     attempts=0
-    while queue and attempts<100:
+    deadline=time.monotonic()+480
+    while queue and attempts<180 and time.monotonic()<deadline:
         url,score=queue.popleft()
         if url in visited: continue
         if score and re.search(r"/game/(\d+)",url).group(1) in saved: continue
