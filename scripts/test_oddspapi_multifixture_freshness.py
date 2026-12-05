@@ -22,6 +22,19 @@ class AuditTests(unittest.TestCase):
     def test_future_source(self):
         r=freshness(payload(K.isoformat()),{KEY:(2,T)},T)
         self.assertEqual(r["bookmakerTimestampInvalid"],1)
+    def test_timestamp_quality_partition(self):
+        for raw, missing, invalid, valid in (
+            (None, 1, 0, 0),
+            ("not-a-date", 0, 1, 0),
+            (K.isoformat(), 0, 1, 0),
+            (T.isoformat(), 0, 0, 1),
+        ):
+            with self.subTest(raw=raw):
+                r=freshness(payload(raw),{KEY:(2,T)},T)
+                self.assertEqual(r["bookmakerTimestampMissing"],missing)
+                self.assertEqual(r["bookmakerTimestampInvalid"],invalid)
+                self.assertEqual(r["validBookmakerTimestamps"],valid)
+                self.assertEqual(missing+invalid+valid,r["observations"])
     def test_disabled(self):
         self.assertEqual(run("key",False,lambda req:self.fail("network"))["status"],"disabled")
     def test_no_key(self):
