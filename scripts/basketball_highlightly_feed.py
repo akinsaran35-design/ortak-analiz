@@ -97,8 +97,15 @@ for g in idx.values():
     if g.get("state")=="Finished" and type(g.get("actual")) is int and type(g.get("hs")) is int and type(g.get("as")) is int:
         g.update(regulation_actual=g["actual"],regulation_hs=g["hs"],regulation_as=g["as"])
 today=now.date()
-days=[(today+timedelta(days=i)).isoformat() for i in (0,1,-1)]
-days += [(today-timedelta(days=i)).isoformat() for i in range(2,181) if (today-timedelta(days=i)).isoformat() not in done][:10]
+# During repeated runs within the same hour, prioritize missing team history.
+last_refresh=old.get("highlightly_fixture_refresh_at")
+try:
+    fresh=bool(last_refresh and 0<=(now-datetime.fromisoformat(last_refresh)).total_seconds()<3600)
+except (ValueError,TypeError):
+    fresh=False
+days=[] if fresh else [(today+timedelta(days=i)).isoformat() for i in (0,1,-1)]
+if not fresh:
+    days += [(today-timedelta(days=i)).isoformat() for i in range(2,181) if (today-timedelta(days=i)).isoformat() not in done][:10]
 for day in days:
     historical=day<(today-timedelta(days=1)).isoformat()
     offset=max(0,int(cursors.get(day,0))) if historical else 0
@@ -117,6 +124,8 @@ for day in days:
         offset+=len(data)
         if historical: cursors[day]=offset
         if not data or (isinstance(total,int) and offset>=total): complete=True; break
+    if complete and day==today.isoformat():
+        old["highlightly_fixture_refresh_at"]=now.isoformat()
     if complete and historical:
         done.add(day)
         cursors.pop(day,None)
@@ -177,10 +186,11 @@ for g in targets:
         for role in ("homeTeamId","awayTeamId"):
             if stopped or calls>=budget: break
             try:
-                doc=request({role:tid,"limit":40})
+                doc=request({role:tid,"leagueId":g["league_id"],"limit":40})
                 data=doc.get("data",[])
                 if not isinstance(data,list): continue
                 for e in data:
+                    if str((e.get("league") or {}).get("id"))!=str(g["league_id"]): continue
                     if str((e.get("homeTeam") or {}).get("id"))!=str(tid) and str((e.get("awayTeam") or {}).get("id"))!=str(tid): continue
                     if (e.get("state") or {}).get("description") not in ("Finished","Finished after over time"): continue
                     try: ingest(e)
