@@ -1,0 +1,35 @@
+name: HT FT Research
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: scripts/ht_ft_prediction_package
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        working-directory: scripts/ht_ft_prediction_package
+        run: python -m pytest tests/ -v
+
+      - name: Historical backtest
+        working-directory: scripts/ht_ft_prediction_package
+        run: python src/backtest.py
+
+      - name: UI top two predictions
+        working-directory: scripts/ht_ft_prediction_package
+        run: python demo_ui.py
