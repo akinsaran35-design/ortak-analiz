@@ -15,6 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Probe SportScore
         run: python3 scripts/live_alternative_probe.py > live_alternative_probe.json
+      - name: Show probe diagnostic
+        run: python3 -c 'import json; d=json.load(open("live_alternative_probe.json")); print(json.dumps({k:v for k,v in d.items() if k!="sample"},ensure_ascii=False))'
+      - name: Test live feature schema
+        run: python3 scripts/live_multivariate_features.py
       - uses: actions/upload-artifact@v4
         with:
           name: live-alternative-probe
