@@ -25,6 +25,18 @@ def probabilities(h,a):
     s=h+a
     return (1-math.exp(-s)*(1+s),1-math.exp(-s)*(1+s+s*s/2),(1-math.exp(-h))*(1-math.exp(-a)))
 
+def shadow_fixture(history, totals, home, away):
+    """Research-only forecast from strictly pre-fixture history."""
+    sh,sa,n=totals
+    if n<30:return None
+    mu_h,mu_a=max(.1,sh/n),max(.1,sa/n)
+    base=predict(history,home,away)
+    x=rates(history,home,"h",mu_h,mu_a)
+    y=rates(history,away,"a",mu_a,mu_h)
+    if base is None or x is None or y is None:return None
+    bh,ba=x[1],y[1]
+    return {"poisson":base,"gamma_poisson":probabilities((bh[0]+ba[1])/2,(ba[0]+bh[1])/2)}
+
 def walk(rows):
     history=defaultdict(lambda:defaultdict(list))
     totals=defaultdict(lambda:[0,0,0])
