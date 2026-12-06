@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlparse
 from verified_results import load_verified,canonical_id
+from prospective_capture_window import SPORTS
 TR=ZoneInfo("Europe/Istanbul")
 
 def report(archive,results,now):
@@ -20,12 +21,16 @@ def report(archive,results,now):
             if len(hosts-{None})<2:continue
             scores[canonical_id(r["date"],r["league"],r["home"],r["away"])].add(tuple(s))
         except (ValueError,TypeError,KeyError,AttributeError):continue
-    events=defaultdict(list); rejected=Counter(); coverage=Counter()
+    events=defaultdict(list); rejected=Counter(); coverage=Counter(); unsupported=Counter(); unsupported_events=set()
     for r in archive["records"].values():
         try:
             k=datetime.fromisoformat(r["kickoff"]); t=datetime.fromisoformat(r["receivedAt"])
             if k.tzinfo is None or t.tzinfo is None or not k<=t<=now:raise ValueError("time")
             f=r["features"]
+            if r["league"] not in SPORTS:
+                unsupported[r["league"]]+=1
+                unsupported_events.add((r["league"],r["eventId"],r["kickoff"]))
+                continue
             ident=canonical_id(k.astimezone(TR).date().isoformat(),r["league"],r["home"],r["away"])
             events[ident].append(r)
             for field in ("xg","prematchExpectedGoals","possession"):
@@ -43,7 +48,7 @@ def report(archive,results,now):
         if any(any(a>b for a,b in zip(r["features"]["score"],final)) for r in rs):
             conflicts+=1;continue
         labeled+=1;days.add(ident[1])
-    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"observations":len(archive["records"]),"uniqueEvents":len(events),"labeledEvents":labeled,"pendingEvents":pending,"conflicts":conflicts,"labeledDays":len(days),"minimumReviewEvents":300,"minimumReviewDays":30,"coverage":dict(coverage),"rejected":dict(rejected),"trainingReady":labeled>=300 and len(days)>=30}
+    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"observations":len(archive["records"]),"uniqueEvents":len(events),"labeledEvents":labeled,"pendingEvents":pending,"conflicts":conflicts,"labeledDays":len(days),"minimumReviewEvents":300,"minimumReviewDays":30,"coverage":dict(coverage),"rejected":dict(rejected),"unsupportedLeagueObservations":dict(unsupported),"unsupportedLeagueEvents":len(unsupported_events),"trainingReady":labeled>=300 and len(days)>=30}
 
 if __name__=="__main__":
     now=datetime.now(TR)
