@@ -783,15 +783,15 @@ html, body {
 #personal-picks-list .personal-line button{font-size:13px}
 .match-form-preview{font-size:9px}
 
-/* Personal records: use explicit CSS pixels instead of inherited compact typography. */
-#personal-picks-list .personal-line{font-size:15px!important;gap:12px!important;padding:10px 0!important;align-items:center!important}
+/* Compact layout respecting the application's scaled reading unit. */
+#personal-picks-list .personal-line{font-size:calc(14 * var(--read))!important;gap:calc(8 * var(--read))!important;padding:calc(7 * var(--read)) 0!important;align-items:center!important}
 #personal-picks-list .personal-line>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-#personal-picks-list .personal-line strong{font-size:15px!important;line-height:1.4!important}
-#personal-picks-list .personal-line small{font-size:12px!important;line-height:1.4!important}
-#personal-picks-list .personal-line button{font-size:13px!important;min-height:36px;padding:6px 8px!important}
+#personal-picks-list .personal-line strong{font-size:calc(14 * var(--read))!important;line-height:1.4!important}
+#personal-picks-list .personal-line small{font-size:calc(11 * var(--read))!important;line-height:1.4!important}
+#personal-picks-list .personal-line button{font-size:calc(12 * var(--read))!important;min-height:calc(28 * var(--read));padding:4px 6px!important}
 #match-list .match-open{gap:4px!important;padding:8px!important}
 #match-list .match-open .match-title{gap:3px!important;padding:2px 0!important}
-#match-list .match-open .team-crest{width:26px!important;height:26px!important;flex-basis:26px!important}
-#match-list .match-open .team-label{font-size:15px!important}
+#match-list .match-open .team-crest{width:calc(26 * var(--read))!important;height:calc(26 * var(--read))!important;flex-basis:calc(26 * var(--read))!important}
+#match-list .match-open .team-label{font-size:calc(14 * var(--read))!important}
 #match-list .match-open .quick-markets>span{padding:5px 4px!important}
-#match-list .match-open .quick-markets strong{font-size:15px!important}
+#match-list .match-open .quick-markets strong{font-size:calc(15 * var(--read))!important}
