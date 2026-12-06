@@ -79,6 +79,30 @@ def main():
     # Keep score-bearing match links ahead of directory discovery.
     # Deduplicate before spending requests, and cap total wall time.
     queue=deque(sorted(dict((x[0],x) for x in queue if x[0] not in visited).values(),key=lambda x: x[1] is None))
+    # Prioritize teams of upcoming fixtures without predictions, using exact slug tokens.
+    from zoneinfo import ZoneInfo
+    import unicodedata
+    def slug(v):
+        v=unicodedata.normalize("NFKD",v.casefold())
+        return "-".join(re.findall(r"[a-z0-9]+","".join(c for c in v if not unicodedata.combining(c))))
+    local=cutoff.astimezone(ZoneInfo("Europe/Istanbul"))
+    archive=json.loads(Path("basketbol-arsiv.json").read_text())["rows"]
+    targets=set()
+    for g in archive:
+        if g.get("prediction") is not None or g.get("state") not in ("Not started","Not Started","Scheduled"): continue
+        if g.get("date") not in (local.date().isoformat(),(local.date()+timedelta(days=1)).isoformat()): continue
+        if g["date"]+"T"+g["time"]<=local.strftime("%Y-%m-%dT%H:%M"): continue
+        targets.update(slug(g[k]) for k in ("home","away"))
+    def priority(item):
+        url,score=item
+        tail=urlparse(url).path.rsplit("/",1)[-1]
+        if score:
+            tail=re.sub(r"-\d{4}-\d{2}-\d{2}$","",tail)
+            teams=tail.split("-vs-")
+            return 0 if any(t in targets for t in teams) else 2
+        return 1 if tail in targets else 3
+    queue=deque(sorted(queue,key=priority))
+    print("UPCOMING_TARGET_TEAMS",len(targets),"TARGET_LINKS",sum(priority(x)<2 for x in queue))
     attempts=0
     deadline=time.monotonic()+480
     while queue and attempts<180 and time.monotonic()<deadline:
