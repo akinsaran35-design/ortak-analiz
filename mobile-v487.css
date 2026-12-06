@@ -15,7 +15,7 @@
 :root{--bg:#060d15;--panel:#0b1723;--sub:#112333;--line:#274357;--text:#f6f8fa;--muted:#b5c4d1;--accent:#5acbff;--good:#54ed75;--warn:#eab870}
 :root[data-theme=light]{--bg:#edf3f6;--panel:#fff;--sub:#e5eff5;--line:#c3d7e3;--accent:#0066a4;--good:#087b3b;--muted:#516779;--text:#112535}
 html{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%}
-body{width:100%;max-width:480px;min-width:0;overflow-wrap:anywhere;min-height:100dvh}
+body{width:100%;max-width:none;min-width:0;overflow-wrap:anywhere;min-height:100dvh}
 main,.view,.stack,.panel,.match-card,.detail,.bankroll-card,.money-grid,.balance-top,.match-title,.prob-row,.filters{min-width:0;max-width:100%}
 main{width:100%;padding:8px 12px calc(88px + env(safe-area-inset-bottom))}
 .stack{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -48,7 +48,7 @@ main{width:100%;padding:8px 12px calc(88px + env(safe-area-inset-bottom))}
 .volume-strip{border:1px solid #3d7759;border-radius:8px;background:#42e5780c;color:var(--muted);padding:7px 8px;display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11px}
 .volume-strip strong{color:var(--good);font-size:14px;white-space:nowrap}
 .detail{padding:10px;min-width:0}.detail-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.detail-tabs button{min-width:0;padding:7px 3px;font-size:11px;white-space:normal}.prob-row{grid-template-columns:54px minmax(0,1fr) 48px;gap:6px}.prob-row b{font-size:13px;white-space:nowrap}.prob-track{min-width:0}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
-.bottom-nav{left:0;right:0;bottom:0;transform:none;width:100%;max-width:480px;margin:0 auto;z-index:30;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);padding:6px 3px calc(6px + env(safe-area-inset-bottom))}
+.bottom-nav{left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;margin:0 auto;z-index:30;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);padding:6px 3px calc(6px + env(safe-area-inset-bottom))}
 .bottom-nav button{white-space:normal;min-width:0;font-size:9px;line-height:1.2;min-height:52px;padding:5px 1px}.bottom-nav button svg{display:block;width:22px;height:22px;margin:0 auto 4px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.bottom-nav button[aria-current=page]{background:var(--sub);box-shadow:inset 0 0 16px #1b91db25}
 @media(max-width:350px){main{padding-inline:8px}.team-name{font-size:12px;gap:4px}.team-crest{flex-basis:28px;width:28px;height:32px}.money-tile strong{font-size:15px}.bottom-nav button{font-size:8px}}
 
@@ -92,7 +92,7 @@ main{width:100%;padding:8px 12px calc(88px + env(safe-area-inset-bottom))}
 
 /* UI revision: compact match-first phone dashboard. */
 :root[data-theme=dark]{--bg:#080f1c;--panel:#101c2b;--sub:#152438;--line:#25384e;--accent:#48baff;--good:#48e59a;--muted:#9cacc0;--text:#f0f5fc}
-body{max-width:480px}.top{padding:13px 14px;background:var(--bg)}
+body{max-width:none}.top{padding:13px 14px;background:var(--bg)}
 .brand h1{font-style:normal;font-weight:850;letter-spacing:-.5px}.brand .eyebrow{font-size:9px;letter-spacing:1.3px;font-weight:750}
 .status{background:transparent;border:0;border-radius:0;padding:5px 2px;font-size:10px}
 .section-head h2,.screen-title{border:0;font-size:23px;letter-spacing:-.5px;padding:0}
@@ -591,6 +591,162 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 :root[data-theme=light]{--bg:#f1f5f4;--panel:#fff;--sub:#e8f3f0;--line:#d6e5e0;--text:#162e2b;--muted:#526b65;--accent:#08796e;--good:#08796e;--warn:#8d5c16}
 :root[data-theme=dark]{--bg:#091c20;--panel:#102a2d;--sub:#18383a;--line:#2d5050;--text:#e7f5f1;--muted:#a3bdb7;--accent:#69d9c5;--good:#70e0af}
 .top{background:#07594f;color:#fff;border-bottom:0;padding:12px 14px}.top .brand h1{color:#fff;font-style:normal}.top .brand em,.top .brand-ball{color:#8bf3bf}.top .eyebrow{color:#c4e9df}.top .icon-button{background:#ffffff18;color:white;border-color:#ffffff40}
-#view-matches{display:flex;flex-direction:column}#view-matches .section-head{order:0}#view-matches .screen-caption{order:1}#view-matches .match-tools{order:2}#view-matches .league-rail{order:3}#view-matches .filter-panel{order:4}#view-matches #match-list{order:5}#view-matches .sport-choice{order:6}
+#view-matches{display:flex;flex-direction:column}#view-matches .section-head{order:0}#view-matches .screen-caption{order:1}#view-matches #match-list{order:2}#view-matches .match-tools{order:3}#view-matches .league-rail{order:4}#view-matches .filter-panel{order:5}#view-matches .sport-choice{order:6}
 .match-card{background:var(--panel);box-shadow:0 2px 7px #123c3010;border-radius:11px}.match-open{grid-template-columns:minmax(0,1fr) auto;row-gap:5px;padding-bottom:9px}.match-open .match-title{grid-template-columns:minmax(0,1fr);gap:6px;justify-items:stretch}.match-open .versus{display:none}.match-open .team-name,.match-open .team-name:last-child{flex-direction:row;justify-content:flex-start;text-align:left;gap:7px}.match-open .team-crest{width:30px;height:30px;flex:0 0 30px}.match-open .team-label{font-size:14px;text-align:left;text-wrap:wrap}.match-open .match-form-preview{margin-left:auto;flex-wrap:nowrap}.match-open .match-form-preview .history-result{width:13px;height:13px;font-size:9px}.match-open .quick-markets>span{background:var(--sub);border-radius:7px}.match-open .quick-markets strong{color:var(--good)}.match-open .match-meta,.match-open .match-time{background:var(--sub);font-weight:650}.bottom-nav{background:var(--panel)}.bottom-nav button[aria-current=page]{background:var(--sub);color:var(--good);border-radius:9px}.detail-header{border-bottom:1px solid var(--line)}
 @media(max-width:350px){.match-open .team-label{font-size:12px}.match-open .match-form-preview{flex-wrap:wrap}}
+/* BetMines tarzı mobil arayüz — mevcut motoru bozmaz */
+:root {
+  --bm-turquoise: #00c4b4;
+  --bm-turquoise-dark: #00a89a;
+  --bm-bg: #0b1220;
+  --bm-panel: #151e2e;
+  --bm-sub: #1c283c;
+  --bm-text: #f0f4f8;
+  --bm-muted: #8b9bb4;
+  --bm-line: #2a3a52;
+  --bm-good: #22c55e;
+  --bm-picked: #16a34a;
+  --bm-odds-bg: #1e2a3e;
+  --bm-card-radius: 16px;
+}
+:root[data-theme="light"] {
+  --bm-bg: #f4f7fb;
+  --bm-panel: #ffffff;
+  --bm-sub: #eef2f7;
+  --bm-text: #0f172a;
+  --bm-muted: #64748b;
+  --bm-line: #e2e8f0;
+  --bm-odds-bg: #f1f5f9;
+  --bm-turquoise: #0891b2;
+  --bm-picked: #15803d;
+}
+
+html, body {
+  background: var(--bm-bg) !important;
+  color: var(--bm-text) !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+}
+.top {
+  background: linear-gradient(135deg, var(--bm-turquoise), var(--bm-turquoise-dark)) !important;
+  color: #fff !important;
+  border: none !important;
+  padding: 14px 16px 12px !important;
+}
+.top h1, .top .eyebrow { color: #fff !important; }
+.brand-ball svg { fill: #fff; }
+.icon-button { background: rgba(255,255,255,.15) !important; border-color: transparent !important; color: #fff !important; }
+
+.match-league-group { border: none !important; background: transparent !important; margin-bottom: 8px; }
+.match-league-header { background: var(--bm-sub) !important; border-radius: 12px !important; padding: 10px 14px !important; font-weight: 650; }
+.match-card {
+  background: var(--bm-panel) !important;
+  border: 1px solid var(--bm-line) !important;
+  border-radius: var(--bm-card-radius) !important;
+  margin-bottom: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.match-open {
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 14px 10px !important;
+  width: 100%;
+  text-align: left;
+  background: transparent !important;
+  border: none !important;
+}
+.match-meta { font-size: 11px; color: var(--bm-muted); letter-spacing: .3px; }
+.match-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.team-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.team-crest { width: 28px; height: 28px; border-radius: 50%; background: var(--bm-sub); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+.team-crest img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.match-time { font-size: 12px; color: var(--bm-turquoise); font-weight: 600; }
+
+/* Tahmin yüzdeleri — tıklanabilir */
+.quick-markets {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+.quick-markets > span {
+  background: var(--bm-sub);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: background .15s, outline .15s, transform .1s;
+  border: 1px solid transparent;
+}
+.quick-markets > span:active { transform: scale(.97); }
+.quick-markets > span small { display: block; font-size: 10px; color: var(--bm-muted); }
+.quick-markets > span strong { font-size: 16px; font-weight: 800; color: var(--bm-turquoise); }
+.quick-markets > span.picked {
+  background: var(--bm-picked) !important;
+  outline: 2px solid var(--bm-picked);
+  color: #fff;
+}
+.quick-markets > span.picked strong,
+.quick-markets > span.picked small { color: #fff !important; }
+.quick-markets > span .quick-track { height: 4px; background: rgba(255,255,255,.3); border-radius: 2px; margin-top: 4px; }
+.quick-markets > span .quick-fill { background: #fff !important; }
+
+/* Alt menü sayaç */
+.bottom-nav button { position: relative; }
+.pick-badge {
+  position: absolute;
+  top: 4px;
+  right: 18px;
+  background: var(--bm-picked);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+/* Detay sekmeleri */
+.detail-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 14px 0;
+  scrollbar-width: none;
+}
+.detail-tabs button {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--bm-line);
+  background: var(--bm-panel);
+  color: var(--bm-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.detail-tabs button[aria-pressed="true"] {
+  background: var(--bm-turquoise);
+  color: #fff;
+  border-color: var(--bm-turquoise);
+}
+
+.panel, .bankroll-card { background: var(--bm-panel) !important; border-color: var(--bm-line) !important; }
+.status { background: transparent !important; }
+.bottom-nav {
+  background: var(--bm-panel) !important;
+  border-top: 1px solid var(--bm-line) !important;
+}
+.bottom-nav button[aria-current="page"] { color: var(--bm-turquoise) !important; }
+
+/* Kişisel kupon listesi */
+#personal-picks-list { margin-bottom: 12px; }
+#personal-picks-list .personal-line:last-child { border-bottom: none; }

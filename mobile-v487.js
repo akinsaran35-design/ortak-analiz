@@ -917,3 +917,139 @@ if(typeof document!=="undefined"){
  const buttons=[...document.querySelectorAll("[data-coupon-view]")],panels=[...document.querySelectorAll("[data-coupon-panel]")];
  for(const b of buttons)b.addEventListener("click",()=>{for(const x of buttons)x.setAttribute("aria-pressed",String(x===b));for(const p of panels)p.hidden=p.dataset.couponPanel!==b.dataset.couponView;});
 }
+
+/* ===== BetMines UI entegrasyonu — kişisel tahminler ===== */
+if (typeof document !== "undefined") {
+(function(){
+"use strict";
+const STORAGE_KEY = "ortak-personal-picks-v1";
+function loadPicks(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return new Map();
+    const parsed = JSON.parse(raw);
+    if(!Array.isArray(parsed)) return new Map();
+    const m = new Map();
+    for(const entry of parsed){
+      if(Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string" && entry[1] && typeof entry[1] === "object") m.set(entry[0], entry[1]);
+    }
+    return m;
+  }catch(e){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(_){}
+    return new Map();
+  }
+}
+let picks = loadPicks();
+function savePicks(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify([...picks.entries()])); }catch(e){}
+  updateBadge();
+  renderPersonalCoupon();
+}
+function matchKeyFromCard(card){
+  const timeEl = card.querySelector(".match-time");
+  const metaEl = card.querySelector(".match-meta");
+  const titleEl = card.querySelector(".match-title");
+  const date = (timeEl?.textContent || "").match(/\d{4}-\d{2}-\d{2}/)?.[0] || "";
+  const league = (metaEl?.textContent || "").replace(/^⚽\s*/, "").split(" · ")[0].trim();
+  const teams = (titleEl?.textContent || "").replace(/\s+/g, " ").trim();
+  return JSON.stringify([date, league, teams]);
+}
+function isPicked(card, market){ return picks.has(matchKeyFromCard(card) + "|" + market); }
+function togglePick(card, market){
+  const key = matchKeyFromCard(card);
+  const id = key + "|" + market;
+  if(picks.has(id)) picks.delete(id);
+  else {
+    const time = card.querySelector(".match-time")?.textContent || "";
+    const league = (card.querySelector(".match-meta")?.textContent || "").replace(/^⚽\s*/, "").split(" · ")[0] || "";
+    const teams = (card.querySelector(".match-title")?.textContent || "").replace(/\s+/g, " ").trim() || "";
+    picks.set(id, {date: time.match(/\d{4}-\d{2}-\d{2}/)?.[0] || "", league, teams, market, added: Date.now()});
+  }
+  savePicks();
+  applyPickState(card);
+}
+function applyPickState(card){
+  card.querySelectorAll(".quick-markets > span").forEach(tile => {
+    const small = tile.querySelector("small");
+    if(!small) return;
+    tile.classList.toggle("picked", isPicked(card, small.textContent.trim()));
+  });
+}
+function updateBadge(){
+  const btn = document.getElementById("tab-coupons");
+  if(!btn) return;
+  let badge = document.getElementById("pick-badge");
+  if(!badge){ badge = document.createElement("span"); badge.id = "pick-badge"; badge.className = "pick-badge"; btn.appendChild(badge); }
+  const n = picks.size;
+  badge.textContent = n > 0 ? String(n) : "";
+  badge.style.display = n > 0 ? "flex" : "none";
+}
+function enhanceCard(card){
+  if(card.dataset.bmEnhanced) return;
+  card.dataset.bmEnhanced = "1";
+  const markets = card.querySelector(".quick-markets");
+  if(markets){
+    markets.addEventListener("click", e => {
+      const tile = e.target.closest(".quick-markets > span");
+      if(!tile) return;
+      e.stopPropagation(); e.preventDefault();
+      const small = tile.querySelector("small");
+      if(!small) return;
+      const market = small.textContent.trim();
+      if(!market || market.includes("gizlendi") || market.includes("yok")) return;
+      togglePick(card, market);
+    });
+  }
+  applyPickState(card);
+}
+function observeCards(){
+  const list = document.getElementById("match-list");
+  if(!list) return;
+  const obs = new MutationObserver(() => list.querySelectorAll(".match-card").forEach(enhanceCard));
+  obs.observe(list, {childList: true, subtree: true});
+  list.querySelectorAll(".match-card").forEach(enhanceCard);
+}
+function renderPersonalCoupon(){
+  const panel = document.querySelector('[data-coupon-panel="records"]') || document.getElementById("money-coupons")?.parentElement;
+  if(!panel) return;
+  let box = document.getElementById("personal-picks-list");
+  if(!box){
+    box = document.createElement("article");
+    box.id = "personal-picks-list";
+    box.className = "panel";
+    const target = document.getElementById("money-coupons");
+    if(target) target.before(box); else panel.prepend(box);
+  }
+  while(box.firstChild) box.removeChild(box.firstChild);
+  const h = document.createElement("h3"); h.textContent = "Kişisel tahminlerim"; box.appendChild(h);
+  if(picks.size === 0){
+    const p = document.createElement("p"); p.className = "subtle"; p.textContent = "Henüz seçilmiş tahmin yok. Maç kartındaki yüzdelere dokunarak ekleyebilirsin."; box.appendChild(p); return;
+  }
+  for(const [id, info] of picks){
+    const line = document.createElement("div");
+    line.className = "personal-line";
+    line.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bm-line);font-size:13px;";
+    const left = document.createElement("div");
+    const strong = document.createElement("strong"); strong.textContent = info.teams || "Maç";
+    const br = document.createElement("br");
+    const small = document.createElement("small"); small.style.color = "var(--bm-muted)"; small.textContent = (info.league || "") + " · " + (info.date || "");
+    left.append(strong, br, small);
+    const right = document.createElement("div"); right.style.textAlign = "right";
+    const marketStrong = document.createElement("strong"); marketStrong.style.color = "var(--bm-picked)"; marketStrong.textContent = info.market || "";
+    const br2 = document.createElement("br");
+    const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "kaldır";
+    btn.style.cssText = "font-size:11px;color:var(--bm-muted);background:none;border:none;padding:0;cursor:pointer;";
+    btn.addEventListener("click", () => { picks.delete(id); savePicks(); document.querySelectorAll(".match-card").forEach(applyPickState); });
+    right.append(marketStrong, br2, btn);
+    line.append(left, right); box.appendChild(line);
+  }
+}
+function init(){
+  updateBadge(); observeCards(); renderPersonalCoupon();
+  document.getElementById("tab-coupons")?.addEventListener("click", () => setTimeout(renderPersonalCoupon, 100));
+  document.querySelectorAll("[data-coupon-view]").forEach(b => b.addEventListener("click", () => setTimeout(renderPersonalCoupon, 50)));
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+}

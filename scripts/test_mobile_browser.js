@@ -123,7 +123,7 @@ const {chromium}=require("playwright");
   });
   await page.goto("http://127.0.0.1:8765/index.html");
   await page.locator("#match-count").filter({hasText:"2 maç"}).waitFor();
-  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.56",{exact:true}).waitFor();
+  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.58",{exact:true}).waitFor();
   const leagueGroup=page.locator(".match-league-group:not(.extra-league-group)");
   assert.equal(await leagueGroup.count(),1);
   assert.equal(await leagueGroup.locator(".league-name").innerText(),row.league);
@@ -426,7 +426,7 @@ const {chromium}=require("playwright");
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"research status fits mobile");
   await page.locator('a[href="./index.html"]').click();
   await page.waitForURL("**/index.html");
-  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.56",{exact:true}).waitFor();
+  await page.getByText("FOOTBALL INTELLIGENCE · ARAYÜZ V7.58",{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log("Mobile Chromium: navigation, match detail, search, corroborated view, theme, width and expiry passed");
  }finally{await browser.close();}
