@@ -50,6 +50,18 @@ def predict(history,h,a):
     lam=lh+la
     return (1-math.exp(-lam)*(1+lam),1-math.exp(-lam)*(1+lam+lam*lam/2),(1-math.exp(-lh))*(1-math.exp(-la)))
 
+def dixon_coles(history, h, a, rho=-0.13):
+    x, y = strengths(history, h, "h"), strengths(history, a, "a")
+    if x is None or y is None:
+        return None
+    lh, la = (x[0]+y[1])/2, (y[0]+x[1])/2
+    # Exact low-score correction; no truncated score grid.
+    if min(1-lh*la*rho,1+lh*rho,1+la*rho,1-rho)<0:
+        rho=0.0
+    p15,p25,btts=predict(history,h,a)
+    delta=-rho*lh*la*math.exp(-lh-la)
+    return (p15+delta,p25,btts+delta)
+
 def walk(rows):
     history=defaultdict(lambda:defaultdict(list))
     forecasts=[]
@@ -57,7 +69,8 @@ def walk(rows):
         batch=list(batch)
         for _,l,h,a,hg,ag in batch:
             p=predict(history[l],h,a)
-            if p is not None:forecasts.append((d,l,p,(int(hg+ag>=2),int(hg+ag>=3),int(hg>0 and ag>0))))
+            dc=dixon_coles(history[l],h,a)
+            if p is not None and dc is not None:forecasts.append((d,l,p,dc,(int(hg+ag>=2),int(hg+ag>=3),int(hg>0 and ag>0))))
         for _,l,h,a,hg,ag in batch:
             history[l][h].append(("h",hg,ag))
             history[l][a].append(("a",ag,hg))
@@ -105,17 +118,23 @@ def evaluate(rows):
     days=sorted({r[0] for r in f})
     result=dict(mode="historical_research_only",productionApproved=False,forecasts=len(f),markets={})
     if len(days)<10:return dict(result,status="insufficient_days")
-    cut1,cut2=days[int(len(days)*.6)],days[int(len(days)*.8)]
-    cal=[r for r in f if cut1<=r[0]<cut2];test=[r for r in f if r[0]>=cut2]
-    result.update(calibrationFrom=str(cut1),testFrom=str(cut2),calibrationN=len(cal),testN=len(test))
-    if len(cal)<200 or len(test)<100:return dict(result,status="insufficient_samples")
+    cut1,cut2,cut3=[days[int(len(days)*q)] for q in (.5,.65,.8)]
+    cal=[r for r in f if cut1<=r[0]<cut2]
+    val=[r for r in f if cut2<=r[0]<cut3]
+    test=[r for r in f if r[0]>=cut3]
+    result.update(calibrationFrom=str(cut1),validationFrom=str(cut2),testFrom=str(cut3),calibrationN=len(cal),validationN=len(val),testN=len(test))
+    if len(cal)<200 or len(val)<100 or len(test)<100:return dict(result,status="insufficient_samples")
     for i,m in enumerate(MARKETS):
-        c=[(p[i],y[i]) for _,l,p,y in cal]
-        t=[(p[i],y[i]) for _,l,p,y in test]
+        c=[(r[2][i],r[4][i]) for r in cal]
         if len({y for _,y in c})<2:continue
-        pfun,pp=platt(c);ifun,ip=isotonic(c)
-        funcs={"raw":lambda p:p,"platt":pfun,"isotonic":ifun}
-        result["markets"][m]={"methods":{k:metrics([(fn(p),y) for p,y in t]) for k,fn in funcs.items()},"parameters":{"platt":pp,"isotonic":ip},"leagues":{l:{k:metrics([(fn(p[i]),y[i]) for _,ll,p,y in test if ll==l]) for k,fn in funcs.items()} for l in LEAGUES}}
+        pf,pp=platt(c); inf,ip=isotonic(c)
+        def pairs(rows,name):
+            return [((r[3][i] if name=="dixon_coles" else pf(r[2][i]) if name=="platt" else inf(r[2][i]) if name=="isotonic" else r[2][i]),r[4][i]) for r in rows]
+        names=("poisson","dixon_coles","platt","isotonic")
+        vs={n:metrics(pairs(val,n)) for n in names}
+        best=min(names,key=lambda n:vs[n]["brier"])
+        ts={n:metrics(pairs(test,n)) for n in names}
+        result["markets"][m]=dict(selected=best,validation=vs,test=ts,parameters={"platt":pp,"isotonic":ip,"dixon_coles_rho":-0.13},improved=ts[best]["brier"]<ts["poisson"]["brier"])
     return dict(result,status="evaluated")
 
 if __name__=="__main__":
