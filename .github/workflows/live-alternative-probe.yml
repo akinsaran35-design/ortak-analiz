@@ -1,0 +1,21 @@
+name: Alternative live source probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/live-alternative-probe.yml'
+      - 'scripts/live_alternative_probe.py'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe SportScore
+        run: python3 scripts/live_alternative_probe.py > live_alternative_probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-alternative-probe
+          path: live_alternative_probe.json
