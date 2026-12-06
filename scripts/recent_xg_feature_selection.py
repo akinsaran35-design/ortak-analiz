@@ -7,7 +7,7 @@ from extra_league_score_audit import MARKETS,paired_date_bootstrap
 from league_calibration_research import summarize
 from verified_outcome_model_replay import binary_diagnostics
 
-MODES=(True,"compact_goals","compact_shots","compact_recent","form_xg","strength_xg")
+MODES=(True,"compact_goals","compact_shots","compact_recent","form_xg","strength_xg","compact_strength_venue")
 MIN_GAIN=.001
 def baseline(rows):
     return [tuple(probability(tuple((g+x)/2 for g,x in zip(r[6],r[2])),i) for i in range(3)) for r in rows]
