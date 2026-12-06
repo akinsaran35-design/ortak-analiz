@@ -8,6 +8,7 @@ on:
       - '.github/workflows/bayes-daily-shadow.yml'
       - 'scripts/bayes_daily_shadow.py'
       - 'scripts/bayes_shadow_archive.py'
+      - 'scripts/bayes_shadow_performance.py'
 permissions:
   contents: write
 concurrency:
@@ -47,19 +48,31 @@ jobs:
         run: python scripts/bayes_daily_shadow.py > bayes_shadow_daily.json
       - name: Preserve first recorded forecasts
         run: python scripts/bayes_shadow_archive.py
+      - name: Check prospective comparison
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from bayes_shadow_performance import compare, TR
+          from datetime import datetime
+          r=compare({"mode":"research_only","productionApproved":False,"records":{}},[],datetime.now(TR))
+          assert r["settled"]==0 and r["productionApproved"] is False
+          assert all(v is None for m in r["markets"].values() for v in m.values())
+          PY
+      - name: Compare verified final results
+        run: python scripts/bayes_shadow_performance.py > bayes_shadow_performance.json
       - uses: actions/upload-artifact@v4
         with:
           name: bayes-daily-shadow
           path: |
             bayes_shadow_daily.json
             bayes_shadow_archive.json
+            bayes_shadow_performance.json
           if-no-files-found: error
       - name: Publish research files only
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bayes_shadow_daily.json bayes_shadow_archive.json
+          git add bayes_shadow_daily.json bayes_shadow_archive.json bayes_shadow_performance.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record Bayesian shadow research forecasts"
           git pull --rebase origin main
