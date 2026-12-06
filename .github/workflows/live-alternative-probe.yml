@@ -17,6 +17,14 @@ jobs:
         run: python3 scripts/live_alternative_probe.py > live_alternative_probe.json
       - name: Show probe diagnostic
         run: python3 -c 'import json; d=json.load(open("live_alternative_probe.json")); print(json.dumps({k:v for k,v in d.items() if k!="sample"},ensure_ascii=False))'
+      - name: Inspect fixture field types and status values
+        run: |
+          python3 - <<'PY'
+          import json
+          d=json.load(open("live_alternative_probe.json"))
+          for r in d.get("sample",[]):
+              print(json.dumps({k:r.get(k) for k in ("home","away","home_score","away_score","status","status_text","live_minute","time","competition","url","coverage_mlive")},ensure_ascii=False))
+          PY
       - name: Test live feature schema
         run: python3 scripts/live_multivariate_features.py
       - uses: actions/upload-artifact@v4
