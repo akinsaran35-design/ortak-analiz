@@ -1,0 +1,66 @@
+name: Bayesian daily shadow research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 7 * * *'
+  push:
+    paths:
+      - '.github/workflows/bayes-daily-shadow.yml'
+      - 'scripts/bayes_daily_shadow.py'
+      - 'scripts/bayes_shadow_archive.py'
+permissions:
+  contents: write
+concurrency:
+  group: bayes-shadow-archive
+  cancel-in-progress: false
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test archive immutability and late forecast rejection
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from bayes_shadow_archive import merge
+          from bayes_daily_shadow import generate, norm
+          from datetime import datetime, timezone
+          old={"mode":"research_only","records":{}}
+          row={"league":"E0","eventId":"1","generatedAt":"2026-12-06T10:00:00+00:00","kickoff":"2026-12-06T12:00:00+00:00","models":{"poisson":{},"gamma_poisson":{}}}
+          report={"mode":"research_only","productionApproved":False,"forecasts":[row]}
+          a=merge(old,report)
+          assert not old["records"]
+          assert merge(a,dict(report,forecasts=[dict(row,models={})]))==a
+          try:
+              merge(old,dict(report,forecasts=[dict(row,generatedAt=row["kickoff"])]))
+          except ValueError:
+              pass
+          else:
+              raise AssertionError("late forecast accepted")
+          assert norm("Beşiktaş")==norm("besiktas")
+          assert generate({},[],datetime.now(timezone.utc))["forecasts"]==[]
+          PY
+      - name: Calculate prospective research forecasts
+        run: python scripts/bayes_daily_shadow.py > bayes_shadow_daily.json
+      - name: Preserve first recorded forecasts
+        run: python scripts/bayes_shadow_archive.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bayes-daily-shadow
+          path: |
+            bayes_shadow_daily.json
+            bayes_shadow_archive.json
+          if-no-files-found: error
+      - name: Publish research files only
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bayes_shadow_daily.json bayes_shadow_archive.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record Bayesian shadow research forecasts"
+          git pull --rebase origin main
+          git push origin HEAD:main
