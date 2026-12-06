@@ -919,6 +919,7 @@ if(typeof document!=="undefined"){
 }
 
 /* ===== BetMines UI entegrasyonu — kişisel tahminler ===== */
+if (typeof document !== "undefined") {
 (function(){
 "use strict";
 const STORAGE_KEY = "ortak-personal-picks-v1";
@@ -1050,3 +1051,5 @@ function init(){
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+}
