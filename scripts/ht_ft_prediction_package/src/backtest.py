@@ -102,6 +102,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
     market_probs = {k: [] for k in market_keys}
     market_outcomes = {k: [] for k in market_keys}
     comparison = []
+    window_comparison = []
 
     for idx in range(min_history, len(matches), sample_every):
         row = matches.iloc[idx]
@@ -150,6 +151,23 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                 "challenger_logloss": -float(np.log(max(1e-15, challenger["ht_ft"][actual_code]))),
                 "binary": {k: (pred["poisson"][k], challenger[k]) for k in market_keys},
             })
+
+        # Matched samples only: all three windows must have full history.
+        if all(features[f"{side}_form10"]["matches"] >= 10 for side in ("home", "away")):
+            candidates = {}
+            for window in (5, 7, 10):
+                variant = dict(features)
+                for side in ("home", "away"):
+                    variant[f"{side}_form7"] = features[f"{side}_form{window}"]
+                candidate = conditional_markets(variant, history)
+                if candidate is not None:
+                    candidates[str(window)] = candidate["ht_ft"]
+            if len(candidates) == 3:
+                window_comparison.append({
+                    "date": str(row["date"].date()),
+                    "actual": actual_code,
+                    "models": {"baseline": ensemble, **candidates},
+                })
 
         # Store for binary markets (using Poisson as primary, or ensemble average)
         p_src = pred["poisson"]  # or average across models
@@ -229,6 +247,34 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                 "challenger": float(np.mean([(r["binary"][k][1]-r["outcomes"][k])**2 for r in holdout]))
             } for k in market_keys},
         }
+    # Select window on earlier validation dates only, then report later dates.
+    dates_w = sorted({r["date"] for r in window_comparison})
+    if len(dates_w) >= 10:
+        val_start, test_start = (dates_w[int(len(dates_w)*q)] for q in (0.6, 0.8))
+        validation = [r for r in window_comparison if val_start <= r["date"] < test_start]
+        test = [r for r in window_comparison if r["date"] >= test_start]
+        def window_metrics(rows, name):
+            probs = [r["models"][name] for r in rows]
+            ranked = [sorted(p, key=p.get, reverse=True) for p in probs]
+            actual = [r["actual"] for r in rows]
+            return {
+                "top1": float(np.mean([a == t[0] for a,t in zip(actual,ranked)])),
+                "top2": float(np.mean([a in t[:2] for a,t in zip(actual,ranked)])),
+                "logloss": float(np.mean([-np.log(max(1e-15,p[a])) for a,p in zip(actual,probs)])),
+            }
+        names = ("baseline","5","7","10")
+        if len(validation) >= 100 and len(test) >= 100:
+            vm = {name: window_metrics(validation,name) for name in names}
+            winner = min(names,key=lambda name: vm[name]["logloss"])
+            summary["form_window_research"] = {
+                "productionApproved": False,
+                "status": "exploratory_previously_reviewed_period",
+                "validationFrom": val_start, "testFrom": test_start,
+                "validationN": len(validation), "testN": len(test),
+                "selectedOnValidation": winner, "validation": vm,
+                "test": {name: window_metrics(test,name) for name in names},
+                "note": "Fresh prospective evaluation required; prior test period has already been reviewed.",
+            }
     summary["sample_records"] = records[:5]  # for inspection
     return summary
 
