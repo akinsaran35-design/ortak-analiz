@@ -8,8 +8,9 @@ on:
       - '.github/workflows/live-feature-research.yml'
       - 'scripts/live_feature_capture.py'
       - 'scripts/live_multivariate_features.py'
+      - 'scripts/live_feature_archive.py'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: live-feature-research
   cancel-in-progress: false
@@ -29,9 +30,37 @@ jobs:
         run: |
           python3 scripts/live_feature_capture.py observations > live_feature_research.json
           python3 -c 'import json; d=json.load(open("live_feature_research.json")); print("Captured:",len(d["rows"]),"Skipped:",d["skipped"]); assert d["productionApproved"] is False'
+      - name: Test archive preservation
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          from live_feature_archive import merge
+          old={"mode":"research_only","productionApproved":False,"records":{}}
+          row={"league":"en.1","eventId":"1","kickoff":"2026-12-06T12:00:00+00:00","receivedAt":"2026-12-06T12:15:00+00:00","features":{"minute":15}}
+          new={"mode":"research_only","productionApproved":False,"sourceUpdatedAt":"2026-12-06T12:16:00+00:00","rows":[row]}
+          a=merge(old,new)
+          assert len(a["records"])==1 and not old["records"]
+          b=merge(a,new)
+          assert a["records"]==b["records"] and b["lastMergeConflicts"]==0
+          c=merge(a,dict(new,rows=[dict(row,features={"minute":16})]))
+          assert c["records"]==a["records"] and c["lastMergeConflicts"]==1
+          PY
+      - name: Preserve feature observations
+        run: python3 scripts/live_feature_archive.py
       - uses: actions/upload-artifact@v4
         with:
           name: live-feature-research
-          path: live_feature_research.json
+          path: |
+            live_feature_research.json
+            live_feature_archive.json
           if-no-files-found: error
           retention-days: 30
+      - name: Publish research archive only
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add live_feature_archive.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive multivariate live observations'
+          git pull --rebase origin main
+          git push origin HEAD:main
