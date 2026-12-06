@@ -1,0 +1,37 @@
+name: Calibration prospective audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 6 * * *'
+  push:
+    paths:
+      - '.github/workflows/calibration-prospective-audit.yml'
+      - 'scripts/calibration_frozen_challenger.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify challenger behavior
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from calibration_frozen_challenger import adjust,compare
+          assert 0 < adjust(0) < adjust(.5) < adjust(1) < 1
+          r=compare({})
+          assert r['eligible']==0 and r['productionApproved'] is False
+          assert r['raw'] is None and r['challenger'] is None
+          assert compare({'bad':{}})['eligible']==0
+          PY
+      - name: Evaluate frozen challenger
+        run: python scripts/calibration_frozen_challenger.py > calibration_prospective_audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calibration-prospective-audit
+          path: calibration_prospective_audit.json
+          if-no-files-found: error
