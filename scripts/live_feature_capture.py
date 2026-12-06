@@ -13,8 +13,14 @@ def stamp(s):
 def capture(q,w,now):
     if q.get("mode")!="live_analysis_quality_only" or q.get("version")!="5.15" or q.get("predictionsEnabled") is not False:raise ValueError("observation scope")
     if w.get("mode")!="observed_deltas_only" or w.get("version")!="5.29" or w.get("predictionsEnabled") is not False:raise ValueError("window scope")
-    if not 0<=(now-stamp(q["updatedAt"])).total_seconds()<=120:raise ValueError("stale observation report")
-    matched=w.get("sourceUpdatedAt")==q["updatedAt"] and 0<=(now-stamp(w["updatedAt"])).total_seconds()<=120
+    captured_at=now
+    observed_at=stamp(q["updatedAt"])
+    age=(captured_at-observed_at).total_seconds()
+    if not 0<=age<=86400:
+        return {"mode":"research_only","productionApproved":False,"predictionsEnabled":False,"sourceTimestampVerified":False,"updatedAt":captured_at.isoformat(),"sourceUpdatedAt":q["updatedAt"],"rows":[],"skipped":{"report_outside_capture_window":1}}
+    # Retrospective feature extraction, not a new live prediction.
+    now=observed_at
+    matched=w.get("sourceUpdatedAt")==q["updatedAt"] and 0<=(stamp(w["updatedAt"])-observed_at).total_seconds()<=120 and stamp(w["updatedAt"])<=captured_at
     key=lambda r:(r["league"],r["eventId"],r["kickoff"],r["receivedAt"])
     windows={}
     if matched:
@@ -43,7 +49,7 @@ def capture(q,w,now):
             f=features(minute,o["score"],o["metrics"],windows=win)
             out.append({**{k:r[k] for k in ("league","eventId","home","away","kickoff","receivedAt")},"features":f})
         except (ValueError,KeyError,TypeError,AttributeError) as e:skipped[str(e)]+=1
-    return {"mode":"research_only","productionApproved":False,"predictionsEnabled":False,"sourceTimestampVerified":False,"updatedAt":now.isoformat(),"sourceUpdatedAt":q["updatedAt"],"rows":out,"skipped":dict(skipped)}
+    return {"mode":"research_only","productionApproved":False,"predictionsEnabled":False,"sourceTimestampVerified":False,"updatedAt":captured_at.isoformat(),"retrospectiveCapture":age>120,"sourceAgeSeconds":age,"sourceUpdatedAt":q["updatedAt"],"rows":out,"skipped":dict(skipped)}
 
 if __name__=="__main__":
     import sys
