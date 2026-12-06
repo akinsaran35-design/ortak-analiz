@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-06T10:26:47.039Z",
-  "recorded": 137,
+  "updatedAt": "2026-12-06T11:20:26.293Z",
+  "recorded": 138,
   "counts": {
-    "evaluated": 48,
-    "pending": 89,
+    "evaluated": 54,
+    "pending": 84,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 48,
-      "correct": 37,
+      "tested": 54,
+      "correct": 43,
       "incorrect": 11,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.7708333333333334,
-      "brier": 0.1802069384951269
+      "accuracy": 0.7962962962962963,
+      "brier": 0.1687217578713355
     },
     "over15": {
-      "tested": 35,
-      "correct": 21,
-      "incorrect": 14,
+      "tested": 41,
+      "correct": 26,
+      "incorrect": 15,
       "excludedAlreadyReached": 13,
-      "accuracy": 0.6,
-      "brier": 0.24340236644348073
+      "accuracy": 0.6341463414634146,
+      "brier": 0.22083740278776762
     },
     "over25": {
-      "tested": 45,
-      "correct": 26,
-      "incorrect": 19,
+      "tested": 51,
+      "correct": 30,
+      "incorrect": 21,
       "excludedAlreadyReached": 3,
-      "accuracy": 0.5777777777777777,
-      "brier": 0.25520099590642464
+      "accuracy": 0.5882352941176471,
+      "brier": 0.25049107819119903
     }
   },
   "rows": [
@@ -1986,7 +1986,32 @@
         "over15": 0.6578731963263251,
         "over25": 0.29091693685861153
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6578731963263251
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6578731963263251
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.29091693685861153
+        }
+      }
     },
     {
       "key": "rsa.1:401901995",
@@ -2498,7 +2523,32 @@
         "over15": 0.4234115749238445,
         "over25": 0.17734227230295985
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7641229170143
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4234115749238445
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.17734227230295985
+        }
+      }
     },
     {
       "key": "de.1:401884717",
@@ -2661,7 +2711,32 @@
         "over15": 0.8569333172455919,
         "over25": 0.578748100778687
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8569333172455919
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8569333172455919
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.578748100778687
+        }
+      }
     },
     {
       "key": "de.1:401884716",
@@ -2826,7 +2901,32 @@
         "over15": 0.8666997951649362,
         "over25": 0.5980796854215503
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8666997951649362
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8666997951649362
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5980796854215503
+        }
+      }
     },
     {
       "key": "de.1:401884715",
@@ -3737,7 +3837,32 @@
         "over15": 0.15260971864402118,
         "over25": 0.03303059397745267
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.4988197557738958
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.15260971864402118
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.03303059397745267
+        }
+      }
     },
     {
       "key": "de.1:401884714",
@@ -3996,7 +4121,32 @@
         "over15": 0.8443755144430956,
         "over25": 0.6454974655067068
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9640144453638525
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8443755144430956
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6454974655067068
+        }
+      }
     },
     {
       "key": "it.1:401874788",
@@ -4346,6 +4496,29 @@
         "atLeastOne": 0.6988057880877979,
         "over15": 0.33737273379315535,
         "over25": 0.12051290121636982
+      },
+      "status": "pending"
+    },
+    {
+      "key": "tr.1:401888229",
+      "league": "tr.1",
+      "eventId": "401888229",
+      "home": "Erzurum BB",
+      "away": "Kocaelispor",
+      "minute": 45,
+      "observedClock": "45'+2'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 47,
+      "firstHalfAdded": 2,
+      "recordedAt": "2026-12-06T11:20:26.293Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7011436356466406,
+        "over15": 0.3401872475315443,
+        "over25": 0.12220709107242766
       },
       "status": "pending"
     }
