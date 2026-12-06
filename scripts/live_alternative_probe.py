@@ -26,7 +26,7 @@ def probe():
         live=[x for x in rows if x.get("live_minute") is not None and x.get("status")!="finished"]
         report["liveSamples"]=live[:3]
         report["detailProbes"]=[]
-        for row in live[:2]:
+        for row in (live[:2] or rows[:2]):
             match=re.search(r"/([a-zA-Z0-9]+)/$",str(row.get("url","")))
             if not match:continue
             url="https://sportscore.com/api/widget/match/?"+urlencode({"sport":"football","id":match.group(1)})
@@ -36,7 +36,7 @@ def probe():
                     payload=r.read(2000001)
                     if len(payload)>2000000:raise ValueError("response_too_large")
                     detail=json.loads(payload)
-                    report["detailProbes"].append({"httpStatus":r.status,"id":match.group(1),"detail":detail})
+                    report["detailProbes"].append({"httpStatus":r.status,"id":match.group(1),"detailKeys":sorted(detail.keys()) if isinstance(detail,dict) else [],"detail":detail})
             except (OSError,ValueError,TypeError) as e:
                 report["detailProbes"].append({"id":match.group(1),"error":type(e).__name__})
     return report
