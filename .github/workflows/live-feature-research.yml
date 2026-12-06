@@ -9,6 +9,7 @@ on:
       - 'scripts/live_feature_capture.py'
       - 'scripts/live_multivariate_features.py'
       - 'scripts/live_feature_archive.py'
+      - 'scripts/live_feature_readiness.py'
 permissions:
   contents: write
 concurrency:
@@ -46,12 +47,17 @@ jobs:
           PY
       - name: Preserve feature observations
         run: python3 scripts/live_feature_archive.py
+      - name: Check training readiness
+        run: |
+          python3 scripts/live_feature_readiness.py > live_feature_readiness.json
+          python3 -c 'import json; d=json.load(open("live_feature_readiness.json")); print(json.dumps(d,ensure_ascii=False)); assert d["productionApproved"] is False'
       - uses: actions/upload-artifact@v4
         with:
           name: live-feature-research
           path: |
             live_feature_research.json
             live_feature_archive.json
+            live_feature_readiness.json
           if-no-files-found: error
           retention-days: 30
       - name: Publish research archive only
@@ -59,7 +65,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add live_feature_archive.json
+          git add live_feature_archive.json live_feature_readiness.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Archive multivariate live observations'
           git pull --rebase origin main
