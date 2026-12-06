@@ -40,7 +40,7 @@ def realization_frequency(probs: List[float], outcomes: List[int], bins: int = 1
     if len(probs) < bins * 2:
         return []
     df = pd.DataFrame({"p": probs, "o": outcomes})
-    df["bin"] = pd.cut(df["p"], bins=bins, labels=False, include_lowest=True)
+    df["bin"] = pd.cut(df["p"], bins=np.linspace(0, 1, bins + 1), labels=False, include_lowest=True)
     cal = []
     for b, group in df.groupby("bin"):
         if len(group) < 5:
@@ -105,6 +105,8 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
         row = matches.iloc[idx]
         history = matches[(matches["date"] < row["date"]) & (matches["league"] == row["league"])]
 
+        if len(history) < min_history:
+            continue
         features = get_features_for_match(history, row["home"], row["away"])
         if not features["sufficient_data"]:
             continue
@@ -137,7 +139,9 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
         # Store for binary markets (using Poisson as primary, or ensemble average)
         p_src = pred["poisson"]  # or average across models
         for key in market_keys:
-            p = p_src.get(key, 0.5)
+            p = p_src[key]
+            if not np.isfinite(p) or not 0 <= p <= 1:
+                raise ValueError(f"Invalid probability: {key}={p}")
             market_probs[key].append(p)
             if key == "ht_btts_yes":
                 market_outcomes[key].append(actual_ht_btts)
@@ -156,6 +160,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
 
         records.append({
             "date": str(row["date"].date()),
+            "league": row["league"],
             "home": row["home"],
             "away": row["away"],
             "actual_htft": actual_code,
@@ -172,6 +177,8 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
         "top1_accuracy": float(np.mean(top1_correct)) if top1_correct else None,
         "top2_coverage": float(np.mean(top2_correct)) if top2_correct else None,  # actual was among the two shown
         "joint_top2_success_rate": float(np.mean(both_top_correct)) if both_top_correct else None,
+        "second_only_accuracy": float(np.mean(np.array(top2_correct) - np.array(top1_correct))) if n else None,
+        "league_counts": pd.Series([r["league"] for r in records]).value_counts().to_dict(),
         "markets": {},
     }
 
