@@ -1004,12 +1004,36 @@ function enhanceCard(card){
   }
   applyPickState(card);
 }
+function repairLegacyPicks(cards){
+  let changed = false;
+  for(const card of cards){
+    const title = card.querySelector(".match-title");
+    if(!title || title.querySelectorAll(".team-label").length !== 2) continue;
+    const [date, league, teams] = JSON.parse(matchKeyFromCard(card));
+    const oldTeams = title.textContent.replace(/\s+/g, " ").trim();
+    if(!date || !league || !oldTeams || oldTeams === teams) continue;
+    for(const [id, info] of [...picks]){
+      if(info.date !== date || info.league !== league || info.teams !== oldTeams || !info.market) continue;
+      const next = JSON.stringify([date, league, teams]) + "|" + info.market;
+      if(picks.has(next) && next !== id) continue;
+      picks.delete(id);
+      picks.set(next, {...info, teams});
+      changed = true;
+    }
+  }
+  if(changed) savePicks();
+}
 function observeCards(){
   const list = document.getElementById("match-list");
   if(!list) return;
-  const obs = new MutationObserver(() => list.querySelectorAll(".match-card").forEach(enhanceCard));
+  const refresh = () => {
+    const cards = [...list.querySelectorAll(".match-card")];
+    repairLegacyPicks(cards);
+    cards.forEach(card => { enhanceCard(card); applyPickState(card); });
+  };
+  const obs = new MutationObserver(refresh);
   obs.observe(list, {childList: true, subtree: true});
-  list.querySelectorAll(".match-card").forEach(enhanceCard);
+  refresh();
 }
 function renderPersonalCoupon(){
   const panel = document.querySelector('[data-coupon-panel="records"]') || document.getElementById("money-coupons")?.parentElement;
@@ -1030,17 +1054,17 @@ function renderPersonalCoupon(){
   for(const [id, info] of picks){
     const line = document.createElement("div");
     line.className = "personal-line";
-    line.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bm-line);font-size:13px;";
-    const left = document.createElement("div");
-    const strong = document.createElement("strong"); strong.textContent = info.teams || "Maç";
+    line.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bm-line);font-size:15px;gap:12px;";
+    const left = document.createElement("div"); left.style.cssText = "flex:1;min-width:0;overflow-wrap:anywhere;";
+    const strong = document.createElement("strong"); strong.textContent = info.teams || "Maç"; strong.style.cssText = "font-size:15px;line-height:1.4;";
     const br = document.createElement("br");
     const small = document.createElement("small"); small.style.color = "var(--bm-muted)"; small.textContent = (info.league || "") + " · " + (info.date || "");
     left.append(strong, br, small);
-    const right = document.createElement("div"); right.style.textAlign = "right";
-    const marketStrong = document.createElement("strong"); marketStrong.style.color = "var(--bm-picked)"; marketStrong.textContent = info.market || "";
+    const right = document.createElement("div"); right.style.cssText = "text-align:right;flex-shrink:0;";
+    const marketStrong = document.createElement("strong"); marketStrong.style.cssText = "color:var(--bm-picked);font-size:14px;"; marketStrong.textContent = info.market || "";
     const br2 = document.createElement("br");
     const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "kaldır";
-    btn.style.cssText = "font-size:11px;color:var(--bm-muted);background:none;border:none;padding:0;cursor:pointer;";
+    btn.style.cssText = "font-size:13px;color:var(--bm-muted);background:none;border:none;padding:8px;cursor:pointer;";
     btn.addEventListener("click", () => { picks.delete(id); savePicks(); document.querySelectorAll(".match-card").forEach(applyPickState); });
     right.append(marketStrong, br2, btn);
     line.append(left, right); box.appendChild(line);
