@@ -80,7 +80,7 @@ function cumulativeReport(r,now){
 function render(){
  const now=Date.now();
  const {performance:p,windows:w,cadence:c,windowsFresh:f}=summarize(...(cache?cache.slice(0,3):[null,null,null]),now);
- const q=cache?.[3],signals=goalActivity(q,now),historical=snapshotScenarios(q,now);
+ const q=cache?.[3],signals=goalActivity(q,now);
  const parts=[element("p","radar-caption","Maç geneli · deneysel gol analizi"),element("h3","radar-section-title","Canlı maçlar ve radar akışı")];
  // Historical scenarios are explicitly reconstructed at receipt, never live forecasts.
  const candidates=valid(q,"live_analysis_quality_only",now)&&q.version==="5.15"&&q.sourceTimestampVerified===false&&Array.isArray(q.rows)&&q.rows.length<=48?q.rows:[];
@@ -98,10 +98,11 @@ function render(){
   if(currentReport&&cov.failedGroups)health.append(element("p","subtle","Bazı kaynak grupları başarısız veya geçersiz; maç kapsamı eksik olabilir."));
  }else health.append(element("p","subtle","Kaynak kapsamı raporlanmadı; sıfır maç sonucu çıkarılamaz."));
  parts.push(health);
+ if(!currentReport)parts.push(element("p","radar-empty","Yeni veri bekleniyor. "+(Number.isFinite(age)&&age>=0?Math.floor(age/60000)+" dakika önce yayımlandı. ":"")+"Eski maçlar yalnızca gözlem arşivi olarak gösterilir; gol senaryoları kapalıdır."));
  if(!rows.length)parts.push(element("p","radar-empty","Güncel ve yeterli maç geneli verisi yok; senaryo hesaplanmadı."));
  for(const r of rows){
   const o=r.observation,m=o.metrics,match=x=>x.league===r.league&&x.eventId===r.eventId&&x.receivedAt===r.receivedAt;
-  const current=signals.find(match),s=current||historical.find(match),old=!!s&&!current;
+  const current=signals.find(match),s=current,old=false;
   const fresh=now-Date.parse(r.receivedAt)<=120000;
   const card=element("article","live-goal-match");
   const header=element("div","live-match-head");
@@ -114,6 +115,8 @@ function render(){
   const stats=element("div","live-stat-grid");
   for(const [label,value] of [["Şut",m.shots.join(" – ")],["İsabetli şut",m.shotsOnTarget.join(" – ")],["Korner",m.corners.join(" – ")],["Topa sahip olma",m.possession.join(" – ")+" %"],["Sarı kart",m.yellowCards.join(" – ")]])stats.append(tile(label,value));
   card.append(header,score);
+  if(!fresh)card.append(element("p","radar-info","Eski skor görüntüsü: güncel dakika, skor ve gol olasılığı doğrulanmadı."));
+  else if(s&&m.shotsOnTarget[0]===m.shotsOnTarget[1])card.append(element("p","subtle","İki takımın isabetli şut sayısı eşit; bu deneysel model aynı gol öncülünü kullanır. Topa sahip olma, tek başına gol beklentisini değiştirmez."));
   const possession=element("section","radar-possession"),posTotal=m.possession[0]+m.possession[1];
   if(posTotal>0&&Math.abs(posTotal-100)<=2&&m.possession.every(x=>x<=100)){
    const labels=element("div","radar-possession-labels"),track=element("div","radar-possession-track"),fill=element("div","radar-possession-fill");
