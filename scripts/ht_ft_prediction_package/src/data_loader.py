@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Season codes for football-data.co.uk (last two full/ongoing as of late 2026)
-SEASON_CODES = ["2425", "2526"]  # 2024/25 and 2025/26
+SEASON_CODES = ["2526", "2627"]  # 2025/26 and 2026/27
 LEAGUE_CODES = {
     "E0": "Premier League",
     "E1": "Championship",
