@@ -951,7 +951,8 @@ function matchKeyFromCard(card){
   const titleEl = card.querySelector(".match-title");
   const date = (timeEl?.textContent || "").match(/\d{4}-\d{2}-\d{2}/)?.[0] || "";
   const league = (metaEl?.textContent || "").replace(/^⚽\s*/, "").split(" · ")[0].trim();
-  const teams = (titleEl?.textContent || "").replace(/\s+/g, " ").trim();
+  const labels = titleEl ? [...titleEl.querySelectorAll(".team-label")].map(el => el.textContent.trim()).filter(Boolean) : [];
+  const teams = labels.length ? labels.join(" – ") : (titleEl?.textContent || "").replace(/\s+/g, " ").trim();
   return JSON.stringify([date, league, teams]);
 }
 function isPicked(card, market){ return picks.has(matchKeyFromCard(card) + "|" + market); }
@@ -962,7 +963,8 @@ function togglePick(card, market){
   else {
     const time = card.querySelector(".match-time")?.textContent || "";
     const league = (card.querySelector(".match-meta")?.textContent || "").replace(/^⚽\s*/, "").split(" · ")[0] || "";
-    const teams = (card.querySelector(".match-title")?.textContent || "").replace(/\s+/g, " ").trim() || "";
+    const labels = [...(card.querySelector(".match-title")?.querySelectorAll(".team-label") || [])].map(el => el.textContent.trim()).filter(Boolean);
+    const teams = labels.length ? labels.join(" – ") : (card.querySelector(".match-title")?.textContent || "").replace(/\s+/g, " ").trim() || "";
     picks.set(id, {date: time.match(/\d{4}-\d{2}-\d{2}/)?.[0] || "", league, teams, market, added: Date.now()});
   }
   savePicks();
