@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-06T06:20:37.567Z",
-  "recorded": 135,
+  "updatedAt": "2026-12-06T07:40:40.478Z",
+  "recorded": 137,
   "counts": {
-    "evaluated": 22,
-    "pending": 113,
+    "evaluated": 35,
+    "pending": 102,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 22,
-      "correct": 16,
-      "incorrect": 6,
+      "tested": 35,
+      "correct": 28,
+      "incorrect": 7,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.7272727272727273,
-      "brier": 0.2132648389097186
+      "accuracy": 0.8,
+      "brier": 0.16435855660080775
     },
     "over15": {
-      "tested": 13,
-      "correct": 9,
-      "incorrect": 4,
-      "excludedAlreadyReached": 9,
-      "accuracy": 0.6923076923076923,
-      "brier": 0.187889675629739
+      "tested": 24,
+      "correct": 15,
+      "incorrect": 9,
+      "excludedAlreadyReached": 11,
+      "accuracy": 0.625,
+      "brier": 0.202991639117953
     },
     "over25": {
-      "tested": 22,
-      "correct": 12,
-      "incorrect": 10,
-      "excludedAlreadyReached": 0,
-      "accuracy": 0.5454545454545454,
-      "brier": 0.2586085047476982
+      "tested": 33,
+      "correct": 17,
+      "incorrect": 16,
+      "excludedAlreadyReached": 2,
+      "accuracy": 0.5151515151515151,
+      "brier": 0.2993144393369691
     }
   },
   "rows": [
@@ -1892,7 +1892,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7072013308605555
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "en.1:401879213",
@@ -1961,7 +1982,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6953997507028442
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "en.2:401880119",
@@ -1984,7 +2026,32 @@
         "over15": 0.7203898519397662,
         "over25": 0.3640661504373658
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7203898519397662
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7203898519397662
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.3640661504373658
+        }
+      }
     },
     {
       "key": "en.2:401880114",
@@ -2007,7 +2074,32 @@
         "over15": 0.4799421694760051,
         "over25": 0.1399204232538911
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4799421694760051
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4799421694760051
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.1399204232538911
+        }
+      }
     },
     {
       "key": "ita.2:401899518",
@@ -2283,7 +2375,32 @@
         "over15": 0.8569333172455919,
         "over25": 0.578748100778687
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8569333172455919
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8569333172455919
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.578748100778687
+        }
+      }
     },
     {
       "key": "en.1:401879216",
@@ -2421,7 +2538,32 @@
         "over15": 0.4234115749238445,
         "over25": 0.17734227230295985
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7641229170143
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4234115749238445
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.17734227230295985
+        }
+      }
     },
     {
       "key": "en.1:401879215",
@@ -2561,7 +2703,32 @@
         "over15": 0.4594050139958463,
         "over25": 0.2042990410611547
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7881629611344598
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4594050139958463
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.2042990410611547
+        }
+      }
     },
     {
       "key": "en.1:401879211",
@@ -2699,7 +2866,32 @@
         "over15": 0.5980796854215503,
         "over25": 0.327424574846775
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8666997951649362
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5980796854215503
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.327424574846775
+        }
+      }
     },
     {
       "key": "de.1:401884713",
@@ -2745,7 +2937,32 @@
         "over15": 0.44115985991047435,
         "over25": 0.1903928835444706
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.776192662342787
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.44115985991047435
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.1903928835444706
+        }
+      }
     },
     {
       "key": "de.1:401884712",
@@ -2814,7 +3031,32 @@
         "over15": 0.737663733796669,
         "over25": 0.48816679990434064
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9276584473274269
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.737663733796669
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.48816679990434064
+        }
+      }
     },
     {
       "key": "pt.1:401885379",
@@ -2906,7 +3148,32 @@
         "over15": 0.6486781877623027,
         "over25": 0.28117708153997456
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6486781877623027
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6486781877623027
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.28117708153997456
+        }
+      }
     },
     {
       "key": "sco.2:401878514",
@@ -3251,7 +3518,32 @@
         "over15": 0.21598516398060452,
         "over25": 0.0577583002991513
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5803864257924363
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.21598516398060452
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.0577583002991513
+        }
+      }
     },
     {
       "key": "en.1:401878747",
@@ -3435,7 +3727,32 @@
         "over15": 0.4781400662700587,
         "over25": 0.21910562818766632
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.800017178680132
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4781400662700587
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.21910562818766632
+        }
+      }
     },
     {
       "key": "en.1:401879214",
@@ -3664,6 +3981,52 @@
         "atLeastOne": 0.7881629611344598,
         "over15": 0.4594050139958463,
         "over25": 0.2042990410611547
+      },
+      "status": "pending"
+    },
+    {
+      "key": "jpn.1:401877521",
+      "league": "jpn.1",
+      "eventId": "401877521",
+      "home": "Kashiwa Reysol",
+      "away": "Avispa Fukuoka",
+      "minute": 36,
+      "observedClock": "36'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 36,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-06T07:40:40.478Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8557725391434701,
+        "over15": 0.8557725391434701,
+        "over25": 0.5764957285758256
+      },
+      "status": "pending"
+    },
+    {
+      "key": "jpn.1:401877512",
+      "league": "jpn.1",
+      "eventId": "401877512",
+      "home": "Machida Zelvia",
+      "away": "Fagiano Okayama",
+      "minute": 36,
+      "observedClock": "36'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 36,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-06T07:40:40.478Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6988057880877979,
+        "over15": 0.33737273379315535,
+        "over25": 0.12051290121636982
       },
       "status": "pending"
     }
