@@ -1,0 +1,201 @@
+"""
+Chronological backtest with strict data leakage control.
+For each match, features and model are built only from matches before that date.
+Computes Brier Score, Log Loss, and realization frequency (calibration bins)
+for HT/FT top-2 (individual and joint), BTTS halves, and O/U markets.
+"""
+import pandas as pd
+import numpy as np
+from typing import Dict, List, Any
+from datetime import datetime
+import logging
+
+from data_loader import load_matches
+from features import get_features_for_match, attack_defense_coefficients, ht_score_effect_table
+from models.predictor import predict_all_models, top_two_htft
+from models.poisson_model import predict_poisson
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def brier_score(probs: List[float], outcomes: List[int]) -> float:
+    """Brier score (lower is better)."""
+    if not probs:
+        return float("nan")
+    return float(np.mean((np.array(probs) - np.array(outcomes)) ** 2))
+
+
+def log_loss(probs: List[float], outcomes: List[int], eps: float = 1e-15) -> float:
+    """Binary log loss."""
+    if not probs:
+        return float("nan")
+    p = np.clip(np.array(probs), eps, 1 - eps)
+    o = np.array(outcomes)
+    return float(-np.mean(o * np.log(p) + (1 - o) * np.log(1 - p)))
+
+
+def realization_frequency(probs: List[float], outcomes: List[int], bins: int = 10) -> List[Dict]:
+    """Calibration: average predicted prob vs actual frequency in bins."""
+    if len(probs) < bins * 2:
+        return []
+    df = pd.DataFrame({"p": probs, "o": outcomes})
+    df["bin"] = pd.cut(df["p"], bins=bins, labels=False, include_lowest=True)
+    cal = []
+    for b, group in df.groupby("bin"):
+        if len(group) < 5:
+            continue
+        cal.append({
+            "bin": int(b),
+            "avg_predicted": round(float(group["p"].mean()), 4),
+            "actual_frequency": round(float(group["o"].mean()), 4),
+            "count": int(len(group)),
+        })
+    return cal
+
+
+def actual_htft(row: pd.Series) -> str:
+    """Derive actual HT/FT code from a match row."""
+    hth, hta = int(row["ht_hg"]), int(row["ht_ag"])
+    fth, fta = int(row["ft_hg"]), int(row["ft_ag"])
+    if hth > hta:
+        ht = "H"
+    elif hth == hta:
+        ht = "D"
+    else:
+        ht = "A"
+    if fth > fta:
+        ft = "H"
+    elif fth == fta:
+        ft = "D"
+    else:
+        ft = "A"
+    return ht + ft
+
+
+def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every: int = 1) -> Dict[str, Any]:
+    """
+    Full chronological backtest.
+    Processes matches in date order. Features use only prior data.
+    """
+    if leagues is None:
+        leagues = ["E0"]
+
+    matches = load_matches(leagues=leagues)
+    matches = matches.sort_values("date").reset_index(drop=True)
+    logger.info(f"Backtesting on {len(matches)} matches")
+
+    # Storage for metrics
+    records = []
+    # For top-2 joint success: both correct, first correct, second correct
+    top1_correct = []
+    top2_correct = []
+    both_top_correct = []  # both of the shown top-2 were among actual? Wait, better: whether the actual was one of the top-2
+
+    # Binary markets
+    market_keys = [
+        "ht_btts_yes", "sh_btts_yes", "both_halves_btts_yes", "both_halves_btts_no",
+        "ht_over_05", "ht_over_15", "ht_over_25",
+        "sh_over_05", "sh_over_15", "sh_over_25",
+    ]
+    market_probs = {k: [] for k in market_keys}
+    market_outcomes = {k: [] for k in market_keys}
+
+    for idx in range(min_history, len(matches), sample_every):
+        row = matches.iloc[idx]
+        history = matches.iloc[:idx]  # strict past only
+
+        features = get_features_for_match(history, row["home"], row["away"])
+        if not features["sufficient_data"]:
+            continue
+
+        pred = predict_all_models(features)
+        if pred["status"] != "OK":
+            continue
+
+        # Actual outcomes
+        actual_code = actual_htft(row)
+        actual_ht_btts = int(row["ht_hg"] > 0 and row["ht_ag"] > 0)
+        actual_sh_btts = int(row["sh_hg"] > 0 and row["sh_ag"] > 0)
+        actual_both_yes = int(actual_ht_btts and actual_sh_btts)
+        actual_both_no = int(not actual_ht_btts and not actual_sh_btts)
+        actual_ht_total = row["ht_hg"] + row["ht_ag"]
+        actual_sh_total = row["sh_hg"] + row["sh_ag"]
+
+        # Ensemble top-2
+        ensemble = pred["ensemble_htft"]
+        top2 = top_two_htft(ensemble)
+        top2_codes = [t["code"] for t in top2]
+
+        is_top1 = int(actual_code == top2_codes[0]) if top2 else 0
+        is_in_top2 = int(actual_code in top2_codes)
+        top1_correct.append(is_top1)
+        top2_correct.append(is_in_top2)
+        # Joint: both predictions "successful" if actual is one of them (coverage)
+        both_top_correct.append(is_in_top2)
+
+        # Store for binary markets (using Poisson as primary, or ensemble average)
+        p_src = pred["poisson"]  # or average across models
+        for key in market_keys:
+            p = p_src.get(key, 0.5)
+            market_probs[key].append(p)
+            if key == "ht_btts_yes":
+                market_outcomes[key].append(actual_ht_btts)
+            elif key == "sh_btts_yes":
+                market_outcomes[key].append(actual_sh_btts)
+            elif key == "both_halves_btts_yes":
+                market_outcomes[key].append(actual_both_yes)
+            elif key == "both_halves_btts_no":
+                market_outcomes[key].append(actual_both_no)
+            elif key.startswith("ht_over"):
+                line = float(key.split("_")[-1].replace("05", "0.5").replace("15", "1.5").replace("25", "2.5"))
+                market_outcomes[key].append(int(actual_ht_total > line))
+            elif key.startswith("sh_over"):
+                line = float(key.split("_")[-1].replace("05", "0.5").replace("15", "1.5").replace("25", "2.5"))
+                market_outcomes[key].append(int(actual_sh_total > line))
+
+        records.append({
+            "date": str(row["date"].date()),
+            "home": row["home"],
+            "away": row["away"],
+            "actual_htft": actual_code,
+            "top1": top2_codes[0] if top2 else None,
+            "top1_prob": top2[0]["probability"] if top2 else None,
+            "top2": top2_codes[1] if len(top2) > 1 else None,
+            "in_top2": is_in_top2,
+        })
+
+    # Compute summary metrics
+    n = len(records)
+    summary = {
+        "n_matches_evaluated": n,
+        "top1_accuracy": float(np.mean(top1_correct)) if top1_correct else None,
+        "top2_coverage": float(np.mean(top2_correct)) if top2_correct else None,  # actual was among the two shown
+        "joint_top2_success_rate": float(np.mean(both_top_correct)) if both_top_correct else None,
+        "markets": {},
+    }
+
+    for key in market_keys:
+        probs = market_probs[key]
+        outs = market_outcomes[key]
+        if len(probs) < 20:
+            continue
+        summary["markets"][key] = {
+            "brier": round(brier_score(probs, outs), 4),
+            "log_loss": round(log_loss(probs, outs), 4),
+            "mean_predicted": round(float(np.mean(probs)), 4),
+            "actual_rate": round(float(np.mean(outs)), 4),
+            "calibration": realization_frequency(probs, outs),
+        }
+
+    summary["sample_records"] = records[:5]  # for inspection
+    return summary
+
+
+if __name__ == "__main__":
+    result = run_backtest(leagues=["E0"], min_history=100, sample_every=1)
+    import json
+    print(json.dumps({k: v for k, v in result.items() if k != "sample_records"}, indent=2, default=str))
+    print(f"\nEvaluated {result['n_matches_evaluated']} matches")
+    print(f"Top-1 accuracy: {result.get('top1_accuracy')}")
+    print(f"Top-2 coverage: {result.get('top2_coverage')}")
