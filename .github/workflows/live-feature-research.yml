@@ -1,0 +1,37 @@
+name: Live multivariate feature research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  push:
+    paths:
+      - '.github/workflows/live-feature-research.yml'
+      - 'scripts/live_feature_capture.py'
+      - 'scripts/live_multivariate_features.py'
+permissions:
+  contents: read
+concurrency:
+  group: live-feature-research
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: live-data
+          path: observations
+      - name: Test feature schema
+        run: python3 scripts/live_multivariate_features.py
+      - name: Capture research features
+        run: |
+          python3 scripts/live_feature_capture.py observations > live_feature_research.json
+          python3 -c 'import json; d=json.load(open("live_feature_research.json")); print("Captured:",len(d["rows"]),"Skipped:",d["skipped"]); assert d["productionApproved"] is False'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-feature-research
+          path: live_feature_research.json
+          if-no-files-found: error
+          retention-days: 30
