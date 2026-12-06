@@ -8,7 +8,8 @@ from prospective_capture_window import SPORTS
 from nine_league_results_pilot import result_key
 
 def team_key(league, name):
-    return result_key(name,league,SPORTS[league])
+    code=dict(zip(('E0','E1','D1','SP1','I1','F1','N1','P1','T1'),('en.1','en.2','de.1','es.1','it.1','fr.1','nl.1','pt.1','tr.1')))[league]
+    return result_key(name,code,SPORTS[code])
 
 LEAGUES=dict(zip(("İngiltere Premier Lig","İngiltere Championship","Almanya Bundesliga","İspanya La Liga","İtalya Serie A","Fransa Ligue 1","Hollanda Eredivisie","Portekiz Primeira Liga","Türkiye Süper Lig"),("E0","E1","D1","SP1","I1","F1","N1","P1","T1")))
 def norm(s):
