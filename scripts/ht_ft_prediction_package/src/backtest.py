@@ -79,7 +79,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
     Processes matches in date order. Features use only prior data.
     """
     if leagues is None:
-        leagues = ["E0"]
+        leagues = ["E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1", "T1"]
 
     matches = load_matches(leagues=leagues)
     matches = matches.sort_values("date").reset_index(drop=True)
@@ -103,7 +103,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
 
     for idx in range(min_history, len(matches), sample_every):
         row = matches.iloc[idx]
-        history = matches.iloc[:idx]  # strict past only
+        history = matches[(matches["date"] < row["date"]) & (matches["league"] == row["league"])]
 
         features = get_features_for_match(history, row["home"], row["away"])
         if not features["sufficient_data"]:
@@ -193,7 +193,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
 
 
 if __name__ == "__main__":
-    result = run_backtest(leagues=["E0"], min_history=100, sample_every=1)
+    result = run_backtest(leagues=["E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1", "T1"], min_history=100, sample_every=1)
     import json
     print(json.dumps({k: v for k, v in result.items() if k != "sample_records"}, indent=2, default=str))
     print(f"\nEvaluated {result['n_matches_evaluated']} matches")
