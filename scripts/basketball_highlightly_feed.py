@@ -217,7 +217,7 @@ if sidecar.exists():
             source_league=x["league"]
             if re.fullmatch(r"NBA 20\d\d-\d\d",source_league):
                 source_league="NBA"
-            source_league={"BSL":"TR Super Ligi","BBL":"DE BBL","Lega A":"IT Lega A"}.get(source_league,source_league)
+            source_league={"BSL":"TR Super Ligi","BBL":"DE BBL","Lega A":"IT Lega A","B.League":"JP B League","CBA":"CN CBA","Greek Basket League":"GR Basket League","NBL":"Australian NBL"}.get(source_league,source_league)
             candidates=league_names.get(norm_name(aliases.get(source_league,source_league)),set())
             matched=[]
             for lid in candidates:
