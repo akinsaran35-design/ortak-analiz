@@ -39,5 +39,21 @@ def probe():
                     report["detailProbes"].append({"httpStatus":r.status,"id":match.group(1),"detailKeys":sorted(detail.keys()) if isinstance(detail,dict) else [],"detail":detail})
             except (OSError,ValueError,TypeError) as e:
                 report["detailProbes"].append({"id":match.group(1),"error":type(e).__name__})
+    if report.get("status")=="schema_received":
+        report["listUpdated"]=data.get("updated")
+        report["paginationFields"]=sorted(k for k in data if k!="matches")
+        report["dateCoverage"]={}
+        for row in rows:
+            day=str(row.get("time",""))[:10]
+            report["dateCoverage"][day]=report["dateCoverage"].get(day,0)+1
+        for item in report.get("detailProbes",[]):
+            doc=item.pop("detail",None)
+            if not isinstance(doc,dict):continue
+            m=doc.get("match",{})
+            item["sourceUpdated"]=doc.get("updated")
+            item["matchStatus"]=m.get("status")
+            item["statsCount"]=len(m["stats"]) if isinstance(m.get("stats"),list) else None
+            item["statsSample"]=m.get("stats",[])[:5] if isinstance(m.get("stats"),list) else None
+            item["incidentCount"]=len(m.get("incidents",[])) if isinstance(m.get("incidents"),list) else None
     return report
 if __name__=="__main__":print(json.dumps(probe(),ensure_ascii=False,indent=2))
