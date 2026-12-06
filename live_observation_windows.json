@@ -1,20 +1,22 @@
 {
   "version": "5.29",
   "mode": "observed_deltas_only",
-  "updatedAt": "2026-12-06T17:41:41.164737+03:00",
-  "sourceUpdatedAt": "2026-12-06T17:41:14.949270+03:00",
+  "updatedAt": "2026-12-06T17:45:49.574059+03:00",
+  "sourceUpdatedAt": "2026-12-06T17:45:37.840539+03:00",
   "sourceTimestampVerified": false,
   "modelCalibrated": false,
   "predictionsEnabled": false,
   "decision": "PAS",
-  "accepted": 22,
+  "accepted": 21,
   "archivedEvents": 182,
-  "archivedPoints": 401,
-  "reasons": {},
+  "archivedPoints": 422,
+  "reasons": {
+    "rejected_observation": 1
+  },
   "windowCounts": {
-    "5": 19,
+    "5": 17,
     "10": 14,
-    "15": 0
+    "15": 8
   },
   "rows": [
     {
@@ -23,16 +25,16 @@
       "home": "Schalke 04",
       "away": "Borussia Dortmund",
       "kickoff": "2026-12-06T14:30:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.639754+03:00",
-      "minute": 11,
-      "observations": 5,
+      "receivedAt": "2026-12-06T17:45:37.486786+03:00",
+      "minute": 15,
+      "observations": 6,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 6,
-          "toMinute": 11,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 9,
+          "toMinute": 15,
           "changes": {
             "score": [
               0,
@@ -40,11 +42,11 @@
             ],
             "corners": [
               0,
-              0
+              1
             ],
             "shots": [
               1,
-              1
+              3
             ],
             "shotsOnTarget": [
               0,
@@ -62,10 +64,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 2,
-          "toMinute": 11,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 4,
+          "toMinute": 15,
           "changes": {
             "score": [
               0,
@@ -73,7 +75,7 @@
             ],
             "corners": [
               0,
-              0
+              1
             ],
             "shots": [
               1,
@@ -101,16 +103,16 @@
       "home": "US Avellino",
       "away": "Sudtirol",
       "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.648504+03:00",
-      "minute": 38,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.512689+03:00",
+      "minute": 42,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 33,
-          "toMinute": 38,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 36,
+          "toMinute": 42,
           "changes": {
             "score": [
               0,
@@ -118,10 +120,43 @@
             ],
             "corners": [
               0,
-              0
+              1
             ],
             "shots": [
+              1,
+              1
+            ],
+            "shotsOnTarget": [
               0,
+              0
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "10": {
+          "targetMinutes": 10,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 31,
+          "toMinute": 42,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              0,
+              1
+            ],
+            "shots": [
+              1,
               1
             ],
             "shotsOnTarget": [
@@ -146,19 +181,19 @@
       "home": "Lazio",
       "away": "Atalanta",
       "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.631471+03:00",
-      "minute": 40,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.467730+03:00",
+      "minute": 44,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 35,
-          "toMinute": 40,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 38,
+          "toMinute": 44,
           "changes": {
             "score": [
-              1,
+              0,
               0
             ],
             "corners": [
@@ -166,8 +201,8 @@
               1
             ],
             "shots": [
-              1,
-              2
+              2,
+              3
             ],
             "shotsOnTarget": [
               1,
@@ -185,10 +220,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 31,
-          "toMinute": 40,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 33,
+          "toMinute": 44,
           "changes": {
             "score": [
               1,
@@ -199,11 +234,44 @@
               1
             ],
             "shots": [
-              1,
-              2
+              3,
+              3
             ],
             "shotsOnTarget": [
+              2,
+              1
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 16,
+          "receiptGapSeconds": 969,
+          "fromMinute": 28,
+          "toMinute": 44,
+          "changes": {
+            "score": [
               1,
+              0
+            ],
+            "corners": [
+              1,
+              1
+            ],
+            "shots": [
+              3,
+              3
+            ],
+            "shotsOnTarget": [
+              2,
               1
             ],
             "yellowCards": [
@@ -224,77 +292,10 @@
       "home": "NorthEast United FC",
       "away": "Chennaiyin FC",
       "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.672476+03:00",
-      "minute": 40,
-      "observations": 8,
-      "windows": {
-        "5": {
-          "targetMinutes": 5,
-          "observedMatchMinutes": 6,
-          "receiptGapSeconds": 424,
-          "fromMinute": 34,
-          "toMinute": 40,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              0,
-              0
-            ],
-            "shots": [
-              0,
-              0
-            ],
-            "shotsOnTarget": [
-              0,
-              0
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        },
-        "10": {
-          "targetMinutes": 10,
-          "observedMatchMinutes": 11,
-          "receiptGapSeconds": 706,
-          "fromMinute": 29,
-          "toMinute": 40,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              0,
-              0
-            ],
-            "shots": [
-              0,
-              1
-            ],
-            "shotsOnTarget": [
-              0,
-              1
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        }
-      }
+      "receivedAt": "2026-12-06T17:45:37.460780+03:00",
+      "minute": 45,
+      "observations": 9,
+      "windows": {}
     },
     {
       "league": "gre.1",
@@ -302,77 +303,10 @@
       "home": "Asteras Tripoli",
       "away": "Kifisia",
       "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.703866+03:00",
-      "minute": 41,
-      "observations": 8,
-      "windows": {
-        "5": {
-          "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 36,
-          "toMinute": 41,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              1,
-              0
-            ],
-            "shots": [
-              0,
-              0
-            ],
-            "shotsOnTarget": [
-              0,
-              0
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        },
-        "10": {
-          "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 32,
-          "toMinute": 41,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              1,
-              2
-            ],
-            "shots": [
-              1,
-              1
-            ],
-            "shotsOnTarget": [
-              0,
-              1
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        }
-      }
+      "receivedAt": "2026-12-06T17:45:37.443447+03:00",
+      "minute": 45,
+      "observations": 9,
+      "windows": {}
     },
     {
       "league": "fr.1",
@@ -380,77 +314,10 @@
       "home": "Troyes",
       "away": "Lyon",
       "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.652469+03:00",
-      "minute": 41,
-      "observations": 8,
-      "windows": {
-        "5": {
-          "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 36,
-          "toMinute": 41,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              0,
-              0
-            ],
-            "shots": [
-              0,
-              0
-            ],
-            "shotsOnTarget": [
-              0,
-              0
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        },
-        "10": {
-          "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 32,
-          "toMinute": 41,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              0,
-              0
-            ],
-            "shots": [
-              1,
-              0
-            ],
-            "shotsOnTarget": [
-              0,
-              0
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        }
-      }
+      "receivedAt": "2026-12-06T17:45:37.448291+03:00",
+      "minute": 45,
+      "observations": 9,
+      "windows": {}
     },
     {
       "league": "en.1",
@@ -458,16 +325,27 @@
       "home": "Everton",
       "away": "Fulham",
       "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.636162+03:00",
-      "minute": 40,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.481830+03:00",
+      "minute": 45,
+      "observations": 9,
+      "windows": {}
+    },
+    {
+      "league": "rsa.1",
+      "eventId": "401901993",
+      "home": "TS Galaxy FC",
+      "away": "Richards Bay FC",
+      "kickoff": "2026-12-06T13:30:00+00:00",
+      "receivedAt": "2026-12-06T17:45:37.472707+03:00",
+      "minute": 57,
+      "observations": 5,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 4,
-          "receiptGapSeconds": 282,
-          "fromMinute": 36,
-          "toMinute": 40,
+          "observedMatchMinutes": 5,
+          "receiptGapSeconds": 263,
+          "fromMinute": 52,
+          "toMinute": 57,
           "changes": {
             "score": [
               0,
@@ -478,7 +356,7 @@
               0
             ],
             "shots": [
-              0,
+              3,
               0
             ],
             "shotsOnTarget": [
@@ -497,55 +375,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 11,
-          "receiptGapSeconds": 706,
-          "fromMinute": 29,
-          "toMinute": 40,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              2,
-              0
-            ],
-            "shots": [
-              2,
-              1
-            ],
-            "shotsOnTarget": [
-              0,
-              0
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        }
-      }
-    },
-    {
-      "league": "rsa.1",
-      "eventId": "401901993",
-      "home": "TS Galaxy FC",
-      "away": "Richards Bay FC",
-      "kickoff": "2026-12-06T13:30:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.626048+03:00",
-      "minute": 52,
-      "observations": 4,
-      "windows": {
-        "5": {
-          "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
+          "observedMatchMinutes": 10,
+          "receiptGapSeconds": 545,
           "fromMinute": 47,
-          "toMinute": 52,
+          "toMinute": 57,
           "changes": {
             "score": [
               0,
@@ -556,7 +389,7 @@
               0
             ],
             "shots": [
-              1,
+              4,
               0
             ],
             "shotsOnTarget": [
@@ -581,10 +414,44 @@
       "home": "Sarpsborg FK",
       "away": "SK Brann",
       "kickoff": "2026-12-06T13:30:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.698531+03:00",
-      "minute": 48,
-      "observations": 3,
-      "windows": {}
+      "receivedAt": "2026-12-06T17:45:37.535732+03:00",
+      "minute": 53,
+      "observations": 4,
+      "windows": {
+        "5": {
+          "targetMinutes": 5,
+          "observedMatchMinutes": 5,
+          "receiptGapSeconds": 263,
+          "fromMinute": 48,
+          "toMinute": 53,
+          "changes": {
+            "score": [
+              1,
+              0
+            ],
+            "corners": [
+              0,
+              0
+            ],
+            "shots": [
+              2,
+              0
+            ],
+            "shotsOnTarget": [
+              1,
+              0
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        }
+      }
     },
     {
       "league": "nl.1",
@@ -592,16 +459,16 @@
       "home": "Ajax Amsterdam",
       "away": "FC Utrecht",
       "kickoff": "2026-12-06T13:30:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.712426+03:00",
-      "minute": 52,
-      "observations": 4,
+      "receivedAt": "2026-12-06T17:45:37.528421+03:00",
+      "minute": 57,
+      "observations": 5,
       "windows": {
         "5": {
           "targetMinutes": 5,
           "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 47,
-          "toMinute": 52,
+          "receiptGapSeconds": 263,
+          "fromMinute": 52,
+          "toMinute": 57,
           "changes": {
             "score": [
               0,
@@ -612,11 +479,44 @@
               0
             ],
             "shots": [
-              0,
+              2,
               0
             ],
             "shotsOnTarget": [
+              1,
+              0
+            ],
+            "yellowCards": [
               0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "10": {
+          "targetMinutes": 10,
+          "observedMatchMinutes": 10,
+          "receiptGapSeconds": 545,
+          "fromMinute": 47,
+          "toMinute": 57,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              2,
+              0
+            ],
+            "shots": [
+              2,
+              0
+            ],
+            "shotsOnTarget": [
+              1,
               0
             ],
             "yellowCards": [
@@ -637,16 +537,16 @@
       "home": "Heracles Almelo",
       "away": "FC Emmen",
       "kickoff": "2026-12-06T13:30:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.707283+03:00",
-      "minute": 51,
-      "observations": 4,
+      "receivedAt": "2026-12-06T17:45:37.550635+03:00",
+      "minute": 57,
+      "observations": 5,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 4,
-          "receiptGapSeconds": 282,
-          "fromMinute": 47,
-          "toMinute": 51,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 263,
+          "fromMinute": 51,
+          "toMinute": 57,
           "changes": {
             "score": [
               0,
@@ -658,7 +558,7 @@
             ],
             "shots": [
               1,
-              0
+              1
             ],
             "shotsOnTarget": [
               0,
@@ -666,7 +566,40 @@
             ],
             "yellowCards": [
               0,
+              1
+            ],
+            "redCards": [
+              0,
               0
+            ]
+          }
+        },
+        "10": {
+          "targetMinutes": 10,
+          "observedMatchMinutes": 10,
+          "receiptGapSeconds": 545,
+          "fromMinute": 47,
+          "toMinute": 57,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              2,
+              0
+            ],
+            "shots": [
+              2,
+              1
+            ],
+            "shotsOnTarget": [
+              0,
+              0
+            ],
+            "yellowCards": [
+              0,
+              1
             ],
             "redCards": [
               0,
@@ -682,10 +615,44 @@
       "home": "Genclerbirligi",
       "away": "Eyupspor",
       "kickoff": "2026-12-06T13:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.727359+03:00",
-      "minute": 84,
-      "observations": 8,
-      "windows": {}
+      "receivedAt": "2026-12-06T17:45:37.539102+03:00",
+      "minute": 89,
+      "observations": 9,
+      "windows": {
+        "5": {
+          "targetMinutes": 5,
+          "observedMatchMinutes": 5,
+          "receiptGapSeconds": 263,
+          "fromMinute": 84,
+          "toMinute": 89,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              1,
+              0
+            ],
+            "shots": [
+              2,
+              0
+            ],
+            "shotsOnTarget": [
+              0,
+              0
+            ],
+            "yellowCards": [
+              1,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        }
+      }
     },
     {
       "league": "esp.2",
@@ -693,16 +660,16 @@
       "home": "RC Celta Fortuna",
       "away": "Mallorca",
       "kickoff": "2026-12-06T13:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.737211+03:00",
-      "minute": 83,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.623204+03:00",
+      "minute": 87,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 78,
-          "toMinute": 83,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 81,
+          "toMinute": 87,
           "changes": {
             "score": [
               0,
@@ -713,8 +680,8 @@
               1
             ],
             "shots": [
-              0,
-              1
+              1,
+              0
             ],
             "shotsOnTarget": [
               0,
@@ -732,10 +699,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 74,
-          "toMinute": 83,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 76,
+          "toMinute": 87,
           "changes": {
             "score": [
               0,
@@ -746,8 +713,41 @@
               1
             ],
             "shots": [
+              1,
+              1
+            ],
+            "shotsOnTarget": [
+              0,
+              0
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 16,
+          "receiptGapSeconds": 969,
+          "fromMinute": 71,
+          "toMinute": 87,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
               0,
               1
+            ],
+            "shots": [
+              1,
+              2
             ],
             "shotsOnTarget": [
               0,
@@ -771,16 +771,16 @@
       "home": "Osasuna",
       "away": "Elche",
       "kickoff": "2026-12-06T13:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.732396+03:00",
-      "minute": 83,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.720983+03:00",
+      "minute": 87,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 78,
-          "toMinute": 83,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 81,
+          "toMinute": 87,
           "changes": {
             "score": [
               0,
@@ -788,15 +788,15 @@
             ],
             "corners": [
               1,
-              0
+              2
             ],
             "shots": [
               2,
-              2
+              1
             ],
             "shotsOnTarget": [
               1,
-              1
+              0
             ],
             "yellowCards": [
               0,
@@ -810,10 +810,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 74,
-          "toMinute": 83,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 76,
+          "toMinute": 87,
           "changes": {
             "score": [
               0,
@@ -821,11 +821,44 @@
             ],
             "corners": [
               1,
-              1
+              3
             ],
             "shots": [
               3,
-              5
+              3
+            ],
+            "shotsOnTarget": [
+              2,
+              1
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 16,
+          "receiptGapSeconds": 969,
+          "fromMinute": 71,
+          "toMinute": 87,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              1,
+              4
+            ],
+            "shots": [
+              3,
+              6
             ],
             "shotsOnTarget": [
               2,
@@ -849,16 +882,16 @@
       "home": "FC Midtjylland",
       "away": "Silkeborg IF",
       "kickoff": "2026-12-06T13:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.750824+03:00",
-      "minute": 81,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.553943+03:00",
+      "minute": 85,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 76,
-          "toMinute": 81,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 79,
+          "toMinute": 85,
           "changes": {
             "score": [
               0,
@@ -869,11 +902,11 @@
               0
             ],
             "shots": [
-              0,
+              1,
               1
             ],
             "shotsOnTarget": [
-              0,
+              1,
               0
             ],
             "yellowCards": [
@@ -889,9 +922,9 @@
         "10": {
           "targetMinutes": 10,
           "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 72,
-          "toMinute": 81,
+          "receiptGapSeconds": 544,
+          "fromMinute": 76,
+          "toMinute": 85,
           "changes": {
             "score": [
               0,
@@ -902,15 +935,48 @@
               0
             ],
             "shots": [
-              0,
+              1,
               1
             ],
             "shotsOnTarget": [
-              0,
+              1,
               0
             ],
             "yellowCards": [
               0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 16,
+          "receiptGapSeconds": 969,
+          "fromMinute": 69,
+          "toMinute": 85,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              0,
+              0
+            ],
+            "shots": [
+              2,
+              2
+            ],
+            "shotsOnTarget": [
+              1,
+              0
+            ],
+            "yellowCards": [
+              1,
               0
             ],
             "redCards": [
@@ -927,28 +993,28 @@
       "home": "Cremonese",
       "away": "Catanzaro",
       "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.788100+03:00",
-      "minute": 40,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.759916+03:00",
+      "minute": 44,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 35,
-          "toMinute": 40,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 38,
+          "toMinute": 44,
           "changes": {
             "score": [
               0,
               0
             ],
             "corners": [
-              1,
+              0,
               1
             ],
             "shots": [
-              0,
-              1
+              3,
+              0
             ],
             "shotsOnTarget": [
               0,
@@ -966,10 +1032,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 31,
-          "toMinute": 40,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 33,
+          "toMinute": 44,
           "changes": {
             "score": [
               0,
@@ -977,10 +1043,43 @@
             ],
             "corners": [
               1,
-              1
+              2
             ],
             "shots": [
-              2,
+              4,
+              2
+            ],
+            "shotsOnTarget": [
+              1,
+              1
+            ],
+            "yellowCards": [
+              0,
+              1
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 16,
+          "receiptGapSeconds": 969,
+          "fromMinute": 28,
+          "toMinute": 44,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              1,
+              3
+            ],
+            "shots": [
+              5,
               3
             ],
             "shotsOnTarget": [
@@ -1005,16 +1104,16 @@
       "home": "Kalamata",
       "away": "Levadiakos",
       "kickoff": "2026-12-06T13:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.807568+03:00",
-      "minute": 83,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.626861+03:00",
+      "minute": 87,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 78,
-          "toMinute": 83,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 81,
+          "toMinute": 87,
           "changes": {
             "score": [
               0,
@@ -1022,15 +1121,15 @@
             ],
             "corners": [
               0,
-              1
+              2
             ],
             "shots": [
-              1,
-              0
+              0,
+              1
             ],
             "shotsOnTarget": [
               0,
-              0
+              1
             ],
             "yellowCards": [
               0,
@@ -1044,10 +1143,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 74,
-          "toMinute": 83,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 76,
+          "toMinute": 87,
           "changes": {
             "score": [
               0,
@@ -1055,60 +1154,15 @@
             ],
             "corners": [
               0,
-              1
+              2
             ],
             "shots": [
               1,
-              0
+              1
             ],
             "shotsOnTarget": [
               0,
-              0
-            ],
-            "yellowCards": [
-              0,
-              0
-            ],
-            "redCards": [
-              0,
-              0
-            ]
-          }
-        }
-      }
-    },
-    {
-      "league": "en.1",
-      "eventId": "401878748",
-      "home": "Newcastle United",
-      "away": "Sunderland",
-      "kickoff": "2026-12-06T14:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.804272+03:00",
-      "minute": 41,
-      "observations": 8,
-      "windows": {
-        "5": {
-          "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 36,
-          "toMinute": 41,
-          "changes": {
-            "score": [
-              0,
-              0
-            ],
-            "corners": [
-              0,
-              0
-            ],
-            "shots": [
-              0,
-              0
-            ],
-            "shotsOnTarget": [
-              0,
-              0
+              1
             ],
             "yellowCards": [
               0,
@@ -1120,28 +1174,28 @@
             ]
           }
         },
-        "10": {
-          "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 32,
-          "toMinute": 41,
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 16,
+          "receiptGapSeconds": 969,
+          "fromMinute": 71,
+          "toMinute": 87,
           "changes": {
             "score": [
-              0,
+              1,
               0
             ],
             "corners": [
-              1,
-              0
+              0,
+              2
             ],
             "shots": [
-              1,
-              0
+              2,
+              1
             ],
             "shotsOnTarget": [
-              0,
-              0
+              1,
+              1
             ],
             "yellowCards": [
               0,
@@ -1161,10 +1215,44 @@
       "home": "Go Ahead Eagles",
       "away": "FC Twente",
       "kickoff": "2026-12-06T13:30:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.817725+03:00",
-      "minute": 50,
-      "observations": 3,
-      "windows": {}
+      "receivedAt": "2026-12-06T17:45:37.629764+03:00",
+      "minute": 54,
+      "observations": 4,
+      "windows": {
+        "5": {
+          "targetMinutes": 5,
+          "observedMatchMinutes": 4,
+          "receiptGapSeconds": 263,
+          "fromMinute": 50,
+          "toMinute": 54,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "shotsOnTarget": [
+              0,
+              0
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        }
+      }
     },
     {
       "league": "ned.2",
@@ -1172,16 +1260,16 @@
       "home": "FC Eindhoven",
       "away": "Roda JC Kerkrade",
       "kickoff": "2026-12-06T13:30:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.874727+03:00",
-      "minute": 51,
-      "observations": 4,
+      "receivedAt": "2026-12-06T17:45:37.611096+03:00",
+      "minute": 56,
+      "observations": 5,
       "windows": {
         "5": {
           "targetMinutes": 5,
           "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 46,
-          "toMinute": 51,
+          "receiptGapSeconds": 263,
+          "fromMinute": 51,
+          "toMinute": 56,
           "changes": {
             "score": [
               0,
@@ -1192,8 +1280,41 @@
               1
             ],
             "shots": [
-              1,
+              0,
               1
+            ],
+            "shotsOnTarget": [
+              0,
+              0
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "10": {
+          "targetMinutes": 10,
+          "observedMatchMinutes": 10,
+          "receiptGapSeconds": 545,
+          "fromMinute": 46,
+          "toMinute": 56,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              0,
+              2
+            ],
+            "shots": [
+              1,
+              2
             ],
             "shotsOnTarget": [
               1,
@@ -1217,31 +1338,31 @@
       "home": "Besiktas",
       "away": "Samsunspor",
       "kickoff": "2026-12-06T13:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.814896+03:00",
-      "minute": 82,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.633459+03:00",
+      "minute": 86,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
-          "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
-          "fromMinute": 77,
-          "toMinute": 82,
+          "observedMatchMinutes": 6,
+          "receiptGapSeconds": 388,
+          "fromMinute": 80,
+          "toMinute": 86,
           "changes": {
             "score": [
-              0,
-              1
+              1,
+              0
             ],
             "corners": [
               0,
               0
             ],
             "shots": [
-              0,
-              0
+              1,
+              1
             ],
             "shotsOnTarget": [
-              0,
+              1,
               0
             ],
             "yellowCards": [
@@ -1256,10 +1377,10 @@
         },
         "10": {
           "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
-          "fromMinute": 73,
-          "toMinute": 82,
+          "observedMatchMinutes": 11,
+          "receiptGapSeconds": 687,
+          "fromMinute": 75,
+          "toMinute": 86,
           "changes": {
             "score": [
               1,
@@ -1271,10 +1392,43 @@
             ],
             "shots": [
               1,
-              1
+              2
             ],
             "shotsOnTarget": [
               1,
+              1
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 16,
+          "receiptGapSeconds": 969,
+          "fromMinute": 70,
+          "toMinute": 86,
+          "changes": {
+            "score": [
+              3,
+              1
+            ],
+            "corners": [
+              0,
+              0
+            ],
+            "shots": [
+              3,
+              2
+            ],
+            "shotsOnTarget": [
+              3,
               1
             ],
             "yellowCards": [
@@ -1295,16 +1449,49 @@
       "home": "FC Nordsjælland",
       "away": "Lyngby Boldklub",
       "kickoff": "2026-12-06T13:00:00+00:00",
-      "receivedAt": "2026-12-06T17:41:14.799746+03:00",
-      "minute": 83,
-      "observations": 8,
+      "receivedAt": "2026-12-06T17:45:37.674724+03:00",
+      "minute": 88,
+      "observations": 9,
       "windows": {
         "5": {
           "targetMinutes": 5,
           "observedMatchMinutes": 5,
-          "receiptGapSeconds": 282,
+          "receiptGapSeconds": 263,
+          "fromMinute": 83,
+          "toMinute": 88,
+          "changes": {
+            "score": [
+              0,
+              0
+            ],
+            "corners": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "shotsOnTarget": [
+              0,
+              0
+            ],
+            "yellowCards": [
+              0,
+              0
+            ],
+            "redCards": [
+              0,
+              0
+            ]
+          }
+        },
+        "10": {
+          "targetMinutes": 10,
+          "observedMatchMinutes": 10,
+          "receiptGapSeconds": 545,
           "fromMinute": 78,
-          "toMinute": 83,
+          "toMinute": 88,
           "changes": {
             "score": [
               0,
@@ -1332,12 +1519,12 @@
             ]
           }
         },
-        "10": {
-          "targetMinutes": 10,
-          "observedMatchMinutes": 9,
-          "receiptGapSeconds": 526,
+        "15": {
+          "targetMinutes": 15,
+          "observedMatchMinutes": 14,
+          "receiptGapSeconds": 789,
           "fromMinute": 74,
-          "toMinute": 83,
+          "toMinute": 88,
           "changes": {
             "score": [
               0,
