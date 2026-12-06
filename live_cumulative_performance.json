@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-06T07:40:40.478Z",
+  "updatedAt": "2026-12-06T08:35:20.435Z",
   "recorded": 137,
   "counts": {
-    "evaluated": 35,
-    "pending": 102,
+    "evaluated": 41,
+    "pending": 96,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 35,
-      "correct": 28,
-      "incorrect": 7,
+      "tested": 41,
+      "correct": 32,
+      "incorrect": 9,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8,
-      "brier": 0.16435855660080775
+      "accuracy": 0.7804878048780488,
+      "brier": 0.17982269875500118
     },
     "over15": {
-      "tested": 24,
-      "correct": 15,
-      "incorrect": 9,
-      "excludedAlreadyReached": 11,
-      "accuracy": 0.625,
-      "brier": 0.202991639117953
+      "tested": 28,
+      "correct": 16,
+      "incorrect": 12,
+      "excludedAlreadyReached": 13,
+      "accuracy": 0.5714285714285714,
+      "brier": 0.24345615168451604
     },
     "over25": {
-      "tested": 33,
-      "correct": 17,
-      "incorrect": 16,
-      "excludedAlreadyReached": 2,
-      "accuracy": 0.5151515151515151,
-      "brier": 0.2993144393369691
+      "tested": 38,
+      "correct": 21,
+      "incorrect": 17,
+      "excludedAlreadyReached": 3,
+      "accuracy": 0.5526315789473685,
+      "brier": 0.27170282810002694
     }
   },
   "rows": [
@@ -2145,7 +2145,32 @@
         "over15": 0.38494001106330433,
         "over25": 0.15063144384932503
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7364028618842733
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.38494001106330433
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.15063144384932503
+        }
+      }
     },
     {
       "key": "ind.1:401925398",
@@ -3380,7 +3405,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.91042673746112
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "en.1:401879210",
@@ -3798,7 +3844,32 @@
         "over15": 0.8733928972109164,
         "over25": 0.611738218113477
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.8733928972109164
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.8733928972109164
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.611738218113477
+        }
+      }
     },
     {
       "key": "fra.2:401876674",
@@ -3867,7 +3938,30 @@
         "over15": 1,
         "over25": 0.8645167284968388
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8645167284968388
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8645167284968388
+        }
+      }
     },
     {
       "key": "fr.1:401876381",
@@ -3890,7 +3984,32 @@
         "over15": 0.414564321986597,
         "over25": 0.17100987297573633
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.7579423202068397
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.414564321986597
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.17100987297573633
+        }
+      }
     },
     {
       "key": "fr.1:401876379",
@@ -3913,7 +4032,32 @@
         "over15": 0.20501862387721048,
         "over25": 0.05307915590780776
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261205",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5675339125134647
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.20501862387721048
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.05307915590780776
+        }
+      }
     },
     {
       "key": "jpn.1:401877510",
