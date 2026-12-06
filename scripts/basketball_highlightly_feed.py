@@ -138,7 +138,7 @@ for x in idx.values():
         for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
 targets=[g for g in idx.values() if g.get("state") in ("Not started","Not Started","Scheduled") and g["date"] in (today.isoformat(),(today+timedelta(days=1)).isoformat()) and g.get("prediction") is None]
 targets=[g for g in targets if datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)>datetime.now(now.tzinfo)]
-targets.sort(key=lambda g:(sum(max(0,5-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
+targets.sort(key=lambda g:(g["date"]!=today.isoformat(),sum(max(0,5-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["time"],g["highlightly_id"]))
 # Bulk league-season history first; resume pagination across runs.
 league_offsets=old.get("highlightly_league_offsets",{})
 league_done=set(old.get("highlightly_league_done",[]))
@@ -175,7 +175,7 @@ counts.clear()
 for x in idx.values():
     if type(x.get("regulation_actual")) is int and x.get("state") in ("Finished","Finished after over time") and x["date"]<today.isoformat():
         for tid in (x["home_id"],x["away_id"]): counts[(x["league_id"],tid)]+=1
-targets.sort(key=lambda g:(sum(max(0,5-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["date"],g["time"],g["highlightly_id"]))
+targets.sort(key=lambda g:(g["date"]!=today.isoformat(),sum(max(0,5-counts[(g["league_id"],t)]) for t in (g["home_id"],g["away_id"])),g["time"],g["highlightly_id"]))
 attempted=set()
 for g in targets:
     if stopped or calls>=budget: break
