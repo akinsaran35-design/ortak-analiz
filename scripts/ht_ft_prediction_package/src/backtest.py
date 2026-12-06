@@ -14,6 +14,7 @@ from data_loader import load_matches
 from features import get_features_for_match, attack_defense_coefficients, ht_score_effect_table
 from models.predictor import predict_all_models, top_two_htft
 from models.poisson_model import predict_poisson
+from models.conditional_research import conditional_markets
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -100,6 +101,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
     ]
     market_probs = {k: [] for k in market_keys}
     market_outcomes = {k: [] for k in market_keys}
+    comparison = []
 
     for idx in range(min_history, len(matches), sample_every):
         row = matches.iloc[idx]
@@ -136,6 +138,19 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
         # Joint: both predictions "successful" if actual is one of them (coverage)
         both_top_correct.append(is_in_top2)
 
+        challenger = conditional_markets(features, history)
+        if challenger is not None:
+            ranked = sorted(challenger["ht_ft"], key=challenger["ht_ft"].get, reverse=True)
+            comparison.append({
+                "date": str(row["date"].date()), "league": row["league"],
+                "baseline_top1": is_top1, "baseline_top2": is_in_top2,
+                "challenger_top1": int(actual_code == ranked[0]),
+                "challenger_top2": int(actual_code in ranked[:2]),
+                "baseline_logloss": -float(np.log(max(1e-15, ensemble[actual_code]))),
+                "challenger_logloss": -float(np.log(max(1e-15, challenger["ht_ft"][actual_code]))),
+                "binary": {k: (pred["poisson"][k], challenger[k]) for k in market_keys},
+            })
+
         # Store for binary markets (using Poisson as primary, or ensemble average)
         p_src = pred["poisson"]  # or average across models
         for key in market_keys:
@@ -157,6 +172,9 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
             elif key.startswith("sh_over"):
                 line = float(key.split("_")[-1].replace("05", "0.5").replace("15", "1.5").replace("25", "2.5"))
                 market_outcomes[key].append(int(actual_sh_total > line))
+
+        if challenger is not None:
+            comparison[-1]["outcomes"] = {k: market_outcomes[k][-1] for k in market_keys}
 
         records.append({
             "date": str(row["date"].date()),
@@ -195,6 +213,22 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
             "calibration": realization_frequency(probs, outs),
         }
 
+    # Fixed chronological holdout: final 20% of distinct dates.
+    # No selection or tuning using the holdout results.
+    dates = sorted({r["date"] for r in comparison})
+    if len(dates) >= 5:
+        cutoff = dates[int(len(dates)*0.8)]
+        holdout = [r for r in comparison if r["date"] >= cutoff]
+        summary["conditional_research"] = {
+            "productionApproved": False, "testFrom": cutoff, "matchedN": len(holdout),
+            "metrics": {k: float(np.mean([r[k] for r in holdout]))
+                        for k in ("baseline_top1","baseline_top2","challenger_top1","challenger_top2",
+                                  "baseline_logloss","challenger_logloss")},
+            "binary_brier": {k: {
+                "baseline": float(np.mean([(r["binary"][k][0]-r["outcomes"][k])**2 for r in holdout])),
+                "challenger": float(np.mean([(r["binary"][k][1]-r["outcomes"][k])**2 for r in holdout]))
+            } for k in market_keys},
+        }
     summary["sample_records"] = records[:5]  # for inspection
     return summary
 
