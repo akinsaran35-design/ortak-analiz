@@ -1,0 +1,29 @@
+"""Persist research features without replacing first observations."""
+import json
+from pathlib import Path
+from datetime import datetime
+
+def merge(old,new):
+    for d in (old,new):
+        if d.get("mode")!="research_only" or d.get("productionApproved") is not False:raise ValueError("scope")
+    records=dict(old["records"])
+    conflicts=0
+    for row in new["rows"]:
+        key="|".join(str(row[k]) for k in ("league","eventId","kickoff","receivedAt"))
+        kickoff=datetime.fromisoformat(row["kickoff"])
+        received=datetime.fromisoformat(row["receivedAt"])
+        source=datetime.fromisoformat(new["sourceUpdatedAt"])
+        if not kickoff<=received<=source:raise ValueError("timing")
+        if key in records:
+            if records[key]!=row:conflicts+=1
+            continue
+        records[key]=row
+    return {"mode":"research_only","productionApproved":False,"predictionsEnabled":False,"records":records,"lastMergeConflicts":conflicts}
+
+if __name__=="__main__":
+    p=Path("live_feature_archive.json")
+    old=json.loads(p.read_text()) if p.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    new=json.loads(Path("live_feature_research.json").read_text())
+    result=merge(old,new)
+    p.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
+    print("Archived observations:",len(result["records"]),"Conflicting duplicates:",result["lastMergeConflicts"])
