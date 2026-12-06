@@ -3,6 +3,18 @@ import json
 from pathlib import Path
 from datetime import datetime
 
+def equivalent(a,b):
+    # Schema v2 added descriptive clock metadata; old records remain immutable.
+    # Ignore only metadata absent from the old row, never a changed metric.
+    if a==b:return True
+    af=a.get("features",{}); bf=b.get("features",{})
+    extra={"observedClock","observedStatus","firstHalfAddedMinutes"}
+    if not set(bf).difference(af)<=extra:return False
+    if bf.get("firstHalfAddedMinutes",0)!=0:return False
+    if "observedClock" in bf and "observedClock" not in af and bf["observedClock"] not in (str(af.get("minute"))+"'",str(af.get("minute"))+"′"):return False
+    projected={**b,"features":{k:v for k,v in bf.items() if k in af or k not in extra}}
+    return a==projected
+
 def merge(old,new):
     for d in (old,new):
         if d.get("mode")!="research_only" or d.get("productionApproved") is not False:raise ValueError("scope")
@@ -15,7 +27,7 @@ def merge(old,new):
         source=datetime.fromisoformat(new["sourceUpdatedAt"])
         if not kickoff<=received<=source:raise ValueError("timing")
         if key in records:
-            if records[key]!=row:conflicts+=1
+            if not equivalent(records[key],row):conflicts+=1
             continue
         records[key]=row
     return {"mode":"research_only","productionApproved":False,"predictionsEnabled":False,"records":records,"lastMergeConflicts":conflicts}
