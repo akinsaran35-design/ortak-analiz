@@ -1,16 +1,18 @@
 {
   "version": "1.0",
   "mode": "live_result_coverage_audit_only",
-  "updatedAt": "2026-12-07T19:10:31.305981+03:00",
+  "updatedAt": "2026-12-07T20:12:05.603715+03:00",
   "predictionsEnabled": false,
   "usedForSettlement": false,
   "independentVerificationRequired": true,
   "dualSourceCompetitions": 9,
   "liveCompetitions": 30,
-  "recorded": 196,
+  "recorded": 199,
   "counts": {
     "single_source_final": 109,
-    "dual_source_route_available": 87
+    "dual_source_route_available": 87,
+    "awaiting_first_probe": 2,
+    "not_confirmed_full_time": 1
   },
   "probes": 1,
   "observations": {
@@ -1103,6 +1105,12 @@
       "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/afc.champions/summary?event=401912580",
       "checkedAt": "2026-12-07T19:10:31.305981+03:00",
       "independentlyVerified": false
+    },
+    "esp.2:401882293": {
+      "status": "not_confirmed_full_time",
+      "source": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/summary?event=401882293",
+      "checkedAt": "2026-12-07T20:12:05.603715+03:00",
+      "independentlyVerified": false
     }
   },
   "afcOfficialAudit": {
@@ -1111,7 +1119,7 @@
       "afc.champions:401912580": {
         "status": "unsupported_identity",
         "source": "https://www.jleague.jp/en/acle/match/search-list/",
-        "checkedAt": "2026-12-07T19:10:31.305981+03:00",
+        "checkedAt": "2026-12-07T20:12:05.603715+03:00",
         "comparison": "awaiting_both_sources",
         "usedForSettlement": false
       },
@@ -1122,7 +1130,7 @@
           0
         ],
         "source": "https://www.jleague.jp/en/acle/match/search-list/",
-        "checkedAt": "2026-12-07T19:10:31.305981+03:00",
+        "checkedAt": "2026-12-07T20:12:05.603715+03:00",
         "comparison": "agree",
         "usedForSettlement": false
       },
@@ -1133,7 +1141,7 @@
           1
         ],
         "source": "https://www.jleague.jp/en/acle/match/search-list/",
-        "checkedAt": "2026-12-07T19:10:31.305981+03:00",
+        "checkedAt": "2026-12-07T20:12:05.603715+03:00",
         "comparison": "agree",
         "usedForSettlement": false
       },
@@ -1144,13 +1152,13 @@
           1
         ],
         "source": "https://www.jleague.jp/en/acle/match/search-list/",
-        "checkedAt": "2026-12-07T19:10:31.305981+03:00",
+        "checkedAt": "2026-12-07T20:12:05.603715+03:00",
         "comparison": "agree",
         "usedForSettlement": false
       }
     },
     "source": "https://www.jleague.jp/en/acle/match/search-list/",
     "dateSections": 15,
-    "checkedAt": "2026-12-07T19:10:31.305981+03:00"
+    "checkedAt": "2026-12-07T20:12:05.603715+03:00"
   }
 }
