@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-07T12:38:10.603Z",
-  "recorded": 195,
+  "updatedAt": "2026-12-07T14:00:21.799Z",
+  "recorded": 196,
   "counts": {
-    "evaluated": 67,
-    "pending": 128,
+    "evaluated": 69,
+    "pending": 127,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 67,
-      "correct": 54,
+      "tested": 69,
+      "correct": 56,
       "incorrect": 13,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8059701492537313,
-      "brier": 0.15787744999885062
+      "accuracy": 0.8115942028985508,
+      "brier": 0.15397210407209916
     },
     "over15": {
-      "tested": 50,
-      "correct": 30,
+      "tested": 52,
+      "correct": 32,
       "incorrect": 20,
       "excludedAlreadyReached": 17,
-      "accuracy": 0.6,
-      "brier": 0.22308590566492836
+      "accuracy": 0.6153846153846154,
+      "brier": 0.2197518223294757
     },
     "over25": {
-      "tested": 60,
-      "correct": 34,
+      "tested": 62,
+      "correct": 36,
       "incorrect": 26,
       "excludedAlreadyReached": 7,
-      "accuracy": 0.5666666666666667,
-      "brier": 0.2744040772366677
+      "accuracy": 0.5806451612903226,
+      "brier": 0.2698397815677881
     }
   },
   "rows": [
@@ -5262,7 +5262,32 @@
         "over15": 0.7682532015388346,
         "over25": 0.5296109875805939
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9389509983392591
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7682532015388346
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5296109875805939
+        }
+      }
     },
     {
       "key": "ita.2:401899517",
@@ -5308,7 +5333,32 @@
         "over15": 0.468073604563769,
         "over25": 0.2110829220896293
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7937015500589523
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.468073604563769
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.2110829220896293
+        }
+      }
     },
     {
       "key": "de.1:401884711",
@@ -6139,6 +6189,29 @@
         "atLeastOne": 0.5157845008716635,
         "over15": 0.1646192064587706,
         "over25": 0.03728224159283422
+      },
+      "status": "pending"
+    },
+    {
+      "key": "afc.champions:401912580",
+      "league": "afc.champions",
+      "eventId": "401912580",
+      "home": "Pakhtakor",
+      "away": "Tractor",
+      "minute": 13,
+      "observedClock": "13'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 13,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-07T14:00:21.799Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8762073495513834,
+        "over15": 0.8762073495513834,
+        "over25": 0.6175862697381882
       },
       "status": "pending"
     }
