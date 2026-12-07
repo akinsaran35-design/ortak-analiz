@@ -15,6 +15,7 @@ from features import get_features_for_match, attack_defense_coefficients, ht_sco
 from models.predictor import predict_all_models, top_two_htft
 from models.poisson_model import predict_poisson
 from models.conditional_research import conditional_markets
+from models.opponent_research import opponent_markets
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -104,6 +105,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
     comparison = []
     window_comparison = []
     blend_records = []
+    opponent_records = []
 
     for idx in range(min_history, len(matches), sample_every):
         row = matches.iloc[idx]
@@ -179,6 +181,13 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                                   "actual": actual_code, "components": [m["ht_ft"] for m in components],
                                   "baseline": ensemble})
 
+        adjusted = opponent_markets(features, history, row["home"], row["away"])
+        if adjusted is not None and challenger is not None:
+            opponent_records.append({"date": str(row["date"].date()), "league": row["league"],
+                "actual": actual_code, "models": {"baseline": ensemble,
+                "conditional": challenger["ht_ft"], "opponent": adjusted["ht_ft"]},
+                "binary": {k: (pred["poisson"][k], challenger[k], adjusted[k]) for k in market_keys}})
+
         # Store for binary markets (using Poisson as primary, or ensemble average)
         p_src = pred["poisson"]  # or average across models
         for key in market_keys:
@@ -203,6 +212,9 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
 
         if challenger is not None:
             comparison[-1]["outcomes"] = {k: market_outcomes[k][-1] for k in market_keys}
+
+        if adjusted is not None and challenger is not None:
+            opponent_records[-1]["outcomes"] = {k: market_outcomes[k][-1] for k in market_keys}
 
         records.append({
             "date": str(row["date"].date()),
@@ -361,6 +373,28 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                 "perLeague":{l:compare(rs) for l in sorted({r["league"] for r in audit})
                              if len(rs:=[r for r in audit if r["league"]==l])>=20},
                 "note":"Fresh prospective evaluation required before deployment.",
+            }
+    # Same chronological cohort, no tuning on the reviewed test period.
+    odates = sorted({r["date"] for r in opponent_records})
+    if len(odates) >= 10:
+        cutoff = odates[int(len(odates)*.8)]
+        audit = [r for r in opponent_records if r["date"] >= cutoff]
+        def opponent_metrics(rows,name):
+            ps = [r["models"][name] for r in rows]
+            ranked = [sorted(p,key=p.get,reverse=True) for p in ps]
+            return {"n":len(rows),
+                    "top1":float(np.mean([r["actual"]==t[0] for r,t in zip(rows,ranked)])),
+                    "top2":float(np.mean([r["actual"] in t[:2] for r,t in zip(rows,ranked)])),
+                    "logloss":float(np.mean([-np.log(max(1e-15,p[r["actual"]])) for r,p in zip(rows,ps)]))}
+        names = ("baseline","conditional","opponent")
+        if len(audit)>=100:
+            summary["opponent_strength_research"] = {
+                "productionApproved":False,"status":"exploratory_previously_reviewed_period",
+                "testFrom":cutoff,"matchedN":len(audit),
+                "metrics":{name:opponent_metrics(audit,name) for name in names},
+                "binary_brier":{k:{name:float(np.mean([(r["binary"][k][i]-r["outcomes"][k])**2 for r in audit]))
+                                  for i,name in enumerate(names)} for k in market_keys},
+                "note":"Fresh prospective evaluation required.",
             }
     summary["sample_records"] = records[:5]  # for inspection
     return summary
