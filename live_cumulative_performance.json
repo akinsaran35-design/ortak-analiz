@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-07T15:05:42.745Z",
-  "recorded": 196,
+  "updatedAt": "2026-12-07T16:10:51.087Z",
+  "recorded": 199,
   "counts": {
-    "evaluated": 73,
-    "pending": 123,
+    "evaluated": 75,
+    "pending": 124,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 73,
-      "correct": 60,
+      "tested": 75,
+      "correct": 62,
       "incorrect": 13,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.821917808219178,
-      "brier": 0.14925700163693512
+      "accuracy": 0.8266666666666667,
+      "brier": 0.1488192892833813
     },
     "over15": {
-      "tested": 56,
-      "correct": 35,
+      "tested": 58,
+      "correct": 37,
       "incorrect": 21,
       "excludedAlreadyReached": 17,
-      "accuracy": 0.625,
-      "brier": 0.21744423455230574
+      "accuracy": 0.6379310344827587,
+      "brier": 0.21443502817030516
     },
     "over25": {
-      "tested": 66,
-      "correct": 39,
-      "incorrect": 27,
+      "tested": 68,
+      "correct": 40,
+      "incorrect": 28,
       "excludedAlreadyReached": 7,
-      "accuracy": 0.5909090909090909,
-      "brier": 0.27080071527390187
+      "accuracy": 0.5882352941176471,
+      "brier": 0.2710932124765344
     }
   },
   "rows": [
@@ -5573,7 +5573,32 @@
         "over15": 0.5170351815986356,
         "over25": 0.25160085863983694
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8233055542434032
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5170351815986356
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.25160085863983694
+        }
+      }
     },
     {
       "key": "tr.1:401888366",
@@ -6290,7 +6315,32 @@
         "over15": 0.1646192064587706,
         "over25": 0.03728224159283422
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5157845008716635
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.1646192064587706
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.03728224159283422
+        }
+      }
     },
     {
       "key": "afc.champions:401912580",
@@ -6312,6 +6362,75 @@
         "atLeastOne": 0.8762073495513834,
         "over15": 0.8762073495513834,
         "over25": 0.6175862697381882
+      },
+      "status": "pending"
+    },
+    {
+      "key": "afc.champions:401912589",
+      "league": "afc.champions",
+      "eventId": "401912589",
+      "home": "Al Qadsiah",
+      "away": "Al-Shamal",
+      "minute": 10,
+      "observedClock": "10'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 10,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-07T16:10:51.087Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.9030280321355949,
+        "over15": 0.6767601071186498,
+        "over25": 0.41278086126554714
+      },
+      "status": "pending"
+    },
+    {
+      "key": "esp.2:401882293",
+      "league": "esp.2",
+      "eventId": "401882293",
+      "home": "Burgos",
+      "away": "Cádiz",
+      "minute": 45,
+      "observedClock": "45'+4'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 49,
+      "firstHalfAdded": 4,
+      "recordedAt": "2026-12-07T16:10:51.087Z",
+      "score": [
+        1,
+        2
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7402670434098176,
+        "over15": 1,
+        "over25": 1
+      },
+      "status": "pending"
+    },
+    {
+      "key": "afc.champions:401912579",
+      "league": "afc.champions",
+      "eventId": "401912579",
+      "home": "Al Wasl",
+      "away": "Al Ittihad",
+      "minute": 10,
+      "observedClock": "10'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 10,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-07T16:10:51.087Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8233055542434032,
+        "over15": 0.5170351815986356,
+        "over25": 0.25160085863983694
       },
       "status": "pending"
     }
