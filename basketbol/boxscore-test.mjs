@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {metrics,pair} from './boxscore-probe.mjs';
+const s={points:80,twoMade:20,twoAttempted:40,threeMade:10,threeAttempted:25,freeMade:10,freeAttempted:12,offensiveRebounds:10,turnovers:12};
+assert.ok(Math.abs(metrics(s).estimated_possessions-72.28)<1e-9);
+assert.ok(Math.abs(metrics(s).effective_fg_pct-35/65)<1e-9);
+assert.throws(()=>metrics({...s,points:79}));
+assert.throws(()=>metrics({...s,turnovers:null}));
+assert.equal(pair(s,s).pace_per_40,null);
+assert.equal(pair(s,s).home.offensive_rating,pair(s,s).away.defensive_rating);
+assert.throws(()=>pair(s,{...s,turnovers:40}));
+assert.throws(()=>metrics({...s,twoAttempted:19}));
+console.log('8 boxscore formula and integrity checks passed (synthetic).');
