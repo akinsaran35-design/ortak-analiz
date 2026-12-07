@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-07T14:00:21.799Z",
+  "updatedAt": "2026-12-07T15:05:42.745Z",
   "recorded": 196,
   "counts": {
-    "evaluated": 69,
-    "pending": 127,
+    "evaluated": 73,
+    "pending": 123,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 69,
-      "correct": 56,
+      "tested": 73,
+      "correct": 60,
       "incorrect": 13,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8115942028985508,
-      "brier": 0.15397210407209916
+      "accuracy": 0.821917808219178,
+      "brier": 0.14925700163693512
     },
     "over15": {
-      "tested": 52,
-      "correct": 32,
-      "incorrect": 20,
+      "tested": 56,
+      "correct": 35,
+      "incorrect": 21,
       "excludedAlreadyReached": 17,
-      "accuracy": 0.6153846153846154,
-      "brier": 0.2197518223294757
+      "accuracy": 0.625,
+      "brier": 0.21744423455230574
     },
     "over25": {
-      "tested": 62,
-      "correct": 36,
-      "incorrect": 26,
+      "tested": 66,
+      "correct": 39,
+      "incorrect": 27,
       "excludedAlreadyReached": 7,
-      "accuracy": 0.5806451612903226,
-      "brier": 0.2698397815677881
+      "accuracy": 0.5909090909090909,
+      "brier": 0.27080071527390187
     }
   },
   "rows": [
@@ -4591,7 +4591,32 @@
         "over15": 0.7810665204761009,
         "over25": 0.44850933638916557
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7810665204761009
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7810665204761009
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.44850933638916557
+        }
+      }
     },
     {
       "key": "it.1:401875017",
@@ -4982,7 +5007,32 @@
         "over15": 0.6486781877623027,
         "over25": 0.28117708153997456
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6486781877623027
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6486781877623027
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.28117708153997456
+        }
+      }
     },
     {
       "key": "den.1:401874733",
@@ -5452,7 +5502,32 @@
         "over15": 0.5980796854215503,
         "over25": 0.327424574846775
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8666997951649362
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5980796854215503
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.327424574846775
+        }
+      }
     },
     {
       "key": "den.1:401874543",
@@ -6004,7 +6079,32 @@
         "over15": 0.3543348001362303,
         "over25": 0.13088969477431533
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.712670729472389
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3543348001362303
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.13088969477431533
+        }
+      }
     },
     {
       "key": "esp.2:401882290",
