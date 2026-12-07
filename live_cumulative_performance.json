@@ -7,28 +7,28 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-07T07:43:38.963Z",
+  "updatedAt": "2026-12-07T09:12:56.487Z",
   "recorded": 195,
   "counts": {
-    "evaluated": 63,
-    "pending": 132,
+    "evaluated": 64,
+    "pending": 131,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 63,
-      "correct": 51,
+      "tested": 64,
+      "correct": 52,
       "incorrect": 12,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8095238095238095,
-      "brier": 0.15866133467581048
+      "accuracy": 0.8125,
+      "brier": 0.1568743609444388
     },
     "over15": {
       "tested": 47,
       "correct": 28,
       "incorrect": 19,
-      "excludedAlreadyReached": 16,
+      "excludedAlreadyReached": 17,
       "accuracy": 0.5957446808510638,
       "brier": 0.22579043259696313
     },
@@ -36,7 +36,7 @@
       "tested": 57,
       "correct": 32,
       "incorrect": 25,
-      "excludedAlreadyReached": 6,
+      "excludedAlreadyReached": 7,
       "accuracy": 0.5614035087719298,
       "brier": 0.27139549483976
     }
@@ -5605,7 +5605,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261206",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/POR_1_primeira-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7895361886973837
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "nor.1:401843499",
