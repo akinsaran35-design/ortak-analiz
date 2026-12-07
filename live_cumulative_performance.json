@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-07T22:43:50.635Z",
+  "updatedAt": "2026-12-07T23:39:53.143Z",
   "recorded": 215,
   "counts": {
-    "evaluated": 75,
-    "pending": 140,
+    "evaluated": 76,
+    "pending": 139,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 75,
-      "correct": 62,
+      "tested": 76,
+      "correct": 63,
       "incorrect": 13,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8266666666666667,
-      "brier": 0.1488192892833813
+      "accuracy": 0.8289473684210527,
+      "brier": 0.14699764504687937
     },
     "over15": {
-      "tested": 58,
-      "correct": 37,
+      "tested": 59,
+      "correct": 38,
       "incorrect": 21,
       "excludedAlreadyReached": 17,
-      "accuracy": 0.6379310344827587,
-      "brier": 0.21443502817030516
+      "accuracy": 0.6440677966101694,
+      "brier": 0.21097637222350735
     },
     "over25": {
-      "tested": 68,
-      "correct": 40,
+      "tested": 69,
+      "correct": 41,
       "incorrect": 28,
       "excludedAlreadyReached": 7,
-      "accuracy": 0.5882352941176471,
-      "brier": 0.2710932124765344
+      "accuracy": 0.5942028985507246,
+      "brier": 0.26878603398681483
     }
   },
   "rows": [
@@ -6244,7 +6244,32 @@
         "over15": 0.8981455582253065,
         "over25": 0.6654885701715328
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        5,
+        6
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261206"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8981455582253065
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8981455582253065
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6654885701715328
+        }
+      }
     },
     {
       "key": "it.1:401874995",
