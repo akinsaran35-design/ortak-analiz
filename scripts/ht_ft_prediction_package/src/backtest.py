@@ -312,6 +312,56 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                 "validation":{"baseline":measure(val,lambda r:r["baseline"]),"blend":measure(val,lambda r:mixture(r,weights))},
                 "test":{"baseline":measure(test,lambda r:r["baseline"]),"blend":measure(test,lambda r:mixture(r,weights))},
             }
+    # Research-only league calibration. Fit on early dates, choose regularization
+    # on validation dates, and measure on the later, previously reviewed cohort.
+    if len(blend_dates) >= 10:
+        fit_end, val_end = (blend_dates[int(len(blend_dates)*q)] for q in (.6,.8))
+        fit = [r for r in blend_records if r["date"] < fit_end]
+        valid = [r for r in blend_records if fit_end <= r["date"] < val_end]
+        audit = [r for r in blend_records if r["date"] >= val_end]
+        if len(fit) >= 200 and len(valid) >= 100 and len(audit) >= 100:
+            codes = sorted(fit[0]["baseline"])
+            def residual(rows):
+                return np.array([sum(float(r["actual"]==k)-r["baseline"][k] for r in rows)
+                                 for k in codes])
+            global_res = residual(fit)
+            global_bias = global_res/(len(fit)+100)
+            grouped = {l:[r for r in fit if r["league"]==l] for l in sorted({r["league"] for r in fit})}
+            local_res = {l:residual(rows) for l,rows in grouped.items()}
+            def calibrated(r, strength):
+                p = np.array([r["baseline"][k] for k in codes])
+                l = r["league"]
+                if l in grouped:
+                    bias = (local_res[l]+100*global_bias)/(len(grouped[l])+100)
+                else:
+                    bias = global_bias
+                q = np.maximum(1e-8,p+strength*bias)
+                q /= q.sum()
+                return dict(zip(codes,q))
+            def cal_metrics(rows, fn):
+                ps = [fn(r) for r in rows]
+                ranks = [sorted(p,key=p.get,reverse=True) for p in ps]
+                return {"n":len(rows),
+                        "top1":float(np.mean([r["actual"]==t[0] for r,t in zip(rows,ranks)])),
+                        "top2":float(np.mean([r["actual"] in t[:2] for r,t in zip(rows,ranks)])),
+                        "logloss":float(np.mean([-np.log(max(1e-15,p[r["actual"]])) for r,p in zip(rows,ps)])),
+                        "multiclass_brier":float(np.mean([sum((p[k]-float(r["actual"]==k))**2 for k in codes) for r,p in zip(rows,ps)]))}
+            choices = (0.,.25,.5,.75,1.)
+            # Zero explicitly retains unmodified baseline.
+            def apply(r,s):
+                return r["baseline"] if s==0 else calibrated(r,s)
+            strength = min(choices,key=lambda s:cal_metrics(valid,lambda r:apply(r,s))["logloss"])
+            compare = lambda rows: {"baseline":cal_metrics(rows,lambda r:r["baseline"]),
+                                    "calibrated":cal_metrics(rows,lambda r:apply(r,strength))}
+            summary["league_calibration_research"] = {
+                "productionApproved":False,"status":"exploratory_previously_reviewed_period",
+                "fitN":len(fit),"validationFrom":fit_end,"testFrom":val_end,
+                "selectedStrength":strength,"leagueFitCounts":{l:len(rs) for l,rs in grouped.items()},
+                "validation":compare(valid),"test":compare(audit),
+                "perLeague":{l:compare(rs) for l in sorted({r["league"] for r in audit})
+                             if len(rs:=[r for r in audit if r["league"]==l])>=20},
+                "note":"Fresh prospective evaluation required before deployment.",
+            }
     summary["sample_records"] = records[:5]  # for inspection
     return summary
 
