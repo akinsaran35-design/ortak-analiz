@@ -103,6 +103,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
     market_outcomes = {k: [] for k in market_keys}
     comparison = []
     window_comparison = []
+    blend_records = []
 
     for idx in range(min_history, len(matches), sample_every):
         row = matches.iloc[idx]
@@ -168,6 +169,15 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                     "actual": actual_code,
                     "models": {"baseline": ensemble, **candidates},
                 })
+
+        # Preserve individual distributions for a matched, chronological research audit.
+        components = [pred.get(k,{}) for k in ("poisson","bayes","monte_carlo")]
+        if all(m.get("status") == "OK" and set(m.get("ht_ft",{})) == set(ensemble)
+               and all(np.isfinite(v) and v >= 0 for v in m["ht_ft"].values())
+               and abs(sum(m["ht_ft"].values())-1)<1e-5 for m in components):
+            blend_records.append({"date": str(row["date"].date()), "league": row["league"],
+                                  "actual": actual_code, "components": [m["ht_ft"] for m in components],
+                                  "baseline": ensemble})
 
         # Store for binary markets (using Poisson as primary, or ensemble average)
         p_src = pred["poisson"]  # or average across models
@@ -274,6 +284,33 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                 "selectedOnValidation": winner, "validation": vm,
                 "test": {name: window_metrics(test,name) for name in names},
                 "note": "Fresh prospective evaluation required; prior test period has already been reviewed.",
+            }
+    # Fit weights on the earlier validation interval; never optimize on the later interval.
+    blend_dates = sorted({r["date"] for r in blend_records})
+    if len(blend_dates) >= 10:
+        start, end = (blend_dates[int(len(blend_dates)*q)] for q in (.6,.8))
+        val = [r for r in blend_records if start <= r["date"] < end]
+        test = [r for r in blend_records if r["date"] >= end]
+        if len(val) >= 100 and len(test) >= 100:
+            grid = [(i/10,j/10,(10-i-j)/10) for i in range(11) for j in range(11-i)]
+            grid.append((1/3,1/3,1/3))
+            def mixture(r,w):
+                return {k: sum(a*m[k] for a,m in zip(w,r["components"])) for k in r["baseline"]}
+            def loss(rows,w):
+                return float(np.mean([-np.log(max(1e-15,mixture(r,w)[r["actual"]])) for r in rows]))
+            weights = min(grid,key=lambda w: loss(val,w))
+            def measure(rows,fn):
+                ps = [fn(r) for r in rows]
+                ranks = [sorted(p,key=p.get,reverse=True) for p in ps]
+                return {"top1":float(np.mean([r["actual"]==t[0] for r,t in zip(rows,ranks)])),
+                        "top2":float(np.mean([r["actual"] in t[:2] for r,t in zip(rows,ranks)])),
+                        "logloss":float(np.mean([-np.log(max(1e-15,p[r["actual"]])) for r,p in zip(rows,ps)]))}
+            summary["blend_research"] = {
+                "productionApproved":False, "status":"exploratory_previously_reviewed_period",
+                "validationFrom":start,"testFrom":end,"validationN":len(val),"testN":len(test),
+                "weights":dict(zip(("poisson","bayes","monte_carlo"),weights)),
+                "validation":{"baseline":measure(val,lambda r:r["baseline"]),"blend":measure(val,lambda r:mixture(r,weights))},
+                "test":{"baseline":measure(test,lambda r:r["baseline"]),"blend":measure(test,lambda r:mixture(r,weights))},
             }
     summary["sample_records"] = records[:5]  # for inspection
     return summary
