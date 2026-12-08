@@ -1,0 +1,76 @@
+"""Fixed, chronological ML comparison. Research only; no production writes."""
+import json
+from datetime import timedelta
+from collections import defaultdict
+from itertools import groupby
+from calibration_walkforward_v2 import load, strengths, predict, metrics, MARKETS, LEAGUES
+
+def features(rows):
+    hist=defaultdict(lambda:defaultdict(list))
+    dates={}
+    totals=defaultdict(lambda:[0,0,0])
+    result=[]
+    for day,batch in groupby(sorted(rows),key=lambda r:r[0]):
+        batch=list(batch)
+        for _,l,h,a,hg,ag in batch:
+            x,y=strengths(hist[l],h,"h"),strengths(hist[l],a,"a")
+            gh,ga,n=totals[l]
+            if x is None or y is None or n<100:continue
+            p=predict(hist[l],h,a)
+            vector=[*x,*y,*p,gh/n,ga/n]
+            for t in (h,a):
+                sample=hist[l][t][-5:]
+                vector.extend(sum(g[i] for g in sample)/len(sample) for i in (1,2))
+                vector.append(sum(g[1]>g[2] for g in sample)/len(sample))
+                vector.append(min(45,(day-dates[l,t]).days))
+            vector.extend(int(l==code) for code in LEAGUES)
+            result.append((day,l,vector,p,(int(hg+ag>=2),int(hg+ag>=3),int(hg>0 and ag>0))))
+        for _,l,h,a,hg,ag in batch:
+            hist[l][h].append(("h",hg,ag));hist[l][a].append(("a",ag,hg))
+            dates[l,h]=dates[l,a]=day
+            t=totals[l];t[0]+=hg;t[1]+=ag;t[2]+=1
+    return result
+
+def evaluate(rows):
+    import numpy as np
+    from lightgbm import LGBMClassifier
+    from xgboost import XGBClassifier
+    f=features(rows)
+    days=sorted({r[0] for r in f})
+    report=dict(mode="historical_research_only",productionApproved=False,period="exploratory_previously_reviewed_period",forecasts=len(f))
+    if len(days)<20:return dict(report,status="insufficient_days")
+    cut1,cut2=[days[int(len(days)*q)] for q in (.65,.8)]
+    train=[r for r in f if r[0]<cut1]
+    val=[r for r in f if cut1<=r[0]<cut2]
+    test=[r for r in f if r[0]>=cut2]
+    report.update(trainN=len(train),validationN=len(val),testN=len(test),validationFrom=str(cut1),testFrom=str(cut2))
+    if len(train)<500 or min(len(val),len(test))<100:return dict(report,status="insufficient_samples")
+    X=lambda sample:np.asarray([r[2] for r in sample],dtype=float)
+    xt,xv,xs=map(X,(train,val,test))
+    markets={}
+    for i,m in enumerate(MARKETS):
+        yt=[r[4][i] for r in train]
+        if len(set(yt))<2:return dict(report,status="insufficient_classes")
+        models={"lightgbm":LGBMClassifier(n_estimators=100,learning_rate=.03,num_leaves=7,max_depth=3,min_child_samples=40,reg_lambda=5,verbosity=-1,n_jobs=1,random_state=42),
+                "xgboost":XGBClassifier(n_estimators=100,learning_rate=.03,max_depth=3,min_child_weight=10,reg_lambda=5,n_jobs=1,random_state=42,eval_metric="logloss")}
+        predictions={}
+        for name,model in models.items():
+            model.fit(xt,yt)
+            predictions[name]=(model.predict_proba(xv)[:,1],model.predict_proba(xs)[:,1])
+        predictions["poisson"]=([r[3][i] for r in val],[r[3][i] for r in test])
+        def score(sample,probs):
+            if len(sample)!=len(probs) or not all(np.isfinite(p) and 0<=p<=1 for p in probs):raise ValueError("invalid probability")
+            return metrics([(float(p),r[4][i]) for r,p in zip(sample,probs)])
+        vs={name:score(val,p[0]) for name,p in predictions.items()}
+        ts={name:score(test,p[1]) for name,p in predictions.items()}
+        selected=min(vs,key=lambda n:vs[n]["brier"])
+        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts)
+    return dict(report,status="evaluated",markets=markets)
+
+if __name__=="__main__":
+    rows,sources=load()
+    if len(sources)!=18 or not all(s.get("rows",0)>0 for s in sources):raise SystemExit("Incomplete source coverage")
+    report=evaluate(rows)
+    report["sources"]=sources
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+    if report["status"]!="evaluated":raise SystemExit(1)
