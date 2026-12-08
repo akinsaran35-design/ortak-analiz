@@ -36,6 +36,12 @@ def evaluate(rows):
     from lightgbm import LGBMClassifier
     from xgboost import XGBClassifier
     f=features(rows)
+    from elo_research import walk as elo_walk
+    elo=elo_walk(rows)
+    # Both feature pipelines must have exactly the same chronological cohort.
+    if len(f)!=len(elo) or any((a[0],a[1],a[3],a[4])!=(b[0],b[1],b[2],b[4]) for a,b in zip(f,elo)):
+        raise ValueError("Elo/ML cohort mismatch")
+    f=[(*a,b[6]) for a,b in zip(f,elo)]
     days=sorted({r[0] for r in f})
     report=dict(mode="historical_research_only",productionApproved=False,period="exploratory_previously_reviewed_period",forecasts=len(f))
     if len(days)<20:return dict(report,status="insufficient_days")
@@ -58,13 +64,14 @@ def evaluate(rows):
             model.fit(xt,yt)
             predictions[name]=(model.predict_proba(xv)[:,1],model.predict_proba(xs)[:,1])
         predictions["poisson"]=([r[3][i] for r in val],[r[3][i] for r in test])
+        predictions["elo_v2"]=([r[5][i] for r in val],[r[5][i] for r in test])
         def score(sample,probs):
             if len(sample)!=len(probs) or not all(np.isfinite(p) and 0<=p<=1 for p in probs):raise ValueError("invalid probability")
             return metrics([(float(p),r[4][i]) for r,p in zip(sample,probs)])
         vs={name:score(val,p[0]) for name,p in predictions.items()}
         ts={name:score(test,p[1]) for name,p in predictions.items()}
         selected=min(vs,key=lambda n:vs[n]["brier"])
-        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts)
+        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts,leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
     return dict(report,status="evaluated",markets=markets)
 
 if __name__=="__main__":
