@@ -1,0 +1,53 @@
+name: HT FT Prospective Capture
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 7,11,15 * * *'
+  push:
+    paths:
+      - '.github/workflows/htft-prospective.yml'
+permissions:
+  contents: write
+concurrency:
+  group: htft-prospective-capture
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r scripts/ht_ft_prediction_package/requirements.txt
+      - name: Test research package
+        working-directory: scripts/ht_ft_prediction_package
+        run: python -m pytest tests/ -q
+      - name: Capture future fixtures
+        run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
+      - name: Publish research archive only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add htft_prospective_archive.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive pre-match HT FT research forecasts'
+          git pull --rebase origin main
+          python - <<'PY'
+          import json, subprocess
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          p=Path("htft_prospective_archive.json")
+          new=json.loads(p.read_text())["records"]
+          try:
+              old=json.loads(subprocess.check_output(["git","show","origin/main:htft_prospective_archive.json"]))["records"]
+          except subprocess.CalledProcessError:
+              old={}
+          for key,row in old.items():
+              if new.get(key)!=row:raise SystemExit("Archive mutation")
+          for key in new.keys()-old.keys():
+              if datetime.fromisoformat(new[key]["kickoff"])<=datetime.now(timezone.utc)+timedelta(minutes=2):
+                  raise SystemExit("Capture too close to kickoff")
+          PY
+          git push origin HEAD:main
