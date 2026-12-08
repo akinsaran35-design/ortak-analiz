@@ -1,0 +1,45 @@
+name: Elo Research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/elo_research.py'
+      - '.github/workflows/elo-research.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify chronological and matched comparison
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import date,timedelta
+          from elo_research import walk
+          rows=[(date(2025,1,1)+timedelta(days=i),"E0","A" if i%2 else "B","B" if i%2 else "A",2,1) for i in range(130)]
+          a=walk(rows)
+          assert len(a)==30
+          changed=list(rows)
+          d,l,h,v,_,_=changed[-1]
+          changed[-1]=(d,l,h,v,0,0)
+          b=walk(changed)
+          assert a[-1][:4]==b[-1][:4]
+          assert a[:-1]==b[:-1]
+          for _,_,p,q,_ in a:
+              assert all(0<=x<=1 for x in (*p,*q))
+              assert abs(p[0]-q[0])<1e-12 and abs(p[1]-q[1])<1e-12
+          print("Chronological comparison and probability checks passed")
+          PY
+      - name: Historical matched Elo comparison
+        run: |
+          set -o pipefail
+          python scripts/elo_research.py | tee elo_research_report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elo-research-report
+          path: elo_research_report.json
