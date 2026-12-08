@@ -1,0 +1,76 @@
+name: Elo V2 prospective research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 7,11,15 * * *'
+  push:
+    paths:
+      - '.github/workflows/elo-shadow-daily.yml'
+permissions:
+  contents: write
+concurrency:
+  group: elo-shadow-daily
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify empty archive and chronological state
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import datetime, timezone, date
+          from elo_daily_shadow import state, capture
+          from bayes_shadow_performance import compare, TR
+          now=datetime.now(timezone.utc)
+          assert capture({},[],now,lambda:now)["forecasts"]==[]
+          h,r,t=state([(date(2026,12,8),"E0","A","B",2,1)],date(2026,12,8))
+          assert not h and not r and not t
+          report=compare({"mode":"research_only","productionApproved":False,"records":{}},[],datetime.now(TR),models=("poisson","venue_prior_elo"))
+          assert report["settled"]==0 and not report["productionApproved"]
+          assert all(v is None for m in report["markets"].values() for v in m.values())
+          PY
+      - name: Capture prospective Elo records
+        run: python scripts/elo_daily_shadow.py
+      - name: Compare corroborated final scores
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime
+          from bayes_shadow_performance import compare,TR
+          from verified_results import load_verified
+          now=datetime.now(TR)
+          archive=json.loads(Path("elo_shadow_archive.json").read_text())
+          report=compare(archive,load_verified(".",now),now,models=("poisson","venue_prior_elo"))
+          Path("elo_shadow_performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Publish isolated research files
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add elo_shadow_archive.json elo_shadow_performance.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Record prospective Elo V2 research'
+          git pull --rebase origin main
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          from datetime import datetime, timezone, timedelta
+          path="elo_shadow_archive.json"
+          new=json.loads(Path(path).read_text())["records"]
+          try:
+              old=json.loads(subprocess.check_output(["git","show","origin/main:"+path]))["records"]
+          except subprocess.CalledProcessError:
+              old={}
+          assert all(new.get(k)==v for k,v in old.items()), "Archive mutation"
+          for k in new.keys()-old.keys():
+              assert datetime.fromisoformat(new[k]["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=2), "Late capture"
+          PY
+          git push origin HEAD:main
