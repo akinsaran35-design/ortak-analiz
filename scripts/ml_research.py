@@ -102,7 +102,7 @@ def evaluate(rows):
         uncertainty={name:paired_brier_interval(test,p[1],predictions["poisson"][1],i)
                      for name,p in predictions.items() if name!="poisson"}
         naive={"trainingPrevalence":prevalence,"validation":score(val,naive_val),"test":score(test,naive_test)}
-        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
+        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,pairedBrierVsElo={name:paired_brier_interval(test,p[1],predictions["elo_v2"][1],i) for name,p in predictions.items() if name in models},pairedBrierVsNaive={name:paired_brier_interval(test,p[1],naive_test,i) for name,p in predictions.items()},leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
     return dict(report,status="evaluated",markets=markets)
 
 if __name__=="__main__":
