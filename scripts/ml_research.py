@@ -31,6 +31,30 @@ def features(rows):
             t=totals[l];t[0]+=hg;t[1]+=ag;t[2]+=1
     return result
 
+def paired_brier_interval(sample, candidate, reference, market_index, repeats=1000):
+    """Exploratory paired date-block bootstrap; negative delta favors candidate."""
+    import random
+    from collections import defaultdict
+    if not (len(sample)==len(candidate)==len(reference)) or not sample:
+        raise ValueError("unmatched comparison")
+    blocks=defaultdict(list)
+    for r,p,q in zip(sample,candidate,reference):
+        y=r[4][market_index]
+        blocks[r[0]].append((float(p)-y)**2-(float(q)-y)**2)
+    days=sorted(blocks)
+    values=[(sum(blocks[d]),len(blocks[d])) for d in days]
+    rng=random.Random(42)
+    estimates=[]
+    for _ in range(repeats):
+        chosen=[rng.choice(values) for _ in values]
+        estimates.append(sum(v for v,n in chosen)/sum(n for v,n in chosen))
+    estimates.sort()
+    return {"delta":sum(v for v,n in values)/sum(n for v,n in values),
+            "lower95":estimates[int(.025*(repeats-1))],
+            "upper95":estimates[int(.975*(repeats-1))],
+            "dateBlocks":len(days),"resamples":repeats,
+            "interpretation":"exploratory_not_independent_confirmation"}
+
 def evaluate(rows):
     import numpy as np
     from lightgbm import LGBMClassifier
@@ -65,13 +89,20 @@ def evaluate(rows):
             predictions[name]=(model.predict_proba(xv)[:,1],model.predict_proba(xs)[:,1])
         predictions["poisson"]=([r[3][i] for r in val],[r[3][i] for r in test])
         predictions["elo_v2"]=([r[5][i] for r in val],[r[5][i] for r in test])
+        # Fixed unconditional reference from training data only.
+        prevalence=sum(yt)/len(yt)
+        naive_val=[prevalence]*len(val)
+        naive_test=[prevalence]*len(test)
         def score(sample,probs):
             if len(sample)!=len(probs) or not all(np.isfinite(p) and 0<=p<=1 for p in probs):raise ValueError("invalid probability")
             return metrics([(float(p),r[4][i]) for r,p in zip(sample,probs)])
         vs={name:score(val,p[0]) for name,p in predictions.items()}
         ts={name:score(test,p[1]) for name,p in predictions.items()}
         selected=min(vs,key=lambda n:vs[n]["brier"])
-        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts,leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
+        uncertainty={name:paired_brier_interval(test,p[1],predictions["poisson"][1],i)
+                     for name,p in predictions.items() if name!="poisson"}
+        naive={"trainingPrevalence":prevalence,"validation":score(val,naive_val),"test":score(test,naive_test)}
+        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
     return dict(report,status="evaluated",markets=markets)
 
 if __name__=="__main__":
