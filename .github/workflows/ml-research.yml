@@ -1,0 +1,42 @@
+name: Machine learning research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/ml_research.py'
+      - '.github/workflows/ml-research.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned research dependencies
+        run: pip install numpy==2.2.6 scikit-learn==1.6.1 lightgbm==4.6.0 xgboost==3.0.2
+      - name: Verify chronological feature isolation
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import date,timedelta
+          from ml_research import features
+          rows=[(date(2025,1,1)+timedelta(days=i),"E0","A" if i%2 else "B","B" if i%2 else "A",2,1) for i in range(130)]
+          a=features(rows)
+          assert len(a)==30
+          d,l,h,v,_,_=rows[-1]
+          b=features(rows[:-1]+[(d,l,h,v,0,0)])
+          assert a[:-1]==b[:-1] and a[-1][:4]==b[-1][:4]
+          assert all(len(r[2])==26 for r in a)
+          print("Chronological feature checks passed")
+          PY
+      - name: Compare fixed ML models
+        run: |
+          set -o pipefail
+          python scripts/ml_research.py | tee ml_research_report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ml-research-report
+          path: ml_research_report.json
