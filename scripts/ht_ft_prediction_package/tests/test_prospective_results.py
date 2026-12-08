@@ -63,3 +63,21 @@ def test_duplicate_forecast_preserves_first_record():
 def test_late_capture_rejected():
     with pytest.raises(ValueError):
         merge(dict(mode="research_only",productionApproved=False,records={}),[fixture()],K)
+
+@pytest.mark.parametrize("fault",["wrong_event","not_final","wrong_team","invalid_total","extra_period","duplicate_event"])
+def test_reject_invalid_provider_identity_or_score(fault):
+    p=payload();e=p["events"][0];c=e["competitions"][0];t=c["competitors"][0]
+    if fault=="wrong_event":e["id"]="999"
+    elif fault=="not_final":c["status"]["type"]["completed"]=False
+    elif fault=="wrong_team":t["team"]["displayName"]="Unrelated"
+    elif fault=="invalid_total":t["score"]="3"
+    elif fault=="extra_period":t["linescores"].append({"displayValue":"0"})
+    elif fault=="duplicate_event":p["events"].append(e.copy())
+    r=run(p)
+    assert r["settled"]==0 and r["metrics"] is None
+
+def test_conflicting_csv_never_settles():
+    h=history()
+    other=h.copy();other["ht_hg"]=0
+    r=run(payload(),h=pd.concat([h,other],ignore_index=True))
+    assert r["settled"]==0 and r["metrics"] is None
