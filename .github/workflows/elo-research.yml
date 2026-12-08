@@ -28,7 +28,7 @@ jobs:
           d,l,h,v,_,_=changed[-1]
           changed[-1]=(d,l,h,v,0,0)
           b=walk(changed)
-          assert a[-1][:4]==b[-1][:4] and a[-1][5:]==b[-1][5:]
+          assert a[-1][:4]==b[-1][:4] and a[-1][5:]==b[-1][5:] and a[-1][5:]==b[-1][5:]
           assert a[:-1]==b[:-1]
           for _,_,p,q,_,prior,adjusted in a:
               assert all(0<=x<=1 for x in (*p,*q,*prior,*adjusted))
