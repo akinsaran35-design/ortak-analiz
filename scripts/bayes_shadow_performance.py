@@ -12,7 +12,7 @@ CODES=dict(zip(("E0","E1","D1","SP1","I1","F1","N1","P1","T1"),("en.1","en.2","d
 MODELS=("poisson","gamma_poisson")
 TR=ZoneInfo("Europe/Istanbul")
 
-def compare(archive, rows, now):
+def compare(archive, rows, now, models=MODELS):
     if archive.get("mode")!="research_only" or archive.get("productionApproved") is not False:raise ValueError("scope")
     verified=defaultdict(set)
     for r in rows:
@@ -34,7 +34,7 @@ def compare(archive, rows, now):
             if r["historyCutoffExclusive"]!=g.date().isoformat() and r["historyCutoffExclusive"]!=g.astimezone(ZoneInfo("UTC")).date().isoformat():continue
             h,a=r["match"].split(" – ")
             ident=canonical_id(k.astimezone(TR).date().isoformat(),CODES[r["league"]],h,a)
-            if not all(type(r["models"][m][market]) in (int,float) and math.isfinite(r["models"][m][market]) and 0<=r["models"][m][market]<=1 for m in MODELS for market in MARKETS):continue
+            if not all(type(r["models"][m][market]) in (int,float) and math.isfinite(r["models"][m][market]) and 0<=r["models"][m][market]<=1 for m in models for market in MARKETS):continue
             candidates[ident].append(r)
         except (ValueError,TypeError,KeyError,AttributeError):continue
     pairs=defaultdict(list)
@@ -44,9 +44,9 @@ def compare(archive, rows, now):
         h,a=next(iter(verified[ident]))
         outcomes=(int(h+a>=2),int(h+a>=3),int(h>0 and a>0))
         for market,y in zip(MARKETS,outcomes):
-            for model in MODELS:pairs[market,model].append((rs[0]["models"][model][market],y))
+            for model in models:pairs[market,model].append((rs[0]["models"][model][market],y))
         settled+=1
-    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(archive["records"]),"settled":settled,"minimumReview":100,"markets":{m:{model:metrics(pairs[m,model]) for model in MODELS} for m in MARKETS}}
+    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(archive["records"]),"settled":settled,"minimumReview":100,"markets":{m:{model:metrics(pairs[m,model]) for model in models} for m in MARKETS}}
 
 if __name__=="__main__":
     now=datetime.now(TR)
