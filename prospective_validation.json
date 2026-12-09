@@ -2,17 +2,35 @@
   "version": "4.4",
   "market": "2.5 Ust",
   "candidate": "weightedBrier",
-  "updatedAt": "2026-12-08T19:21:04.600901+03:00",
-  "recorded": 307,
+  "updatedAt": "2026-12-09T09:53:55.236371+03:00",
+  "recorded": 320,
   "verifiedFallbackSettled": 0,
   "calendarDuplicatePrevented": 0,
   "captureWindowDays": 14,
   "captureFixtureSource": "ESPN",
-  "scheduleEligibleCount": 12,
+  "scheduleEligibleCount": 47,
   "captureCounts": {
-    "already_recorded": 12
+    "already_recorded": 33,
+    "insufficient_history": 1,
+    "new": 13,
+    "recovered_identity": 13
   },
-  "missingHistory": [],
+  "missingHistory": [
+    {
+      "league": "de.1",
+      "date": "2026-12-12",
+      "home": "FC Cologne",
+      "away": "RB Leipzig",
+      "sourceSamples": {
+        "home": 0,
+        "away": 0
+      },
+      "canonicalSamples": {
+        "home": 0,
+        "away": 37
+      }
+    }
+  ],
   "historyIdentityAudit": {
     "en.1": {
       "conflicts": 0,
@@ -52,16 +70,16 @@
     }
   },
   "tested": 163,
-  "pending": 144,
+  "pending": 157,
   "pendingDateStatus": {
-    "future": 88,
-    "today": 8,
-    "past": 48,
+    "future": 96,
+    "today": 5,
+    "past": 56,
     "invalidDate": 0
   },
   "reviewedPastPending": 20,
-  "unresolvedPastPending": 28,
-  "pendingDateStatusAsOf": "2026-12-08",
+  "unresolvedPastPending": 36,
+  "pendingDateStatusAsOf": "2026-12-09",
   "minimumMatches": 500,
   "liveEnabled": false,
   "status": "collecting_data",
@@ -72,7 +90,7 @@
   "marketResearch": {
     "1.5 Üst": {
       "tested": 93,
-      "pending": 124,
+      "pending": 137,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
@@ -92,8 +110,8 @@
         "incorrect": 17,
         "periods": {
           "1": {
-            "tested": 5,
-            "correct": 5,
+            "tested": 0,
+            "correct": 0,
             "incorrect": 0
           },
           "7": {
@@ -152,7 +170,7 @@
     },
     "2.5 Üst": {
       "tested": 163,
-      "pending": 144,
+      "pending": 157,
       "legacyWithoutForecast": 0,
       "invalid": 0,
       "scores": {
@@ -172,9 +190,9 @@
         "incorrect": 77,
         "periods": {
           "1": {
-            "tested": 5,
-            "correct": 1,
-            "incorrect": 4
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
             "tested": 95,
@@ -232,7 +250,7 @@
     },
     "KG Var": {
       "tested": 93,
-      "pending": 124,
+      "pending": 137,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
@@ -252,9 +270,9 @@
         "incorrect": 34,
         "periods": {
           "1": {
-            "tested": 5,
-            "correct": 4,
-            "incorrect": 1
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
             "tested": 88,
