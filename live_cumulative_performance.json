@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-09T23:37:08.907Z",
+  "updatedAt": "2026-12-10T00:44:26.833Z",
   "recorded": 254,
   "counts": {
-    "evaluated": 97,
-    "pending": 157,
+    "evaluated": 100,
+    "pending": 154,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 97,
-      "correct": 80,
+      "tested": 100,
+      "correct": 83,
       "incorrect": 17,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8247422680412371,
-      "brier": 0.15161537322953197
+      "accuracy": 0.83,
+      "brier": 0.14953484384408378
     },
     "over15": {
-      "tested": 75,
-      "correct": 47,
-      "incorrect": 28,
+      "tested": 78,
+      "correct": 49,
+      "incorrect": 29,
       "excludedAlreadyReached": 22,
-      "accuracy": 0.6266666666666667,
-      "brier": 0.22650644164363626
+      "accuracy": 0.6282051282051282,
+      "brier": 0.22582367120048344
     },
     "over25": {
-      "tested": 86,
-      "correct": 50,
-      "incorrect": 36,
+      "tested": 89,
+      "correct": 52,
+      "incorrect": 37,
       "excludedAlreadyReached": 11,
-      "accuracy": 0.5813953488372093,
-      "brier": 0.2746708998267991
+      "accuracy": 0.5842696629213483,
+      "brier": 0.2690770920622312
     }
   },
   "rows": [
@@ -8114,7 +8114,32 @@
         "over15": 0.7825183991100415,
         "over25": 0.45071954647023305
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261209"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7825183991100415
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7825183991100415
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.45071954647023305
+        }
+      }
     },
     {
       "key": "ita.2:401899505",
@@ -8160,7 +8185,32 @@
         "over15": 0.3131556873862914,
         "over25": 0.1063869307765396
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261209"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6780417284623241
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3131556873862914
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.1063869307765396
+        }
+      }
     },
     {
       "key": "ita.2:401899504",
@@ -8206,7 +8256,32 @@
         "over15": 0.32742918909213004,
         "over25": 0.11461506342505823
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261209"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6904231827048612
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.32742918909213004
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.11461506342505823
+        }
+      }
     },
     {
       "key": "ita.2:401899501",
