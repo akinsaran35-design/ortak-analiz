@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-10T13:17:42.465Z",
-  "recorded": 255,
+  "updatedAt": "2026-12-10T15:11:04.806Z",
+  "recorded": 256,
   "counts": {
-    "evaluated": 100,
+    "evaluated": 101,
     "pending": 155,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 100,
-      "correct": 83,
+      "tested": 101,
+      "correct": 84,
       "incorrect": 17,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.83,
-      "brier": 0.14953484384408378
+      "accuracy": 0.8316831683168316,
+      "brier": 0.14997271715193508
     },
     "over15": {
       "tested": 78,
       "correct": 49,
       "incorrect": 29,
-      "excludedAlreadyReached": 22,
+      "excludedAlreadyReached": 23,
       "accuracy": 0.6282051282051282,
       "brier": 0.22582367120048344
     },
     "over25": {
-      "tested": 89,
-      "correct": 52,
+      "tested": 90,
+      "correct": 53,
       "incorrect": 37,
       "excludedAlreadyReached": 11,
-      "accuracy": 0.5842696629213483,
-      "brier": 0.2690770920622312
+      "accuracy": 0.5888888888888889,
+      "brier": 0.268240236016396
     }
   },
   "rows": [
@@ -8091,7 +8091,30 @@
         "over15": 1,
         "over25": 0.5598181649169697
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        5
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5598181649169697
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5598181649169697
+        }
+      }
     },
     {
       "key": "en.2:401880104",
@@ -8326,6 +8349,29 @@
         "atLeastOne": 0.7519693368064536,
         "over15": 0.7519693368064536,
         "over25": 0.4061642672525527
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ind.1:401925392",
+      "league": "ind.1",
+      "eventId": "401925392",
+      "home": "Chennaiyin FC",
+      "away": "Churchill Brothers",
+      "minute": 52,
+      "observedClock": "52'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 52,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-10T15:11:04.806Z",
+      "score": [
+        2,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7799325388868815,
+        "over15": 1,
+        "over25": 0.7799325388868815
       },
       "status": "pending"
     }
