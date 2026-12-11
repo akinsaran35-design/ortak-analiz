@@ -1,5 +1,5 @@
 """Fixed, chronological ML comparison. Research only; no production writes."""
-import json
+import json, math
 from datetime import timedelta
 from collections import defaultdict
 from itertools import groupby
@@ -53,6 +53,39 @@ def features(rows, opponent_adjusted=False):
             t=totals[l];t[0]+=hg;t[1]+=ag;t[2]+=1
     return result
 
+def decay_goal_forecasts(rows):
+    """Fixed recency-weighted attack/defence Poisson, with venue shrinkage."""
+    from team_strength_bayes_research import probabilities
+    history=defaultdict(lambda:defaultdict(list))
+    totals=defaultdict(lambda:[0,0,0])
+    output=[]
+    for day,batch in groupby(sorted(rows),key=lambda r:r[0]):
+        batch=list(batch)
+        for _,l,h,a,hg,ag in batch:
+            gh,ga,n=totals[l]
+            if n<100 or min(len(history[l][h]),len(history[l][a]))<10:continue
+            mh=(gh+30*1.5)/(n+30)
+            ma=(ga+30*1.2)/(n+30)
+            def strength(team,venue):
+                sa=sd=0.;mass=4.
+                sa=sd=4.
+                for d,v,gf,gc in history[l][team][-30:]:
+                    w=math.exp(-math.log(2)*(day-d).days/90)*(1. if v==venue else .5)
+                    sa+=w*gf/(mh if v=="h" else ma)
+                    sd+=w*gc/(ma if v=="h" else mh)
+                    mass+=w
+                return sa/mass,sd/mass
+            ha,hd=strength(h,"h")
+            aa,ad=strength(a,"a")
+            lh=max(.15,min(5.,mh*ha*ad))
+            la=max(.15,min(5.,ma*aa*hd))
+            output.append((day,l,probabilities(lh,la),(int(hg+ag>=2),int(hg+ag>=3),int(hg>0 and ag>0))))
+        for _,l,h,a,hg,ag in batch:
+            history[l][h].append((day,"h",hg,ag))
+            history[l][a].append((day,"a",ag,hg))
+            t=totals[l];t[0]+=hg;t[1]+=ag;t[2]+=1
+    return output
+
 def paired_brier_interval(sample, candidate, reference, market_index, repeats=1000):
     """Exploratory paired date-block bootstrap; negative delta favors candidate."""
     import random
@@ -92,6 +125,10 @@ def evaluate(rows):
     if len(f)!=len(elo) or any((a[0],a[1],a[3],a[4])!=(b[0],b[1],b[2],b[4]) for a,b in zip(f,elo)):
         raise ValueError("Elo/ML cohort mismatch")
     f=[(*a,b[6],v) for a,b,v in zip(f,elo,adjusted_vectors)]
+    decay=decay_goal_forecasts(rows)
+    if len(decay)!=len(f) or any((a[0],a[1],a[4])!=(b[0],b[1],b[3]) for a,b in zip(f,decay)):
+        raise ValueError('Recency goal cohort mismatch')
+    f=[(*a,b[2]) for a,b in zip(f,decay)]
     days=sorted({r[0] for r in f})
     report=dict(mode="historical_research_only",productionApproved=False,period="exploratory_previously_reviewed_period",forecasts=len(f))
     if len(days)<20:return dict(report,status="insufficient_days")
@@ -122,6 +159,7 @@ def evaluate(rows):
             predictions[name+"_opponent"]=(candidate.predict_proba(av)[:,1],candidate.predict_proba(az)[:,1])
         predictions["poisson"]=([r[3][i] for r in val],[r[3][i] for r in test])
         predictions["elo_v2"]=([r[5][i] for r in val],[r[5][i] for r in test])
+        predictions["decay_goals"]=([r[7][i] for r in val],[r[7][i] for r in test])
         # Choose convex ensemble weights exclusively on validation dates.
         # Fixed grid and regularization favor equal weights unless evidence supports a change.
         names=("poisson","elo_v2","lightgbm","xgboost")
@@ -149,7 +187,7 @@ def evaluate(rows):
         uncertainty={name:paired_brier_interval(test,p[1],predictions["poisson"][1],i)
                      for name,p in predictions.items() if name!="poisson"}
         naive={"trainingPrevalence":prevalence,"validation":score(val,naive_val),"test":score(test,naive_test)}
-        markets[m]=dict(opponentFeatureCount=at.shape[1]-xt.shape[1],pairedOpponentVsOriginal={name:paired_brier_interval(test,predictions[name+"_opponent"][1],predictions[name][1],i) for name in models},ensembleWeights=dict(zip(names,map(float,weights))),selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,pairedBrierVsElo={name:paired_brier_interval(test,p[1],predictions["elo_v2"][1],i) for name,p in predictions.items() if name in models or name.endswith(("_ensemble","_opponent"))},pairedBrierVsNaive={name:paired_brier_interval(test,p[1],naive_test,i) for name,p in predictions.items()},leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
+        markets[m]=dict(opponentFeatureCount=at.shape[1]-xt.shape[1],pairedOpponentVsOriginal={name:paired_brier_interval(test,predictions[name+"_opponent"][1],predictions[name][1],i) for name in models},ensembleWeights=dict(zip(names,map(float,weights))),selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,pairedBrierVsElo={name:paired_brier_interval(test,p[1],predictions["elo_v2"][1],i) for name,p in predictions.items() if name in models or name=="decay_goals" or name.endswith(("_ensemble","_opponent"))},pairedBrierVsNaive={name:paired_brier_interval(test,p[1],naive_test,i) for name,p in predictions.items()},leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
     return dict(report,status="evaluated",markets=markets)
 
 if __name__=="__main__":
