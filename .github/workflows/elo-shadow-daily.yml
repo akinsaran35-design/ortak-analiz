@@ -47,6 +47,11 @@ jobs:
           now=datetime.now(TR)
           archive=json.loads(Path("elo_shadow_archive.json").read_text())
           report=compare(archive,load_verified(".",now),now,models=("poisson","venue_prior_elo"))
+          previous=Path("elo_shadow_performance.json")
+          if previous.exists():
+              old=json.loads(previous.read_text())
+              if report["settled"]<old["settled"]:
+                  raise SystemExit(f"Verified-score coverage regressed: {old['settled']} -> {report['settled']}; investigate source evidence before publishing")
           Path("elo_shadow_performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
           print(json.dumps(report,ensure_ascii=False,indent=2))
           PY
