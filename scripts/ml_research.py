@@ -5,9 +5,10 @@ from collections import defaultdict
 from itertools import groupby
 from calibration_walkforward_v2 import load, strengths, predict, metrics, MARKETS, LEAGUES
 
-def features(rows):
+def features(rows, opponent_adjusted=False):
     hist=defaultdict(lambda:defaultdict(list))
     dates={}
+    adjusted=defaultdict(lambda:defaultdict(list))
     totals=defaultdict(lambda:[0,0,0])
     result=[]
     for day,batch in groupby(sorted(rows),key=lambda r:r[0]):
@@ -24,7 +25,28 @@ def features(rows):
                 vector.append(sum(g[1]>g[2] for g in sample)/len(sample))
                 vector.append(min(45,(day-dates[l,t]).days))
             vector.extend(int(l==code) for code in LEAGUES)
+            if opponent_adjusted:
+                for team in (h,a):
+                    recent=adjusted[l][team]
+                    for window in (5,10):
+                        sample=recent[-window:]
+                        for j in (0,1):
+                            vector.append((sum(v[j] for v in sample)+3)/(len(sample)+3))
+                        vector.append(len(sample)/window)
             result.append((day,l,vector,p,(int(hg+ag>=2),int(hg+ag>=3),int(hg>0 and ag>0))))
+        # Compute opponent-adjusted observations using only earlier match dates.
+        # Do not update histories until every match on this date has been processed.
+        for _,l,h,a,hg,ag in batch:
+            gh,ga,n=totals[l]
+            mu=(gh+ga+30*2.7)/(2*n+60)
+            for team,opp,venue,gf,gc in ((h,a,"a",hg,ag),(a,h,"h",ag,hg)):
+                strength=strengths(hist[l],opp,venue)
+                if strength is not None:
+                    attack,defence=strength
+                    # Shrink opponent rates to league mean; clamp ratios against outliers.
+                    attack=(10*attack+5*mu)/15
+                    defence=(10*defence+5*mu)/15
+                    adjusted[l][team].append((min(5.,gf/max(.35,defence)),min(5.,gc/max(.35,attack))))
         for _,l,h,a,hg,ag in batch:
             hist[l][h].append(("h",hg,ag));hist[l][a].append(("a",ag,hg))
             dates[l,h]=dates[l,a]=day
@@ -60,12 +82,16 @@ def evaluate(rows):
     from lightgbm import LGBMClassifier
     from xgboost import XGBClassifier
     f=features(rows)
+    adjusted=features(rows,opponent_adjusted=True)
+    if len(f)!=len(adjusted) or any(a[:2]!=b[:2] or a[3:]!=b[3:] or a[2]!=b[2][:26] for a,b in zip(f,adjusted)):
+        raise ValueError('Opponent feature cohort mismatch')
+    adjusted_vectors=[b[2] for b in adjusted]
     from elo_research import walk as elo_walk
     elo=elo_walk(rows)
     # Both feature pipelines must have exactly the same chronological cohort.
     if len(f)!=len(elo) or any((a[0],a[1],a[3],a[4])!=(b[0],b[1],b[2],b[4]) for a,b in zip(f,elo)):
         raise ValueError("Elo/ML cohort mismatch")
-    f=[(*a,b[6]) for a,b in zip(f,elo)]
+    f=[(*a,b[6],v) for a,b,v in zip(f,elo,adjusted_vectors)]
     days=sorted({r[0] for r in f})
     report=dict(mode="historical_research_only",productionApproved=False,period="exploratory_previously_reviewed_period",forecasts=len(f))
     if len(days)<20:return dict(report,status="insufficient_days")
@@ -77,6 +103,8 @@ def evaluate(rows):
     if len(train)<500 or min(len(val),len(test))<100:return dict(report,status="insufficient_samples")
     X=lambda sample:np.asarray([r[2] for r in sample],dtype=float)
     xt,xv,xs=map(X,(train,val,test))
+    xa=lambda sample:np.asarray([r[6] for r in sample],dtype=float)
+    at,av,az=map(xa,(train,val,test))
     markets={}
     for i,m in enumerate(MARKETS):
         yt=[r[4][i] for r in train]
@@ -87,6 +115,11 @@ def evaluate(rows):
         for name,model in models.items():
             model.fit(xt,yt)
             predictions[name]=(model.predict_proba(xv)[:,1],model.predict_proba(xs)[:,1])
+        from sklearn.base import clone
+        for name,model in models.items():
+            candidate=clone(model)
+            candidate.fit(at,yt)
+            predictions[name+"_opponent"]=(candidate.predict_proba(av)[:,1],candidate.predict_proba(az)[:,1])
         predictions["poisson"]=([r[3][i] for r in val],[r[3][i] for r in test])
         predictions["elo_v2"]=([r[5][i] for r in val],[r[5][i] for r in test])
         # Choose convex ensemble weights exclusively on validation dates.
@@ -116,7 +149,7 @@ def evaluate(rows):
         uncertainty={name:paired_brier_interval(test,p[1],predictions["poisson"][1],i)
                      for name,p in predictions.items() if name!="poisson"}
         naive={"trainingPrevalence":prevalence,"validation":score(val,naive_val),"test":score(test,naive_test)}
-        markets[m]=dict(ensembleWeights=dict(zip(names,map(float,weights))),selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,pairedBrierVsElo={name:paired_brier_interval(test,p[1],predictions["elo_v2"][1],i) for name,p in predictions.items() if name in models or name.endswith("_ensemble")},pairedBrierVsNaive={name:paired_brier_interval(test,p[1],naive_test,i) for name,p in predictions.items()},leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
+        markets[m]=dict(opponentFeatureCount=at.shape[1]-xt.shape[1],pairedOpponentVsOriginal={name:paired_brier_interval(test,predictions[name+"_opponent"][1],predictions[name][1],i) for name in models},ensembleWeights=dict(zip(names,map(float,weights))),selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,pairedBrierVsElo={name:paired_brier_interval(test,p[1],predictions["elo_v2"][1],i) for name,p in predictions.items() if name in models or name.endswith(("_ensemble","_opponent"))},pairedBrierVsNaive={name:paired_brier_interval(test,p[1],naive_test,i) for name,p in predictions.items()},leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
     return dict(report,status="evaluated",markets=markets)
 
 if __name__=="__main__":
