@@ -89,6 +89,20 @@ def evaluate(rows):
             predictions[name]=(model.predict_proba(xv)[:,1],model.predict_proba(xs)[:,1])
         predictions["poisson"]=([r[3][i] for r in val],[r[3][i] for r in test])
         predictions["elo_v2"]=([r[5][i] for r in val],[r[5][i] for r in test])
+        # Choose convex ensemble weights exclusively on validation dates.
+        # Fixed grid and regularization favor equal weights unless evidence supports a change.
+        names=("poisson","elo_v2","lightgbm","xgboost")
+        from itertools import product
+        grid=[w for w in product(range(5),repeat=4) if sum(w)==4]
+        vy=np.asarray([r[4][i] for r in val],dtype=float)
+        vm=np.asarray([predictions[k][0] for k in names],dtype=float)
+        tm=np.asarray([predictions[k][1] for k in names],dtype=float)
+        def objective(w):
+            a=np.asarray(w,dtype=float)/4
+            return float(np.mean((a@vm-vy)**2)+.002*np.sum((a-.25)**2))
+        weights=np.asarray(min(grid,key=objective),dtype=float)/4
+        predictions["equal_ensemble"]=(vm.mean(axis=0),tm.mean(axis=0))
+        predictions["weighted_ensemble"]=(weights@vm,weights@tm)
         # Fixed unconditional reference from training data only.
         prevalence=sum(yt)/len(yt)
         naive_val=[prevalence]*len(val)
@@ -102,7 +116,7 @@ def evaluate(rows):
         uncertainty={name:paired_brier_interval(test,p[1],predictions["poisson"][1],i)
                      for name,p in predictions.items() if name!="poisson"}
         naive={"trainingPrevalence":prevalence,"validation":score(val,naive_val),"test":score(test,naive_test)}
-        markets[m]=dict(selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,pairedBrierVsElo={name:paired_brier_interval(test,p[1],predictions["elo_v2"][1],i) for name,p in predictions.items() if name in models},pairedBrierVsNaive={name:paired_brier_interval(test,p[1],naive_test,i) for name,p in predictions.items()},leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
+        markets[m]=dict(ensembleWeights=dict(zip(names,map(float,weights))),selectedOnValidation=selected,validation=vs,test=ts,naiveBenchmark=naive,pairedBrierVsPoisson=uncertainty,pairedBrierVsElo={name:paired_brier_interval(test,p[1],predictions["elo_v2"][1],i) for name,p in predictions.items() if name in models or name.endswith("_ensemble")},pairedBrierVsNaive={name:paired_brier_interval(test,p[1],naive_test,i) for name,p in predictions.items()},leagues={l:{name:score([r for r in test if r[1]==l],[p for r,p in zip(test,values[1]) if r[1]==l]) for name,values in predictions.items()} for l in sorted({r[1] for r in test})})
     return dict(report,status="evaluated",markets=markets)
 
 if __name__=="__main__":
