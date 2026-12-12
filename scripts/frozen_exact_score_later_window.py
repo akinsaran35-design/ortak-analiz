@@ -12,7 +12,9 @@ START=END
 STOP=date(2026,11,30)
 MODELS={"leaguePoisson":("poisson",0.,0.),"teamPoisson":("poisson",.5,0.),
         "dixonColes":("poisson",.5,-.05),"venueDixonColes":("venue",.5,-.05),
-        "hybridPoisson":("hybrid",.5,0.),"hybridDixonColes":("hybrid",.5,-.05)}
+        "hybridPoisson":("hybrid",.5,0.),"hybridDixonColes":("hybrid",.5,-.05),
+        "eloPoisson":("elo",.5,0.),"eloDixonColes":("elo",.5,-.05),
+        "eloShotsPoisson":("elo_shots",.5,0.),"eloShotsDixonColes":("elo_shots",.5,-.05)}
 MIN_TEST=300
 def window(rows,start=START,stop=STOP):
     return [r for r in rows if start.isoformat()<=r["date"]<stop.isoformat()]
@@ -20,7 +22,7 @@ def window(rows,start=START,stop=STOP):
 def compare(rows):
     test=window(prepare(rows))
     report=dict(mode="frozen_later_historical_score_research",start=START.isoformat(),
-        endExclusive=STOP.isoformat(),frozenFromRun=46494600115,hybridFrozenFromRun=48967902686,selection="hybridDixonColes",
+        endExclusive=STOP.isoformat(),frozenFromRun=46494600115,hybridFrozenFromRun=48967902686,eloFrozenFromRun=48968507131,selection="eloShotsDixonColes",
         frozenModels={k:list(v) for k,v in MODELS.items()},refitted=False,
         tested=len(test),minimumTest=MIN_TEST,leagueCounts=dict(Counter(r["league"] for r in test)),
         firstDate=min((r["date"] for r in test),default=None),lastDate=max((r["date"] for r in test),default=None),
