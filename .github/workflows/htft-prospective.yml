@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - '.github/workflows/htft-prospective.yml'
+      - 'scripts/ht_ft_prediction_package/src/prospective_results.py'
+      - 'scripts/ht_ft_prediction_package/tests/**'
 permissions:
   contents: write
 concurrency:
