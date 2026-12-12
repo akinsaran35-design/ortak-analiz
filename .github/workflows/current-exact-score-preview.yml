@@ -50,7 +50,7 @@ jobs:
             git reset --hard origin/main
             python scripts/current_exact_score_preview.py
             python scripts/exact_score_preview_archive.py
-            git add current_exact_score_preview.json exact_score_preview_archive.json exact_score_preview_performance.json
+            git add current_exact_score_preview.json exact_score_preview_archive.json exact_score_preview_performance.json exact_score_paired_archive.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m 'Regenerate score research against latest main'
           done
@@ -78,4 +78,6 @@ jobs:
           assert all(new.get(k)==v for k,v in old.items()),"Paired archive mutation"
           assert all(datetime.fromisoformat(new[k]["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=1) for k in new.keys()-old.keys()),"Late paired publication"
           PY
+          git cat-file -e HEAD:exact_score_paired_archive.json
+          git diff --exit-code HEAD -- exact_score_paired_archive.json
           git push origin HEAD:main
