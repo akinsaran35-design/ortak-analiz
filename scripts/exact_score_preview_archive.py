@@ -55,8 +55,31 @@ def performance(records,verified,now):
         flags=[actual in rank[:i] for i in (1,2,3)]
         for i,v in enumerate(flags):hits[i]+=int(v)
         outcomes[k]=dict(result=actual,sources=candidates[0]["sources"],topHits=flags)
+    # League-level and probability-quality metrics from the same verified fixtures.
+    import math
+    by_league={}
+    market_errors=defaultdict(list)
+    for key,record in records.items():
+        bucket=by_league.setdefault(record["league"],{"archived":0,"verified":0,"topHits":[0,0,0]})
+        bucket["archived"]+=1
+        if key not in outcomes:continue
+        outcome=outcomes[key]
+        bucket["verified"]+=1
+        for i,hit in enumerate(outcome["topHits"]):bucket["topHits"][i]+=int(hit)
+        h,a=record["expectedGoals"]
+        if not all(math.isfinite(v) and 0<=v<=10 for v in (h,a)):continue
+        l=h+a
+        probabilities={"over15":1-math.exp(-l)*(1+l),"over25":1-math.exp(-l)*(1+l+l*l/2),"btts":(-math.expm1(-h))*(-math.expm1(-a))}
+        x,y=outcome["result"]
+        actual={"over15":x+y>=2,"over25":x+y>=3,"btts":x>0 and y>0}
+        for m,p in probabilities.items():market_errors[m].append((p,int(actual[m])))
+    for bucket in by_league.values():
+        bucket["topRates"]=[100*v/bucket["verified"] if bucket["verified"] else None for v in bucket["topHits"]]
+    quality={}
+    for m,values in market_errors.items():
+        quality[m]={"matches":len(values),"brier":sum((p-y)**2 for p,y in values)/len(values),"meanProbability":sum(p for p,y in values)/len(values),"observedRate":sum(y for p,y in values)/len(values)}
     n=len(outcomes)
-    return dict(mode="research_only",productionApproved=False,updatedAt=now.isoformat(),model=MODEL,archived=len(records),verified=n,pending=len(records)-n,topHits=hits,topRates=[100*x/n if n else None for x in hits],outcomes=outcomes)
+    return dict(byLeague=by_league,marketQuality=quality,mode="research_only",productionApproved=False,updatedAt=now.isoformat(),model=MODEL,archived=len(records),verified=n,pending=len(records)-n,topHits=hits,topRates=[100*x/n if n else None for x in hits],outcomes=outcomes)
 
 if __name__=="__main__":
     now=datetime.now(TR)
