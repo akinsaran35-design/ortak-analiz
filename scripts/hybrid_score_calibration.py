@@ -72,6 +72,12 @@ def fit_candidate(history,future,keys,vector,factories,elo_rates):
         return {name:dict(brier=float(np.mean((probs[:,i]-actual[:,i])**2)),accuracy=float(np.mean((probs[:,i]>=.5)==actual[:,i])),meanProbability=float(probs[:,i].mean()),observedRate=float(actual[:,i].mean())) for i,name in enumerate(("over15","over25","btts"))}
     lg_loss=loss(likelihood(test_r,yh,lg_scale),(0,0,1))
     audit["lightgbmPrimary"]=dict(model="lightgbm_rate_calibration_v1",productionApproved=False,scales=lg_scale.tolist(),optimizationSucceeded=bool(opt.success),testMatches=len(test),rawLogLoss=base["lightgbm"],calibratedLogLoss=lg_loss,rawMarkets=market_metrics(test_r[:,2,:],yh),calibratedMarkets=market_metrics(test_r[:,2,:]*lg_scale,yh),beatsRaw=lg_loss<base["lightgbm"],prospectiveValidated=False)
+    # Compare all markets on the same untouched dates. No promotion on accuracy alone.
+    lg_audit=audit["lightgbmPrimary"]
+    lg_audit["marketReview"]={name:{"brierDelta":lg_audit["calibratedMarkets"][name]["brier"]-raw["brier"],"accuracyDelta":lg_audit["calibratedMarkets"][name]["accuracy"]-raw["accuracy"]} for name,raw in lg_audit["rawMarkets"].items()}
+    lg_audit["reviewDecision"]="continue_shadow" if lg_audit["beatsRaw"] and all(v["brierDelta"]<=0 for v in lg_audit["marketReview"].values()) else "reject_promotion"
+    lg_audit["referenceModel"]="uncalibrated_lightgbm"
+    lg_audit["minimumProspectiveReview"]=100
     def pmf(l):
         p=[math.exp(-l)]
         for i in range(1,51):p.append(p[-1]*l/i)
