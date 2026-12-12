@@ -138,3 +138,10 @@ if __name__=="__main__":
     result=report(archive,matches,datetime.now(timezone.utc))
     Path("htft_prospective_performance.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in result.items() if k!="rows"}))
+    v2path=Path("htft_v2_archive.json")
+    if not v2path.exists():
+        v2path.write_text(json.dumps({"mode":"research_only","productionApproved":False,"records":{}})+"\n")
+    v2=report(json.loads(v2path.read_text()),matches,datetime.now(timezone.utc))
+    Path("htft_v2_performance.json").write_text(json.dumps(v2,ensure_ascii=False,indent=2)+"\n")
+    print("HTFT_V2",json.dumps({k:v for k,v in v2.items() if k!="rows"}))
+
