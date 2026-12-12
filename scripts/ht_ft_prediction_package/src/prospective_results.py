@@ -31,7 +31,7 @@ def espn_score(payload,row):
     for side in ("home","away"):
         t=teams[side]
         if team_key(row["league"],t["team"]["displayName"])!=team_key(row["league"],row[side]):return None
-        periods=t["linescores"]
+        periods=t.get("linescores",[])
         if len(periods)!=2:return None
         # ESPN soccer linescores represent goals per period.
         first,second=[integer(p.get("displayValue",p.get("value"))) for p in periods]
@@ -52,14 +52,21 @@ def report(archive,matches,now,reader=read):
             if k+timedelta(hours=3)>now:
                 counts["pending"]+=1;rows.append(item);continue
             day=k.astimezone(TR).date()
-            candidates=matches.loc[(matches.league==r["league"])&(matches.date.dt.date==day)&(matches.home==r["home"])&(matches.away==r["away"])]
+            # CSV dates are local to the competition, not Istanbul.
+            zones={"E0":"Europe/London","E1":"Europe/London","P1":"Europe/Lisbon","SP1":"Europe/Madrid","D1":"Europe/Berlin","F1":"Europe/Paris","I1":"Europe/Rome","N1":"Europe/Amsterdam","T1":"Europe/Istanbul"}
+            csv_day=k.astimezone(ZoneInfo(zones.get(r["league"],"Europe/Istanbul"))).date()
+            candidates=matches.loc[(matches.league==r["league"])&(matches.date.dt.date==csv_day)&(matches.home==r["home"])&(matches.away==r["away"])]
             scores=candidates[["ht_hg","ht_ag","ft_hg","ft_ag"]].drop_duplicates()
             if len(scores)!=1:raise ValueError("CSV absent or ambiguous")
             a,b,c,d=map(int,scores.iloc[0]);csv=([a,b],[c,d]);outcomes(*csv)
             url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/scoreboard?dates={day:%Y%m%d}"
             if url not in cache:cache[url]=json.loads(reader(url))
             espn=espn_score(cache[url],r)
-            if espn is None:raise ValueError("ESPN halftime evidence unavailable")
+            if espn is None and csv_day!=day:
+                url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/scoreboard?dates={csv_day:%Y%m%d}"
+                if url not in cache:cache[url]=json.loads(reader(url))
+                espn=espn_score(cache[url],r)
+            if espn is None:raise ValueError("ESPN final or halftime evidence unavailable")
             if csv!=espn:
                 item.update(status="conflict",csv=csv,espn=espn)
             else:
