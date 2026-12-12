@@ -2,6 +2,7 @@ name: HT FT Prospective Capture
 on:
   workflow_dispatch:
   schedule:
+    - cron: '*/15 * * * *'
     - cron: '45 2,7,11,15,21 * * *'
   push:
     paths:
@@ -27,6 +28,7 @@ jobs:
         working-directory: scripts/ht_ft_prediction_package
         run: python -m pytest tests/ -q
       - name: Capture future fixtures
+        if: github.event_name != 'schedule' || github.event.schedule == '45 2,7,11,15,21 * * *'
         run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
       - name: Remove cached current-season CSV before verification
         run: find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
