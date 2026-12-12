@@ -56,6 +56,27 @@ jobs:
           assert not v["productionApproved"] and a["testMatches"]>=100
           PY
       - run: python scripts/current_exact_score_preview.py
+      - name: Test durable corroboration and score conflicts
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import datetime,timedelta
+          from results_source_pilot import TR
+          from multi_league_results import source_urls
+          from exact_score_preview_archive import retain_evidence
+          now=datetime(2026,12,12,20,0,tzinfo=TR)
+          day=now.date().isoformat()
+          row=dict(date=day,league="de.1",home="Borussia Dortmund",away="FC Augsburg",result=[2,1],sources=list(source_urls("de.1",day)),sameDayFinalObservedAt=now.isoformat())
+          evidence,blocked=retain_evidence({},[row],{},now)
+          assert len(evidence)==1 and not blocked
+          later=now+timedelta(hours=2)
+          saved=dict(verifiedEvidence=evidence,quarantinedEvidence=blocked)
+          evidence,blocked=retain_evidence(saved,[],{},later)
+          assert len(evidence)==1 and not blocked
+          conflict=dict(row,result=[3,1],sameDayFinalObservedAt=later.isoformat())
+          evidence,blocked=retain_evidence(saved,[conflict],{},later)
+          assert not evidence and len(blocked)==1
+          assert not retain_evidence({},[row],{},later)[0]
+          PY
       - run: python scripts/exact_score_preview_archive.py
       - name: Publish only research preview
         if: github.ref == 'refs/heads/main'
