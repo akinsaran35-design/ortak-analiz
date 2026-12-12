@@ -109,6 +109,20 @@ if __name__=="__main__":
     preview=json.loads(Path("current_exact_score_preview.json").read_text())
     records=merge(old,preview,now)
     p.write_text(json.dumps(dict(mode="research_only",productionApproved=False,records=records),ensure_ascii=False,indent=2)+"\n")
-    report=performance(records,load_verified(".",now),now)
+    verified=load_verified(".",now)
+    # Independent paired ledger: old Elo-only captures cannot block newer ML captures.
+    pairpath=Path("exact_score_paired_archive.json")
+    previous=json.loads(pairpath.read_text()) if pairpath.exists() else {"records":{}}
+    import math
+    def has_ml(r):
+        ml=r.get("researchML",{})
+        return all(isinstance(ml.get(k),list) and len(ml[k])==2 and all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=10 for v in ml[k]) for k in ("xgboost","lightgbm"))
+    paired=merge(previous,dict(preview,forecasts=[r for r in preview["forecasts"] if has_ml(r)]),now)
+    pairpath.write_text(json.dumps(dict(mode="research_only",productionApproved=False,records=paired),ensure_ascii=False,indent=2)+"\n")
+    report=performance(records,verified,now)
+    paired_report=performance(paired,verified,now)
+    report["pairedModels"]=paired_report["pairedModels"]
+    report["pairedArchived"]=len(paired)
+    report["pairedVerified"]=paired_report["verified"]
     Path("exact_score_preview_performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k!="outcomes"}))
