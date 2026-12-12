@@ -49,7 +49,7 @@ def report(archive,matches,now,reader=read):
         try:
             k=timestamp(r["kickoff"]);g=timestamp(r["generatedAt"])
             validate(r,g)
-            if k+timedelta(hours=3)>now:
+            if k+timedelta(minutes=90)>now:
                 counts["pending"]+=1;rows.append(item);continue
             day=k.astimezone(TR).date()
             # CSV dates are local to the competition, not Istanbul.
@@ -97,7 +97,11 @@ def report(archive,matches,now,reader=read):
                 except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
                     errors.append("OpenFootball: "+str(exc)[:80])
             if len(evidence)<2:
-                item.update(status="unverified",reason="; ".join(errors)[:180])
+                if len(evidence)==1:
+                    source,(ht,ft)=next(iter(evidence.items()))
+                    item.update(status="provisional",ht=ht,ft=ft,sources=[source],reason="Second independent source pending")
+                else:
+                    item.update(status="unverified",reason="; ".join(errors)[:180])
             elif any(v!=next(iter(evidence.values())) for v in evidence.values()):
                 item.update(status="conflict",evidence=evidence)
             else:
