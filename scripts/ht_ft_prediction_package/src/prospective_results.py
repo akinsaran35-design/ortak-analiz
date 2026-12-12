@@ -113,7 +113,23 @@ def report(archive,matches,now,reader=read):
     settled=[r["metrics"] for r in rows if r["status"]=="verified"]
     n=len(settled)
     summary=None if not n else {**{k:sum(r[k] for r in settled)/n for k in ("top1","secondOnly","top2")},**{m:{k:sum(r[m][k] for r in settled)/n for k in sorted(MARKETS)} for m in ("baselineBrier","challengerBrier")}}
-    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(rows),"settled":n,"counts":dict(counts),"metrics":summary,"rows":rows}
+    by_model={}
+    for item in rows:
+        record=archive["records"][item["id"]]
+        version=record["modelVersion"]
+        group=by_model.setdefault(version,{"archived":0,"verified":0,"top1Hits":0,"top2Hits":0,"leagues":{}})
+        league=group["leagues"].setdefault(record["league"],{"archived":0,"verified":0,"top1Hits":0,"top2Hits":0})
+        for bucket in (group,league):
+            bucket["archived"]+=1
+            if item["status"]=="verified":
+                bucket["verified"]+=1
+                bucket["top1Hits"]+=item["metrics"]["top1"]
+                bucket["top2Hits"]+=item["metrics"]["top2"]
+    for group in by_model.values():
+        for bucket in [group,*group["leagues"].values()]:
+            for k in ("top1","top2"):
+                bucket[k+"Rate"]=bucket[k+"Hits"]/bucket["verified"] if bucket["verified"] else None
+    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(rows),"settled":n,"counts":dict(counts),"metrics":summary,"byModel":by_model,"rows":rows}
 
 if __name__=="__main__":
     p=Path("htft_prospective_archive.json")
