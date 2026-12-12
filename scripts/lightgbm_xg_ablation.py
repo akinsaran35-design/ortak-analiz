@@ -8,6 +8,8 @@ from scipy.special import gammaln
 from lightgbm import LGBMRegressor
 from current_season_xg_preflight import CURRENT_EXPORT_BASE,LEAGUES,SOURCES,parse_sportmonks,reconcile,canonical,fetch_season,TR,read,MIN_AGREEMENT
 from recent_two_season_xg import BASE as HISTORICAL_BASE, parse as parse_historical
+from current_season_xg_preflight import parse_alternate, ALTERNATE_URL
+from xgmind_source_audit import audit as audit_alternate
 from exact_score_distribution_research import prepare
 from exact_score_ml_research import enrich_history
 from extra_league_retraining import vector
@@ -66,16 +68,30 @@ def evaluate(rows):
     ci=np.quantile(sample[:,0]/sample[:,1],[.025,.975]).tolist()
     return dict(status="evaluated",trainMatches=len(train),testMatches=len(test),testStart=boundary,baseFeatures=len(base),xgFeatures=len(keys)-len(base),baseline=old,withXg=new,dateBootstrap95=ci,clearImprovement=ci[0]>0)
 
-def build(now,reader=read,historical=False):
+def build(now,reader=read,historical=False,alternate=False):
+    if historical and alternate:raise ValueError("provider mixing")
     year=now.year-(now.month<7);cutoff=now.date()
     rows=[];coverage=[]
+    alt_raw=None
+    alt_error=None
+    alt_meta=None
+    if alternate:
+        try:
+            alt_raw=reader(ALTERNATE_URL)
+            alt_meta=audit_alternate(alt_raw,cutoff)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError) as e:alt_error=str(e)[:160]
     for code,(slug,_) in LEAGUES.items():
         item=dict(league=code)
         try:
             season=year-1 if historical else year
             root=HISTORICAL_BASE if historical else CURRENT_EXPORT_BASE
-            raw=reader(f"{root}/{slug}/{season}/fixtures.csv")
-            source,_=(parse_historical if historical else parse_sportmonks)(raw,code,season)
+            if alternate:
+                if alt_error:raise ValueError(alt_error)
+                raw=alt_raw
+                source,_=parse_alternate(raw,code,season)
+            else:
+                raw=reader(f"{root}/{slug}/{season}/fixtures.csv")
+                source,_=(parse_historical if historical else parse_sportmonks)(raw,code,season)
             ref,status=fetch_season((code,SOURCES[code][0],season),reader,end=cutoff)
             if status["error"]:raise ValueError("reference unavailable")
             matched,agreement,_=reconcile({k:v for k,v in source.items() if k[0]<cutoff},ref,code)
@@ -93,12 +109,13 @@ def build(now,reader=read,historical=False):
             item["status"]="coverage_passed"
         except (OSError,ValueError,KeyError,TypeError,AttributeError) as e:item.update(status="unavailable",reason=str(e)[:120])
         coverage.append(item)
-    return dict(mode="research_only",productionApproved=False,upstreamRightsVerified=False,xgIndependentlyVerified=False,provider="Understat via xGTables historical archive" if historical else "Sportmonks via xGTables",scoreReference="Football-Data",updatedAt=now.isoformat(),coverage=coverage,comparison=evaluate(rows))
+    return dict(mode="research_only",productionApproved=False,upstreamRightsVerified=False,xgIndependentlyVerified=False,provider="XG Mind (provider claims unverified)" if alternate else "Understat via xGTables historical archive" if historical else "Sportmonks via xGTables",scoreReference="Football-Data",updatedAt=now.isoformat(),coverage=coverage,sourceMetadata=({k:alt_meta[k] for k in ("firstDate","lastDate","providerLabels","publishedLicenseClaim")} if alt_meta else None),comparison=evaluate(rows))
 if __name__=="__main__":
     now=datetime.now(TR)
     report=build(now)
     if report["comparison"]["status"]!="evaluated":
+        report["currentAlternative"]=build(now,alternate=True)
         report["historicalFallback"]=build(now,historical=True)
-    report["currentSeasonAvailable"]=report["comparison"]["status"]=="evaluated"
+    report["currentSeasonAvailable"]=any(r.get("comparison",{}).get("status")=="evaluated" for r in (report,report.get("currentAlternative",{})))
     Path("lightgbm_xg_ablation.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     print(json.dumps(report,allow_nan=False))
