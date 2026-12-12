@@ -2,7 +2,7 @@ name: HT FT Prospective Capture
 on:
   workflow_dispatch:
   schedule:
-    - cron: '45 7,11,15 * * *'
+    - cron: '45 2,7,11,15,21 * * *'
   push:
     paths:
       - '.github/workflows/htft-prospective.yml'
@@ -26,6 +26,8 @@ jobs:
         run: python -m pytest tests/ -q
       - name: Capture future fixtures
         run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
+      - name: Remove cached current-season CSV before verification
+        run: find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
       - name: Verify halftime and fulltime results
         run: python scripts/ht_ft_prediction_package/src/prospective_results.py
       - name: Publish research archive and performance only
