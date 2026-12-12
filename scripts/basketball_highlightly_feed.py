@@ -90,6 +90,7 @@ def ingest(e):
                     h=g["hs"]-int(ot.group(1)); a=g["as"]-int(ot.group(2))
                     if h==a and h>0 and (h<g["hs"] or a<g["as"]):
                         g.update(regulation_actual=h+a,regulation_hs=h,regulation_as=a)
+    g["fixture_observed_at"]=datetime.now(ZoneInfo("UTC")).isoformat()
     idx[eid]=g
     seen+=1
 # Older normal-time finals can be migrated without API calls; overtime requires evidence.
@@ -260,6 +261,7 @@ for x in finals:
     by_pair[(x["league_id"],frozenset((x["home_id"],x["away_id"])))].append(x)
 for bucket in (by_team,by_pair):
     for v in bucket.values(): v.sort(key=lambda x:(x["date"],x["time"]),reverse=True)
+frozen=[]
 for g in idx.values():
     if g.get("prediction") is not None or g.get("actual") is not None or g.get("state") not in ("Not started","Not Started","Scheduled"): continue
     tip=datetime.fromisoformat(g["date"]+"T"+g["time"]).replace(tzinfo=now.tzinfo)
@@ -301,7 +303,26 @@ for g in idx.values():
     n=min(map(len,histories))
     g["data_sufficiency"]="high" if n==10 and len(h2h)==5 else "medium" if n>=7 else "low"
     g.update(prediction=round(expected,1),arithmetic=round(base,2),h2h_n=len(h2h10),prediction_at=stamped.isoformat(),prediction_scope="regulation",model="highlightly-regulation-same-league-team-h2h-v2")
+    # Freeze only newly generated, freshly observed, future fixtures.
+    observed=g.get("fixture_observed_at")
+    if observed and datetime.fromisoformat(observed)>=now:
+        snapshot=dict(g)
+        snapshot["prediction_at"]=stamped.astimezone(ZoneInfo("UTC")).isoformat()
+        snapshot["kickoff_utc"]=tip.astimezone(ZoneInfo("UTC")).isoformat()
+        snapshot["history_inputs"]={"home":histories[0],"away":histories[1],"h2h":h2h10}
+        snapshot["fixture_source"]="https://highlightly.net/"
+        snapshot["verification"]="single_provider"
+        frozen.append(snapshot)
     g["model_comparison"]={"scope":"regulation","at":stamped.isoformat(),"h2h5":round(expected5,1),"h2h10":round(expected10,1),"baseline":round(base,1),"h2h_available":len(h2h10),"home_n":len(histories[0]),"away_n":len(histories[1])}
 old.update(rows=sorted(other+list(idx.values()),key=lambda x:(x["date"],x["time"],x["home"])),highlightly_history_dates=sorted(done),highlightly_history_offsets=cursors,highlightly_updated_at=now.isoformat() if seen else old.get('highlightly_updated_at'),note="Highlightly ve önceki kaynak arşivi. Yeterli geçmiş veri yoksa tahmin gösterilmez.")
 path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+"\n")
 print(json.dumps({"requests":calls,"records":seen,"finals":len(finals),"predictions":sum(bool(g.get("prediction_at")) for g in idx.values()),"states":sorted(set(str(g.get("state")) for g in idx.values()))}))
+
+# Append-only dated batches; never replace an existing prediction file.
+if frozen:
+    folder=Path("basketball-predictions") / today.isoformat()
+    folder.mkdir(parents=True,exist_ok=True)
+    stamp=datetime.now(ZoneInfo("UTC"))
+    with (folder/(stamp.strftime("%Y%m%dT%H%M%S%fZ")+".json")).open("x",encoding="utf-8") as f:
+        json.dump({"recorded_at_utc":stamp.isoformat(),"rows":frozen},f,ensure_ascii=False,indent=2)
+        f.write("\n")
