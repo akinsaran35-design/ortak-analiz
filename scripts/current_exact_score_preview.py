@@ -49,6 +49,8 @@ def generate(daily,now,clock,reader=read):
     forecast=[]
     ml={}
     ml_error=None
+    hybrid={}
+    hybrid_audit=None
     try:
         from exact_score_ml_research import enrich_history
         from extra_league_retraining import vector
@@ -64,6 +66,13 @@ def generate(daily,now,clock,reader=read):
             Y=np.array([r["observedScore"] for r in train])
             F=vector(future,keys)
             factories={"xgboost":lambda:XGBRegressor(objective="count:poisson",n_estimators=100,max_depth=3,learning_rate=.03,n_jobs=1,random_state=42,reg_lambda=10),"lightgbm":lambda:LGBMRegressor(objective="poisson",n_estimators=100,num_leaves=7,min_child_samples=40,learning_rate=.03,n_jobs=1,random_state=42,verbosity=-1)}
+            # Chronological fitting, calibration and untouched evaluation.
+            # Separate from the existing full-history ML candidates.
+            from hybrid_score_calibration import fit_candidate
+            try:
+                hybrid,hybrid_audit=fit_candidate(train,future,keys,vector,factories,enriched_rates)
+            except (ValueError,TypeError,KeyError,RuntimeError) as e:
+                hybrid_audit={"status":"unavailable","reason":type(e).__name__}
             for name,factory in factories.items():
                 rates=[]
                 for j in range(2):
@@ -85,8 +94,8 @@ def generate(daily,now,clock,reader=read):
         for f,k in eligible[r["league"],r["home"],r["away"]]:
             stamp=clock()
             if stamp+timedelta(minutes=5)>=k:continue
-            forecast.append(dict(date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
-    return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,mlError=ml_error,forecasts=forecast)
+            forecast.append(dict(date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
+    return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,mlError=ml_error,hybridAudit=hybrid_audit,forecasts=forecast)
 
 if __name__=="__main__":
     clock=lambda:datetime.now(TR)
