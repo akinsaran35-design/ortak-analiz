@@ -2,7 +2,7 @@
   "mode": "research_only",
   "productionApproved": false,
   "model": "elo_shots_poisson_frozen",
-  "updatedAt": "2026-12-12T20:19:42.120199+03:00",
+  "updatedAt": "2026-12-12T20:21:19.488729+03:00",
   "sourceUpdatedAt": "2026-12-12T17:30:50+03:00",
   "errors": [],
   "mlError": null,
@@ -82,12 +82,29 @@
         "btts": {
           "brier": 0.24279432432419334,
           "accuracy": 0.5879120879120879,
-          "meanProbability": 0.5436274842293788,
+          "meanProbability": 0.5436274842293789,
           "observedRate": 0.5714285714285714
         }
       },
       "beatsRaw": false,
-      "prospectiveValidated": false
+      "prospectiveValidated": false,
+      "marketReview": {
+        "over15": {
+          "brierDelta": 0.00047353593769242086,
+          "accuracyDelta": 0.0
+        },
+        "over25": {
+          "brierDelta": 0.0013936275684360566,
+          "accuracyDelta": -0.02197802197802201
+        },
+        "btts": {
+          "brierDelta": 0.0006638905384190041,
+          "accuracyDelta": 0.014423076923076983
+        }
+      },
+      "reviewDecision": "reject_promotion",
+      "referenceModel": "uncalibrated_lightgbm",
+      "minimumProspectiveReview": 100
     }
   },
   "forecasts": [
@@ -97,7 +114,7 @@
       "match": "Borussia Mönchengladbach – Eintracht Frankfurt",
       "eventId": "401884705",
       "kickoff": "2026-12-12T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.036275+03:00",
+      "generatedAt": "2026-12-12T20:21:19.442015+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5481602635907628,
@@ -141,7 +158,7 @@
         ],
         "expectedGoals": [
           1.349921761617583,
-          1.7683349430104995
+          1.7683349430104998
         ],
         "markets": {
           "over15": 0.8177965040186074,
@@ -253,7 +270,7 @@
       "match": "1. FSV Mainz 05 – SC Freiburg",
       "eventId": "401884706",
       "kickoff": "2026-12-13T14:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.037966+03:00",
+      "generatedAt": "2026-12-12T20:21:19.442987+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4613382862868922,
@@ -296,7 +313,7 @@
           ]
         ],
         "expectedGoals": [
-          1.4082040369470656,
+          1.4082040369470654,
           1.5056626273527474
         ],
         "markets": {
@@ -409,7 +426,7 @@
       "match": "TSG 1899 Hoffenheim – FC Bayern München",
       "eventId": "401884707",
       "kickoff": "2026-12-13T16:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.039616+03:00",
+      "generatedAt": "2026-12-12T20:21:19.443924+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2263188957420188,
@@ -452,7 +469,7 @@
           ]
         ],
         "expectedGoals": [
-          1.1688551470645205,
+          1.1688551470645208,
           2.084967028718905
         ],
         "markets": {
@@ -565,7 +582,7 @@
       "match": "SV Werder Bremen – Bayer 04 Leverkusen",
       "eventId": "401884702",
       "kickoff": "2026-12-13T18:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.041253+03:00",
+      "generatedAt": "2026-12-12T20:21:19.444903+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.7131384542136523,
@@ -721,7 +738,7 @@
       "match": "Arsenal FC – AFC Bournemouth",
       "eventId": "401878746",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.042896+03:00",
+      "generatedAt": "2026-12-12T20:21:19.445893+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4943652956017166,
@@ -764,7 +781,7 @@
           ]
         ],
         "expectedGoals": [
-          1.897727604977727,
+          1.8977276049777272,
           0.9519706395406843
         ],
         "markets": {
@@ -877,7 +894,7 @@
       "match": "Brighton & Hove Albion FC – Everton FC",
       "eventId": "401878745",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.044542+03:00",
+      "generatedAt": "2026-12-12T20:21:19.446825+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6608668584341855,
@@ -920,7 +937,7 @@
           ]
         ],
         "expectedGoals": [
-          1.92051443860663,
+          1.9205144386066302,
           0.8550080785552656
         ],
         "markets": {
@@ -1033,7 +1050,7 @@
       "match": "Coventry City FC – Aston Villa FC",
       "eventId": "401879208",
       "kickoff": "2026-12-13T16:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.046189+03:00",
+      "generatedAt": "2026-12-12T20:21:19.447756+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.49689689392515,
@@ -1189,7 +1206,7 @@
       "match": "Crystal Palace FC – Manchester United FC",
       "eventId": "401879207",
       "kickoff": "2026-12-13T19:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.047884+03:00",
+      "generatedAt": "2026-12-12T20:21:19.448687+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.486193532039614,
@@ -1345,7 +1362,7 @@
       "match": "Hull City AFC – Tottenham Hotspur FC",
       "eventId": "401879205",
       "kickoff": "2026-12-14T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.049567+03:00",
+      "generatedAt": "2026-12-12T20:21:19.449612+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2375117109925091,
@@ -1501,7 +1518,7 @@
       "match": "Manchester City FC – Chelsea FC",
       "eventId": "401878742",
       "kickoff": "2026-12-12T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.051212+03:00",
+      "generatedAt": "2026-12-12T20:21:19.450540+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.8077198868077569,
@@ -1657,7 +1674,7 @@
       "match": "Sunderland AFC – Nottingham Forest FC",
       "eventId": "401878741",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.052863+03:00",
+      "generatedAt": "2026-12-12T20:21:19.451471+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.152275919575125,
@@ -1813,7 +1830,7 @@
       "match": "Lincoln City FC – Norwich City FC",
       "eventId": "401880096",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.054512+03:00",
+      "generatedAt": "2026-12-12T20:21:19.452403+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.1533050243001084,
@@ -1857,7 +1874,7 @@
         ],
         "expectedGoals": [
           1.255441418051898,
-          1.7075211082810076
+          1.7075211082810073
         ],
         "markets": {
           "over15": 0.794820010816836,
@@ -1969,7 +1986,7 @@
       "match": "Angers SCO – RC Strasbourg Alsace",
       "eventId": "401876376",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.056154+03:00",
+      "generatedAt": "2026-12-12T20:21:19.453331+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2913798796707772,
@@ -2013,7 +2030,7 @@
         ],
         "expectedGoals": [
           1.1955927404483926,
-          1.6155289629633698
+          1.61552896296337
         ],
         "markets": {
           "over15": 0.7707342947902203,
@@ -2125,7 +2142,7 @@
       "match": "Stade Brestois 29 – ES Troyes AC",
       "eventId": "401876374",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.057877+03:00",
+      "generatedAt": "2026-12-12T20:21:19.454253+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.586319058265506,
@@ -2281,7 +2298,7 @@
       "match": "Le Havre AC – Le Mans FC",
       "eventId": "401876373",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.059540+03:00",
+      "generatedAt": "2026-12-12T20:21:19.455224+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.295228929883253,
@@ -2324,7 +2341,7 @@
           ]
         ],
         "expectedGoals": [
-          1.3242921153436695,
+          1.3242921153436693,
           1.4325001205828505
         ],
         "markets": {
@@ -2437,7 +2454,7 @@
       "match": "FC Lorient – Lille OSC",
       "eventId": "401876372",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.061197+03:00",
+      "generatedAt": "2026-12-12T20:21:19.456166+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.0632892051851903,
@@ -2480,7 +2497,7 @@
           ]
         ],
         "expectedGoals": [
-          1.1885220793554816,
+          1.1885220793554818,
           1.5315037003169312
         ],
         "markets": {
@@ -2593,7 +2610,7 @@
       "match": "Olympique Lyonnais – Olympique de Marseille",
       "eventId": "401876368",
       "kickoff": "2026-12-13T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.062847+03:00",
+      "generatedAt": "2026-12-12T20:21:19.457084+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4885163478988497,
@@ -2637,7 +2654,7 @@
         ],
         "expectedGoals": [
           1.5893877576353634,
-          1.2225741104179242
+          1.222574110417924
         ],
         "markets": {
           "over15": 0.7709498099278826,
@@ -2749,7 +2766,7 @@
       "match": "OGC Nice – Racing Club de Lens",
       "eventId": "401876371",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.064506+03:00",
+      "generatedAt": "2026-12-12T20:21:19.458015+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5893230612001341,
@@ -2793,7 +2810,7 @@
         ],
         "expectedGoals": [
           1.428964371037072,
-          1.5638864492693618
+          1.563886449269362
         ],
         "markets": {
           "over15": 0.7997800173701775,
@@ -2905,7 +2922,7 @@
       "match": "Stade Rennais FC 1901 – AS Monaco FC",
       "eventId": "401876369",
       "kickoff": "2026-12-13T16:15:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.066163+03:00",
+      "generatedAt": "2026-12-12T20:21:19.458934+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.62440725319039,
@@ -3061,7 +3078,7 @@
       "match": "Atalanta BC – Genoa CFC",
       "eventId": "401875032",
       "kickoff": "2026-12-14T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.067850+03:00",
+      "generatedAt": "2026-12-12T20:21:19.459859+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6190464437392478,
@@ -3104,7 +3121,7 @@
           ]
         ],
         "expectedGoals": [
-          1.9138290964661417,
+          1.913829096466142,
           0.991073668320598
         ],
         "markets": {
@@ -3217,7 +3234,7 @@
       "match": "Como 1907 – Bologna FC 1909",
       "eventId": "401874821",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.069530+03:00",
+      "generatedAt": "2026-12-12T20:21:19.460787+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3425238643883115,
@@ -3373,7 +3390,7 @@
       "match": "FC Internazionale Milano – Torino FC",
       "eventId": "401874766",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.071200+03:00",
+      "generatedAt": "2026-12-12T20:21:19.461714+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.010809260847439,
@@ -3416,7 +3433,7 @@
           ]
         ],
         "expectedGoals": [
-          2.291196831402825,
+          2.2911968314028255,
           0.8683796366645641
         ],
         "markets": {
@@ -3529,7 +3546,7 @@
       "match": "Juventus FC – AC Monza",
       "eventId": "401874783",
       "kickoff": "2026-12-14T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.073005+03:00",
+      "generatedAt": "2026-12-12T20:21:19.462799+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.056499041165707,
@@ -3685,7 +3702,7 @@
       "match": "SS Lazio – AS Roma",
       "eventId": "401875007",
       "kickoff": "2026-12-13T11:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.074709+03:00",
+      "generatedAt": "2026-12-12T20:21:19.463735+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4893925146295266,
@@ -3841,7 +3858,7 @@
       "match": "SSC Napoli – AC Milan",
       "eventId": "401875028",
       "kickoff": "2026-12-13T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.076382+03:00",
+      "generatedAt": "2026-12-12T20:21:19.464669+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3028675654013984,
@@ -3885,7 +3902,7 @@
         ],
         "expectedGoals": [
           1.5630437364104743,
-          1.220773756798129
+          1.2207737567981287
         ],
         "markets": {
           "over15": 0.7656688380607326,
@@ -3997,7 +4014,7 @@
       "match": "Parma Calcio 1913 – ACF Fiorentina",
       "eventId": "401874761",
       "kickoff": "2026-12-13T17:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.078214+03:00",
+      "generatedAt": "2026-12-12T20:21:19.465601+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3007084986309905,
@@ -4153,7 +4170,7 @@
       "match": "AFC Ajax – SC Cambuur-Leeuwarden",
       "eventId": "401875520",
       "kickoff": "2026-12-13T19:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.080060+03:00",
+      "generatedAt": "2026-12-12T20:21:19.466534+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.9463154809982564,
@@ -4309,7 +4326,7 @@
       "match": "AZ – NEC",
       "eventId": "401875519",
       "kickoff": "2026-12-13T15:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.081766+03:00",
+      "generatedAt": "2026-12-12T20:21:19.467465+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6073464502031145,
@@ -4465,7 +4482,7 @@
       "match": "FC Groningen – Feyenoord Rotterdam",
       "eventId": "401875518",
       "kickoff": "2026-12-13T13:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.083440+03:00",
+      "generatedAt": "2026-12-12T20:21:19.468392+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6047192087759248,
@@ -4508,7 +4525,7 @@
           ]
         ],
         "expectedGoals": [
-          1.5157558486899494,
+          1.5157558486899496,
           2.0520743390993634
         ],
         "markets": {
@@ -4621,7 +4638,7 @@
       "match": "SC Heerenveen – Go Ahead Eagles",
       "eventId": "401875513",
       "kickoff": "2026-12-12T17:45:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.085085+03:00",
+      "generatedAt": "2026-12-12T20:21:19.469313+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.056137565585772,
@@ -4664,7 +4681,7 @@
           ]
         ],
         "expectedGoals": [
-          1.8347352583695218,
+          1.834735258369522,
           1.0795904157244456
         ],
         "markets": {
@@ -4777,7 +4794,7 @@
       "match": "PSV – Telstar 1963",
       "eventId": "401875514",
       "kickoff": "2026-12-13T11:15:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.086761+03:00",
+      "generatedAt": "2026-12-12T20:21:19.470236+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.4501797521317124,
@@ -4933,7 +4950,7 @@
       "match": "Willem II Tilburg – ADO Den Haag",
       "eventId": "401875512",
       "kickoff": "2026-12-13T13:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.088441+03:00",
+      "generatedAt": "2026-12-12T20:21:19.471160+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4194832856847117,
@@ -4976,7 +4993,7 @@
           ]
         ],
         "expectedGoals": [
-          1.4112391188334463,
+          1.4112391188334465,
           1.5911671166891523
         ],
         "markets": {
@@ -5089,7 +5106,7 @@
       "match": "PEC Zwolle – SBV Excelsior",
       "eventId": "401875515",
       "kickoff": "2026-12-12T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.090095+03:00",
+      "generatedAt": "2026-12-12T20:21:19.472072+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6325016804141566,
@@ -5245,7 +5262,7 @@
       "match": "Sport Lisboa e Benfica – Sporting Clube de Braga",
       "eventId": "401885368",
       "kickoff": "2026-12-14T20:15:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.091762+03:00",
+      "generatedAt": "2026-12-12T20:21:19.472994+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.664378169660582,
@@ -5401,7 +5418,7 @@
       "match": "Casa Pia AC – CD Nacional",
       "eventId": "401885374",
       "kickoff": "2026-12-13T15:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.093425+03:00",
+      "generatedAt": "2026-12-12T20:21:19.473922+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2616737530720799,
@@ -5557,7 +5574,7 @@
       "match": "Gil Vicente FC – Sporting Clube de Portugal",
       "eventId": "401885372",
       "kickoff": "2026-12-12T20:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.095079+03:00",
+      "generatedAt": "2026-12-12T20:21:19.474847+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.0112809223284625,
@@ -5713,7 +5730,7 @@
       "match": "CS Marítimo – Rio Ave FC",
       "eventId": "401885371",
       "kickoff": "2026-12-12T18:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.096739+03:00",
+      "generatedAt": "2026-12-12T20:21:19.475783+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3193252739153727,
@@ -5869,7 +5886,7 @@
       "match": "Moreirense FC – FC Famalicão",
       "eventId": "401885370",
       "kickoff": "2026-12-13T15:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.098437+03:00",
+      "generatedAt": "2026-12-12T20:21:19.476708+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2099798455253936,
@@ -5912,8 +5929,8 @@
           ]
         ],
         "expectedGoals": [
-          1.2243965786628788,
-          1.2886598522538895
+          1.224396578662879,
+          1.2886598522538897
         ],
         "markets": {
           "over15": 0.7153478854281928,
@@ -6025,7 +6042,7 @@
       "match": "FC Porto – CF Estrela da Amadora",
       "eventId": "401885369",
       "kickoff": "2026-12-13T20:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.100133+03:00",
+      "generatedAt": "2026-12-12T20:21:19.477631+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.147263648151583,
@@ -6181,7 +6198,7 @@
       "match": "Vitória Guimarães – FC Alverca",
       "eventId": "401885367",
       "kickoff": "2026-12-13T18:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.101810+03:00",
+      "generatedAt": "2026-12-12T20:21:19.478551+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2835552117970126,
@@ -6224,7 +6241,7 @@
           ]
         ],
         "expectedGoals": [
-          1.5027676457302035,
+          1.5027676457302037,
           0.9579385448035003
         ],
         "markets": {
@@ -6337,7 +6354,7 @@
       "match": "Club Atlético de Madrid – Valencia CF",
       "eventId": "401882776",
       "kickoff": "2026-12-13T13:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.103484+03:00",
+      "generatedAt": "2026-12-12T20:21:19.479476+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6214717441722737,
@@ -6493,7 +6510,7 @@
       "match": "RCD Espanyol de Barcelona – RC Celta de Vigo",
       "eventId": "401882772",
       "kickoff": "2026-12-14T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.105147+03:00",
+      "generatedAt": "2026-12-12T20:21:19.480400+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.1948958639232077,
@@ -6536,7 +6553,7 @@
           ]
         ],
         "expectedGoals": [
-          1.3582383340361992,
+          1.3582383340361994,
           1.0478784762566127
         ],
         "markets": {
@@ -6649,7 +6666,7 @@
       "match": "Málaga CF – FC Barcelona",
       "eventId": "401882770",
       "kickoff": "2026-12-12T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.106817+03:00",
+      "generatedAt": "2026-12-12T20:21:19.481341+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.078579904260263,
@@ -6805,7 +6822,7 @@
       "match": "Real Betis Balompié – Real Racing Club de Santander",
       "eventId": "401882775",
       "kickoff": "2026-12-12T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.108487+03:00",
+      "generatedAt": "2026-12-12T20:21:19.482269+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.102062319992866,
@@ -6961,7 +6978,7 @@
       "match": "Real Madrid CF – CA Osasuna",
       "eventId": "401882769",
       "kickoff": "2026-12-13T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.110146+03:00",
+      "generatedAt": "2026-12-12T20:21:19.483194+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.2406696276389946,
@@ -7117,7 +7134,7 @@
       "match": "Real Sociedad de Fútbol – Getafe CF",
       "eventId": "401882768",
       "kickoff": "2026-12-13T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.111834+03:00",
+      "generatedAt": "2026-12-12T20:21:19.484111+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6332602432062575,
@@ -7160,7 +7177,7 @@
           ]
         ],
         "expectedGoals": [
-          1.6730389247190027,
+          1.6730389247190025,
           1.0740213410582615
         ],
         "markets": {
@@ -7273,7 +7290,7 @@
       "match": "fenerbahce – trabzonspor",
       "eventId": "401888223",
       "kickoff": "2026-12-13T16:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.113502+03:00",
+      "generatedAt": "2026-12-12T20:21:19.485035+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.685779805263794,
@@ -7429,7 +7446,7 @@
       "match": "gaziantep – besiktas",
       "eventId": "401888228",
       "kickoff": "2026-12-14T17:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.115168+03:00",
+      "generatedAt": "2026-12-12T20:21:19.485959+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.0825952361868107,
@@ -7585,7 +7602,7 @@
       "match": "goztepe – konyaspor",
       "eventId": "401888224",
       "kickoff": "2026-12-13T13:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.116841+03:00",
+      "generatedAt": "2026-12-12T20:21:19.486883+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4665664072990858,
@@ -7741,7 +7758,7 @@
       "match": "kocaelispor – genclerbirligi",
       "eventId": "401888222",
       "kickoff": "2026-12-13T10:30:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.118518+03:00",
+      "generatedAt": "2026-12-12T20:21:19.487799+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5991223143708684,
@@ -7897,7 +7914,7 @@
       "match": "rizespor – basaksehir",
       "eventId": "401888225",
       "kickoff": "2026-12-13T13:00:00+00:00",
-      "generatedAt": "2026-12-12T20:19:42.120186+03:00",
+      "generatedAt": "2026-12-12T20:21:19.488722+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5085797509933778,

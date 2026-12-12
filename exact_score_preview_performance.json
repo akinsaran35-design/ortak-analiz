@@ -131,7 +131,7 @@
   "marketQuality": {},
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T20:19:42.357040+03:00",
+  "updatedAt": "2026-12-12T20:21:19.716435+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 73,
   "verified": 0,
@@ -366,12 +366,29 @@
           "btts": {
             "brier": 0.24279432432419334,
             "accuracy": 0.5879120879120879,
-            "meanProbability": 0.5436274842293788,
+            "meanProbability": 0.5436274842293789,
             "observedRate": 0.5714285714285714
           }
         },
         "beatsRaw": false,
-        "prospectiveValidated": false
+        "prospectiveValidated": false,
+        "marketReview": {
+          "over15": {
+            "brierDelta": 0.00047353593769242086,
+            "accuracyDelta": 0.0
+          },
+          "over25": {
+            "brierDelta": 0.0013936275684360566,
+            "accuracyDelta": -0.02197802197802201
+          },
+          "btts": {
+            "brierDelta": 0.0006638905384190041,
+            "accuracyDelta": 0.014423076923076983
+          }
+        },
+        "reviewDecision": "reject_promotion",
+        "referenceModel": "uncalibrated_lightgbm",
+        "minimumProspectiveReview": 100
       }
     }
   }
