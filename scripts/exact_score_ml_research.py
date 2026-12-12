@@ -29,6 +29,23 @@ def enrich_history(raw,rows):
                     vals=[p[name] for p in past if name in p]
                     r["features"][side+"_"+name]=sum(vals)/len(vals) if len(vals)>=5 else None
                     r["features"][side+"_"+name+"_sample"]=len(vals)
+                # Explicit prior-match sample sizes and recency trends.
+                # Missing shot data stays missing; never represent it as zero.
+                for metric in ("goals","shotsOnTarget","shots"):
+                    for direction in ("for","against"):
+                        f=r["features"]
+                        v5=f.get(side+"_last5_"+metric+"_"+direction)
+                        v10=f.get(side+"_last10_"+metric+"_"+direction)
+                        n5=f.get(side+"_last5_"+metric+"_sample",0)
+                        n10=f.get(side+"_last10_"+metric+"_sample",0)
+                        f[side+"_"+metric+"_"+direction+"_trend"]=v5-v10 if v5 is not None and v10 is not None and n5>=3 and n10>=5 else None
+                for direction in ("for","against"):
+                    f=r["features"]
+                    g=f.get(side+"_last10_goals_"+direction)
+                    sh=f.get(side+"_last10_shotsOnTarget_"+direction)
+                    n=f.get(side+"_last10_shotsOnTarget_sample",0)
+                    # Smoothed observed conversion, not xG.
+                    f[side+"_conversion_"+direction]=(g+1.4)/(sh+5) if g is not None and sh is not None and sh>=0 and n>=5 and n==f.get(side+"_last10_goals_sample") else None
                 # Opponent-adjusted venue form, strictly from earlier match dates.
                 seq=list(venue[l,r[side],side])
                 for name in ("adjustedFor","adjustedAgainst"):
