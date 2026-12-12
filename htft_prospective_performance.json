@@ -1,14 +1,13 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T15:49:45.471255+00:00",
+  "updatedAt": "2026-12-12T15:51:20.157941+00:00",
   "archived": 91,
   "settled": 12,
   "counts": {
     "pending": 64,
-    "provisional": 14,
-    "verified": 12,
-    "unverified": 1
+    "provisional": 15,
+    "verified": 12
   },
   "metrics": {
     "top1": 0.08333333333333333,
@@ -37,6 +36,90 @@
       "sh_over_05": 0.10359833743061848,
       "sh_over_15": 0.2707424543661353,
       "sh_over_25": 0.19518184886529802
+    }
+  },
+  "byModel": {
+    "htft-baseline-opponent90-v1": {
+      "archived": 91,
+      "verified": 12,
+      "top1Hits": 1,
+      "top2Hits": 4,
+      "leagues": {
+        "D1": {
+          "archived": 8,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        },
+        "E0": {
+          "archived": 9,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        },
+        "E1": {
+          "archived": 24,
+          "verified": 12,
+          "top1Hits": 1,
+          "top2Hits": 4,
+          "top1Rate": 0.08333333333333333,
+          "top2Rate": 0.3333333333333333
+        },
+        "F1": {
+          "archived": 9,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        },
+        "I1": {
+          "archived": 8,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        },
+        "N1": {
+          "archived": 8,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        },
+        "P1": {
+          "archived": 8,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        },
+        "SP1": {
+          "archived": 9,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        },
+        "T1": {
+          "archived": 8,
+          "verified": 0,
+          "top1Hits": 0,
+          "top2Hits": 0,
+          "top1Rate": null,
+          "top2Rate": null
+        }
+      },
+      "top1Rate": 0.08333333333333333,
+      "top2Rate": 0.3333333333333333
     }
   },
   "rows": [
@@ -830,8 +913,19 @@
     },
     {
       "id": "I1:401874820",
-      "status": "unverified",
-      "reason": "CSV absent or ambiguous; ESPN final or halftime evidence unavailable; OpenFootball absent or ambiguous"
+      "status": "provisional",
+      "ht": [
+        0,
+        0
+      ],
+      "ft": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874820"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "I1:401874821",
