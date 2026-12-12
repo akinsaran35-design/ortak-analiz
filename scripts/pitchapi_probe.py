@@ -88,7 +88,20 @@ def run(key,reader=get):
     report["keyFormatValid"]=True
     # Report only safe diagnostics, never raw response or exception text.
     try:
-        report["leagues"]=catalog(reader("leagues",key))
+        data=reader("leagues",key)
+        rows=data.get("leagues") if isinstance(data,dict) else data
+        report["leagues"]=catalog(data)
+        # Inspect only public league metadata; never log arbitrary response fields.
+        report["catalogCount"]=len(rows)
+        def safe_name(v):
+            return v if isinstance(v,str) and len(v)<=100 and re.fullmatch(r"[\w .&'()/–-]+",v) else None
+        report["catalogMetadata"]=[]
+        for item in rows[:150]:
+            if not isinstance(item,dict):continue
+            nation=item.get("country")
+            if isinstance(nation,dict):nation=nation.get("name")
+            ident=item.get("id")
+            report["catalogMetadata"].append(dict(name=safe_name(item.get("name")),country=safe_name(nation),id=ident if isinstance(ident,str) and re.fullmatch(r"l_[A-Za-z0-9]{6}",ident) else None))
         report["matched"]=sum(v["status"]=="matched" for v in report["leagues"])
         report["status"]="catalog_received"
     except HTTPError as exc:
