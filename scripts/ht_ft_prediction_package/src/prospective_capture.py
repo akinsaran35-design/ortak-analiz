@@ -129,6 +129,12 @@ if __name__=="__main__":
     old=json.loads(p.read_text()) if p.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     stamp=clock()
     rows=[r for r in rows if timestamp(r["kickoff"])>stamp+timedelta(minutes=5)]
-    result=merge(old,rows,stamp)
+    # Keep existing fixture keys immutable. Store second model in its own ledger.
+    v2path=Path("htft_v2_archive.json")
+    v2old=json.loads(v2path.read_text()) if v2path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    v2=merge(v2old,[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2"],stamp)
+    v2path.write_text(json.dumps(v2,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    print(json.dumps({"v2Archived":len(v2["records"]),"v2Added":len(v2["records"])-len(v2old["records"])}))
+    result=merge(old,[r for r in rows if r["modelVersion"]!="htft-elo-shots-half-v2"],stamp)
     p.write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"captured":len(rows),"added":len(result["records"])-len(old["records"]),"archived":len(result["records"]),"skipped":skips}))
