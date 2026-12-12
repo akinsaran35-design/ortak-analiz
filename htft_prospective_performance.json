@@ -1,14 +1,43 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T10:08:16.728172+00:00",
+  "updatedAt": "2026-12-12T10:27:51.242386+00:00",
   "archived": 91,
-  "settled": 0,
+  "settled": 12,
   "counts": {
     "pending": 71,
-    "unverified": 20
+    "unverified": 8,
+    "verified": 12
   },
-  "metrics": null,
+  "metrics": {
+    "top1": 0.08333333333333333,
+    "secondOnly": 0.25,
+    "top2": 0.3333333333333333,
+    "baselineBrier": {
+      "both_halves_btts_no": 0.22495768586899076,
+      "both_halves_btts_yes": 0.002008244300388426,
+      "ht_btts_yes": 0.029973438013906107,
+      "ht_over_05": 0.22796941744262725,
+      "ht_over_15": 0.16550717069252144,
+      "ht_over_25": 0.01364343461451866,
+      "sh_btts_yes": 0.2669701726509874,
+      "sh_over_05": 0.09714955220835975,
+      "sh_over_15": 0.2748124833877819,
+      "sh_over_25": 0.21013731996842422
+    },
+    "challengerBrier": {
+      "both_halves_btts_no": 0.21421997235683163,
+      "both_halves_btts_yes": 0.0029285324818300765,
+      "ht_btts_yes": 0.044541537820169654,
+      "ht_over_05": 0.22111629773590713,
+      "ht_over_15": 0.17734447913020765,
+      "ht_over_25": 0.021700320789588237,
+      "sh_btts_yes": 0.26116048595697944,
+      "sh_over_05": 0.10359833743061848,
+      "sh_over_15": 0.2707424543661353,
+      "sh_over_25": 0.19518184886529802
+    }
+  },
   "rows": [
     {
       "id": "D1:401884701",
@@ -21,7 +50,7 @@
     {
       "id": "D1:401884704",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball absent or ambiguous"
     },
     {
       "id": "D1:401884705",
@@ -122,7 +151,7 @@
     {
       "id": "E1:401880099",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball: 'ht'"
     },
     {
       "id": "E1:401880100",
@@ -130,63 +159,543 @@
     },
     {
       "id": "E1:401880101",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        0,
+        0
+      ],
+      "ft": [
+        1,
+        1
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.039261713358484454,
+          "sh_btts_yes": 0.521336071119444,
+          "both_halves_btts_yes": 0.00303351468892787,
+          "both_halves_btts_no": 0.3352036234325134,
+          "ht_over_05": 0.48006954985865424,
+          "ht_over_15": 0.10910244127239746,
+          "ht_over_25": 0.013526774397992632,
+          "sh_over_05": 0.013683336571561294,
+          "sh_over_15": 0.13559165997350497,
+          "sh_over_25": 0.1310010285988142
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.03693291314880745,
+          "sh_btts_yes": 0.48159433950058644,
+          "both_halves_btts_yes": 0.0034782837749202803,
+          "both_halves_btts_no": 0.31446028292935263,
+          "ht_over_05": 0.4693202811464608,
+          "ht_over_15": 0.10316803500771865,
+          "ht_over_25": 0.012318444301828678,
+          "sh_over_05": 0.021574794526330043,
+          "sh_over_15": 0.18323314003092958,
+          "sh_over_25": 0.09136889623808407
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880101"
+      ]
     },
     {
       "id": "E1:401880102",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        0,
+        0
+      ],
+      "ft": [
+        0,
+        1
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.016023704811451992,
+          "sh_btts_yes": 0.039435265251514806,
+          "both_halves_btts_yes": 0.0006318988011113918,
+          "both_halves_btts_no": 0.09001820807401854,
+          "ht_over_05": 0.35007159890573125,
+          "ht_over_15": 0.05104670244192519,
+          "ht_over_25": 0.0038620791820885786,
+          "sh_over_05": 0.09137551387693807,
+          "sh_over_15": 0.11293934437608956,
+          "sh_over_25": 0.014334041203018684
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.029284838309610914,
+          "sh_btts_yes": 0.03125192777559445,
+          "both_halves_btts_yes": 0.0009127444328444503,
+          "both_halves_btts_no": 0.10093241405594286,
+          "ht_over_05": 0.4341621735880219,
+          "ht_over_15": 0.08528174450222686,
+          "ht_over_25": 0.008972080330501859,
+          "sh_over_05": 0.11139012258978959,
+          "sh_over_15": 0.09005804908833966,
+          "sh_over_25": 0.009831841327088059
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880102"
+      ]
     },
     {
       "id": "E1:401880103",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        2,
+        0
+      ],
+      "ft": [
+        2,
+        0
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.004136587390343346,
+          "sh_btts_yes": 0.04231996816096563,
+          "both_halves_btts_yes": 0.0001750601174653083,
+          "both_halves_btts_no": 0.06594802646468381,
+          "ht_over_05": 0.26412632912257655,
+          "ht_over_15": 0.7328023432186124,
+          "ht_over_25": 0.0009058370965928862,
+          "sh_over_05": 0.5113345578035184,
+          "sh_over_15": 0.12769207765836788,
+          "sh_over_25": 0.017625710521938356
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.014101756679762035,
+          "sh_btts_yes": 0.062030536971571834,
+          "both_halves_btts_yes": 0.0008638488537081178,
+          "both_halves_btts_no": 0.1145272950035943,
+          "ht_over_05": 0.16401199925424792,
+          "ht_over_15": 0.5945213684646354,
+          "ht_over_25": 0.004032496090454103,
+          "sh_over_05": 0.5705962920642393,
+          "sh_over_15": 0.16889043053732034,
+          "sh_over_25": 0.02838564689834541
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880103"
+      ]
     },
     {
       "id": "E1:401880104",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        1,
+        0
+      ],
+      "ft": [
+        3,
+        0
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.01196506196443233,
+          "sh_btts_yes": 0.024641211199229195,
+          "both_halves_btts_yes": 0.00029483343922031766,
+          "both_halves_btts_no": 0.06209536554976314,
+          "ht_over_05": 0.18521857066288866,
+          "ht_over_15": 0.0427578917735817,
+          "ht_over_25": 0.0028964236739629093,
+          "sh_over_05": 0.13188386612326033,
+          "sh_over_15": 0.5343728024601744,
+          "sh_over_25": 0.006837770426661562
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.015909014658899157,
+          "sh_btts_yes": 0.042813624450520095,
+          "both_halves_btts_yes": 0.0006755777457350001,
+          "both_halves_btts_no": 0.09428191218222422,
+          "ht_over_05": 0.1626466149445237,
+          "ht_over_15": 0.053120263361127934,
+          "ht_over_25": 0.004121027775570211,
+          "sh_over_05": 0.08765013076538597,
+          "sh_over_15": 0.43078796479939085,
+          "sh_over_25": 0.015464387336863334
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880104"
+      ]
     },
     {
       "id": "E1:401880105",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        0,
+        0
+      ],
+      "ft": [
+        2,
+        0
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 1,
+        "top2": 1,
+        "baselineBrier": {
+          "ht_btts_yes": 0.015267789083442871,
+          "sh_btts_yes": 0.0765033429149654,
+          "both_halves_btts_yes": 0.0011680366026646004,
+          "both_halves_btts_no": 0.13394044003802097,
+          "ht_over_05": 0.34270489437119545,
+          "ht_over_15": 0.04856620443023743,
+          "ht_over_25": 0.0035614522567349633,
+          "sh_over_05": 0.04692138552747114,
+          "sh_over_15": 0.3002655089570341,
+          "sh_over_25": 0.03944299113638379
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.029025420633150868,
+          "sh_btts_yes": 0.0630034322030021,
+          "both_halves_btts_yes": 0.001826975152093706,
+          "both_halves_btts_no": 0.14336082831896538,
+          "ht_over_05": 0.43679606590635806,
+          "ht_over_15": 0.08654350371313024,
+          "ht_over_25": 0.009193317181560443,
+          "sh_over_05": 0.06018430166027652,
+          "sh_over_15": 0.34800546531912535,
+          "sh_over_25": 0.028202532579632688
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880105"
+      ]
     },
     {
       "id": "E1:401880106",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        0,
+        1
+      ],
+      "ft": [
+        0,
+        2
+      ],
+      "metrics": {
+        "top1": 1,
+        "secondOnly": 0,
+        "top2": 1,
+        "baselineBrier": {
+          "ht_btts_yes": 0.02067725516919103,
+          "sh_btts_yes": 0.07993835237495164,
+          "both_halves_btts_yes": 0.0016529053660659862,
+          "both_halves_btts_no": 0.14889848511895437,
+          "ht_over_05": 0.11122257547602395,
+          "ht_over_15": 0.09016350425159267,
+          "ht_over_25": 0.009838606240694778,
+          "sh_over_05": 0.027456695665982543,
+          "sh_over_15": 0.28769399185043093,
+          "sh_over_25": 0.07211100977952203
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.022321737627663086,
+          "sh_btts_yes": 0.08471413298201041,
+          "both_halves_btts_yes": 0.001888387684743904,
+          "both_halves_btts_no": 0.15761372554466518,
+          "ht_over_05": 0.11598547217706193,
+          "ht_over_15": 0.08561133643657269,
+          "ht_over_25": 0.00902965151164248,
+          "sh_over_05": 0.035580112704939604,
+          "sh_over_15": 0.24714465423042492,
+          "sh_over_25": 0.055226914266809944
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880106"
+      ]
     },
     {
       "id": "E1:401880107",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        1,
+        0
+      ],
+      "ft": [
+        1,
+        1
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.04400581735125462,
+          "sh_btts_yes": 0.060160112699793634,
+          "both_halves_btts_yes": 0.002647394463814285,
+          "both_halves_btts_no": 0.16289165752138302,
+          "ht_over_05": 0.08472069208910031,
+          "ht_over_15": 0.12228545077677656,
+          "ht_over_25": 0.01638554620343626,
+          "sh_over_05": 0.03688358916642864,
+          "sh_over_15": 0.24109259902857175,
+          "sh_over_25": 0.05266789700711684
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.06309901634958626,
+          "sh_btts_yes": 0.07744296450136359,
+          "both_halves_btts_yes": 0.004899889954224959,
+          "both_halves_btts_no": 0.21112345318487394,
+          "ht_over_05": 0.06169341496819604,
+          "ht_over_15": 0.16457240852345978,
+          "ht_over_25": 0.02714662543705785,
+          "sh_over_05": 0.0365853065472713,
+          "sh_over_15": 0.24280181543491658,
+          "sh_over_25": 0.05353046046667502
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880107"
+      ]
     },
     {
       "id": "E1:401880108",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        0,
+        1
+      ],
+      "ft": [
+        1,
+        2
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 1,
+        "top2": 1,
+        "baselineBrier": {
+          "ht_btts_yes": 0.09059353172676761,
+          "sh_btts_yes": 0.48685957360420024,
+          "both_halves_btts_yes": 0.008276000121410831,
+          "both_halves_btts_no": 0.2378885149897487,
+          "ht_over_05": 0.041433672006353645,
+          "ht_over_15": 0.22317854532242437,
+          "ht_over_25": 0.046014982882500666,
+          "sh_over_05": 0.02816922908562352,
+          "sh_over_15": 0.21849493817233914,
+          "sh_over_25": 0.07031359006500244
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.1222334682517407,
+          "sh_btts_yes": 0.5241101214113867,
+          "both_halves_btts_yes": 0.009314873454546888,
+          "both_halves_btts_no": 0.2216988385801626,
+          "ht_over_05": 0.027679361129091272,
+          "ht_over_15": 0.28647811339157064,
+          "ht_over_25": 0.07163549357774004,
+          "sh_over_05": 0.04545630973077923,
+          "sh_over_15": 0.2942703555128181,
+          "sh_over_25": 0.041226445080166055
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880108"
+      ]
     },
     {
       "id": "E1:401880109",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        0,
+        0
+      ],
+      "ft": [
+        0,
+        1
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 1,
+        "top2": 1,
+        "baselineBrier": {
+          "ht_btts_yes": 0.04693807184903562,
+          "sh_btts_yes": 0.07242063485439681,
+          "both_halves_btts_yes": 0.003399284435520122,
+          "both_halves_btts_no": 0.18272154101700108,
+          "ht_over_05": 0.5102599038448499,
+          "ht_over_15": 0.1270208844748826,
+          "ht_over_25": 0.0174705807695168,
+          "sh_over_05": 0.04417133549211423,
+          "sh_over_15": 0.21342569405304337,
+          "sh_over_25": 0.04254677983117979
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.05919018150791668,
+          "sh_btts_yes": 0.06437806291851668,
+          "both_halves_btts_yes": 0.0037799084038677225,
+          "both_halves_btts_no": 0.18969307839553096,
+          "ht_over_05": 0.5524371223143331,
+          "ht_over_15": 0.1553734460233313,
+          "ht_over_25": 0.024601447129275752,
+          "sh_over_05": 0.05637616740084438,
+          "sh_over_15": 0.17740117095445623,
+          "sh_over_25": 0.03089167865645892
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880109"
+      ]
     },
     {
       "id": "E1:401880110",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        1,
+        0
+      ],
+      "ft": [
+        2,
+        2
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.030164823467716036,
+          "sh_btts_yes": 0.6257575598626378,
+          "both_halves_btts_yes": 0.0013170192244232597,
+          "both_halves_btts_no": 0.42726996732727357,
+          "ht_over_05": 0.10716969431713755,
+          "ht_over_15": 0.09429036945681168,
+          "ht_over_25": 0.01060036621177985,
+          "sh_over_05": 0.07955922264955147,
+          "sh_over_15": 0.40838912391967486,
+          "sh_over_25": 0.748164666132372
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.06285279604649806,
+          "sh_btts_yes": 0.6440706441217082,
+          "both_halves_btts_yes": 0.0024358991631173144,
+          "both_halves_btts_no": 0.3614298368723947,
+          "ht_over_05": 0.055196640362751646,
+          "ht_over_15": 0.18042743371982853,
+          "ht_over_25": 0.03179905798479831,
+          "sh_over_05": 0.09127246152739843,
+          "sh_over_15": 0.4403083387922163,
+          "sh_over_25": 0.7742966888602679
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880110"
+      ]
     },
     {
       "id": "E1:401880111",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        0,
+        1
+      ],
+      "ft": [
+        2,
+        2
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.007588253878076216,
+          "sh_btts_yes": 0.40585191901744394,
+          "both_halves_btts_yes": 0.0009995378433351205,
+          "both_halves_btts_no": 0.33822360616746927,
+          "ht_over_05": 0.2090045305955907,
+          "ht_over_15": 0.03422576123022598,
+          "ht_over_25": 0.0020219274147214882,
+          "sh_over_05": 0.020975510629942826,
+          "sh_over_15": 0.1803754104410977,
+          "sh_over_25": 0.4832087185158353
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.021669685706625766,
+          "sh_btts_yes": 0.3408077090867249,
+          "both_halves_btts_yes": 0.0037070117507341503,
+          "both_halves_btts_no": 0.24747276785805095,
+          "ht_over_05": 0.13557633518119624,
+          "ht_over_15": 0.06965048619995327,
+          "ht_over_25": 0.006422067596830079,
+          "sh_over_05": 0.01314504807531175,
+          "sh_over_15": 0.13173451716152187,
+          "sh_over_25": 0.3992252588674391
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880111"
+      ]
     },
     {
       "id": "E1:401880112",
-      "status": "unverified",
-      "reason": "ESPN final or halftime evidence unavailable"
+      "status": "verified",
+      "ht": [
+        2,
+        0
+      ],
+      "ft": [
+        3,
+        3
+      ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.0330586461166772,
+          "sh_btts_yes": 0.7684180607523056,
+          "both_halves_btts_yes": 0.0005034465007020242,
+          "both_halves_btts_no": 0.5143927947270588,
+          "ht_over_05": 0.04963099806142514,
+          "ht_over_15": 0.31064594966078946,
+          "ht_over_25": 0.03663663904420211,
+          "sh_over_05": 0.13338038390792464,
+          "sh_over_15": 0.5374166497630545,
+          "sh_over_25": 0.8433936364032455
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.05787762492177498,
+          "sh_btts_yes": 0.717708335560768,
+          "both_halves_btts_yes": 0.0013589894114244291,
+          "both_halves_btts_no": 0.4140452353562213,
+          "ht_over_05": 0.037890091858643074,
+          "ht_over_15": 0.26338561021893664,
+          "ht_over_25": 0.051132140557799036,
+          "sh_over_05": 0.11336900157485566,
+          "sh_over_15": 0.49427355053216404,
+          "sh_over_25": 0.8145314358057457
+        }
+      },
+      "sources": [
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880112"
+      ]
     },
     {
       "id": "F1:401876368",
@@ -219,7 +728,7 @@
     {
       "id": "F1:401876375",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball absent or ambiguous"
     },
     {
       "id": "F1:401876376",
@@ -236,7 +745,7 @@
     {
       "id": "I1:401874775",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball absent or ambiguous"
     },
     {
       "id": "I1:401874820",
@@ -321,7 +830,7 @@
     {
       "id": "P1:401885375",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball absent or ambiguous"
     },
     {
       "id": "SP1:401882767",
@@ -346,7 +855,7 @@
     {
       "id": "SP1:401882773",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball absent or ambiguous"
     },
     {
       "id": "SP1:401882775",
@@ -359,7 +868,7 @@
     {
       "id": "SP1:401882849",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball absent or ambiguous"
     },
     {
       "id": "T1:401888221",
@@ -392,7 +901,7 @@
     {
       "id": "T1:401888364",
       "status": "unverified",
-      "reason": "CSV absent or ambiguous"
+      "reason": "CSV absent or ambiguous; OpenFootball: HTTP Error 404: Not Found"
     }
   ]
 }
