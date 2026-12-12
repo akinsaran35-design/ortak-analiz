@@ -78,6 +78,31 @@ def fit_candidate(history,future,keys,vector,factories,elo_rates):
     lg_audit["reviewDecision"]="continue_shadow" if lg_audit["beatsRaw"] and all(v["brierDelta"]<=0 for v in lg_audit["marketReview"].values()) else "reject_promotion"
     lg_audit["referenceModel"]="uncalibrated_lightgbm"
     lg_audit["minimumProspectiveReview"]=100
+    # Ablation: identical split, LightGBM parameters and labels, only new feature columns removed.
+    original_keys=[k for k in keys if not (k.endswith("_trend") or "_conversion_" in k)]
+    if original_keys and len(original_keys)<len(keys):
+        X0=vector(train,original_keys)
+        Y0=np.asarray([r["observedScore"] for r in train])
+        T0=vector(test,original_keys)
+        pred=[]
+        for j in range(2):
+            m=factories["lightgbm"]()
+            m.fit(X0,Y0[:,j])
+            pred.append(np.clip(m.predict(T0),.15,4.))
+        old=np.column_stack(pred)
+        new=test_r[:,2,:]
+        def score_losses(mu):
+            return -(yh*np.log(mu)-mu-gammaln(yh+1)).sum(axis=1)
+        old_loss,new_loss=score_losses(old),score_losses(new)
+        delta=old_loss-new_loss
+        groups={}
+        for r,v in zip(test,delta):
+            groups.setdefault(r["date"],[]).append(float(v))
+        daily=np.array([[sum(v),len(v)] for v in groups.values()])
+        rng=np.random.default_rng(42)
+        samples=daily[rng.integers(0,len(daily),size=(1000,len(daily)))].sum(axis=1)
+        ci=np.quantile(samples[:,0]/samples[:,1],[.025,.975]).tolist()
+        audit["lightgbmFeatureAblation"]=dict(testMatches=len(test),oldFeatureCount=len(original_keys),newFeatureCount=len(keys),oldLogLoss=float(old_loss.mean()),newLogLoss=float(new_loss.mean()),improvement=float(delta.mean()),dateBootstrap95=ci,oldMarkets=market_metrics(old,yh),newMarkets=market_metrics(new,yh),clearImprovement=bool(ci[0]>0),productionApproved=False)
     def pmf(l):
         p=[math.exp(-l)]
         for i in range(1,51):p.append(p[-1]*l/i)
