@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/htft-prospective.yml'
       - 'scripts/ht_ft_prediction_package/src/prospective_results.py'
+      - 'scripts/ht_ft_prediction_package/src/prospective_capture.py'
       - 'scripts/ht_ft_prediction_package/tests/**'
 permissions:
   contents: write
@@ -27,6 +28,20 @@ jobs:
       - name: Test research package
         working-directory: scripts/ht_ft_prediction_package
         run: python -m pytest tests/ -q
+      - name: Verify new half distribution
+        run: |
+          PYTHONPATH=scripts/ht_ft_prediction_package/src python - <<'PY'
+          import pandas as pd
+          from prospective_capture import enriched_half_distribution
+          from prospective_archive import CODES, MARKETS
+          rows=pd.DataFrame([dict(home='A',away='B',ht_hg=1,ht_ag=0,ft_hg=2,ft_ag=1) for _ in range(10)])
+          for means in ([1.5,1.2],[0.,0.],[4.,3.]):
+              p,m=enriched_half_distribution({'expectedGoals':means},rows,'A','B')
+              assert set(p)==CODES and set(m)==MARKETS
+              assert abs(sum(p.values())-1)<1e-9
+              assert all(0<=v<=1 for v in [*p.values(),*m.values()])
+          assert p['HH']>0
+          PY
       - name: Capture future fixtures
         if: github.event_name != 'schedule' || github.event.schedule == '45 2,7,11,15,21 * * *'
         run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
