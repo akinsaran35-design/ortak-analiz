@@ -63,6 +63,12 @@ def weighted_venue_rates(r,w):
     hd=blend("homeVenue","against",a)
     return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
 
+def hybrid_rates(r,w):
+    """Combine venue-specific opposition defence with recent overall form."""
+    h,a=weighted_venue_rates(r,w)
+    x,y=rates(r,w)
+    return cap(math.sqrt(h*x)),cap(math.sqrt(a*y))
+
 def poisson_mass(mean,k):
     if mean==0:return float(k==0)
     return math.exp(-mean+k*math.log(mean)-math.lgamma(k+1))
@@ -85,7 +91,7 @@ def negative_binomial_mass(mean,k,alpha):
 
 def prob(r,model,i,j):
     kind,w,p=model
-    h,a=weighted_venue_rates(r,w) if kind=="weighted_venue" else venue_rates(r,w) if kind=="venue" else rates(r,w)
+    h,a=hybrid_rates(r,w) if kind=="hybrid" else weighted_venue_rates(r,w) if kind=="weighted_venue" else venue_rates(r,w) if kind=="venue" else rates(r,w)
     if kind=="bivariate":return bivariate_score(h,a,i,j,p)
     if kind=="negative_binomial":return negative_binomial_mass(h,i,p)*negative_binomial_mass(a,j,p)
     return score_probability(h,a,i,j,p)
@@ -158,6 +164,9 @@ def compare(rows):
     rw=choose([("weighted_venue",v,0.) for v in WEIGHTS],train)[1]
     candidates["weightedVenuePoisson"]=("weighted_venue",rw,0.)
     candidates["weightedVenueDixonColes"]=choose([("weighted_venue",rw,rho) for rho in RHOS],train)
+    hw=choose([("hybrid",v,0.) for v in WEIGHTS],train)[1]
+    candidates["hybridPoisson"]=("hybrid",hw,0.)
+    candidates["hybridDixonColes"]=choose([("hybrid",hw,rho) for rho in RHOS],train)
     selected=min(candidates,key=lambda name:sum(losses(tune,candidates[name])))
     report.update(status="evaluated",selectedOnTune=selected,weights=list(WEIGHTS),
         sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),venuePriorMatches=VENUE_PRIOR,
