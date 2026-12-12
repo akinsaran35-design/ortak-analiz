@@ -32,6 +32,7 @@ jobs:
           d=generate({},now,lambda:now)
           assert not d["forecasts"] and not d["productionApproved"]
           PY
+      - run: pip install numpy==2.2.6 xgboost==3.0.2 lightgbm==4.6.0 scikit-learn==1.6.1 scipy==1.15.3
       - run: python scripts/current_exact_score_preview.py
       - run: python scripts/exact_score_preview_archive.py
       - name: Publish only research preview
