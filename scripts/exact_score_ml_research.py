@@ -4,7 +4,8 @@ import numpy as np
 from pathlib import Path
 from exact_score_distribution_research import prepare, enriched_rates
 from extra_league_retraining import partition, vector, MIN_TRAIN, MIN_TUNE, MIN_TEST
-from extra_league_training_inventory import build
+from extra_league_training_inventory import build, END
+from datetime import date
 from score_backtest import score_probability
 
 def metrics(rows, rates):
@@ -20,7 +21,9 @@ def metrics(rows, rates):
 def evaluate(rows):
     from xgboost import XGBRegressor
     from lightgbm import LGBMRegressor
-    train,tune,test=partition(rows)
+    original=[r for r in rows if r['date']<END.isoformat()]
+    later=[r for r in rows if END.isoformat()<=r['date']<'2026-11-30']
+    train,tune,test=partition(original)
     if len(train)<MIN_TRAIN or len(tune)<MIN_TUNE or len(test)<MIN_TEST:raise ValueError("insufficient data")
     keys=sorted(train[0]["features"])
     X=vector(train,keys)
@@ -35,7 +38,7 @@ def evaluate(rows):
             model=factory()
             model.fit(X,y[:,j])
             fitted.append(model)
-        predictions[name]=[np.clip(np.column_stack([m.predict(vector(g,keys)) for m in fitted]),.15,4.) for g in (tune,test)]
+        predictions[name]=[np.clip(np.column_stack([m.predict(vector(g,keys)) for m in fitted]),.15,4.) for g in (tune,test,later)]
     base=[np.array([enriched_rates(r,.5,True) for r in g]) for g in (tune,test)]
     predictions["eloShotsPoisson"]=base
     candidates=[]
@@ -46,10 +49,12 @@ def evaluate(rows):
     name,w,p=min(candidates,key=lambda v:metrics(tune,v[2][0])["logLoss"])
     results={k:metrics(test,v[1]) for k,v in predictions.items()}
     results["selectedBlend"]=metrics(test,p[1])
-    return dict(mode="historical_research_only",independentValidation=False,productionModelValidated=False,xgIncluded=False,trainMatches=len(train),tuneMatches=len(tune),testMatches=len(test),selectedBlend=dict(model=name,weight=w),models=results)
+    later_results={k:metrics(later,v[2]) for k,v in predictions.items()} if len(later)>=MIN_TEST else {}
+    if later_results:later_results["selectedBlend"]=metrics(later,p[2])
+    return dict(mode="historical_research_only",independentValidation=False,productionModelValidated=False,xgIncluded=False,trainMatches=len(train),tuneMatches=len(tune),testMatches=len(test),selectedBlend=dict(model=name,weight=w),models=results,laterMatches=len(later),laterModels=later_results,laterStart=END.isoformat(),laterEndExclusive="2026-11-30",laterRefitted=False)
 
 if __name__=="__main__":
-    inventory,rows=build()
+    inventory,rows=build(end=date(2026,11,30))
     if inventory["successfulSources"]!=inventory["requestedSources"]:raise SystemExit("incomplete sources")
     result=evaluate(prepare(rows))
     Path("exact_score_ml_research.json").write_text(json.dumps(result,indent=2))
