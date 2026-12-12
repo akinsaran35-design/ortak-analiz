@@ -57,28 +57,52 @@ def report(archive,matches,now,reader=read):
             csv_day=k.astimezone(ZoneInfo(zones.get(r["league"],"Europe/Istanbul"))).date()
             candidates=matches.loc[(matches.league==r["league"])&(matches.date.dt.date==csv_day)&(matches.home==r["home"])&(matches.away==r["away"])]
             scores=candidates[["ht_hg","ht_ag","ft_hg","ft_ag"]].drop_duplicates()
-            if len(scores)!=1:raise ValueError("CSV absent or ambiguous")
-            a,b,c,d=map(int,scores.iloc[0]);csv=([a,b],[c,d]);outcomes(*csv)
-            url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/scoreboard?dates={day:%Y%m%d}"
-            if url not in cache:cache[url]=json.loads(reader(url))
-            espn=espn_score(cache[url],r)
-            if espn is None and csv_day!=day:
-                url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/scoreboard?dates={csv_day:%Y%m%d}"
-                if url not in cache:cache[url]=json.loads(reader(url))
-                espn=espn_score(cache[url],r)
-            if espn is None:
-                # Summary may retain period scores omitted by the scoreboard feed.
-                summary_url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/summary?event={r['eventId']}"
-                if summary_url not in cache:cache[summary_url]=json.loads(reader(summary_url))
-                header=cache[summary_url].get("header",{})
-                if str(header.get("id"))==r["eventId"]:
-                    espn=espn_score({"events":[header]},r)
-                    if espn is not None:url=summary_url
-            if espn is None:raise ValueError("ESPN final or halftime evidence unavailable")
-            if csv!=espn:
-                item.update(status="conflict",csv=csv,espn=espn)
+            evidence={}
+            errors=[]
+            if len(scores)==1:
+                a,b,c,d=map(int,scores.iloc[0])
+                csv=([a,b],[c,d])
+                outcomes(*csv)
+                evidence["https://www.football-data.co.uk/"]=csv
             else:
-                item.update(status="verified",ht=csv[0],ft=csv[1],metrics=evaluate(r,*csv),sources=[url,"https://www.football-data.co.uk/"])
+                errors.append("CSV absent or ambiguous")
+            urls=[f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/scoreboard?dates={d:%Y%m%d}" for d in dict.fromkeys((day,csv_day))]
+            urls.append(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/summary?event={r['eventId']}")
+            for url in urls:
+                try:
+                    if url not in cache:cache[url]=json.loads(reader(url))
+                    payload=cache[url]
+                    if "/summary?" in url:payload={"events":[payload.get("header",{})]}
+                    espn=espn_score(payload,r)
+                    if espn is not None:
+                        evidence[url]=espn
+                        break
+                except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
+                    errors.append("ESPN: "+str(exc)[:80])
+            if not any("espn.com" in u for u in evidence):
+                errors.append("ESPN final or halftime evidence unavailable")
+            if len(evidence)<2:
+                codes={"E0":"en.1","E1":"en.2","D1":"de.1","SP1":"es.1","I1":"it.1","F1":"fr.1","N1":"nl.1","P1":"pt.1","T1":"tr.1"}
+                year=csv_day.year if csv_day.month>=7 else csv_day.year-1
+                url=f"https://raw.githubusercontent.com/openfootball/football.json/master/{year}-{str(year+1)[-2:]}/{codes[r['league']]}.json"
+                try:
+                    if url not in cache:cache[url]=json.loads(reader(url))
+                    candidates=[m for m in cache[url]["matches"] if m.get("date")==csv_day.isoformat() and team_key(r["league"],m["team1"])==team_key(r["league"],r["home"]) and team_key(r["league"],m["team2"])==team_key(r["league"],r["away"])]
+                    if len(candidates)==1:
+                        score=candidates[0].get("score",{})
+                        ht,ft=score["ht"],score["ft"]
+                        outcomes(ht,ft)
+                        evidence[url]=(ht,ft)
+                    else:errors.append("OpenFootball absent or ambiguous")
+                except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
+                    errors.append("OpenFootball: "+str(exc)[:80])
+            if len(evidence)<2:
+                item.update(status="unverified",reason="; ".join(errors)[:180])
+            elif any(v!=next(iter(evidence.values())) for v in evidence.values()):
+                item.update(status="conflict",evidence=evidence)
+            else:
+                ht,ft=next(iter(evidence.values()))
+                item.update(status="verified",ht=ht,ft=ft,metrics=evaluate(r,ht,ft),sources=list(evidence))
         except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
             item.update(status="unverified",reason=str(exc)[:180])
         counts[item["status"]]+=1;rows.append(item)
