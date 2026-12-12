@@ -50,6 +50,12 @@ class DistributionTests(unittest.TestCase):
         model=("poisson",0.,0.)
         result=evaluate([row],model,model)
         self.assertEqual(result["top3Calibration"]["matches"],1)
+        self.assertEqual(result["top2Calibration"]["matches"],1)
+        self.assertLessEqual(result["top1Hits"],result["top2Hits"])
+        self.assertLessEqual(result["top2Hits"],result["top3Hits"])
+        self.assertEqual(result["top2Rate"],100*result["top2Hits"]/result["matches"])
+        self.assertEqual(result["top1Hits"],1)
+        self.assertEqual(result["top2Hits"],1)
         self.assertEqual(result["pairedTop3HitRateImprovement"]["meanImprovement"],0.)
     def test_no_approval(self):
         r=compare([])
