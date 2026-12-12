@@ -131,7 +131,7 @@
   "marketQuality": {},
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T20:13:53.886359+03:00",
+  "updatedAt": "2026-12-12T20:19:42.357040+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 73,
   "verified": 0,
@@ -318,7 +318,61 @@
       "prospectiveValidated": false,
       "reviewDecision": "reject_promotion",
       "minimumProspectiveReview": 100,
-      "calibrationScope": "global_goal_rate_scaling"
+      "calibrationScope": "global_goal_rate_scaling",
+      "lightgbmPrimary": {
+        "model": "lightgbm_rate_calibration_v1",
+        "productionApproved": false,
+        "scales": [
+          0.9852958146539698,
+          0.9555749167396956
+        ],
+        "optimizationSucceeded": true,
+        "testMatches": 1456,
+        "rawLogLoss": 3.024621056141571,
+        "calibratedLogLoss": 3.028964569452685,
+        "rawMarkets": {
+          "over15": {
+            "brier": 0.16055108454781483,
+            "accuracy": 0.7946428571428571,
+            "meanProbability": 0.7820185741266584,
+            "observedRate": 0.7946428571428571
+          },
+          "over25": {
+            "brier": 0.23936700363831873,
+            "accuracy": 0.5947802197802198,
+            "meanProbability": 0.5519848932726369,
+            "observedRate": 0.5789835164835165
+          },
+          "btts": {
+            "brier": 0.24213043378577434,
+            "accuracy": 0.573489010989011,
+            "meanProbability": 0.5593777174368456,
+            "observedRate": 0.5714285714285714
+          }
+        },
+        "calibratedMarkets": {
+          "over15": {
+            "brier": 0.16102462048550725,
+            "accuracy": 0.7946428571428571,
+            "meanProbability": 0.7686357350798964,
+            "observedRate": 0.7946428571428571
+          },
+          "over25": {
+            "brier": 0.24076063120675478,
+            "accuracy": 0.5728021978021978,
+            "meanProbability": 0.5329942956995589,
+            "observedRate": 0.5789835164835165
+          },
+          "btts": {
+            "brier": 0.24279432432419334,
+            "accuracy": 0.5879120879120879,
+            "meanProbability": 0.5436274842293788,
+            "observedRate": 0.5714285714285714
+          }
+        },
+        "beatsRaw": false,
+        "prospectiveValidated": false
+      }
     }
   }
 }

@@ -2,7 +2,7 @@
   "mode": "research_only",
   "productionApproved": false,
   "model": "elo_shots_poisson_frozen",
-  "updatedAt": "2026-12-12T20:13:53.711265+03:00",
+  "updatedAt": "2026-12-12T20:19:42.120199+03:00",
   "sourceUpdatedAt": "2026-12-12T17:30:50+03:00",
   "errors": [],
   "mlError": null,
@@ -34,7 +34,61 @@
     "prospectiveValidated": false,
     "reviewDecision": "reject_promotion",
     "minimumProspectiveReview": 100,
-    "calibrationScope": "global_goal_rate_scaling"
+    "calibrationScope": "global_goal_rate_scaling",
+    "lightgbmPrimary": {
+      "model": "lightgbm_rate_calibration_v1",
+      "productionApproved": false,
+      "scales": [
+        0.9852958146539698,
+        0.9555749167396956
+      ],
+      "optimizationSucceeded": true,
+      "testMatches": 1456,
+      "rawLogLoss": 3.024621056141571,
+      "calibratedLogLoss": 3.028964569452685,
+      "rawMarkets": {
+        "over15": {
+          "brier": 0.16055108454781483,
+          "accuracy": 0.7946428571428571,
+          "meanProbability": 0.7820185741266584,
+          "observedRate": 0.7946428571428571
+        },
+        "over25": {
+          "brier": 0.23936700363831873,
+          "accuracy": 0.5947802197802198,
+          "meanProbability": 0.5519848932726369,
+          "observedRate": 0.5789835164835165
+        },
+        "btts": {
+          "brier": 0.24213043378577434,
+          "accuracy": 0.573489010989011,
+          "meanProbability": 0.5593777174368456,
+          "observedRate": 0.5714285714285714
+        }
+      },
+      "calibratedMarkets": {
+        "over15": {
+          "brier": 0.16102462048550725,
+          "accuracy": 0.7946428571428571,
+          "meanProbability": 0.7686357350798964,
+          "observedRate": 0.7946428571428571
+        },
+        "over25": {
+          "brier": 0.24076063120675478,
+          "accuracy": 0.5728021978021978,
+          "meanProbability": 0.5329942956995589,
+          "observedRate": 0.5789835164835165
+        },
+        "btts": {
+          "brier": 0.24279432432419334,
+          "accuracy": 0.5879120879120879,
+          "meanProbability": 0.5436274842293788,
+          "observedRate": 0.5714285714285714
+        }
+      },
+      "beatsRaw": false,
+      "prospectiveValidated": false
+    }
   },
   "forecasts": [
     {
@@ -43,7 +97,7 @@
       "match": "Borussia Mönchengladbach – Eintracht Frankfurt",
       "eventId": "401884705",
       "kickoff": "2026-12-12T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.656914+03:00",
+      "generatedAt": "2026-12-12T20:19:42.036275+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5481602635907628,
@@ -87,7 +141,7 @@
         ],
         "expectedGoals": [
           1.349921761617583,
-          1.7683349430104998
+          1.7683349430104995
         ],
         "markets": {
           "over15": 0.8177965040186074,
@@ -122,7 +176,52 @@
             "probability": 0.07829568968149105
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3083696433546241,
+            1.8399792715353307
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8219406774829161,
+            "over25": 0.6092124324166024,
+            "btts": 0.6138419015336074
+          },
+          "result": [
+            0.2728918351821586,
+            0.22783945936622146,
+            0.4992687054516199
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10333152258053466
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09506392982218437
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.07897731585669893
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -154,7 +253,7 @@
       "match": "1. FSV Mainz 05 – SC Freiburg",
       "eventId": "401884706",
       "kickoff": "2026-12-13T14:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.658010+03:00",
+      "generatedAt": "2026-12-12T20:19:42.037966+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4613382862868922,
@@ -197,7 +296,7 @@
           ]
         ],
         "expectedGoals": [
-          1.4082040369470654,
+          1.4082040369470656,
           1.5056626273527474
         ],
         "markets": {
@@ -233,7 +332,52 @@
             "probability": 0.08172031764082147
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.381680548950622,
+            1.5431872371784583
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7893453298309078,
+            "over25": 0.5597682417286197,
+            "btts": 0.5888167638038767
+          },
+          "result": [
+            0.3412831145076184,
+            0.2456636748453131,
+            0.41305321064706874
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11443854481826304
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.08830005090240926
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.08282561761847079
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -265,7 +409,7 @@
       "match": "TSG 1899 Hoffenheim – FC Bayern München",
       "eventId": "401884707",
       "kickoff": "2026-12-13T16:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.659100+03:00",
+      "generatedAt": "2026-12-12T20:19:42.039616+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2263188957420188,
@@ -308,7 +452,7 @@
           ]
         ],
         "expectedGoals": [
-          1.1688551470645208,
+          1.1688551470645205,
           2.084967028718905
         ],
         "markets": {
@@ -344,7 +488,52 @@
             "probability": 0.08389642997596317
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.1453771075542818,
+            2.1747085557882877
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8438300484631859,
+            "over25": 0.6445913482033128,
+            "btts": 0.6044045302077817
+          },
+          "result": [
+            0.19166026383360904,
+            0.20045819174341767,
+            0.6078815444229734
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09790970592954643
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09004397915200744
+            },
+            {
+              "score": [
+                0,
+                2
+              ],
+              "probability": 0.08548250640229098
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -376,7 +565,7 @@
       "match": "SV Werder Bremen – Bayer 04 Leverkusen",
       "eventId": "401884702",
       "kickoff": "2026-12-13T18:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.660171+03:00",
+      "generatedAt": "2026-12-12T20:19:42.041253+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.7131384542136523,
@@ -455,7 +644,52 @@
             "probability": 0.07024552587419364
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4275605237962108,
+            2.0019143457521573
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8564675062485286,
+            "over25": 0.6659112366780912,
+            "btts": 0.6574340767579835
+          },
+          "result": [
+            0.2742882477465279,
+            0.21640038085288357,
+            0.5093113714005884
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09269440180133268
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09260576207770331
+            },
+            {
+              "score": [
+                2,
+                2
+              ],
+              "probability": 0.06616343439424345
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -487,7 +721,7 @@
       "match": "Arsenal FC – AFC Bournemouth",
       "eventId": "401878746",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.661247+03:00",
+      "generatedAt": "2026-12-12T20:19:42.042896+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4943652956017166,
@@ -530,7 +764,7 @@
           ]
         ],
         "expectedGoals": [
-          1.8977276049777272,
+          1.897727604977727,
           0.9519706395406843
         ],
         "markets": {
@@ -566,7 +800,52 @@
             "probability": 0.10374835573018333
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.9139820882286724,
+            0.9718669742625506
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7831409235414623,
+            "over25": 0.5507554877968917,
+            "btts": 0.5299395354440154
+          },
+          "result": [
+            0.5939381412819184,
+            0.21912002699210967,
+            0.18694183172597226
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10681433615575267
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10380932568755431
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10222036308407342
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -598,7 +877,7 @@
       "match": "Brighton & Hove Albion FC – Everton FC",
       "eventId": "401878745",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.662327+03:00",
+      "generatedAt": "2026-12-12T20:19:42.044542+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6608668584341855,
@@ -641,7 +920,7 @@
           ]
         ],
         "expectedGoals": [
-          1.9205144386066302,
+          1.92051443860663,
           0.8550080785552656
         ],
         "markets": {
@@ -677,7 +956,52 @@
             "probability": 0.10228328608261664
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.92070035767818,
+            0.8773284614288905
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7685859199354438,
+            "over25": 0.5300763031454222,
+            "btts": 0.49853322598590777
+          },
+          "result": [
+            0.6185529955328949,
+            0.21586674510513973,
+            0.1655802593619651
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.1170283659027784
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.1123882121239797
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10267231620102181
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -709,7 +1033,7 @@
       "match": "Coventry City FC – Aston Villa FC",
       "eventId": "401879208",
       "kickoff": "2026-12-13T16:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.663423+03:00",
+      "generatedAt": "2026-12-12T20:19:42.046189+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.49689689392515,
@@ -788,7 +1112,52 @@
             "probability": 0.08227651443567113
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3090465886097047,
+            1.7332071630651902
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.807074534911971,
+            "over25": 0.5862095560137179,
+            "btts": 0.6009330336071395
+          },
+          "result": [
+            0.29028226497449666,
+            0.2353260384616428,
+            0.47439169656386043
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10828581301397068
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09384087338707589
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.0827211299858911
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -820,7 +1189,7 @@
       "match": "Crystal Palace FC – Manchester United FC",
       "eventId": "401879207",
       "kickoff": "2026-12-13T19:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.664504+03:00",
+      "generatedAt": "2026-12-12T20:19:42.047884+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.486193532039614,
@@ -899,7 +1268,52 @@
             "probability": 0.07732864947094116
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3050321360060773,
+            1.9095918278037058
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8306967155986296,
+            "over25": 0.623139941944253,
+            "btts": 0.6208657745091891
+          },
+          "result": [
+            0.2614095231705571,
+            0.22289493685736403,
+            0.5156955399720787
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10010788930348351
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09558260365630507
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.07670913730128813
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -931,7 +1345,7 @@
       "match": "Hull City AFC – Tottenham Hotspur FC",
       "eventId": "401879205",
       "kickoff": "2026-12-14T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.665581+03:00",
+      "generatedAt": "2026-12-12T20:19:42.049567+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2375117109925091,
@@ -1010,7 +1424,52 @@
             "probability": 0.08808211058941433
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4307232913417378,
+            1.2573782529065438
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7491724694320289,
+            "over25": 0.5034563332186416,
+            "btts": 0.5444753646525485
+          },
+          "result": [
+            0.4111179153909983,
+            0.25771027503971383,
+            0.33117180956928777
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12234716896581346
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09730339194510235
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08752247213455619
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1042,7 +1501,7 @@
       "match": "Manchester City FC – Chelsea FC",
       "eventId": "401878742",
       "kickoff": "2026-12-12T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.666655+03:00",
+      "generatedAt": "2026-12-12T20:19:42.051212+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.8077198868077569,
@@ -1121,7 +1580,52 @@
             "probability": 0.09478855855783559
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.093926940652487,
+            1.0552100427994302
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8220471455886207,
+            "over25": 0.6093800527632968,
+            "btts": 0.5715674490403779
+          },
+          "result": [
+            0.6122429120352114,
+            0.20479350399572416,
+            0.1829635839690642
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09921541533703077
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09476492556718746
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09402432815538432
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1153,7 +1657,7 @@
       "match": "Sunderland AFC – Nottingham Forest FC",
       "eventId": "401878741",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.667760+03:00",
+      "generatedAt": "2026-12-12T20:19:42.052863+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.152275919575125,
@@ -1232,7 +1736,52 @@
             "probability": 0.09698223472885262
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3111654862772186,
+            1.2699543015351533
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7289479056267248,
+            "over25": 0.47682039030275514,
+            "btts": 0.5253389770641201
+          },
+          "result": [
+            0.3771988593747486,
+            0.2649725680235249,
+            0.3578285726017265
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12603162075118374
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09924106765009849
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09612182601680912
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1264,7 +1813,7 @@
       "match": "Lincoln City FC – Norwich City FC",
       "eventId": "401880096",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.668845+03:00",
+      "generatedAt": "2026-12-12T20:19:42.054512+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.1533050243001084,
@@ -1308,7 +1857,7 @@
         ],
         "expectedGoals": [
           1.255441418051898,
-          1.7075211082810073
+          1.7075211082810076
         ],
         "markets": {
           "over15": 0.794820010816836,
@@ -1343,7 +1892,52 @@
             "probability": 0.08831364947177574
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.2481627926706118,
+            1.7833819060340745
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8055139996715712,
+            "over25": 0.5838399668840227,
+            "btts": 0.5931406210461297
+          },
+          "result": [
+            0.26793265594422744,
+            0.2324108355897305,
+            0.49965650846604215
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10738223873158535
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09575177079167035
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.08603223823218335
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1375,7 +1969,7 @@
       "match": "Angers SCO – RC Strasbourg Alsace",
       "eventId": "401876376",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.669912+03:00",
+      "generatedAt": "2026-12-12T20:19:42.056154+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2913798796707772,
@@ -1419,7 +2013,7 @@
         ],
         "expectedGoals": [
           1.1955927404483926,
-          1.61552896296337
+          1.6155289629633698
         ],
         "markets": {
           "over15": 0.7707342947902203,
@@ -1454,7 +2048,52 @@
             "probability": 0.09379521967244119
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.1675260045974163,
+            1.6671012018496991
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7747523881074015,
+            "over25": 0.5387594797234759,
+            "btts": 0.5588111339710204
+          },
+          "result": [
+            0.2672941288302502,
+            0.24232053689965927,
+            0.4903853342700903
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11433141357720776
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09792622444981965
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09530101849186902
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1486,7 +2125,7 @@
       "match": "Stade Brestois 29 – ES Troyes AC",
       "eventId": "401876374",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.670987+03:00",
+      "generatedAt": "2026-12-12T20:19:42.057877+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.586319058265506,
@@ -1565,7 +2204,52 @@
             "probability": 0.1001273892892459
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.707853534519081,
+            1.0047794573127604
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7536228200938575,
+            "over25": 0.5094650535818867,
+            "btts": 0.5189820423593984
+          },
+          "result": [
+            0.5386706109360214,
+            0.23947990551325288,
+            0.22184948355072576
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11387799980371442
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11333631373025506
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09724347223436845
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1597,7 +2281,7 @@
       "match": "Le Havre AC – Le Mans FC",
       "eventId": "401876373",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.672064+03:00",
+      "generatedAt": "2026-12-12T20:19:42.059540+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.295228929883253,
@@ -1640,7 +2324,7 @@
           ]
         ],
         "expectedGoals": [
-          1.3242921153436693,
+          1.3242921153436695,
           1.4325001205828505
         ],
         "markets": {
@@ -1676,7 +2360,52 @@
             "probability": 0.08626950709178197
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3080012380712207,
+            1.4762271309482133
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7662227098749875,
+            "over25": 0.5267783035930313,
+            "btts": 0.5629186799460905
+          },
+          "result": [
+            0.3354946739595695,
+            0.25261044020469736,
+            0.41189488583573325
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11928513346531962
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09119649889721629
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.08804597517014175
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1708,7 +2437,7 @@
       "match": "FC Lorient – Lille OSC",
       "eventId": "401876372",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.673144+03:00",
+      "generatedAt": "2026-12-12T20:19:42.061197+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.0632892051851903,
@@ -1751,7 +2480,7 @@
           ]
         ],
         "expectedGoals": [
-          1.1885220793554818,
+          1.1885220793554816,
           1.5315037003169312
         ],
         "markets": {
@@ -1787,7 +2516,52 @@
             "probability": 0.09135784815702518
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.1847559889435757,
+            1.617531253961931
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7693109204833376,
+            "over25": 0.5310913608465863,
+            "btts": 0.5564624758562328
+          },
+          "result": [
+            0.27961795273689904,
+            0.24604059646300305,
+            0.47434145080009776
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11626893844463311
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09813745575433462
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09403432089958498
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1819,7 +2593,7 @@
       "match": "Olympique Lyonnais – Olympique de Marseille",
       "eventId": "401876368",
       "kickoff": "2026-12-13T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.674225+03:00",
+      "generatedAt": "2026-12-12T20:19:42.062847+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4885163478988497,
@@ -1863,7 +2637,7 @@
         ],
         "expectedGoals": [
           1.5893877576353634,
-          1.222574110417924
+          1.2225741104179242
         ],
         "markets": {
           "over15": 0.7709498099278826,
@@ -1898,7 +2672,52 @@
             "probability": 0.09272913210285909
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.577060236330563,
+            1.2527745877071437
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7739531835339333,
+            "over25": 0.5376277142279928,
+            "btts": 0.5667301287923556
+          },
+          "result": [
+            0.44910069363041427,
+            0.2475663109679649,
+            0.30333299540162084
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1166110130071822
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09308219862649537
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09195129586592654
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -1930,7 +2749,7 @@
       "match": "OGC Nice – Racing Club de Lens",
       "eventId": "401876371",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.675305+03:00",
+      "generatedAt": "2026-12-12T20:19:42.064506+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5893230612001341,
@@ -1974,7 +2793,7 @@
         ],
         "expectedGoals": [
           1.428964371037072,
-          1.563886449269362
+          1.5638864492693618
         ],
         "markets": {
           "over15": 0.7997800173701775,
@@ -2009,7 +2828,52 @@
             "probability": 0.07996644696801078
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3903969755990184,
+            1.6321927629816084
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8042004466003353,
+            "over25": 0.5818518631021462,
+            "btts": 0.604198134334011
+          },
+          "result": [
+            0.32708918199943016,
+            0.24006996642398423,
+            0.43284085157658564
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11046284332029525
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09014832672287862
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.07944698187559351
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2041,7 +2905,7 @@
       "match": "Stade Rennais FC 1901 – AS Monaco FC",
       "eventId": "401876369",
       "kickoff": "2026-12-13T16:15:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.676379+03:00",
+      "generatedAt": "2026-12-12T20:19:42.066163+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.62440725319039,
@@ -2120,7 +2984,52 @@
             "probability": 0.09329028942010073
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6942101014226372,
+            1.2209803836627693
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7878213141711702,
+            "over25": 0.5575431605741121,
+            "btts": 0.5755085259409675
+          },
+          "result": [
+            0.48474279929290404,
+            0.2394727592745913,
+            0.2757844414325047
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11210495586836854
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09496467432586446
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09181552575977465
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2152,7 +3061,7 @@
       "match": "Atalanta BC – Genoa CFC",
       "eventId": "401875032",
       "kickoff": "2026-12-14T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.677458+03:00",
+      "generatedAt": "2026-12-12T20:19:42.067850+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6190464437392478,
@@ -2195,7 +3104,7 @@
           ]
         ],
         "expectedGoals": [
-          1.913829096466142,
+          1.9138290964661417,
           0.991073668320598
         ],
         "markets": {
@@ -2231,7 +3140,52 @@
             "probability": 0.10032469516900197
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.9179598113737897,
+            0.9985539350486472
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7880302787343711,
+            "over25": 0.5578478154459584,
+            "btts": 0.5388038650749453
+          },
+          "result": [
+            0.5883690033337593,
+            0.21933225548978028,
+            0.19229874117646042
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10380390136175197
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10365379417817905
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09954585553782463
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2263,7 +3217,7 @@
       "match": "Como 1907 – Bologna FC 1909",
       "eventId": "401874821",
       "kickoff": "2026-12-12T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.678536+03:00",
+      "generatedAt": "2026-12-12T20:19:42.069530+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3425238643883115,
@@ -2342,7 +3296,52 @@
             "probability": 0.102948184669528
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.739249827496159,
+            0.9669206122864775
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7524570861596458,
+            "over25": 0.5078858341009955,
+            "btts": 0.5108878003981283
+          },
+          "result": [
+            0.5553791890137055,
+            0.23615956708735128,
+            0.208461243898943
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11616815178634446
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11232538045344063
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.1010227189774736
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2374,7 +3373,7 @@
       "match": "FC Internazionale Milano – Torino FC",
       "eventId": "401874766",
       "kickoff": "2026-12-13T14:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.679633+03:00",
+      "generatedAt": "2026-12-12T20:19:42.071200+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.010809260847439,
@@ -2417,7 +3416,7 @@
           ]
         ],
         "expectedGoals": [
-          2.2911968314028255,
+          2.291196831402825,
           0.8683796366645641
         ],
         "markets": {
@@ -2453,7 +3452,52 @@
             "probability": 0.09653417375607332
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.288202726279554,
+            0.8883208146334841
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8257116781866891,
+            "over25": 0.6151751217509629,
+            "btts": 0.5289359493181354
+          },
+          "result": [
+            0.688648620440131,
+            0.18073713733984417,
+            0.13061424222002513
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10924771353118486
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09704701788086764
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.0954877924726656
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2485,7 +3529,7 @@
       "match": "Juventus FC – AC Monza",
       "eventId": "401874783",
       "kickoff": "2026-12-14T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.680835+03:00",
+      "generatedAt": "2026-12-12T20:19:42.073005+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.056499041165707,
@@ -2564,7 +3608,52 @@
             "probability": 0.09333003202444974
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.107824022676093,
+            1.0414021674375522
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8220591938062998,
+            "over25": 0.6093990237759281,
+            "btts": 0.5684238077587306
+          },
+          "result": [
+            0.6182978729978388,
+            0.2031723582741672,
+            0.17852976872799395
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09921232438310108
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.0952680217933677
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.0941371986615288
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2596,7 +3685,7 @@
       "match": "SS Lazio – AS Roma",
       "eventId": "401875007",
       "kickoff": "2026-12-13T11:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.681916+03:00",
+      "generatedAt": "2026-12-12T20:19:42.074709+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4893925146295266,
@@ -2675,7 +3764,52 @@
             "probability": 0.08341361943258727
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.541285744796625,
+            1.6278247579453222
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.824726522868582,
+            "over25": 0.6136122645145154,
+            "btts": 0.6315791051934994
+          },
+          "result": [
+            0.36377414650718987,
+            0.2353263577153691,
+            0.40089949577744105
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10547841795020056
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.08585019008412038
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08128619098517229
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2707,7 +3841,7 @@
       "match": "SSC Napoli – AC Milan",
       "eventId": "401875028",
       "kickoff": "2026-12-13T19:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.683005+03:00",
+      "generatedAt": "2026-12-12T20:19:42.076382+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3028675654013984,
@@ -2751,7 +3885,7 @@
         ],
         "expectedGoals": [
           1.5630437364104743,
-          1.2207737567981287
+          1.220773756798129
         ],
         "markets": {
           "over15": 0.7656688380607326,
@@ -2786,7 +3920,52 @@
             "probability": 0.09189300621746103
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.568543839647225,
+            1.262951429774941
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7742303692728623,
+            "over25": 0.5380200241987186,
+            "btts": 0.5677582535203703
+          },
+          "result": [
+            0.44474922747202017,
+            0.24789634757366888,
+            0.30735442495431103
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11672947688654936
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09242594302090514
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09154765093782008
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2818,7 +3997,7 @@
       "match": "Parma Calcio 1913 – ACF Fiorentina",
       "eventId": "401874761",
       "kickoff": "2026-12-13T17:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.684100+03:00",
+      "generatedAt": "2026-12-12T20:19:42.078214+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3007084986309905,
@@ -2897,7 +4076,52 @@
             "probability": 0.08333098479886451
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3165630091036913,
+            1.7370779913656327
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8087216363794203,
+            "over25": 0.5887196893322406,
+            "btts": 0.6030977580804376
+          },
+          "result": [
+            0.2914072946151212,
+            0.23493938580228108,
+            0.47365331958259776
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10791492925887054
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.0937283242776816
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.08196715881630187
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -2929,7 +4153,7 @@
       "match": "AFC Ajax – SC Cambuur-Leeuwarden",
       "eventId": "401875520",
       "kickoff": "2026-12-13T19:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.685184+03:00",
+      "generatedAt": "2026-12-12T20:19:42.080060+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.9463154809982564,
@@ -3008,7 +4232,52 @@
             "probability": 0.08189562377024592
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.2980431970853257,
+            1.199465747436843
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.863848258500034,
+            "over25": 0.6786918121206492,
+            "btts": 0.6284623092713191
+          },
+          "result": [
+            0.6199776778240099,
+            0.19222587030557356,
+            0.18779645187041666
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09587941948644012
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.08344440140032768
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.07993510418394718
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3040,7 +4309,7 @@
       "match": "AZ – NEC",
       "eventId": "401875519",
       "kickoff": "2026-12-13T15:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.686253+03:00",
+      "generatedAt": "2026-12-12T20:19:42.081766+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6073464502031145,
@@ -3119,7 +4388,52 @@
             "probability": 0.09835809562186727
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.8528386845658225,
+            1.0918754841061549
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7924405908377964,
+            "over25": 0.5643101802773983,
+            "btts": 0.5602391288078489
+          },
+          "result": [
+            0.5516130488084651,
+            0.22666631498508094,
+            0.22172063620645382
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10644802552008133
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.0986155097896283
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09749099331342088
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3151,7 +4465,7 @@
       "match": "FC Groningen – Feyenoord Rotterdam",
       "eventId": "401875518",
       "kickoff": "2026-12-13T13:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.687339+03:00",
+      "generatedAt": "2026-12-12T20:19:42.083440+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6047192087759248,
@@ -3194,7 +4508,7 @@
           ]
         ],
         "expectedGoals": [
-          1.5157558486899496,
+          1.5157558486899494,
           2.0520743390993634
         ],
         "markets": {
@@ -3230,7 +4544,52 @@
             "probability": 0.06822613730494101
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4837284241570092,
+            2.1198164558113204
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8746591242447835,
+            "over25": 0.6978803092803756,
+            "btts": 0.6803828341889913
+          },
+          "result": [
+            0.26854958482737223,
+            0.208992027541044,
+            0.5224583876315837
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.0907655999674187
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.08563533858659463
+            },
+            {
+              "score": [
+                2,
+                2
+              ],
+              "probability": 0.06733575030366183
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3262,7 +4621,7 @@
       "match": "SC Heerenveen – Go Ahead Eagles",
       "eventId": "401875513",
       "kickoff": "2026-12-12T17:45:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.688410+03:00",
+      "generatedAt": "2026-12-12T20:19:42.085085+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.056137565585772,
@@ -3305,7 +4664,7 @@
           ]
         ],
         "expectedGoals": [
-          1.834735258369522,
+          1.8347352583695218,
           1.0795904157244456
         ],
         "markets": {
@@ -3341,7 +4700,52 @@
             "probability": 0.0984087871208981
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.783518441441237,
+            1.1126547461235077
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7847980415457526,
+            "over25": 0.5531508562759874,
+            "btts": 0.558503114599162
+          },
+          "result": [
+            0.5308008009806198,
+            0.2328231537034794,
+            0.2363760453159009
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10960894435183408
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09851119112529018
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.0977447867992012
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3373,7 +4777,7 @@
       "match": "PSV – Telstar 1963",
       "eventId": "401875514",
       "kickoff": "2026-12-13T11:15:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.689486+03:00",
+      "generatedAt": "2026-12-12T20:19:42.086761+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.4501797521317124,
@@ -3452,7 +4856,52 @@
             "probability": 0.08957318052515678
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.195115972718096,
+            1.000394228158618
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8282121935420428,
+            "over25": 0.619158438034749,
+            "btts": 0.5618655405310711
+          },
+          "result": [
+            0.6451849670540344,
+            0.19407698395431322,
+            0.16073804899165253
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.098687847002258
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.0986489568056669
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.08991583882473239
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3484,7 +4933,7 @@
       "match": "Willem II Tilburg – ADO Den Haag",
       "eventId": "401875512",
       "kickoff": "2026-12-13T13:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.690561+03:00",
+      "generatedAt": "2026-12-12T20:19:42.088441+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4194832856847117,
@@ -3527,7 +4976,7 @@
           ]
         ],
         "expectedGoals": [
-          1.4112391188334465,
+          1.4112391188334463,
           1.5911671166891523
         ],
         "markets": {
@@ -3563,7 +5012,52 @@
             "probability": 0.07902834180942751
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3895854480299,
+            1.6462366880495414
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8061386573204907,
+            "over25": 0.5847874733403245,
+            "btts": 0.6060825605086617
+          },
+          "result": [
+            0.32437997815052505,
+            0.23924208465306948,
+            0.4363779371964054
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10988457476496838
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09044800921440688
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.0790772348118343
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3595,7 +5089,7 @@
       "match": "PEC Zwolle – SBV Excelsior",
       "eventId": "401875515",
       "kickoff": "2026-12-12T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.691655+03:00",
+      "generatedAt": "2026-12-12T20:19:42.090095+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6325016804141566,
@@ -3674,7 +5168,52 @@
             "probability": 0.09056749226243462
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4591240330287267,
+            1.208868598868441
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7454729307716087,
+            "over25": 0.49850260290707266,
+            "btts": 0.5384167333784708
+          },
+          "result": [
+            0.4290220156270268,
+            0.2575955014257464,
+            0.3133824829472269
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12239870687744171
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10125062971443943
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08929744740825685
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3706,7 +5245,7 @@
       "match": "Sport Lisboa e Benfica – Sporting Clube de Braga",
       "eventId": "401885368",
       "kickoff": "2026-12-14T20:15:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.692745+03:00",
+      "generatedAt": "2026-12-12T20:19:42.091762+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.664378169660582,
@@ -3785,7 +5324,52 @@
             "probability": 0.09744114349079773
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.1293809483189854,
+            0.8763250497798398
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8017023618344613,
+            "over25": 0.5780870844932116,
+            "btts": 0.514282886806987
+          },
+          "result": [
+            0.6616480870003669,
+            0.19503219997572807,
+            0.14331971302390498
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.11223161265219801
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10541243241684672
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09835137354430913
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3817,7 +5401,7 @@
       "match": "Casa Pia AC – CD Nacional",
       "eventId": "401885374",
       "kickoff": "2026-12-13T15:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.693815+03:00",
+      "generatedAt": "2026-12-12T20:19:42.093425+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2616737530720799,
@@ -3896,7 +5480,52 @@
             "probability": 0.09335158234712222
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.35243138646395,
+            1.1920087315292456
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7217011954957372,
+            "over25": 0.467534776296658,
+            "btts": 0.5162955083223646
+          },
+          "result": [
+            0.4047826971766818,
+            0.2662301736219511,
+            0.3289871292013672
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12657804244566082
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10618885507933486
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09359294949269861
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -3928,7 +5557,7 @@
       "match": "Gil Vicente FC – Sporting Clube de Portugal",
       "eventId": "401885372",
       "kickoff": "2026-12-12T20:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.694898+03:00",
+      "generatedAt": "2026-12-12T20:19:42.095079+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.0112809223284625,
@@ -4007,7 +5636,52 @@
             "probability": 0.09580818542601716
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.0878723548737732,
+            1.7642077717422016
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7776420551966955,
+            "over25": 0.5428676287036361,
+            "btts": 0.549469058555651
+          },
+          "result": [
+            0.23340543415394766,
+            0.23447151109335188,
+            0.5321230547527005
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11078603274533956
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.10183734539167894
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09772478998490702
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4039,7 +5713,7 @@
       "match": "CS Marítimo – Rio Ave FC",
       "eventId": "401885371",
       "kickoff": "2026-12-12T18:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.696011+03:00",
+      "generatedAt": "2026-12-12T20:19:42.096739+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.3193252739153727,
@@ -4118,7 +5792,52 @@
             "probability": 0.09309476097815654
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.352434684305632,
+            1.1401278652461073
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7111728387929135,
+            "over25": 0.4542776479044422,
+            "btts": 0.5043097867968251
+          },
+          "result": [
+            0.4162344984607174,
+            0.2686547642691857,
+            0.3151107372700969
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12751571170316903
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.1118433428303619
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09428604071082237
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4150,7 +5869,7 @@
       "match": "Moreirense FC – FC Famalicão",
       "eventId": "401885370",
       "kickoff": "2026-12-13T15:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.697096+03:00",
+      "generatedAt": "2026-12-12T20:19:42.098437+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2099798455253936,
@@ -4193,8 +5912,8 @@
           ]
         ],
         "expectedGoals": [
-          1.224396578662879,
-          1.2886598522538897
+          1.2243965786628788,
+          1.2886598522538895
         ],
         "markets": {
           "over15": 0.7153478854281928,
@@ -4229,7 +5948,52 @@
             "probability": 0.09922712585678696
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.2079711296355464,
+            1.32283996085916
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7189670833102848,
+            "over25": 0.46406571257534174,
+            "btts": 0.5144138141834395
+          },
+          "result": [
+            0.3389979946224606,
+            0.2675752746781872,
+            0.3934267306993522
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12718812623924677
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.10529070034779751
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09614778053472203
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4261,7 +6025,7 @@
       "match": "FC Porto – CF Estrela da Amadora",
       "eventId": "401885369",
       "kickoff": "2026-12-13T20:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.698175+03:00",
+      "generatedAt": "2026-12-12T20:19:42.100133+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.147263648151583,
@@ -4340,7 +6104,52 @@
             "probability": 0.09576285021237135
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.293103724067285,
+            0.8649831662890334
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.823252267649385,
+            "over25": 0.6112802936746957,
+            "btts": 0.5204956973662676
+          },
+          "result": [
+            0.6949392839777607,
+            0.17907993057720958,
+            0.12598078544502953
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.11175776135872273
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09747292299582301
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09666858227744217
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4372,7 +6181,7 @@
       "match": "Vitória Guimarães – FC Alverca",
       "eventId": "401885367",
       "kickoff": "2026-12-13T18:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.699270+03:00",
+      "generatedAt": "2026-12-12T20:19:42.101810+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.2835552117970126,
@@ -4415,7 +6224,7 @@
           ]
         ],
         "expectedGoals": [
-          1.5027676457302037,
+          1.5027676457302035,
           0.9579385448035003
         ],
         "markets": {
@@ -4451,7 +6260,52 @@
             "probability": 0.09632701867688317
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.5046694599214228,
+            0.9789591100485873
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7093263523513361,
+            "over25": 0.45198053421893997,
+            "btts": 0.48564725671119197
+          },
+          "result": [
+            0.4942653804840017,
+            0.2597404654521513,
+            0.2459941540638469
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.12554948142036565
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1229078085983428
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09445523520109814
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4483,7 +6337,7 @@
       "match": "Club Atlético de Madrid – Valencia CF",
       "eventId": "401882776",
       "kickoff": "2026-12-13T13:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.700352+03:00",
+      "generatedAt": "2026-12-12T20:19:42.103484+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6214717441722737,
@@ -4562,7 +6416,52 @@
             "probability": 0.09622379424755097
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.159502904799979,
+            0.9775358417736237
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8204063523686704,
+            "over25": 0.6068014809568919,
+            "btts": 0.5517916311654463
+          },
+          "result": [
+            0.6435629013268404,
+            0.19638945037234817,
+            0.16004764830081145
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10122294586375416
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09894905759173088
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09374652438648125
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4594,7 +6493,7 @@
       "match": "RCD Espanyol de Barcelona – RC Celta de Vigo",
       "eventId": "401882772",
       "kickoff": "2026-12-14T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.701437+03:00",
+      "generatedAt": "2026-12-12T20:19:42.105147+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.1948958639232077,
@@ -4637,7 +6536,7 @@
           ]
         ],
         "expectedGoals": [
-          1.3582383340361994,
+          1.3582383340361992,
           1.0478784762566127
         ],
         "markets": {
@@ -4673,7 +6572,52 @@
             "probability": 0.09462541887194605
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3561488405126223,
+            1.0863164865505255
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7006905968615308,
+            "over25": 0.44134576075930765,
+            "btts": 0.4918378763799492
+          },
+          "result": [
+            0.4294033130631662,
+            0.2706885759643226,
+            0.2999081109725113
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12808979007295693
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11791203729190515
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09445112973332571
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4705,7 +6649,7 @@
       "match": "Málaga CF – FC Barcelona",
       "eventId": "401882770",
       "kickoff": "2026-12-12T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.702518+03:00",
+      "generatedAt": "2026-12-12T20:19:42.106817+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.078579904260263,
@@ -4784,7 +6728,52 @@
             "probability": 0.09512205120457551
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.0158434405909942,
+            2.0287610768837285
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8074155928111487,
+            "over25": 0.5867285487344585,
+            "btts": 0.5540199088393848
+          },
+          "result": [
+            0.18250134643935287,
+            0.2095036397433278,
+            0.6079950138173191
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09954137868500322
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09813021337919536
+            },
+            {
+              "score": [
+                0,
+                2
+              ],
+              "probability": 0.09798889741030602
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4816,7 +6805,7 @@
       "match": "Real Betis Balompié – Real Racing Club de Santander",
       "eventId": "401882775",
       "kickoff": "2026-12-12T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.703619+03:00",
+      "generatedAt": "2026-12-12T20:19:42.108487+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.102062319992866,
@@ -4895,7 +6884,52 @@
             "probability": 0.09574294666663331
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.0353464837493096,
+            1.0541381878972413
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8138245381545748,
+            "over25": 0.5965564468258449,
+            "btts": 0.5663975641149367
+          },
+          "result": [
+            0.6003471398009321,
+            0.20991135666719193,
+            0.18974150353187613
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09940268344585526
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09767642437246918
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09429758316994503
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -4927,7 +6961,7 @@
       "match": "Real Madrid CF – CA Osasuna",
       "eventId": "401882769",
       "kickoff": "2026-12-13T20:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.704746+03:00",
+      "generatedAt": "2026-12-12T20:19:42.110146+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         2.2406696276389946,
@@ -5006,7 +7040,52 @@
             "probability": 0.08987327203858714
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.339102275874708,
+            0.9436916719234114
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8392955571299402,
+            "over25": 0.6371063562703991,
+            "btts": 0.5519206953504846
+          },
+          "result": [
+            0.6850902486213828,
+            0.1789633516498518,
+            0.1359463997287654
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10265240543607625
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09687222011293069
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.08777077128676587
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -5038,7 +7117,7 @@
       "match": "Real Sociedad de Fútbol – Getafe CF",
       "eventId": "401882768",
       "kickoff": "2026-12-13T17:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.705817+03:00",
+      "generatedAt": "2026-12-12T20:19:42.111834+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.6332602432062575,
@@ -5081,7 +7160,7 @@
           ]
         ],
         "expectedGoals": [
-          1.6730389247190025,
+          1.6730389247190027,
           1.0740213410582615
         ],
         "markets": {
@@ -5117,7 +7196,52 @@
             "probability": 0.09634009125768864
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6527931134351401,
+            1.1183027497264413
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.763954388616695,
+            "over25": 0.5236279990116417,
+            "btts": 0.5442450901808551
+          },
+          "result": [
+            0.4983046293194355,
+            0.24409153124662483,
+            0.25760383943393966
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11569277687599078
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10345389645540218
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.0956081124474129
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -5149,7 +7273,7 @@
       "match": "fenerbahce – trabzonspor",
       "eventId": "401888223",
       "kickoff": "2026-12-13T16:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.706890+03:00",
+      "generatedAt": "2026-12-12T20:19:42.113502+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.685779805263794,
@@ -5228,7 +7352,52 @@
             "probability": 0.08535066019008986
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6948969403137122,
+            1.327154958777983
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8041213029648346,
+            "over25": 0.5817322643741583,
+            "btts": 0.5998522527679451
+          },
+          "result": [
+            0.4613741036644109,
+            0.23762221156668326,
+            0.3010036847689058
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10954800324480861
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09283628775855135
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.08254349088645846
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -5260,7 +7429,7 @@
       "match": "gaziantep – besiktas",
       "eventId": "401888228",
       "kickoff": "2026-12-14T17:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.707986+03:00",
+      "generatedAt": "2026-12-12T20:19:42.115168+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.0825952361868107,
@@ -5339,7 +7508,52 @@
             "probability": 0.09890909874174958
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.0480097395575851,
+            1.9519664310971958
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.8008481673205543,
+            "over25": 0.5768045800823752,
+            "btts": 0.5571587705451331
+          },
+          "result": [
+            0.19880101706122938,
+            0.21721220123250926,
+            0.5839867817062613
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10185082861834538
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09940469922122187
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09718500198418144
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -5371,7 +7585,7 @@
       "match": "goztepe – konyaspor",
       "eventId": "401888224",
       "kickoff": "2026-12-13T13:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.709070+03:00",
+      "generatedAt": "2026-12-12T20:19:42.116841+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.4665664072990858,
@@ -5450,7 +7664,52 @@
             "probability": 0.10032991494845565
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6944499762777143,
+            0.9891702133594851
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7483520454216912,
+            "over25": 0.5023545612777157,
+            "btts": 0.5127300021876867
+          },
+          "result": [
+            0.5392509662988926,
+            0.24073579854697308,
+            0.2200132351541344
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11575701313211327
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1145033893777492
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.0980722340778442
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -5482,7 +7741,7 @@
       "match": "kocaelispor – genclerbirligi",
       "eventId": "401888222",
       "kickoff": "2026-12-13T10:30:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.710158+03:00",
+      "generatedAt": "2026-12-12T20:19:42.118518+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5991223143708684,
@@ -5561,7 +7820,52 @@
             "probability": 0.10221445194707837
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.573933633316461,
+            0.9607367111986627
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7197435786196337,
+            "over25": 0.4650490429271948,
+            "btts": 0.48944852787510185
+          },
+          "result": [
+            0.5164847946363436,
+            0.2528860858504559,
+            0.2306291195132005
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.12479381797172341
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1198940022560781
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09820859366783385
+            }
+          ]
+        }
       },
       "topScores": [
         {
@@ -5593,7 +7897,7 @@
       "match": "rizespor – basaksehir",
       "eventId": "401888225",
       "kickoff": "2026-12-13T13:00:00+00:00",
-      "generatedAt": "2026-12-12T20:13:53.711257+03:00",
+      "generatedAt": "2026-12-12T20:19:42.120186+03:00",
       "historyCutoffExclusive": "2026-12-12",
       "expectedGoals": [
         1.5085797509933778,
@@ -5672,7 +7976,52 @@
             "probability": 0.08341203414907543
           }
         ],
-        "historicalHoldoutPassed": false
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4385699032406807,
+            1.4876959064265727
+          ],
+          "scales": [
+            0.9852958146539698,
+            0.9555749167396956
+          ],
+          "markets": {
+            "over15": 0.7895646946592298,
+            "over25": 0.5600891249460445,
+            "btts": 0.5904374409835275
+          },
+          "result": [
+            0.3658780265931433,
+            0.24639758546308724,
+            0.3877243879437696
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11470544770377143
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.08532341249686404
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08250590240219671
+            }
+          ]
+        }
       },
       "topScores": [
         {
