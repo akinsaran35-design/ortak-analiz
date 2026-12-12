@@ -52,6 +52,10 @@ def fit_candidate(history,future,keys,vector,factories,elo_rates):
     base={name:loss(raw,[int(i==j) for j in range(3)]) for i,name in enumerate(NAMES)}
     hybrid_loss=loss(held,w)
     audit=dict(status="historical_holdout_only",productionApproved=False,trainMatches=len(train),tuneMatches=len(tune),testMatches=len(test),tuneStart=t1,testStart=t2,weights=dict(zip(NAMES,w)),goalScales=list(scales),tuneLogLoss=tune_loss,testLogLoss=hybrid_loss,baselineTestLogLoss=base,beatsBestBaseline=hybrid_loss<min(base.values()),prospectiveValidated=False)
+    # Report the holdout decision without selecting a new model on the test set.
+    audit["reviewDecision"]="continue_shadow" if audit["beatsBestBaseline"] else "reject_promotion"
+    audit["minimumProspectiveReview"]=100
+    audit["calibrationScope"]="global_goal_rate_scaling"
     def pmf(l):
         p=[math.exp(-l)]
         for i in range(1,51):p.append(p[-1]*l/i)
