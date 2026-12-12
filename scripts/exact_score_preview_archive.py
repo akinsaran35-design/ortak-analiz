@@ -26,21 +26,56 @@ def merge(old,preview,now):
             if k not in records:records[k]=dict(r,archivedAt=now.isoformat(),model=MODEL)
     return records
 
+def evidence_id(row,now):
+    """Validate source identity and the original acceptance time, not feed recency forever."""
+    try:
+        result,sources=row["result"],row["sources"]
+        accepted=datetime.fromisoformat(row["acceptedAt"]) if "acceptedAt" in row else now
+        if accepted.tzinfo is None or accepted>now or row["date"]>accepted.astimezone(TR).date().isoformat():return None
+        if not isinstance(result,list) or len(result)!=2 or not all(type(v) is int and v>=0 for v in result):return None
+        if not isinstance(sources,list) or not all(isinstance(u,str) and u.startswith("https://") and urlparse(u).hostname for u in sources):return None
+        if len({urlparse(u).hostname for u in sources})<2:return None
+        if row["date"]==accepted.astimezone(TR).date().isoformat() or "sameDayFinalObservedAt" in row:
+            from multi_league_results import source_urls
+            observed=datetime.fromisoformat(row["sameDayFinalObservedAt"])
+            if observed.tzinfo is None or observed.astimezone(TR).date().isoformat()!=row["date"] or not timedelta(0)<=accepted-observed<=timedelta(minutes=30):return None
+            if source_urls(row["league"],row["date"])[1] not in sources:return None
+        return canonical_id(row["date"],row["league"],row["home"],row["away"])
+    except (ValueError,TypeError,KeyError,AttributeError):return None
+
+def retain_evidence(previous,fresh,multi,now):
+    """Persist corroborated rows. Quarantine disagreements instead of silently losing or replacing scores."""
+    evidence={}
+    blocked=set()
+    for value in previous.get("quarantinedEvidence",[]):
+        if isinstance(value,list) and len(value)==4 and all(isinstance(v,str) for v in value):blocked.add(tuple(value))
+    try:
+        from multi_league_results import APPROVED,source_urls
+        if multi.get("version") in ("4.69","4.70") and timedelta(0)<=now-datetime.fromisoformat(multi["updatedAt"])<=timedelta(minutes=30):
+            groups=list(multi["groups"])
+            if multi.get("observationDate")==now.astimezone(TR).date().isoformat():groups+=multi.get("todayObservations",[])
+            for g in groups:
+                code,day=g["league"],g["date"]
+                if code not in APPROVED or g["sources"]!=list(source_urls(code,day)):continue
+                for row in g["rows"]:
+                    if row["date"]==day and row["status"] in ("conflict","archive_conflict","ambiguous"):
+                        try:blocked.add(canonical_id(day,code,row["home"],row["away"]))
+                        except (ValueError,TypeError,KeyError):continue
+    except (ValueError,TypeError,KeyError,AttributeError):pass
+    rows=list(previous.get("verifiedEvidence",[]))+[dict(r,acceptedAt=now.isoformat()) for r in fresh if isinstance(r,dict)]
+    for row in rows:
+        if not isinstance(row,dict) or "acceptedAt" not in row:continue
+        ident=evidence_id(row,now)
+        if ident is None:continue
+        if ident in evidence and evidence[ident]["result"]!=row["result"]:blocked.add(ident)
+        else:evidence.setdefault(ident,row)
+    return [v for k,v in evidence.items() if k not in blocked],[list(k) for k in sorted(blocked)]
+
 def performance(records,verified,now):
     found=defaultdict(list)
     for r in verified:
-        try:
-            s=r["result"];sources=r["sources"]
-            today=now.astimezone(TR).date().isoformat()
-            if r["date"]>today or len(s)!=2 or not all(type(v) is int and v>=0 for v in s):continue
-            if r["date"]==today:
-                from multi_league_results import source_urls
-                observed=datetime.fromisoformat(r["sameDayFinalObservedAt"])
-                if observed.tzinfo is None or observed.astimezone(TR).date().isoformat()!=today or not timedelta(0)<=now-observed<=timedelta(minutes=30):continue
-                if source_urls(r["league"],r["date"])[1] not in sources:continue
-            if len({urlparse(u).hostname for u in sources if u.startswith("https://") and urlparse(u).hostname})<2:continue
-            found[canonical_id(r["date"],r["league"],r["home"],r["away"])].append(r)
-        except (ValueError,TypeError,KeyError,AttributeError):continue
+        ident=evidence_id(r,now)
+        if ident is not None:found[ident].append(r)
     ids=defaultdict(list)
     for k,r in records.items():
         try:
@@ -55,8 +90,7 @@ def performance(records,verified,now):
         try:
             g,kick,arch=map(datetime.fromisoformat,(r["generatedAt"],r["kickoff"],r["archivedAt"]))
             if not g<=arch<kick<now:continue
-            if r["date"]==now.astimezone(TR).date().isoformat():
-                if not all(kick+timedelta(minutes=90)<=datetime.fromisoformat(v["sameDayFinalObservedAt"]) for v in candidates):continue
+            if not all("sameDayFinalObservedAt" not in v or kick+timedelta(minutes=90)<=datetime.fromisoformat(v["sameDayFinalObservedAt"]) for v in candidates):continue
         except (ValueError,TypeError,KeyError):continue
         actual=candidates[0]["result"]
         rank=[x["score"] for x in r["topScores"]]
@@ -117,7 +151,11 @@ if __name__=="__main__":
     preview=json.loads(Path("current_exact_score_preview.json").read_text())
     records=merge(old,preview,now)
     p.write_text(json.dumps(dict(mode="research_only",productionApproved=False,records=records),ensure_ascii=False,indent=2)+"\n")
-    verified=load_verified(".",now,include_today=True)
+    reportpath=Path("exact_score_preview_performance.json")
+    old_report=json.loads(reportpath.read_text()) if reportpath.exists() else {}
+    multi_path=Path("multi_league_results.json")
+    multi=json.loads(multi_path.read_text()) if multi_path.exists() else {}
+    verified,quarantined=retain_evidence(old_report,load_verified(".",now,include_today=True),multi,now)
     # Independent paired ledger: old Elo-only captures cannot block newer ML captures.
     pairpath=Path("exact_score_paired_archive.json")
     previous=json.loads(pairpath.read_text()) if pairpath.exists() else {"records":{}}
@@ -150,5 +188,7 @@ if __name__=="__main__":
     report["hybridResearch"]={k:hy_report[k] for k in ("archived","verified","topHits","topRates","byLeague")}
     report["hybridResearch"]["historicalAudit"]=preview.get("hybridAudit")
 
-    Path("exact_score_preview_performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
-    print(json.dumps({k:v for k,v in report.items() if k!="outcomes"}))
+    report["verifiedEvidence"]=verified
+    report["quarantinedEvidence"]=quarantined
+    reportpath.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+    print(json.dumps({k:v for k,v in report.items() if k not in ("outcomes","verifiedEvidence","quarantinedEvidence")}))
