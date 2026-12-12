@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-12T11:49:55.164Z",
-  "recorded": 304,
+  "updatedAt": "2026-12-12T12:45:13.721Z",
+  "recorded": 314,
   "counts": {
-    "evaluated": 102,
-    "pending": 202,
+    "evaluated": 104,
+    "pending": 210,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 102,
-      "correct": 85,
+      "tested": 104,
+      "correct": 87,
       "incorrect": 17,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8333333333333334,
-      "brier": 0.14862056907501148
+      "accuracy": 0.8365384615384616,
+      "brier": 0.14592242450961
     },
     "over15": {
-      "tested": 78,
-      "correct": 49,
+      "tested": 80,
+      "correct": 51,
       "incorrect": 29,
       "excludedAlreadyReached": 24,
-      "accuracy": 0.6282051282051282,
-      "brier": 0.22582367120048344
+      "accuracy": 0.6375,
+      "brier": 0.22186698204548644
     },
     "over25": {
-      "tested": 91,
-      "correct": 54,
+      "tested": 93,
+      "correct": 56,
       "incorrect": 37,
       "excludedAlreadyReached": 11,
-      "accuracy": 0.5934065934065934,
-      "brier": 0.26542499840419087
+      "accuracy": 0.6021505376344086,
+      "brier": 0.26172830096704164
     }
   },
   "rows": [
@@ -8925,7 +8925,32 @@
         "over15": 0.9407515855796295,
         "over25": 0.7733146030388098
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261211",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9407515855796295
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9407515855796295
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7733146030388098
+        }
+      }
     },
     {
       "key": "fr.1:401876375",
@@ -8948,7 +8973,32 @@
         "over15": 0.637230327356489,
         "over25": 0.3683352629847636
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261211",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8854411560073123
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.637230327356489
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.3683352629847636
+        }
+      }
     },
     {
       "key": "sco.2:401878511",
@@ -9499,6 +9549,236 @@
         "atLeastOne": 0.5852170883184187,
         "over15": 0.5852170883184187,
         "over25": 0.22020812603862705
+      },
+      "status": "pending"
+    },
+    {
+      "key": "eng.4:401881225",
+      "league": "eng.4",
+      "eventId": "401881225",
+      "home": "Chesterfield",
+      "away": "Grimsby Town",
+      "minute": 14,
+      "observedClock": "14'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 14,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8666997951649362,
+        "over15": 0.5980796854215503,
+        "over25": 0.327424574846775
+      },
+      "status": "pending"
+    },
+    {
+      "key": "eng.3:401880705",
+      "league": "eng.3",
+      "eventId": "401880705",
+      "home": "Burton Albion",
+      "away": "Reading",
+      "minute": 14,
+      "observedClock": "14'",
+      "observedStatus": "STATUS_IN_PROGRESS",
+      "elapsed": 14,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        0,
+        2
+      ],
+      "probabilities": {
+        "atLeastOne": 0.9527127772217855,
+        "over15": 1,
+        "over25": 0.9527127772217855
+      },
+      "status": "pending"
+    },
+    {
+      "key": "en.2:401880094",
+      "league": "en.2",
+      "eventId": "401880094",
+      "home": "Preston North End",
+      "away": "Middlesbrough",
+      "minute": 13,
+      "observedClock": "13'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 13,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8762073495513834,
+        "over15": 0.6175862697381882,
+        "over25": 0.3474375061348699
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ger.2:401885029",
+      "league": "ger.2",
+      "eventId": "401885029",
+      "home": "Hertha Berlin",
+      "away": "SV Darmstadt 98",
+      "minute": 42,
+      "observedClock": "42'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 42,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6920376604822761,
+        "over15": 0.6920376604822761,
+        "over25": 0.3293264606058458
+      },
+      "status": "pending"
+    },
+    {
+      "key": "eng.4:401881217",
+      "league": "eng.4",
+      "eventId": "401881217",
+      "home": "Tranmere Rovers",
+      "away": "York City",
+      "minute": 13,
+      "observedClock": "13'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 13,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8762073495513834,
+        "over15": 0.6175862697381882,
+        "over25": 0.3474375061348699
+      },
+      "status": "pending"
+    },
+    {
+      "key": "eng.3:401880062",
+      "league": "eng.3",
+      "eventId": "401880062",
+      "home": "Stevenage",
+      "away": "Stockport County",
+      "minute": 13,
+      "observedClock": "13'",
+      "observedStatus": "STATUS_IN_PROGRESS",
+      "elapsed": 13,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8762073495513834,
+        "over15": 0.6175862697381882,
+        "over25": 0.3474375061348699
+      },
+      "status": "pending"
+    },
+    {
+      "key": "en.2:401880093",
+      "league": "en.2",
+      "eventId": "401880093",
+      "home": "Queens Park Rangers",
+      "away": "Watford",
+      "minute": 13,
+      "observedClock": "13'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 13,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.927658447327427,
+        "over15": 0.927658447327427,
+        "over25": 0.7376637337966692
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ger.2:401885026",
+      "league": "ger.2",
+      "eventId": "401885026",
+      "home": "Holstein Kiel",
+      "away": "Hannover 96",
+      "minute": 43,
+      "observedClock": "43'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 43,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        3,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.820376983513559,
+        "over15": 1,
+        "over25": 1
+      },
+      "status": "pending"
+    },
+    {
+      "key": "en.2:401880091",
+      "league": "en.2",
+      "eventId": "401880091",
+      "home": "Stoke City",
+      "away": "West Bromwich Albion",
+      "minute": 13,
+      "observedClock": "13'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 13,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.9276584473274269,
+        "over15": 0.737663733796669,
+        "over25": 0.48816679990434064
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ger.2:401885023",
+      "league": "ger.2",
+      "eventId": "401885023",
+      "home": "TSV Eintracht Braunschweig",
+      "away": "Karlsruher SC",
+      "minute": 43,
+      "observedClock": "43'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 43,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-12T12:45:13.721Z",
+      "score": [
+        4,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.820376983513559,
+        "over15": 1,
+        "over25": 1
       },
       "status": "pending"
     }
