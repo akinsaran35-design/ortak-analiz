@@ -45,8 +45,37 @@ def generate(daily,now,clock,reader=read):
         eligible.setdefault((l,h,a),[]).append((f,k))
     # Synthetic target rows are all on cutoff day and never enter any target feature.
     targets=[dict(league=l,date=cutoff.isoformat(),home=h,away=a,score=[0,0],stats={},source="fixture_target_only",verification="single_source_only") for l,h,a in eligible]
+    prepared=prepare(rows+targets)
     forecast=[]
-    for r in prepare(rows+targets):
+    ml={}
+    ml_error=None
+    try:
+        from exact_score_ml_research import enrich_history
+        from extra_league_retraining import vector
+        from xgboost import XGBRegressor
+        from lightgbm import LGBMRegressor
+        import numpy as np
+        enriched=enrich_history(rows+targets,prepared)
+        train=[r for r in enriched if r["date"]<cutoff.isoformat()]
+        future=[r for r in enriched if r["date"]==cutoff.isoformat()]
+        if len(train)>=1000 and future:
+            keys=sorted(train[0]["features"])
+            X=vector(train,keys)
+            Y=np.array([r["observedScore"] for r in train])
+            F=vector(future,keys)
+            factories={"xgboost":lambda:XGBRegressor(objective="count:poisson",n_estimators=100,max_depth=3,learning_rate=.03,n_jobs=1,random_state=42,reg_lambda=10),"lightgbm":lambda:LGBMRegressor(objective="poisson",n_estimators=100,num_leaves=7,min_child_samples=40,learning_rate=.03,n_jobs=1,random_state=42,verbosity=-1)}
+            for name,factory in factories.items():
+                rates=[]
+                for j in range(2):
+                    model=factory()
+                    model.fit(X,Y[:,j])
+                    rates.append(np.clip(model.predict(F),.15,4.))
+                for i,r in enumerate(future):
+                    ml.setdefault((r["league"],r["home"],r["away"]),{})[name]=[float(v[i]) for v in rates]
+    except (ImportError,ValueError,TypeError,KeyError,RuntimeError) as e:
+        ml={}
+        ml_error=type(e).__name__
+    for r in prepared:
         if r["date"]!=cutoff.isoformat():continue
         fts=r["features"]
         if any(fts.get(side+"_last10_shotsOnTarget_sample",0)<5 for side in ("home","away")):continue
@@ -56,8 +85,8 @@ def generate(daily,now,clock,reader=read):
         for f,k in eligible[r["league"],r["home"],r["away"]]:
             stamp=clock()
             if stamp+timedelta(minutes=5)>=k:continue
-            forecast.append(dict(date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
-    return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,forecasts=forecast)
+            forecast.append(dict(date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
+    return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,mlError=ml_error,forecasts=forecast)
 
 if __name__=="__main__":
     clock=lambda:datetime.now(TR)
