@@ -35,6 +35,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add basketbol-arsiv.json
+          if test -d basketball-predictions; then git add basketball-predictions; fi
           if test -f basketball-globalscorex-history.json; then git add basketball-globalscorex-history.json; fi
           git diff --cached --quiet && exit 0
           git commit -m 'Refresh basketball fixtures and results'
