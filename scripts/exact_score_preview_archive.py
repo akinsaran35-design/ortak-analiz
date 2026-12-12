@@ -132,5 +132,23 @@ if __name__=="__main__":
     report["pairedModels"]=paired_report["pairedModels"]
     report["pairedArchived"]=len(paired)
     report["pairedVerified"]=paired_report["verified"]
+    # Freeze calibrated mixture separately; never replace the original or paired captures.
+    hybridpath=Path("exact_score_hybrid_archive.json")
+    previous_hybrid=json.loads(hybridpath.read_text()) if hybridpath.exists() else {"records":{}}
+    hybrid_rows=[]
+    for row in preview["forecasts"]:
+        hy=row.get("hybridResearch")
+        if not isinstance(hy,dict) or hy.get("model")!="three_model_calibrated_mixture_v1" or hy.get("productionApproved") is not False:continue
+        try:
+            if abs(sum(hy["weights"].values())-1)>1e-8 or abs(sum(hy["result"])-1)>1e-8:continue
+            hybrid_rows.append(dict(row,expectedGoals=hy["expectedGoals"],topScores=hy["topScores"],researchML={},hybridAudit=preview.get("hybridAudit")))
+        except (KeyError,TypeError,ValueError):continue
+    hybrid=merge(previous_hybrid,dict(preview,forecasts=hybrid_rows),now)
+    hybridpath.write_text(json.dumps(dict(mode="research_only",productionApproved=False,records=hybrid),ensure_ascii=False,indent=2)+"\n")
+    # Score hit rates use the actual frozen mixture ranks, not a Poisson at its mean.
+    hy_report=performance(hybrid,verified,now)
+    report["hybridResearch"]={k:hy_report[k] for k in ("archived","verified","topHits","topRates","byLeague")}
+    report["hybridResearch"]["historicalAudit"]=preview.get("hybridAudit")
+
     Path("exact_score_preview_performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k!="outcomes"}))
