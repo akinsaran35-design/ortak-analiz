@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/current_exact_score_preview.py'
+      - 'scripts/hybrid_score_calibration.py'
       - 'scripts/exact_score_preview_archive.py'
       - '.github/workflows/current-exact-score-preview.yml'
 permissions:
@@ -33,6 +34,24 @@ jobs:
           assert not d["forecasts"] and not d["productionApproved"]
           PY
       - run: pip install numpy==2.2.6 xgboost==3.0.2 lightgbm==4.6.0 scikit-learn==1.6.1 scipy==1.15.3
+      - name: Test mixture calibration on synthetic chronological data
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from hybrid_score_calibration import fit_candidate
+          import numpy as np
+          from datetime import date,timedelta
+          class Dummy:
+              def fit(self,X,y): self.mean=max(.15,float(np.mean(y)))
+              def predict(self,X): return np.full(len(X),self.mean)
+          rows=[dict(date=(date(2024,1,1)+timedelta(days=i//10)).isoformat(),league="T",home="A",away="B",observedScore=[i%4,i%3]) for i in range(1000)]
+          future=[dict(date="2025-01-01",league="T",home="A",away="B")]
+          f,a=fit_candidate(rows,future,[],lambda rows,keys:np.zeros((len(rows),1)),{"xgboost":Dummy,"lightgbm":Dummy},lambda r,*args:(1.5,1.0))
+          v=f["T","A","B"]
+          assert abs(sum(v["result"])-1)<1e-9
+          assert abs(sum(v["weights"].values())-1)<1e-9
+          assert 0<=v["markets"]["over25"]<=v["markets"]["over15"]<=1
+          assert not v["productionApproved"] and a["testMatches"]>=100
+          PY
       - run: python scripts/current_exact_score_preview.py
       - run: python scripts/exact_score_preview_archive.py
       - name: Publish only research preview
