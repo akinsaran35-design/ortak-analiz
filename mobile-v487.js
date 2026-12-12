@@ -635,6 +635,13 @@ const views={
  }
  else legacy.append(node("p",state?"Maç öncesi olasılıklar gizlendi.":"Model tahmini yok.","subtle"));
  const scores=preview?preview.topScores.map(y=>({score:y.score.join("–"),p:y.probability*100})):topScores(c?.expectedGoals?.home,c?.expectedGoals?.away),score=node("article",undefined,"panel score-panel");score.append(node("h3","▥ En olası skorlar"),node("strong",scores.length?scores.map(s=>s.score).join(", "):"—","score-line"),node("p",preview?"Elo + İsabetli Şut Poisson · araştırma":"Poisson model senaryoları","subtle"));
+ const hy=preview?.hybridResearch;
+ if(hy?.model==="three_model_calibrated_mixture_v1"&&hy.productionApproved===false&&Array.isArray(hy.expectedGoals)&&hy.expectedGoals.length===2&&hy.expectedGoals.every(v=>Number.isFinite(v)&&v>=0&&v<=12)&&Array.isArray(hy.result)&&hy.result.length===3&&hy.result.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(hy.result.reduce((a,b)=>a+b,0)-1)<1e-6&&["over15","over25","btts"].every(k=>Number.isFinite(hy.markets?.[k])&&hy.markets[k]>=0&&hy.markets[k]<=1)&&hy.markets.over25<=hy.markets.over15&&["elo","xgboost","lightgbm"].every(k=>Number.isFinite(hy.weights?.[k])&&hy.weights[k]>=0&&hy.weights[k]<=1)&&Math.abs(Object.values(hy.weights).reduce((a,b)=>a+b,0)-1)<1e-6){
+ const hb=node("article",undefined,"panel");
+ hb.append(node("h3","Kalibre hibrit · üç model araştırması"),node("p",hy.historicalHoldoutPassed?"Tarihsel ayrılmış testte en iyi tek modeli geçti; ileriye dönük onay yok.":"Tarihsel ayrılmış testte üstünlük kanıtlanmadı; üretim onayı yok.","subtle"),metrics([["Elo + Şut",pct(hy.weights.elo*100)],["XGBoost",pct(hy.weights.xgboost*100)],["LightGBM",pct(hy.weights.lightgbm*100)]]),metrics([["Ev sahibi",displayNumber(hy.expectedGoals[0])],["Deplasman",displayNumber(hy.expectedGoals[1])]]),metrics([["MS 1",pct(hy.result[0]*100)],["MS X",pct(hy.result[1]*100)],["MS 2",pct(hy.result[2]*100)]]),probabilityBars({"1.5 Üst":hy.markets.over15*100,"2.5 Üst":hy.markets.over25*100,"KG Var":hy.markets.btts*100}));
+ if(Array.isArray(hy.topScores)&&hy.topScores.length===3&&hy.topScores.every(s=>Array.isArray(s.score)&&s.score.length===2&&s.score.every(n=>Number.isSafeInteger(n)&&n>=0)&&Number.isFinite(s.probability)&&s.probability>=0&&s.probability<=1))hb.append(node("p","En olası skorlar: "+hy.topScores.map(s=>s.score.join("–")+" ("+pct(s.probability*100)+")").join(" · "),"subtle"));
+ out.append(hb);
+ }
  if(preview?.researchML){
  const mlbox=node("article",undefined,"panel");
  mlbox.append(node("h3","XGBoost ve LightGBM · araştırma karşılaştırması"),node("p","Maç öncesi model hesaplamaları; doğrulanmış başarı veya üretim onayı değildir.","subtle"));
