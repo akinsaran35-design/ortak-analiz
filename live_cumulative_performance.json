@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-12T00:16:56.058Z",
+  "updatedAt": "2026-12-12T02:00:53.174Z",
   "recorded": 299,
   "counts": {
-    "evaluated": 101,
-    "pending": 198,
+    "evaluated": 102,
+    "pending": 197,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 101,
-      "correct": 84,
+      "tested": 102,
+      "correct": 85,
       "incorrect": 17,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8316831683168316,
-      "brier": 0.14997271715193508
+      "accuracy": 0.8333333333333334,
+      "brier": 0.14862056907501148
     },
     "over15": {
       "tested": 78,
       "correct": 49,
       "incorrect": 29,
-      "excludedAlreadyReached": 23,
+      "excludedAlreadyReached": 24,
       "accuracy": 0.6282051282051282,
       "brier": 0.22582367120048344
     },
     "over25": {
-      "tested": 90,
-      "correct": 53,
+      "tested": 91,
+      "correct": 54,
       "incorrect": 37,
       "excludedAlreadyReached": 11,
-      "accuracy": 0.5888888888888889,
-      "brier": 0.268240236016396
+      "accuracy": 0.5934065934065934,
+      "brier": 0.26542499840419087
     }
   },
   "rows": [
@@ -9017,7 +9017,30 @@
         "over15": 1,
         "over25": 0.8902110510764893
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261211",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8902110510764893
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8902110510764893
+        }
+      }
     },
     {
       "key": "ned.2:401876072",
