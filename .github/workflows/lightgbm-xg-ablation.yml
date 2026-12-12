@@ -1,0 +1,41 @@
+name: LightGBM xG ablation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/lightgbm_xg_ablation.py'
+      - '.github/workflows/lightgbm-xg-ablation.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6 scipy==1.15.3 lightgbm==4.6.0
+      - name: Check prior-day xG isolation
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import date,timedelta
+          from lightgbm_xg_ablation import prior_features
+          d=date(2026,8,1)
+          rows=[(d+timedelta(days=i),i,"A","B",1,0,(1.2,.4)) for i in range(6)]
+          f=prior_features(rows)
+          assert f[d.isoformat(),"A","B"]["home_xg_5"] is None
+          key=((d+timedelta(days=5)).isoformat(),"A","B")
+          assert abs(f[key]["home_xg_5"]-1.2)<1e-9
+          assert abs(f[key]["away_xga_5"]-1.2)<1e-9
+          changed=rows[:-1]+[(*rows[-1][:-1],(99.,99.))]
+          assert prior_features(changed)[key]==f[key]
+          PY
+      - run: python scripts/lightgbm_xg_ablation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lightgbm-xg-ablation
+          path: lightgbm_xg_ablation.json
+          if-no-files-found: error
