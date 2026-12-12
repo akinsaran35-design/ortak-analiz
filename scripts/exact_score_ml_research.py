@@ -39,7 +39,7 @@ def evaluate(rows):
             model.fit(X,y[:,j])
             fitted.append(model)
         predictions[name]=[np.clip(np.column_stack([m.predict(vector(g,keys)) for m in fitted]),.15,4.) for g in (tune,test,later)]
-    base=[np.array([enriched_rates(r,.5,True) for r in g]) for g in (tune,test)]
+    base=[np.array([enriched_rates(r,.5,True) for r in g]) for g in (tune,test,later)]
     predictions["eloShotsPoisson"]=base
     candidates=[]
     for name in constructors:
