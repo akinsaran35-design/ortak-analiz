@@ -74,11 +74,16 @@ def generate(daily,now,clock,reader=read):
             except (ValueError,TypeError,KeyError,RuntimeError) as e:
                 hybrid_audit={"status":"unavailable","reason":type(e).__name__}
             for name,factory in factories.items():
+                # Preserve the established 160-feature LightGBM reference.
+                # New trends/conversion columns remain isolated in research ablation.
+                model_keys=[k for k in keys if not (k.endswith("_trend") or "_conversion_" in k)] if name=="lightgbm" else keys
+                model_X=vector(train,model_keys)
+                model_F=vector(future,model_keys)
                 rates=[]
                 for j in range(2):
                     model=factory()
-                    model.fit(X,Y[:,j])
-                    rates.append(np.clip(model.predict(F),.15,4.))
+                    model.fit(model_X,Y[:,j])
+                    rates.append(np.clip(model.predict(model_F),.15,4.))
                 for i,r in enumerate(future):
                     ml.setdefault((r["league"],r["home"],r["away"]),{})[name]=[float(v[i]) for v in rates]
     except (ImportError,ValueError,TypeError,KeyError,RuntimeError) as e:
