@@ -78,8 +78,29 @@ def performance(records,verified,now):
     quality={}
     for m,values in market_errors.items():
         quality[m]={"matches":len(values),"brier":sum((p-y)**2 for p,y in values)/len(values),"meanProbability":sum(p for p,y in values)/len(values),"observedRate":sum(y for p,y in values)/len(values)}
+    # Paired comparison: identical verified matches, frozen pre-match inputs.
+    paired=defaultdict(list)
+    for key,outcome in outcomes.items():
+        record=records[key]
+        ml=record.get("researchML",{})
+        rates={"elo":record.get("expectedGoals"),"xgboost":ml.get("xgboost"),"lightgbm":ml.get("lightgbm")}
+        if not all(isinstance(v,list) and len(v)==2 and all(type(n) in (int,float) and math.isfinite(n) and 0<=n<=10 for n in v) for v in rates.values()):continue
+        x,y=outcome["result"]
+        def prob(h,a,i,j):
+            return math.exp(-h-a)*h**i*a**j/(math.factorial(i)*math.factorial(j))
+        for name,(h,a) in rates.items():
+            rank=sorted(((i,j) for i in range(26) for j in range(26)),key=lambda ij:(-prob(h,a,*ij),ij))
+            l=h+a
+            ps=[1-math.exp(-l)*(1+l),1-math.exp(-l)*(1+l+l*l/2),(-math.expm1(-h))*(-math.expm1(-a))]
+            ys=[x+y>=2,x+y>=3,x>0 and y>0]
+            value={"hits":[int((x,y) in rank[:i]) for i in (1,2,3)],"logLoss":-math.log(max(1e-15,prob(h,a,x,y))),"brier":[(p-y)**2 for p,y in zip(ps,ys)]}
+            for group in ("all",record["league"]):paired[group,name].append(value)
+    comparison={}
+    for (group,name),values in paired.items():
+        count=len(values)
+        comparison.setdefault(group,{})[name]={"matches":count,"topRates":[100*sum(v["hits"][i] for v in values)/count for i in range(3)],"logLoss":sum(v["logLoss"] for v in values)/count,"brier":{m:sum(v["brier"][i] for v in values)/count for i,m in enumerate(("over15","over25","btts"))}}
     n=len(outcomes)
-    return dict(byLeague=by_league,marketQuality=quality,mode="research_only",productionApproved=False,updatedAt=now.isoformat(),model=MODEL,archived=len(records),verified=n,pending=len(records)-n,topHits=hits,topRates=[100*x/n if n else None for x in hits],outcomes=outcomes)
+    return dict(pairedModels=comparison,byLeague=by_league,marketQuality=quality,mode="research_only",productionApproved=False,updatedAt=now.isoformat(),model=MODEL,archived=len(records),verified=n,pending=len(records)-n,topHits=hits,topRates=[100*x/n if n else None for x in hits],outcomes=outcomes)
 
 if __name__=="__main__":
     now=datetime.now(TR)
