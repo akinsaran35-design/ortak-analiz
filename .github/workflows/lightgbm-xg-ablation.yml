@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install numpy==2.2.6 scipy==1.15.3 lightgbm==4.6.0
+      - run: pip install numpy==2.2.6 scipy==1.15.3 lightgbm==4.6.0 scikit-learn==1.6.1
       - name: Check prior-day xG isolation
         run: |
           PYTHONPATH=scripts python - <<'PY'
