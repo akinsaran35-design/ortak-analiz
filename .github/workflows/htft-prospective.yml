@@ -31,7 +31,7 @@ jobs:
         if: github.event_name != 'schedule' || github.event.schedule == '45 2,7,11,15,21 * * *'
         run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
       - name: Remove cached current-season CSV before verification
-        run: find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
+        run: mkdir -p scripts/ht_ft_prediction_package/data && find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
       - name: Verify halftime and fulltime results
         run: python scripts/ht_ft_prediction_package/src/prospective_results.py
       - name: Publish research archive and performance only
@@ -52,7 +52,7 @@ jobs:
             if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "45 2,7,11,15,21 * * *" ]; then
               python scripts/ht_ft_prediction_package/src/prospective_capture.py
             fi
-            find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
+            mkdir -p scripts/ht_ft_prediction_package/data && find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
             python scripts/ht_ft_prediction_package/src/prospective_results.py
             git add htft_prospective_archive.json htft_prospective_performance.json
             if git diff --cached --quiet; then exit 0; fi
