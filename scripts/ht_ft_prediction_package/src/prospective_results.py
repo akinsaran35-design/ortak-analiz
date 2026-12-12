@@ -66,6 +66,14 @@ def report(archive,matches,now,reader=read):
                 url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/scoreboard?dates={csv_day:%Y%m%d}"
                 if url not in cache:cache[url]=json.loads(reader(url))
                 espn=espn_score(cache[url],r)
+            if espn is None:
+                # Summary may retain period scores omitted by the scoreboard feed.
+                summary_url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/summary?event={r['eventId']}"
+                if summary_url not in cache:cache[summary_url]=json.loads(reader(summary_url))
+                header=cache[summary_url].get("header",{})
+                if str(header.get("id"))==r["eventId"]:
+                    espn=espn_score({"events":[header]},r)
+                    if espn is not None:url=summary_url
             if espn is None:raise ValueError("ESPN final or halftime evidence unavailable")
             if csv!=espn:
                 item.update(status="conflict",csv=csv,espn=espn)
