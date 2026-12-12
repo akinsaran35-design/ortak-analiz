@@ -45,6 +45,24 @@ def venue_rates(r,w):
     hd=shrunk("homeVenue","against",a)
     return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
 
+def weighted_venue_rates(r,w):
+    """Recent five matches get extra weight; opposing attack/defence are combined."""
+    f=r["features"]
+    h,a=cap(f["leagueHomeGoals"]),cap(f["leagueAwayGoals"])
+    def blend(prefix,direction,prior):
+        n=f.get(prefix+"_last10_goals_sample",0)
+        v=f.get(prefix+"_last10_goals_"+direction)
+        n5=f.get(prefix+"_last5_goals_sample",0)
+        v5=f.get(prefix+"_last5_goals_"+direction)
+        if not n or v is None:return prior
+        extra=n5 if n5 and v5 is not None else 0
+        return (n*v+extra*(v5 if extra else 0)+VENUE_PRIOR*prior)/(n+extra+VENUE_PRIOR)
+    ha=blend("homeVenue","for",h)
+    ad=blend("awayVenue","against",h)
+    aa=blend("awayVenue","for",a)
+    hd=blend("homeVenue","against",a)
+    return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
+
 def poisson_mass(mean,k):
     if mean==0:return float(k==0)
     return math.exp(-mean+k*math.log(mean)-math.lgamma(k+1))
@@ -67,7 +85,7 @@ def negative_binomial_mass(mean,k,alpha):
 
 def prob(r,model,i,j):
     kind,w,p=model
-    h,a=venue_rates(r,w) if kind=="venue" else rates(r,w)
+    h,a=weighted_venue_rates(r,w) if kind=="weighted_venue" else venue_rates(r,w) if kind=="venue" else rates(r,w)
     if kind=="bivariate":return bivariate_score(h,a,i,j,p)
     if kind=="negative_binomial":return negative_binomial_mass(h,i,p)*negative_binomial_mass(a,j,p)
     return score_probability(h,a,i,j,p)
@@ -137,6 +155,9 @@ def compare(rows):
     vw=choose([("venue",v,0.) for v in WEIGHTS],train)[1]
     candidates["venuePoisson"]=("venue",vw,0.)
     candidates["venueDixonColes"]=choose([("venue",vw,rho) for rho in RHOS],train)
+    rw=choose([("weighted_venue",v,0.) for v in WEIGHTS],train)[1]
+    candidates["weightedVenuePoisson"]=("weighted_venue",rw,0.)
+    candidates["weightedVenueDixonColes"]=choose([("weighted_venue",rw,rho) for rho in RHOS],train)
     selected=min(candidates,key=lambda name:sum(losses(tune,candidates[name])))
     report.update(status="evaluated",selectedOnTune=selected,weights=list(WEIGHTS),
         sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),venuePriorMatches=VENUE_PRIOR,
