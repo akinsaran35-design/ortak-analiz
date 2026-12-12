@@ -93,15 +93,18 @@ def coverage_calibration(pairs):
 
 def evaluate(rows,model,baseline):
     loss=losses(rows,model);base=losses(rows,baseline)
-    top1=top3=0;mass=0.;by_day={};top1_pairs=[];top3_pairs=[];paired_top3={}
+    top1=top2=top3=0;mass=0.;by_day={};top1_pairs=[];top2_pairs=[];top3_pairs=[];paired_top3={}
     for r,l,b in zip(rows,loss,base):
         rank=top_scores(r,model)
         actual=tuple(r["observedScore"])
         hit1=int(actual==rank[0][1:])
+        hit2=int(actual in [x[1:] for x in rank[:2]])
         hit3=int(actual in [x[1:] for x in rank])
         base_hit3=int(actual in [x[1:] for x in top_scores(r,baseline)])
         p3=sum(x[0] for x in rank)
         top1+=hit1
+        top2+=hit2
+        top2_pairs.append((sum(x[0] for x in rank[:2]),hit2))
         top3+=hit3
         mass+=p3
         top1_pairs.append((rank[0][0],hit1))
@@ -110,9 +113,10 @@ def evaluate(rows,model,baseline):
         by_day.setdefault(r["date"],[]).append(b-l)
     n=len(rows)
     return dict(matches=n,model=list(model),top1Rate=round(100*top1/n,3),
-        top3Rate=round(100*top3/n,3),meanTop3Probability=round(mass/n,6),
+        top2Rate=round(100*top2/n,3),top3Rate=round(100*top3/n,3),
+        top1Hits=top1,top2Hits=top2,top3Hits=top3,meanTop3Probability=round(mass/n,6),
         logLoss=round(sum(loss)/n,6),pairedLogLossImprovement=paired_date_bootstrap(by_day),
-        top1Calibration=coverage_calibration(top1_pairs),top3Calibration=coverage_calibration(top3_pairs),
+        top1Calibration=coverage_calibration(top1_pairs),top2Calibration=coverage_calibration(top2_pairs),top3Calibration=coverage_calibration(top3_pairs),
         pairedTop3HitRateImprovement=paired_date_bootstrap(paired_top3))
 
 def compare(rows):
