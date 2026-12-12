@@ -1,0 +1,26 @@
+name: Exact score ML research
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/exact_score_ml_research.py'
+      - '.github/workflows/exact-score-ml-research.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6 xgboost==3.0.2 lightgbm==4.6.0
+      - run: python scripts/exact_score_ml_research.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-score-ml-research
+          path: exact_score_ml_research.json
+          if-no-files-found: error
