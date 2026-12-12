@@ -131,7 +131,7 @@
   "marketQuality": {},
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T20:21:19.716435+03:00",
+  "updatedAt": "2026-12-12T20:28:42.704285+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 73,
   "verified": 0,
@@ -300,19 +300,19 @@
       "testStart": "2026-04-29",
       "weights": {
         "elo": 0.1,
-        "xgboost": 0.0,
-        "lightgbm": 0.9
+        "xgboost": 0.1,
+        "lightgbm": 0.8
       },
       "goalScales": [
         1.0,
         0.925
       ],
-      "tuneLogLoss": 2.8702237391656658,
-      "testLogLoss": 3.0315058829080974,
+      "tuneLogLoss": 2.87043548943143,
+      "testLogLoss": 3.0313517266429693,
       "baselineTestLogLoss": {
         "elo": 3.0430086785404757,
-        "xgboost": 3.024829614705508,
-        "lightgbm": 3.024621056141571
+        "xgboost": 3.0251394341333233,
+        "lightgbm": 3.024282041697435
       },
       "beatsBestBaseline": false,
       "prospectiveValidated": false,
@@ -323,50 +323,50 @@
         "model": "lightgbm_rate_calibration_v1",
         "productionApproved": false,
         "scales": [
-          0.9852958146539698,
-          0.9555749167396956
+          0.9845453662543712,
+          0.9563259078080021
         ],
         "optimizationSucceeded": true,
         "testMatches": 1456,
-        "rawLogLoss": 3.024621056141571,
-        "calibratedLogLoss": 3.028964569452685,
+        "rawLogLoss": 3.024282041697435,
+        "calibratedLogLoss": 3.028695868974493,
         "rawMarkets": {
           "over15": {
-            "brier": 0.16055108454781483,
+            "brier": 0.16055410343088775,
             "accuracy": 0.7946428571428571,
-            "meanProbability": 0.7820185741266584,
+            "meanProbability": 0.7818569606189282,
             "observedRate": 0.7946428571428571
           },
           "over25": {
-            "brier": 0.23936700363831873,
-            "accuracy": 0.5947802197802198,
-            "meanProbability": 0.5519848932726369,
+            "brier": 0.23929566401363073,
+            "accuracy": 0.5940934065934066,
+            "meanProbability": 0.5516965720701683,
             "observedRate": 0.5789835164835165
           },
           "btts": {
-            "brier": 0.24213043378577434,
-            "accuracy": 0.573489010989011,
-            "meanProbability": 0.5593777174368456,
+            "brier": 0.2419809333146099,
+            "accuracy": 0.5714285714285714,
+            "meanProbability": 0.559278116594147,
             "observedRate": 0.5714285714285714
           }
         },
         "calibratedMarkets": {
           "over15": {
-            "brier": 0.16102462048550725,
+            "brier": 0.16103718844470022,
             "accuracy": 0.7946428571428571,
-            "meanProbability": 0.7686357350798964,
+            "meanProbability": 0.7684389086940414,
             "observedRate": 0.7946428571428571
           },
           "over25": {
-            "brier": 0.24076063120675478,
-            "accuracy": 0.5728021978021978,
-            "meanProbability": 0.5329942956995589,
+            "brier": 0.24070998568347357,
+            "accuracy": 0.5789835164835165,
+            "meanProbability": 0.5326649287317219,
             "observedRate": 0.5789835164835165
           },
           "btts": {
-            "brier": 0.24279432432419334,
+            "brier": 0.24264299792044744,
             "accuracy": 0.5879120879120879,
-            "meanProbability": 0.5436274842293789,
+            "meanProbability": 0.5435562701707254,
             "observedRate": 0.5714285714285714
           }
         },
@@ -374,16 +374,16 @@
         "prospectiveValidated": false,
         "marketReview": {
           "over15": {
-            "brierDelta": 0.00047353593769242086,
+            "brierDelta": 0.00048308501381247315,
             "accuracyDelta": 0.0
           },
           "over25": {
-            "brierDelta": 0.0013936275684360566,
-            "accuracyDelta": -0.02197802197802201
+            "brierDelta": 0.001414321669842844,
+            "accuracyDelta": -0.015109890109890056
           },
           "btts": {
-            "brierDelta": 0.0006638905384190041,
-            "accuracyDelta": 0.014423076923076983
+            "brierDelta": 0.0006620646058375368,
+            "accuracyDelta": 0.016483516483516536
           }
         },
         "reviewDecision": "reject_promotion",
