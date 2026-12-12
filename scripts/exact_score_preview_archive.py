@@ -31,7 +31,13 @@ def performance(records,verified,now):
     for r in verified:
         try:
             s=r["result"];sources=r["sources"]
-            if r["date"]>=now.astimezone(TR).date().isoformat() or len(s)!=2 or not all(type(v) is int and v>=0 for v in s):continue
+            today=now.astimezone(TR).date().isoformat()
+            if r["date"]>today or len(s)!=2 or not all(type(v) is int and v>=0 for v in s):continue
+            if r["date"]==today:
+                from multi_league_results import source_urls
+                observed=datetime.fromisoformat(r["sameDayFinalObservedAt"])
+                if observed.tzinfo is None or observed.astimezone(TR).date().isoformat()!=today or not timedelta(0)<=now-observed<=timedelta(minutes=30):continue
+                if source_urls(r["league"],r["date"])[1] not in sources:continue
             if len({urlparse(u).hostname for u in sources if u.startswith("https://") and urlparse(u).hostname})<2:continue
             found[canonical_id(r["date"],r["league"],r["home"],r["away"])].append(r)
         except (ValueError,TypeError,KeyError,AttributeError):continue
@@ -49,6 +55,8 @@ def performance(records,verified,now):
         try:
             g,kick,arch=map(datetime.fromisoformat,(r["generatedAt"],r["kickoff"],r["archivedAt"]))
             if not g<=arch<kick<now:continue
+            if r["date"]==now.astimezone(TR).date().isoformat():
+                if not all(kick+timedelta(minutes=90)<=datetime.fromisoformat(v["sameDayFinalObservedAt"]) for v in candidates):continue
         except (ValueError,TypeError,KeyError):continue
         actual=candidates[0]["result"]
         rank=[x["score"] for x in r["topScores"]]
@@ -109,7 +117,7 @@ if __name__=="__main__":
     preview=json.loads(Path("current_exact_score_preview.json").read_text())
     records=merge(old,preview,now)
     p.write_text(json.dumps(dict(mode="research_only",productionApproved=False,records=records),ensure_ascii=False,indent=2)+"\n")
-    verified=load_verified(".",now)
+    verified=load_verified(".",now,include_today=True)
     # Independent paired ledger: old Elo-only captures cannot block newer ML captures.
     pairpath=Path("exact_score_paired_archive.json")
     previous=json.loads(pairpath.read_text()) if pairpath.exists() else {"records":{}}
