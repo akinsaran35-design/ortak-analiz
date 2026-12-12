@@ -8,6 +8,45 @@ from extra_league_training_inventory import build, END
 from datetime import date
 from score_backtest import score_probability
 
+def enrich_history(raw,rows):
+    """Prior-day half scores and opponent-adjusted goal residuals, no target leakage."""
+    from collections import defaultdict,deque
+    from extra_league_training_inventory import deduplicate
+    unique,_,_=deduplicate(raw)
+    days=defaultdict(list)
+    targets=defaultdict(list)
+    for r in unique:
+        if r.get("verification")=="single_source_only":days[r["date"]].append(r)
+    for r in rows:targets[r["date"]].append(r)
+    history=defaultdict(lambda:deque(maxlen=10))
+    for day,group in sorted(days.items()):
+        for r in targets[day]:
+            l=r["league"]
+            for side in ("home","away"):
+                past=list(history[l,r[side]])
+                for name in ("firstFor","firstAgainst","secondFor","secondAgainst","adjustedFor","adjustedAgainst"):
+                    vals=[p[name] for p in past if name in p]
+                    r["features"][side+"_"+name]=sum(vals)/len(vals) if len(vals)>=5 else None
+                    r["features"][side+"_"+name+"_sample"]=len(vals)
+        pending=[]
+        for r in group:
+            l,h,a=r["league"],r["home"],r["away"]
+            for j,(team,opp) in enumerate(((h,a),(a,h))):
+                p={}
+                for name,metric in (("first","firstHalfGoals"),("second","secondHalfGoals")):
+                    v=r.get("stats",{}).get(metric)
+                    if v is not None:p[name+"For"],p[name+"Against"]=v[j],v[1-j]
+                past=list(history[l,opp])
+                gf=[q["gf"] for q in past]
+                ga=[q["ga"] for q in past]
+                p["gf"],p["ga"]=r["score"][j],r["score"][1-j]
+                if len(past)>=5:
+                    p["adjustedFor"]=p["gf"]-sum(ga)/len(ga)
+                    p["adjustedAgainst"]=p["ga"]-sum(gf)/len(gf)
+                pending.append((l,team,p))
+        for l,team,p in pending:history[l,team].append(p)
+    return rows
+
 def metrics(rows, rates):
     hits=[0,0,0]
     loss=0.
@@ -56,6 +95,6 @@ def evaluate(rows):
 if __name__=="__main__":
     inventory,rows=build(end=date(2026,11,30))
     if inventory["successfulSources"]!=inventory["requestedSources"]:raise SystemExit("incomplete sources")
-    result=evaluate(prepare(rows))
+    result=evaluate(enrich_history(rows,prepare(rows)))
     Path("exact_score_ml_research.json").write_text(json.dumps(result,indent=2))
     print("EXACT_SCORE_ML",json.dumps(result))
