@@ -101,8 +101,11 @@ def fit_candidate(history,future,keys,vector,factories,elo_rates):
         daily=np.array([[sum(v),len(v)] for v in groups.values()])
         rng=np.random.default_rng(42)
         samples=daily[rng.integers(0,len(daily),size=(1000,len(daily)))].sum(axis=1)
-        ci=np.quantile(samples[:,0]/samples[:,1],[.025,.975]).tolist()
-        audit["lightgbmFeatureAblation"]=dict(testMatches=len(test),oldFeatureCount=len(original_keys),newFeatureCount=len(keys),oldLogLoss=float(old_loss.mean()),newLogLoss=float(new_loss.mean()),improvement=float(delta.mean()),dateBootstrap95=ci,oldMarkets=market_metrics(old,yh),newMarkets=market_metrics(new,yh),clearImprovement=bool(ci[0]>0),productionApproved=False)
+        bootstrap=samples[:,0]/samples[:,1]
+        ci80=np.quantile(bootstrap,[.10,.90]).tolist()
+        ci90=np.quantile(bootstrap,[.05,.95]).tolist()
+        ci=np.quantile(bootstrap,[.025,.975]).tolist()
+        audit["lightgbmFeatureAblation"]=dict(testMatches=len(test),oldFeatureCount=len(original_keys),newFeatureCount=len(keys),oldLogLoss=float(old_loss.mean()),newLogLoss=float(new_loss.mean()),improvement=float(delta.mean()),dateBootstrap80=ci80,dateBootstrap90=ci90,dateBootstrap95=ci,exploratorySignal=bool(ci80[0]>0),candidateSignal=bool(ci90[0]>0),promotionEvidence=bool(ci[0]>0),oldMarkets=market_metrics(old,yh),newMarkets=market_metrics(new,yh),clearImprovement=bool(ci[0]>0),productionApproved=False)
     def pmf(l):
         p=[math.exp(-l)]
         for i in range(1,51):p.append(p[-1]*l/i)
