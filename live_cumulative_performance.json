@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-12T20:47:13.027Z",
+  "updatedAt": "2026-12-12T21:49:42.034Z",
   "recorded": 387,
   "counts": {
-    "evaluated": 104,
-    "pending": 283,
+    "evaluated": 107,
+    "pending": 280,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 104,
-      "correct": 87,
+      "tested": 107,
+      "correct": 90,
       "incorrect": 17,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8365384615384616,
-      "brier": 0.14592242450961
+      "accuracy": 0.8411214953271028,
+      "brier": 0.1444752349453894
     },
     "over15": {
-      "tested": 80,
+      "tested": 81,
       "correct": 51,
-      "incorrect": 29,
-      "excludedAlreadyReached": 24,
-      "accuracy": 0.6375,
-      "brier": 0.22186698204548644
+      "incorrect": 30,
+      "excludedAlreadyReached": 26,
+      "accuracy": 0.6296296296296297,
+      "brier": 0.22654972457926495
     },
     "over25": {
-      "tested": 93,
-      "correct": 56,
-      "incorrect": 37,
-      "excludedAlreadyReached": 11,
-      "accuracy": 0.6021505376344086,
-      "brier": 0.26172830096704164
+      "tested": 95,
+      "correct": 57,
+      "incorrect": 38,
+      "excludedAlreadyReached": 12,
+      "accuracy": 0.6,
+      "brier": 0.26599275335859085
     }
   },
   "rows": [
@@ -9918,7 +9918,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7410137719262707
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "ita.2:401899496",
@@ -10079,7 +10100,32 @@
         "over15": 0.22464902961204214,
         "over25": 0.061571680587794386
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5902290208312347
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.22464902961204214
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.061571680587794386
+        }
+      }
     },
     {
       "key": "tr.1:401888227",
@@ -11183,7 +11229,30 @@
         "over15": 1,
         "over25": 0.7810665204761009
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7810665204761009
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7810665204761009
+        }
+      }
     },
     {
       "key": "it.1:401874982",
