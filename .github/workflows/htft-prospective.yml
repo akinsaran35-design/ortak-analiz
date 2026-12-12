@@ -41,7 +41,23 @@ jobs:
           git add htft_prospective_archive.json htft_prospective_performance.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Archive pre-match HT FT research forecasts'
-          git pull --rebase origin main
+          # On concurrent publication, regenerate against latest main rather than overwrite a newer report.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main; then
+              break
+            fi
+            git rebase --abort
+            git reset --hard origin/main
+            if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "45 2,7,11,15,21 * * *" ]; then
+              python scripts/ht_ft_prediction_package/src/prospective_capture.py
+            fi
+            find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
+            python scripts/ht_ft_prediction_package/src/prospective_results.py
+            git add htft_prospective_archive.json htft_prospective_performance.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'Refresh HT FT report against latest main'
+          done
           python - <<'PY'
           import json, subprocess
           from datetime import datetime, timezone, timedelta
