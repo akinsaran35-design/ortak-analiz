@@ -1,11 +1,13 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T17:43:53.720456+00:00",
+  "updatedAt": "2026-12-12T18:40:35.388271+00:00",
   "archived": 47,
   "settled": 0,
   "counts": {
-    "pending": 47
+    "pending": 45,
+    "provisional": 1,
+    "unverified": 1
   },
   "metrics": null,
   "byModel": {
@@ -147,7 +149,19 @@
     },
     {
       "id": "F1:401876370",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        2,
+        0
+      ],
+      "ft": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876370"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "F1:401876371",
@@ -183,7 +197,8 @@
     },
     {
       "id": "I1:401874982",
-      "status": "pending"
+      "status": "unverified",
+      "reason": "CSV absent or ambiguous; ESPN final or halftime evidence unavailable; OpenFootball absent or ambiguous"
     },
     {
       "id": "I1:401875007",
