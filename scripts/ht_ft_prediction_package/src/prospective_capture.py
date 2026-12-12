@@ -16,7 +16,56 @@ from prospective_archive import merge, timestamp, MARKETS
 
 TR=ZoneInfo("Europe/Istanbul")
 
-def generate(daily, matches, now, clock):
+def enriched_half_distribution(preview, history, home, away):
+    """Allocate frozen full-match means using prior half-specific scoring shares."""
+    import math
+    means=preview["expectedGoals"]
+    if len(means)!=2 or not all(math.isfinite(v) and 0<=v<=10 for v in means):raise ValueError("means")
+    def share(team, scored):
+        rows=history.loc[(history.home==team)|(history.away==team)].tail(10)
+        if len(rows)<10:raise ValueError("half history")
+        first=total=0.
+        for x in rows.itertuples():
+            own_home=x.home==team
+            use_home=own_home if scored else not own_home
+            first+=x.ht_hg if use_home else x.ht_ag
+            total+=x.ft_hg if use_home else x.ft_ag
+        return (first+4.5)/(total+10)
+    fractions=[(share(home,True)+share(away,False))/2,(share(away,True)+share(home,False))/2]
+    first=[m*f for m,f in zip(means,fractions)]
+    second=[m-v for m,v in zip(means,first)]
+    def mass(l):
+        p=[math.exp(-l)]
+        for i in range(1,31):p.append(p[-1]*l/i)
+        return p
+    def diff_dist(means):
+        a,b=map(mass,means)
+        out=defaultdict(float)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b):out[i-j]+=x*y
+        return out
+    sign=lambda n:"H" if n>0 else "A" if n<0 else "D"
+    htft={a+b:0. for a in "HDA" for b in "HDA"}
+    for d,p in diff_dist(first).items():
+        for e,q in diff_dist(second).items():htft[sign(d)+sign(d+e)]+=p*q
+    z=sum(htft.values())
+    htft={k:v/z for k,v in htft.items()}
+    goals={}
+    for prefix,(h,a) in (("ht",first),("sh",second)):
+        goals[prefix+"_btts_yes"]=(1-math.exp(-h))*(1-math.exp(-a))
+        l=h+a
+        for n,suffix in ((0,"05"),(1,"15"),(2,"25")):
+            goals[prefix+"_over_"+suffix]=max(0.,1-sum(math.exp(-l)*l**i/math.factorial(i) for i in range(n+1)))
+    x,y=goals["ht_btts_yes"],goals["sh_btts_yes"]
+    goals["both_halves_btts_yes"]=x*y
+    goals["both_halves_btts_no"]=(1-x)*(1-y)
+    return htft,goals
+
+def generate(daily, matches, now, clock, preview=None):
+    previews=defaultdict(list)
+    if preview and preview.get("mode")=="research_only" and preview.get("productionApproved") is False and preview.get("model")=="elo_shots_poisson_frozen":
+        for p in preview.get("forecasts",[]):previews[str(p.get("eventId"))].append(p)
+
     cutoff=pd.Timestamp(now.astimezone(TR).date())
     matches=matches.loc[(matches.date<cutoff)&(matches.sh_hg>=0)&(matches.sh_ag>=0)&(matches.ht_hg>=0)&(matches.ht_ag>=0)].copy()
     matches=matches.drop_duplicates()
@@ -49,11 +98,19 @@ def generate(daily, matches, now, clock):
             baseline=predict_all_models(features)
             challenger=opponent_markets(features,history,home,away)
             if baseline["status"]!="OK" or challenger is None:skips["model_unavailable"]+=1;continue
+            version="htft-baseline-opponent90-v1"
+            htft=baseline["ensemble_htft"]
+            candidates=[p for p in previews[event] if p.get("league")==f["league"] and p.get("match")==f["match"] and timestamp(p["kickoff"])==kickoff and timestamp(p["generatedAt"])<=now and timestamp(p["generatedAt"])<kickoff and p.get("historyCutoffExclusive")==str(cutoff.date())]
+            if len(candidates)==1:
+                try:
+                    htft,challenger=enriched_half_distribution(candidates[0],history,home,away)
+                    version="htft-elo-shots-half-v2"
+                except (ValueError,TypeError,KeyError):skips["enriched_half_unavailable"]+=1
             stamp=clock()
             if stamp>=kickoff:skips["started"]+=1;continue
             rows.append({"league":league,"eventId":event,"home":home,"away":away,"fixtureHome":h,"fixtureAway":a,
                          "kickoff":kickoff.isoformat(),"generatedAt":stamp.isoformat(),"historyCutoffExclusive":str(cutoff.date()),
-                         "modelVersion":"htft-baseline-opponent90-v1","htft":{k:float(v) for k,v in baseline["ensemble_htft"].items()},
+                         "modelVersion":version,"htft":{k:float(v) for k,v in htft.items()},
                          "baselineGoals":{k:float(baseline["poisson"][k]) for k in sorted(MARKETS)},
                          "challengerGoals":{k:float(challenger[k]) for k in sorted(MARKETS)}})
             seen.add(key)
@@ -65,7 +122,9 @@ if __name__=="__main__":
     clock=lambda:datetime.now(timezone.utc)
     daily=json.loads(Path("daily.json").read_text())
     matches=load_matches(leagues=list(LEAGUES.values()))
-    rows,skips=generate(daily,matches,now,clock)
+    preview_path=Path("current_exact_score_preview.json")
+    preview=json.loads(preview_path.read_text()) if preview_path.exists() else None
+    rows,skips=generate(daily,matches,now,clock,preview)
     p=Path("htft_prospective_archive.json")
     old=json.loads(p.read_text()) if p.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     stamp=clock()
