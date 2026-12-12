@@ -77,6 +77,11 @@ jobs:
                     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow on '+tab+' at '+width);
                     await page.screenshot({path:'published-preview/'+width+'-'+tab+'.png'});
                   }
+                  await page.locator('#tab-performance').click();
+                  await page.locator('#exact-score-ml-card').waitFor({state:'visible'});
+                  await page.waitForFunction(()=>document.querySelector('#exact-score-ml-body')?.textContent.includes('Elo + Şut Poisson'),{},{timeout:20000});
+                  assert.ok(await page.locator('#exact-score-ml-body').innerText().then(t=>t.includes('573 maç')&&t.includes('2001 maç')&&t.includes('Ana tahmin motoru değiştirilmedi')));
+                  await page.screenshot({path:'published-preview/'+width+'-exact-score-ml.png'});
                   await page.locator('#tab-coupons').click();
                   for(const key of ['daily','history','records']){
                     await page.locator('[data-coupon-view="'+key+'"]').click();
