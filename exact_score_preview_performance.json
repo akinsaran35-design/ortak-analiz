@@ -3,16 +3,16 @@
   "byLeague": {
     "Almanya Bundesliga": {
       "archived": 7,
-      "verified": 0,
+      "verified": 3,
       "topHits": [
-        0,
-        0,
-        0
+        1,
+        1,
+        1
       ],
       "topRates": [
-        null,
-        null,
-        null
+        33.333333333333336,
+        33.333333333333336,
+        33.333333333333336
       ]
     },
     "İngiltere Premier Lig": {
@@ -128,25 +128,90 @@
       ]
     }
   },
-  "marketQuality": {},
+  "marketQuality": {
+    "over15": {
+      "matches": 3,
+      "brier": 0.027764619265017113,
+      "meanProbability": 0.8335196570307047,
+      "observedRate": 1.0
+    },
+    "over25": {
+      "matches": 3,
+      "brier": 0.1386697643380354,
+      "meanProbability": 0.6277895297107497,
+      "observedRate": 1.0
+    },
+    "btts": {
+      "matches": 3,
+      "brier": 0.14553052912058298,
+      "meanProbability": 0.6188489323589484,
+      "observedRate": 1.0
+    }
+  },
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T19:45:09.795344+03:00",
+  "updatedAt": "2026-12-12T19:59:44.082396+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 73,
-  "verified": 0,
-  "pending": 73,
+  "verified": 3,
+  "pending": 70,
   "topHits": [
-    0,
-    0,
-    0
+    1,
+    1,
+    1
   ],
   "topRates": [
-    null,
-    null,
-    null
+    33.333333333333336,
+    33.333333333333336,
+    33.333333333333336
   ],
-  "outcomes": {},
+  "outcomes": {
+    "Almanya Bundesliga|401884709": {
+      "result": [
+        4,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Almanya Bundesliga|401884701": {
+      "result": [
+        1,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Almanya Bundesliga|401884708": {
+      "result": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "topHits": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
   "pairedArchived": 52,
   "pairedVerified": 0
 }
