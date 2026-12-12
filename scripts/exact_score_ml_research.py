@@ -19,6 +19,7 @@ def enrich_history(raw,rows):
         if r.get("verification")=="single_source_only":days[r["date"]].append(r)
     for r in rows:targets[r["date"]].append(r)
     history=defaultdict(lambda:deque(maxlen=10))
+    venue=defaultdict(lambda:deque(maxlen=10))
     for day,group in sorted(days.items()):
         for r in targets[day]:
             l=r["league"]
@@ -28,6 +29,17 @@ def enrich_history(raw,rows):
                     vals=[p[name] for p in past if name in p]
                     r["features"][side+"_"+name]=sum(vals)/len(vals) if len(vals)>=5 else None
                     r["features"][side+"_"+name+"_sample"]=len(vals)
+                # Opponent-adjusted venue form, strictly from earlier match dates.
+                seq=list(venue[l,r[side],side])
+                for name in ("adjustedFor","adjustedAgainst"):
+                    vals=[p[name] for p in seq if name in p]
+                    r["features"][side+"_venue_"+name]=sum(vals)/(len(vals)+5) if vals else None
+                    r["features"][side+"_venue_"+name+"_sample"]=len(vals)
+                # Recent versus longer-term form, with explicit sample coverage.
+                for name in ("gf","ga"):
+                    vals=[p[name] for p in past]
+                    r["features"][side+"_trend_"+name]=(sum(vals[-5:])/5-sum(vals)/len(vals)) if len(vals)>=10 else None
+                    r["features"][side+"_trend_"+name+"_sample"]=len(vals)
         pending=[]
         for r in group:
             l,h,a=r["league"],r["home"],r["away"]
@@ -43,8 +55,10 @@ def enrich_history(raw,rows):
                 if len(past)>=5:
                     p["adjustedFor"]=p["gf"]-sum(ga)/len(ga)
                     p["adjustedAgainst"]=p["ga"]-sum(gf)/len(gf)
-                pending.append((l,team,p))
-        for l,team,p in pending:history[l,team].append(p)
+                pending.append((l,team,"home" if j==0 else "away",p))
+        for l,team,side,p in pending:
+            history[l,team].append(p)
+            venue[l,team,side].append(p)
     return rows
 
 def metrics(rows, rates):
