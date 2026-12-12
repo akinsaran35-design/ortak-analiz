@@ -131,7 +131,7 @@
   "marketQuality": {},
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T20:28:42.704285+03:00",
+  "updatedAt": "2026-12-12T20:31:58.260011+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 73,
   "verified": 0,
@@ -389,6 +389,60 @@
         "reviewDecision": "reject_promotion",
         "referenceModel": "uncalibrated_lightgbm",
         "minimumProspectiveReview": 100
+      },
+      "lightgbmFeatureAblation": {
+        "testMatches": 1456,
+        "oldFeatureCount": 160,
+        "newFeatureCount": 176,
+        "oldLogLoss": 3.0242562708039493,
+        "newLogLoss": 3.024282041697435,
+        "improvement": -2.5770893486034293e-05,
+        "dateBootstrap95": [
+          -0.0004206336167797738,
+          0.00036394692238573607
+        ],
+        "oldMarkets": {
+          "over15": {
+            "brier": 0.1604946340156845,
+            "accuracy": 0.7946428571428571,
+            "meanProbability": 0.7817213949092471,
+            "observedRate": 0.7946428571428571
+          },
+          "over25": {
+            "brier": 0.23923643428122449,
+            "accuracy": 0.5899725274725275,
+            "meanProbability": 0.5515246256696504,
+            "observedRate": 0.5789835164835165
+          },
+          "btts": {
+            "brier": 0.24193113223039053,
+            "accuracy": 0.5721153846153846,
+            "meanProbability": 0.5591185947729954,
+            "observedRate": 0.5714285714285714
+          }
+        },
+        "newMarkets": {
+          "over15": {
+            "brier": 0.16055410343088775,
+            "accuracy": 0.7946428571428571,
+            "meanProbability": 0.7818569606189282,
+            "observedRate": 0.7946428571428571
+          },
+          "over25": {
+            "brier": 0.23929566401363073,
+            "accuracy": 0.5940934065934066,
+            "meanProbability": 0.5516965720701683,
+            "observedRate": 0.5789835164835165
+          },
+          "btts": {
+            "brier": 0.2419809333146099,
+            "accuracy": 0.5714285714285714,
+            "meanProbability": 0.559278116594147,
+            "observedRate": 0.5714285714285714
+          }
+        },
+        "clearImprovement": false,
+        "productionApproved": false
       }
     }
   }
