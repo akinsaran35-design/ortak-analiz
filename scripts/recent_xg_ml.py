@@ -24,6 +24,15 @@ def features(row,include_xg):
     if include_xg in ("compact_goals","compact_shots","compact_recent"):
         keys=feature_subset_keys(row,include_xg)
         return tuple(row[6])+tuple(row[2])+tuple(float("nan") if row[7][k] is None else float(row[7][k]) for k in keys)
+    if include_xg=="compact_strength_venue":
+        # Small prior-only group: venue goals, recent rest/points, opponent-adjusted xG.
+        venue=[k for k in sorted(row[7]) if
+            (k.startswith(("homeVenue_","awayVenue_")) and "_last10_goals_" in k and not k.endswith("_sample"))
+            or k.endswith("_restDays")]
+        strength=[k for k in sorted(row[8]) if k in ("elo_difference","elo_home_expected")
+            or ("_strength5_" in k and k.endswith(("points","adjusted_xgf","adjusted_xga","xg_matches")))]
+        values=[row[7][k] for k in venue]+[row[8][k] for k in strength]
+        return tuple(row[6])+tuple(row[2])+tuple(float("nan") if v is None else float(v) for v in values)
     if include_xg in ("form","form_xg","strength_xg"):
         values=tuple(float("nan") if v is None else float(v) for _,v in sorted(row[7].items()))
         extra=tuple(float("nan") if v is None else float(v) for _,v in sorted(row[8].items())) if include_xg=="strength_xg" else ()
