@@ -89,6 +89,36 @@ jobs:
           out.update(models=models,productionEnabled=False,mode="isolated_xg_prospective_research")
           Path("_site/current_xg_prospective_summary.json").write_text(json.dumps(out,allow_nan=False))
           PY
+      - name: Publish PitchAPI historical research metrics only
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -f _site/pitchapi_research_summary.json
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pitchapi-probe.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          test -n "$run_id"
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name pitchapi-connection-report --dir /tmp/pitch-research
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          s=json.loads(Path("/tmp/pitch-research/pitchapi_xg_reconcile.json").read_text())
+          assert s["mode"]=="research_only" and s["productionApproved"] is False
+          c=s["historicalComparison"]
+          assert c["status"]=="research_only" and c["productionModelValidated"] is False
+          assert type(c["tested"]) is int and c["tested"]>=100
+          models={}
+          for m in ("goals_only","prior_xg","fixed_blend"):
+              models[m]={}
+              for k in ("over15","over25","btts"):
+                  row=c["models"][m]["markets"][k]
+                  assert row["tested"]==c["tested"]
+                  metrics={v:row[v] for v in ("accuracy","brier")}
+                  assert all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in metrics.values())
+                  models[m][k]=metrics
+          out=dict(mode="historical_research_only",productionApproved=False,prospectiveValidated=False,updatedAt=s["updatedAt"],tested=c["tested"],models=models)
+          Path("_site/pitchapi_research_summary.json").write_text(json.dumps(out,allow_nan=False))
+          PY
       - name: Generate isolated corner and card research aggregate
         timeout-minutes: 5
         continue-on-error: true
