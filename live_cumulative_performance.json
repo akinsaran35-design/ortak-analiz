@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-13T18:12:24.369Z",
-  "recorded": 441,
+  "updatedAt": "2026-12-13T19:26:09.559Z",
+  "recorded": 445,
   "counts": {
-    "evaluated": 131,
-    "pending": 310,
+    "evaluated": 133,
+    "pending": 312,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 131,
-      "correct": 105,
+      "tested": 133,
+      "correct": 107,
       "incorrect": 26,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8015267175572519,
-      "brier": 0.15961564284814125
+      "accuracy": 0.8045112781954887,
+      "brier": 0.15882270911121293
     },
     "over15": {
-      "tested": 100,
-      "correct": 63,
+      "tested": 101,
+      "correct": 64,
       "incorrect": 37,
-      "excludedAlreadyReached": 31,
-      "accuracy": 0.63,
-      "brier": 0.23233844781598945
+      "excludedAlreadyReached": 32,
+      "accuracy": 0.6336633663366337,
+      "brier": 0.2316374724838592
     },
     "over25": {
-      "tested": 117,
-      "correct": 72,
-      "incorrect": 45,
+      "tested": 119,
+      "correct": 73,
+      "incorrect": 46,
       "excludedAlreadyReached": 14,
-      "accuracy": 0.6153846153846154,
-      "brier": 0.25665890801263375
+      "accuracy": 0.6134453781512605,
+      "brier": 0.25779371507625154
     }
   },
   "rows": [
@@ -9878,7 +9878,30 @@
         "over15": 1,
         "over25": 0.557278694802535
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.557278694802535
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.557278694802535
+        }
+      }
     },
     {
       "key": "fra.2:401876667",
@@ -10271,7 +10294,32 @@
         "over15": 0.5980796854215503,
         "over25": 0.327424574846775
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8666997951649362
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5980796854215503
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.327424574846775
+        }
+      }
     },
     {
       "key": "pt.1:401885373",
@@ -13355,6 +13403,98 @@
         "atLeastOne": 0.7168857526454637,
         "over15": 0.7168857526454637,
         "over25": 0.3596225357456919
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nl.1:401875520",
+      "league": "nl.1",
+      "eventId": "401875520",
+      "home": "Ajax Amsterdam",
+      "away": "SC Cambuur",
+      "minute": 24,
+      "observedClock": "24'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 24,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T19:26:09.559Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8334721294022709,
+        "over15": 0.8334721294022709,
+        "over25": 0.5349555021085638
+      },
+      "status": "pending"
+    },
+    {
+      "key": "en.1:401879207",
+      "league": "en.1",
+      "eventId": "401879207",
+      "home": "Crystal Palace",
+      "away": "Manchester United",
+      "minute": 26,
+      "observedClock": "26'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 26,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T19:26:09.559Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8672181362013948,
+        "over15": 0.5991252302461155,
+        "over25": 0.3284790585198336
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ita.2:401899494",
+      "league": "ita.2",
+      "eventId": "401899494",
+      "home": "Modena",
+      "away": "Catanzaro",
+      "minute": 45,
+      "observedClock": "45'+3'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 48,
+      "firstHalfAdded": 3,
+      "recordedAt": "2026-12-13T19:26:09.559Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6964799755703599,
+        "over15": 0.6964799755703599,
+        "over25": 0.3345907156734813
+      },
+      "status": "pending"
+    },
+    {
+      "key": "de.1:401884702",
+      "league": "de.1",
+      "eventId": "401884702",
+      "home": "Werder Bremen",
+      "away": "Bayer Leverkusen",
+      "minute": 45,
+      "observedClock": "45'+4'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 49,
+      "firstHalfAdded": 4,
+      "recordedAt": "2026-12-13T19:26:09.559Z",
+      "score": [
+        0,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6918643558500911,
+        "over15": 0.6918643558500911,
+        "over25": 0.3291223950153883
       },
       "status": "pending"
     }
