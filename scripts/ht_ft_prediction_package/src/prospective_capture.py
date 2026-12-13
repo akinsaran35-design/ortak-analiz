@@ -119,7 +119,10 @@ def generate(daily, matches, now, clock, preview=None):
             if len(hs)!=1 or len(aws)!=1:skips["unmatched_team"]+=1;continue
             home,away=next(iter(hs)),next(iter(aws))
             if home==away:raise ValueError("team identity")
-            if any(history.loc[(history.home==t)|(history.away==t),"date"].max()<cutoff-pd.Timedelta(days=45) for t in (home,away)):
+            # Check actual score content, not the nominal history cutoff.
+            if history.date.max()<cutoff-pd.Timedelta(days=21):
+                skips["stale_league_history"]+=1;continue
+            if any(history.loc[(history.home==t)|(history.away==t),"date"].max()<cutoff-pd.Timedelta(days=21) for t in (home,away)):
                 skips["stale_history"]+=1;continue
             features=get_features_for_match(history,home,away)
             if not features["sufficient_data"]:skips["insufficient_history"]+=1;continue
@@ -141,6 +144,8 @@ def generate(daily, matches, now, clock, preview=None):
             if stamp>=kickoff:skips["started"]+=1;continue
             rows.append({"league":league,"eventId":event,"home":home,"away":away,"fixtureHome":h,"fixtureAway":a,
                          "kickoff":kickoff.isoformat(),"generatedAt":stamp.isoformat(),"historyCutoffExclusive":str(cutoff.date()),
+                         "historyThrough":str(history.date.max().date()),
+                         "teamHistoryThrough":{side:str(history.loc[(history.home==t)|(history.away==t),"date"].max().date()) for side,t in (("home",home),("away",away))},
                          "modelVersion":version,"halfResearch":research,"htft":{k:float(v) for k,v in htft.items()},
                          "baselineGoals":{k:float(baseline["poisson"][k]) for k in sorted(MARKETS)},
                          "challengerGoals":{k:float(challenger[k]) for k in sorted(MARKETS)}})
@@ -171,13 +176,6 @@ if __name__=="__main__":
     print(json.dumps({"halfResearchArchived":len(research["records"]),"halfResearchAdded":len(research["records"])-len(research_old["records"])}))
     v2path=Path("htft_v2_archive.json")
     v2old=json.loads(v2path.read_text()) if v2path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
-    # Independent append-only ledger for newly generated research predictions.
-    research_path=Path("htft_half_research_archive.json")
-    research_old=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
-    research_rows=[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2" and r.get("halfResearch")]
-    research_archive=merge(research_old,research_rows,stamp)
-    research_path.write_text(json.dumps(research_archive,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
-    print(json.dumps({"halfResearchArchived":len(research_archive["records"]),"halfResearchAdded":len(research_archive["records"])-len(research_old["records"])}))
     v2=merge(v2old,[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2"],stamp)
     v2path.write_text(json.dumps(v2,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"v2Archived":len(v2["records"]),"v2Added":len(v2["records"])-len(v2old["records"])}))
