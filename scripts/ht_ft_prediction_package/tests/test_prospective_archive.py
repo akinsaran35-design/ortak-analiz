@@ -46,3 +46,26 @@ def test_top_two_not_double_counted():
 
 def test_impossible_score_rejected():
     with pytest.raises(ValueError):outcomes([2,0],[1,0])
+
+
+@pytest.mark.parametrize("side,field,value",[
+    ("home","historyThrough","2026-11-16"),
+    ("away","historyThrough","2026-12-08"),
+    ("home","goalsSample",9),
+    ("away","shotsOnTargetSample",4),
+    ("home","shotsOnTargetSample",True),
+    ("away","historyThrough","invalid"),
+])
+def test_preview_rejects_bad_input_evidence(side,field,value):
+    import pandas as pd
+    from src.prospective_capture import valid_preview_evidence
+    evidence={s:dict(historyThrough="2026-12-07",goalsSample=10,shotsOnTargetSample=5) for s in ("home","away")}
+    cutoff=pd.Timestamp("2026-12-08")
+    assert valid_preview_evidence({"inputEvidence":evidence},cutoff)
+    evidence[side][field]=value
+    assert not valid_preview_evidence({"inputEvidence":evidence},cutoff)
+
+def test_preview_rejects_missing_evidence():
+    import pandas as pd
+    from src.prospective_capture import valid_preview_evidence
+    assert not valid_preview_evidence({},pd.Timestamp("2026-12-08"))
