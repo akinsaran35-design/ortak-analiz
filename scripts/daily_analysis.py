@@ -196,7 +196,8 @@ for league, code in LEAGUES.items():
         away_stats, away_error = recent_stats(history, away, False)
         candidate_history_through=history_through
         candidate_source="primary"
-        if home_error or away_error:
+        stale_primary = history_through is None or (today-history_through).days > 21
+        if home_error or away_error or stale_primary:
             from forecast_history_fallback import history_fallback, fixture_keys
             if fallback_history is None:
                 try:
@@ -211,13 +212,19 @@ for league, code in LEAGUES.items():
                     fallback_history=[]
                     diagnostic["fallbackError"]=type(exc).__name__
             hk,ak=fixture_keys(home,away,league,code)
-            if hk and ak and hk!=ak:
-                home_stats,home_error=recent_stats(fallback_history,hk,True)
-                away_stats,away_error=recent_stats(fallback_history,ak,False)
-                if not home_error and not away_error:
-                    candidate_history_through=max(r[0] for r in fallback_history)
+            fallback_latest=max((r[0] for r in fallback_history),default=None)
+            if hk and ak and hk!=ak and fallback_latest and (today-fallback_latest).days<=21:
+                hs,he=recent_stats(fallback_history,hk,True)
+                aws,ae=recent_stats(fallback_history,ak,False)
+                if not he and not ae:
+                    home_stats,away_stats=hs,aws
+                    home_error,away_error=None,None
+                    candidate_history_through=fallback_latest
                     candidate_source=fallback_source
                     diagnostic["fallbackCandidates"]+=1
+            if candidate_history_through is None or (today-candidate_history_through).days>21:
+                diagnostic["excluded"]["staleHistory"]=diagnostic["excluded"].get("staleHistory",0)+1
+                continue
             if home_error or away_error:
                 diagnostic["excluded"]["insufficientHistory"] += 1
                 continue
