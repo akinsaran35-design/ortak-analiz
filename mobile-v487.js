@@ -904,44 +904,24 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
    const best=Object.entries(dist.markets).filter(([m,p])=>MARKETS.includes(m)&&Number.isFinite(p)&&p>=0&&p<=100).sort((a,b)=>b[1]-a[1])[0];
    if(best)previews.push({r,market:best[0],probability:best[1],markets});
  }
- // Diversified virtual experiment: compare distinct outcome families, not a production betting policy.
- const families=[["1.5 Üst","1.5 Alt","2.5 Üst","2.5 Alt"],["KG Var","KG Yok"],["MS 1","MS X","MS 2"]];
- const selections=[],used=new Set();
- for(const family of families){
-   const candidates=previews.filter(x=>!used.has(key(x.r))).flatMap(x=>family.map(m=>({...x,market:m,probability:x.markets[m]}))).filter(x=>Number.isFinite(x.probability)&&x.probability>=60&&x.probability<=100);
-   candidates.sort((a,b)=>b.probability-a.probability||key(a.r).localeCompare(key(b.r))||a.market.localeCompare(b.market));
-   if(candidates.length){selections.push(candidates[0]);used.add(key(candidates[0].r));}
- }
- const cohorts=node("details",undefined,"panel");cohorts.open=false;
- cohorts.append(node("summary","Kategori bazlı sanal inceleme"));
- for(const group of [["MS 1","MS X","MS 2"],["1.5 Üst","1.5 Alt"],["2.5 Üst","2.5 Alt"],["KG Var","KG Yok"],["1X","12","X2"]]){
+
+ // Independent virtual market experiments, with no cross-market mixing.
+ const groups=["1.5 Üst","2.5 Üst","2.5 Alt","KG Var","KG Yok","1.5 Alt","MS 1","MS X","MS 2"];
+ status.append(node("p","Her kategori ayrı sanal kupondur. Ham model eşiği %60; kalibrasyon onayı yok.","subtle"));
+ for(const market of groups){
+   const selections=previews.map(x=>({...x,probability:x.markets[market]})).filter(x=>Number.isFinite(x.probability)&&x.probability>=60&&x.probability<=100).sort((a,b)=>b.probability-a.probability||key(a.r).localeCompare(key(b.r))).slice(0,3);
    const block=node("details",undefined,"panel");
-   block.append(node("summary",group.join(" / ")));
-   for(const market of group){
-     const vals=previews.map(x=>({match:x.r.match,p:x.markets[market]})).filter(x=>Number.isFinite(x.p)&&x.p>=0&&x.p<=100);
-     const mean=vals.length?vals.reduce((s,x)=>s+x.p,0)/vals.length:null;
-     block.append(metrics([[market+" · ortalama",pct(mean)],["Örneklem",num(vals.length)]]));
-   }
-   block.append(node("p","Bugünkü model dağılımı; geçmiş doğruluk veya bahis değeri değildir.","subtle"));
-   cohorts.append(block);
- }
- status.append(cohorts);
- if(selections.length){
-   status.append(node("h3",selections.length+" maçlı karma sanal kupon"),node("p","Deneysel çeşitlilik kuralı: gol toplamı, karşılıklı gol ve maç sonucu ailelerinden en fazla birer farklı maç; ham model eşiği %60. Bu eşik kalibrasyonla doğrulanmadı.","subtle"));
+   block.open=market==="1.5 Üst";
+   block.append(node("summary",market+" · "+selections.length+" maç"));
    for(const x of selections){
      const card=node("article",undefined,"panel");
-     card.append(node("h3",x.r.match),node("p",x.r.league+" · "+hourTR(scheduleFor(x.r))+" TSİ","subtle"),node("p",x.market+" · Model tahmini "+pct(x.probability)));
-     const detail=node("details",undefined,"panel");
-     detail.append(node("summary","Diğer kategoriler · model dağılımı"));
-     for(const group of [["MS 1","MS X","MS 2"],["1.5 Üst","1.5 Alt"],["2.5 Üst","2.5 Alt"],["KG Var","KG Yok"],["1X","12","X2"]]){
-       detail.append(metrics(group.map(m=>[m,pct(x.markets[m])])));
-     }
-     detail.append(node("p","İY/MS için doğrulanmış devre modeli bulunmuyor.","subtle"));
-     card.append(detail);
-     status.append(card);
+     card.append(node("h3",x.r.match),node("p",hourTR(scheduleFor(x.r))+" TSİ · "+pct(x.probability),"subtle"));
+     block.append(card);
    }
-   status.append(node("p","Kalibre edilmemiş model yüzdeleri; başarı garantisi veya onaylı bahis önerisi değildir.","subtle"));
- }else status.append(node("p","Bugün için güncel fikstürle eşleşen maç öncesi model tahmini bulunamadı."));
+   if(!selections.length)block.append(node("p","Bu kategoride eşiği geçen tahmin yok.","subtle"));
+   status.append(block);
+ }
+
  c.append(status);
  const couponHistory=by("coupon-history");couponHistory.replaceChildren();
  const history=shadowHistory(data.shadow_performance,loadedAt);
