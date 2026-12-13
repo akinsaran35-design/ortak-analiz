@@ -238,6 +238,35 @@ if __name__=="__main__":
         evidence["dateBootstrap95"]=[samples[50],samples[1949]]
         evidence["ready"]=samples[50]>0 and evidence["meanImprovement"]>.005
     report["xgResearch"]["prospectiveEvidence"]=evidence
+    # Five-model comparison uses only the same frozen xG capture and verified result.
+    # Mixture market probabilities and ranks must be used directly, not Poisson at its mean.
+    common=defaultdict(list)
+    for k,outcome in base_report["outcomes"].items():
+        row=xg_records[k];x,y=outcome["result"]
+        hy=row.get("hybridResearch") or {};ml=row.get("researchML") or {}
+        rates={"elo":row["expectedGoals"],"xgboost":ml.get("xgboost"),"lightgbm":ml.get("lightgbm"),"xg":row["xgResearch"]["expectedGoals"]}
+        if not all(isinstance(v,list) and len(v)==2 and all(type(n) in (int,float) and math.isfinite(n) and 0<n<=10 for n in v) for v in rates.values()):continue
+        if hy.get("model")!="three_model_calibrated_mixture_v1" or hy.get("productionApproved") is not False:continue
+        try:
+            hp=[hy["markets"][m] for m in ("over15","over25","btts")]
+            hr=[tuple(s["score"]) for s in hy["topScores"]]
+            if len(hr)!=3 or len(set(hr))!=3 or not all(math.isfinite(v) and 0<=v<=1 for v in hp):continue
+        except (KeyError,TypeError,ValueError):continue
+        labels=[x+y>=2,x+y>=3,x>0 and y>0]
+        def sample(rank,ps):
+            return {"hits":[int((x,y) in rank[:i]) for i in (1,2,3)],"brier":[(p-y)**2 for p,y in zip(ps,labels)],"probabilities":ps,"labels":labels}
+        values={"hybrid":sample(hr,hp)}
+        for name,(h,a) in rates.items():
+            rank=sorted(((i,j) for i in range(26) for j in range(26)),key=lambda ij:(-math.exp(-h-a)*h**ij[0]*a**ij[1]/(math.factorial(ij[0])*math.factorial(ij[1])),ij))
+            l=h+a;ps=[1-math.exp(-l)*(1+l),1-math.exp(-l)*(1+l+l*l/2),(-math.expm1(-h))*(-math.expm1(-a))]
+            values[name]=sample(rank,ps)
+        for name,v in values.items():common[name].append(v)
+    summary={}
+    for name,values in common.items():
+        n=len(values)
+        summary[name]={"matches":n,"topRates":[100*sum(v["hits"][i] for v in values)/n for i in range(3)],"markets":{m:{"brier":sum(v["brier"][i] for v in values)/n,"meanProbability":sum(v["probabilities"][i] for v in values)/n,"observedRate":sum(v["labels"][i] for v in values)/n} for i,m in enumerate(("over15","over25","btts"))}}
+    report["fiveModelCommonCohort"]={"matches":len(common["elo"]),"models":summary,"productionApproved":False,"minimumMatches":100}
+
     report["verifiedEvidence"]=verified
     report["quarantinedEvidence"]=quarantined
     reportpath.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
