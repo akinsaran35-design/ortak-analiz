@@ -23,12 +23,20 @@ def build_rows(history, targets, cutoff):
                     recent=past[t][-10:]
                     for j,label in ((1,"gf"),(2,"ga")):
                         f[side+"_"+label]=sum(v[j] for v in recent)/len(recent)
+                # Challenger-only recent form, calculated strictly before the fixture day.
+                for side,t in (("home",h),("away",a)):
+                    recent=past[t][-10:]
+                    weights=[math.exp(-math.log(2)*(day-v[0]).days/21) for v in recent]
+                    for j,label in ((1,"gf"),(2,"ga"),(3,"xgf"),(4,"xga")):
+                        pairs=[(w,v[j]) for w,v in zip(weights,recent) if v[j] is not None]
+                        f["recent_"+side+"_"+label]=sum(w*x for w,x in pairs)/sum(w for w,x in pairs) if pairs else None
+                    f["recent_"+side+"_rest"]=min(45,(day-recent[-1][0]).days)
                 row=dict(date=day.isoformat(),league=league,features=f,observedScore=[hg,ag])
                 if day==cutoff:future.append(dict(row,identity=wanted[h,a]))
                 else:train.append(row)
             if day<cutoff:
                 for _,mid,h,a,hg,ag,xg in batch:
-                    past[h].append((day,hg,ag));past[a].append((day,ag,hg))
+                    past[h].append((day,hg,ag,xg[0] if xg is not None else None,xg[1] if xg is not None else None));past[a].append((day,ag,hg,xg[1] if xg is not None else None,xg[0] if xg is not None else None))
     return train,future
 
 def fit_candidate(rows,future):
@@ -45,7 +53,7 @@ def fit_candidate(rows,future):
     audit=dict(trainMatches=len(train),calibrationMatches=len(tune),testMatches=len(test),testStart=b,productionApproved=False)
     if len(train)<200 or len(tune)<40 or len(test)<80:return {},dict(audit,status="insufficient_split")
     base=["home_gf","home_ga","away_gf","away_ga"]
-    keys=sorted(train[0]["features"])
+    keys=sorted(k for k in train[0]["features"] if not k.startswith("recent_"))
     def vec(rs,cols):
         return np.array([[np.nan if r["features"].get(k) is None else r["features"][k] for k in cols] for r in rs],dtype=float)
     def losses(mu,y):return (mu-y*np.log(mu)+gammaln(y+1)).sum(axis=1)
@@ -83,6 +91,9 @@ def fit_candidate(rows,future):
     local_loss,_,_=fit(keys,local=True)
     audit["leagueCalibrationChallenger"]={"testMatches":len(test),"globalLogLoss":float(new.mean()),"leagueLogLoss":float(local_loss.mean()),"improvement":float((new-local_loss).mean()),"productionApproved":False,"researchOnly":True}
 
+    recent_keys=sorted(train[0]["features"])
+    recent_loss,_,_=fit(recent_keys)
+    audit["recencyChallenger"]={"halfLifeDays":21,"testMatches":len(test),"baselineLogLoss":float(new.mean()),"recentLogLoss":float(recent_loss.mean()),"improvement":float((new-recent_loss).mean()),"productionApproved":False}
     groups=defaultdict(list)
     for r,d in zip(test,old-new):groups[r["date"]].append(float(d))
     daily=np.array([[sum(v),len(v)] for v in groups.values()])
