@@ -208,5 +208,6 @@ if __name__=="__main__":
             decision={"status":"error","reason":type(e).__name__}
     generated=datetime.now(TR)
     forecasts=[dict(v,expectedGoals=result[v["eventId"]]) for v in candidates if v["eventId"] in result and datetime.fromisoformat(v["kickoff"])>generated+timedelta(minutes=5)]
+    print(json.dumps({"xgCandidateDecision":decision,"eligibleFixtures":len(targets),"candidateForecasts":len(forecasts),"admittedLeagues":len(history)},allow_nan=False))
     Path("pitchapi_daily_candidates.json").write_text(json.dumps(dict(mode="research_only",productionApproved=False,generatedAt=generated.isoformat(),historyCutoffExclusive=now.date().isoformat(),decision=decision,forecasts=forecasts),allow_nan=False))
     Path("pitchapi_xg_reconcile.json").write_text(json.dumps(report,allow_nan=False))
