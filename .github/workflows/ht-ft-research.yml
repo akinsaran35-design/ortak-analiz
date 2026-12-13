@@ -2,6 +2,12 @@ name: HT FT Research
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ht_ft_prediction_package/src/**'
+      - 'scripts/ht_ft_prediction_package/tests/**'
+      - '.github/workflows/ht-ft-research.yml'
 
 permissions:
   contents: read
