@@ -1,7 +1,7 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-13T13:57:59.885936+00:00",
+  "updatedAt": "2026-12-13T14:02:02.140166+00:00",
   "archived": 53,
   "settled": 0,
   "counts": {
@@ -16,6 +16,78 @@
       "top1": 0.2777777777777778,
       "secondOnly": 0.2222222222222222,
       "top2": 0.5
+    },
+    "markets": {
+      "both_halves_btts_no": {
+        "matches": 18,
+        "accuracy": 0.6666666666666666,
+        "eventRate": 0.6111111111111112,
+        "meanProbability": 0.5393789629319601,
+        "brier": 0.23594739789304478
+      },
+      "both_halves_btts_yes": {
+        "matches": 18,
+        "accuracy": 0.9444444444444444,
+        "eventRate": 0.05555555555555555,
+        "meanProbability": 0.06954912485452219,
+        "brier": 0.049625714907996755
+      },
+      "ht_btts_yes": {
+        "matches": 18,
+        "accuracy": 0.8333333333333334,
+        "eventRate": 0.16666666666666666,
+        "meanProbability": 0.22845996868615298,
+        "brier": 0.14145609333699438
+      },
+      "ht_over_05": {
+        "matches": 18,
+        "accuracy": 0.8333333333333334,
+        "eventRate": 0.8333333333333334,
+        "meanProbability": 0.7361896169676886,
+        "brier": 0.13935142151909177
+      },
+      "ht_over_15": {
+        "matches": 18,
+        "accuracy": 0.7222222222222222,
+        "eventRate": 0.3888888888888889,
+        "meanProbability": 0.39141294086976636,
+        "brier": 0.20744538898270087
+      },
+      "ht_over_25": {
+        "matches": 18,
+        "accuracy": 0.8888888888888888,
+        "eventRate": 0.1111111111111111,
+        "meanProbability": 0.16003856786556778,
+        "brier": 0.09574674371979083
+      },
+      "sh_btts_yes": {
+        "matches": 18,
+        "accuracy": 0.7222222222222222,
+        "eventRate": 0.2777777777777778,
+        "meanProbability": 0.3017101932364089,
+        "brier": 0.20128467720219556
+      },
+      "sh_over_05": {
+        "matches": 18,
+        "accuracy": 0.7222222222222222,
+        "eventRate": 0.7222222222222222,
+        "meanProbability": 0.8026047958146956,
+        "brier": 0.20425212118404448
+      },
+      "sh_over_15": {
+        "matches": 18,
+        "accuracy": 0.4444444444444444,
+        "eventRate": 0.5,
+        "meanProbability": 0.4878340919914306,
+        "brier": 0.25121835279525195
+      },
+      "sh_over_25": {
+        "matches": 18,
+        "accuracy": 0.7222222222222222,
+        "eventRate": 0.2777777777777778,
+        "meanProbability": 0.2315342418549314,
+        "brier": 0.1858672651980571
+      }
     }
   },
   "metrics": null,
@@ -534,18 +606,40 @@
     }
   ],
   "pairedComparison": {
-    "matches": 0,
+    "matches": 18,
     "productionApproved": false,
     "models": {
       "original": {
-        "top1": null,
-        "top2": null,
-        "marketBrier": {}
+        "top1": 0.2777777777777778,
+        "top2": 0.5555555555555556,
+        "marketBrier": {
+          "both_halves_btts_no": 0.2324345793751884,
+          "both_halves_btts_yes": 0.05273635765167554,
+          "ht_btts_yes": 0.13709586925933262,
+          "ht_over_05": 0.15026087816540276,
+          "ht_over_15": 0.1879190918464172,
+          "ht_over_25": 0.10426397483958219,
+          "sh_btts_yes": 0.21129509693725346,
+          "sh_over_05": 0.18303154267640098,
+          "sh_over_15": 0.22695788262101457,
+          "sh_over_25": 0.17296808439705702
+        }
       },
       "eloV2": {
-        "top1": null,
-        "top2": null,
-        "marketBrier": {}
+        "top1": 0.2777777777777778,
+        "top2": 0.5,
+        "marketBrier": {
+          "both_halves_btts_no": 0.23594739789304478,
+          "both_halves_btts_yes": 0.049625714907996755,
+          "ht_btts_yes": 0.14145609333699438,
+          "ht_over_05": 0.13935142151909177,
+          "ht_over_15": 0.20744538898270087,
+          "ht_over_25": 0.09574674371979083,
+          "sh_btts_yes": 0.20128467720219556,
+          "sh_over_05": 0.20425212118404448,
+          "sh_over_15": 0.25121835279525195,
+          "sh_over_25": 0.1858672651980571
+        }
       }
     }
   }
