@@ -176,11 +176,17 @@ if __name__=="__main__":
     # Evaluate frozen half-model challengers against V2 on exactly the same matches.
     # No retroactive forecasts: older records without halfResearch are excluded.
     import math
+    research_path=Path("htft_half_research_archive.json")
+    if not research_path.exists():
+        research_path.write_text(json.dumps({"mode":"research_only","productionApproved":False,"records":{}})+"\n")
+    research_archive=json.loads(research_path.read_text())
+    research_report=report(research_archive,matches,datetime.now(timezone.utc))
+    research_completed={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
     half_comparison={}
     for name in ("recentVenue","xgRecentVenue"):
         pairs=[]
-        for ident,item in second.items():
-            row=v2archive[ident]
+        for ident,item in research_completed.items():
+            row=research_archive["records"][ident]
             candidate=row.get("halfResearch",{}).get(name)
             if not isinstance(candidate,dict) or candidate.get("productionApproved") is not False:continue
             probs=candidate.get("htft",{});goals=candidate.get("goals",{})
@@ -199,6 +205,7 @@ if __name__=="__main__":
             metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
         half_comparison[name]={"matches":n,"models":metrics,"productionApproved":False}
     v2["halfResearchComparison"]=half_comparison
+    v2["halfResearchArchived"]=len(research_archive["records"])
     result["pairedComparison"]=comparison
     v2["pairedComparison"]=comparison
     Path("htft_prospective_performance.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
