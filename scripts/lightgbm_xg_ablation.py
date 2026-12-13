@@ -77,13 +77,42 @@ def evaluate(rows):
         return dict(logLoss=float(loss.mean()),markets={k:dict(brier=float(np.mean((probs[:,i]-labels[:,i])**2)),accuracy=float(np.mean((probs[:,i]>=.5)==labels[:,i]))) for i,k in enumerate(("over15","over25","btts"))}),loss
     basic=[k for k in keys if "_venue_" not in k and "_adjusted_" not in k]
     old,l0=metrics(fit(base));simple,ls=metrics(fit(basic));new,l1=metrics(fit(keys))
+    # Fit calibration only on dates strictly before the untouched test boundary.
+    train_days=sorted({r["date"] for r in train})
+    calibration=None
+    if len(train_days)>=20:
+        tune_start=train_days[int(.8*len(train_days))]
+        core=[r for r in train if r["date"]<tune_start]
+        tune=[r for r in train if r["date"]>=tune_start]
+        if len(core)>=150 and len(tune)>=40:
+            from scipy.optimize import minimize
+            y_core=np.array([r["observedScore"] for r in core])
+            y_tune=np.array([r["observedScore"] for r in tune])
+            variants={}
+            for name,cols in (("baseline",base),("basicXg",basic),("advancedXg",keys)):
+                x=vector(core,cols);z=vector(tune,cols);f=vector(test,cols)
+                tpred=[];fpred=[]
+                for j in range(2):
+                    model=LGBMRegressor(objective="poisson",n_estimators=100,num_leaves=7,min_child_samples=40,learning_rate=.03,n_jobs=1,random_state=42,verbosity=-1)
+                    model.fit(x,y_core[:,j])
+                    tpred.append(np.clip(model.predict(z),.15,4))
+                    fpred.append(np.clip(model.predict(f),.15,4))
+                tm=np.column_stack(tpred);fm=np.column_stack(fpred)
+                def objective(s):
+                    mu=np.clip(tm*np.asarray(s),.15,4)
+                    return float((mu-y_tune*np.log(mu)).sum(axis=1).mean())
+                opt=minimize(objective,[1.,1.],bounds=[(.7,1.3),(.7,1.3)],method="L-BFGS-B")
+                scale=opt.x if opt.success and np.all(np.isfinite(opt.x)) else np.ones(2)
+                raw,_=metrics(fm);cal,_=metrics(np.clip(fm*scale,.15,4))
+                variants[name]=dict(scales=scale.tolist(),raw=raw,calibrated=cal,optimizationSucceeded=bool(opt.success))
+            calibration=dict(trainMatches=len(core),tuneMatches=len(tune),testMatches=len(test),tuneStart=tune_start,testStart=boundary,variants=variants,productionApproved=False)
     groups=defaultdict(list)
     for r,v in zip(test,l0-l1):groups[r["date"]].append(float(v))
     daily=np.array([[sum(v),len(v)] for v in groups.values()])
     rng=np.random.default_rng(42)
     sample=daily[rng.integers(0,len(daily),(1000,len(daily)))].sum(axis=1)
     ci=np.quantile(sample[:,0]/sample[:,1],[.025,.975]).tolist()
-    return dict(status="evaluated",trainMatches=len(train),testMatches=len(test),testStart=boundary,baseFeatures=len(base),xgFeatures=len(keys)-len(base),baseline=old,basicXg=simple,withXg=new,incrementalFeatures=len(keys)-len(basic),incrementalLogLossImprovement=float((ls-l1).mean()),dateBootstrap95=ci,clearImprovement=ci[0]>0)
+    return dict(status="evaluated",trainMatches=len(train),testMatches=len(test),testStart=boundary,baseFeatures=len(base),xgFeatures=len(keys)-len(base),baseline=old,basicXg=simple,withXg=new,chronologicalCalibration=calibration,incrementalFeatures=len(keys)-len(basic),incrementalLogLossImprovement=float((ls-l1).mean()),dateBootstrap95=ci,clearImprovement=ci[0]>0)
 
 def build(now,reader=read,historical=False,alternate=False):
     if historical and alternate:raise ValueError("provider mixing")
