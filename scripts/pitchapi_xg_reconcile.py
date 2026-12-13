@@ -180,5 +180,33 @@ if __name__=="__main__":
     from pathlib import Path
     key=os.environ.get("PITCHAPI_API_KEY","").strip()
     if not key:raise SystemExit("Missing credential")
-    report=audit(key,datetime.now(TR))
+    now=datetime.now(TR)
+    history={}
+    report=audit(key,now,admitted_history=history)
+    # Produce only derived, fixture-specific forecasts; never export provider rows.
+    from xg_integrated_engine import build_rows,fit_candidate
+    from datetime import timedelta
+    candidates=[]; targets=[]
+    daily=json.loads(Path("daily.json").read_text())
+    from exact_score_preview_archive import CODES
+    for f in daily.get("upcoming",[]):
+        try:
+            kick=datetime.fromisoformat(f["fixtureKickoff"].replace("Z","+00:00"))
+            code=CODES[f["league"]]
+            h,a=f["match"].split(" – ")
+            ident=str(f["fixtureEventId"])
+            if f.get("fixtureSource")!="ESPN" or not ident.isdigit() or not now+timedelta(minutes=5)<kick<=now+timedelta(days=3):continue
+            targets.append((code,h,a,ident))
+            candidates.append(dict(eventId=ident,league=f["league"],match=f["match"],kickoff=kick.isoformat()))
+        except (ValueError,TypeError,KeyError):continue
+    result={};decision={"status":"unavailable"}
+    if not report.get("stoppedEarly") and history and targets:
+        try:
+            train,future=build_rows(history,targets,now.date())
+            result,decision=fit_candidate(train,future)
+        except (ValueError,TypeError,KeyError,RuntimeError,ImportError) as e:
+            decision={"status":"error","reason":type(e).__name__}
+    generated=datetime.now(TR)
+    forecasts=[dict(v,expectedGoals=result[v["eventId"]]) for v in candidates if v["eventId"] in result and datetime.fromisoformat(v["kickoff"])>generated+timedelta(minutes=5)]
+    Path("pitchapi_daily_candidates.json").write_text(json.dumps(dict(mode="research_only",productionApproved=False,generatedAt=generated.isoformat(),historyCutoffExclusive=now.date().isoformat(),decision=decision,forecasts=forecasts),allow_nan=False))
     Path("pitchapi_xg_reconcile.json").write_text(json.dumps(report,allow_nan=False))
