@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const FILES=["current_exact_score_preview","prediction_archive","extra_historical_metric_coverage","extra_fixture_context","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","archive_calendar_outcome_status","archive_calendar_result_replay","calendar_manual_score_evidence","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
+const FILES=["daily_virtual_coupon_archive","daily_virtual_coupon_performance","current_exact_score_preview","prediction_archive","extra_historical_metric_coverage","extra_fixture_context","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","archive_calendar_outcome_status","archive_calendar_result_replay","calendar_manual_score_evidence","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
 const MARKETS=["1.5 Üst","2.5 Üst","KG Var"];
 const LEAGUES={"İngiltere Premier Lig":"soccer_epl","İngiltere Championship":"soccer_efl_champ","Almanya Bundesliga":"soccer_germany_bundesliga","İspanya La Liga":"soccer_spain_la_liga","İtalya Serie A":"soccer_italy_serie_a","Fransa Ligue 1":"soccer_france_ligue_one","Hollanda Eredivisie":"soccer_netherlands_eredivisie","Portekiz Primeira Liga":"soccer_portugal_primeira_liga","Türkiye Süper Lig":"soccer_turkey_super_league"};
 const arr=x=>Array.isArray(x)?x:[],num=x=>Number.isInteger(x)&&x>=0?String(x):"—";
@@ -949,6 +949,17 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
 
  c.append(status);
  const couponHistory=by("coupon-history");couponHistory.replaceChildren();
+ const virtual=data.daily_virtual_coupon_performance;
+ if(virtual?.mode==="research_only"&&virtual.productionApproved===false&&virtual.byMarket){
+   const report=node("article",undefined,"panel");
+   report.append(node("h3","Günlük sanal kupon başarısı"));
+   for(const m of ["1.5 Üst","2.5 Üst","2.5 Alt","KG Var","KG Yok","1.5 Alt","MS 1","MS X","MS 2"]){
+     const v=virtual.byMarket[m];
+     if(!v||!["recorded","settled","won","lost","pending"].every(k=>Number.isSafeInteger(v[k])&&v[k]>=0)||v.won+v.lost!==v.settled||v.settled+v.pending!==v.recorded||!v.recorded)continue;
+     report.append(node("h3",m),metrics([["Kupon",num(v.recorded)],["Tutan",num(v.won)],["Yatan",num(v.lost)],["Bekleyen",num(v.pending)],["Başarı",v.settled?pct(100*v.won/v.settled):"—"]]));
+   }
+   couponHistory.append(report);
+ }else couponHistory.append(node("p","Günlük sanal kupon performans raporu bekleniyor.","subtle"));
  const history=shadowHistory(data.shadow_performance,loadedAt);
  if(history){
    const x=history.total,body=[node("p","Yayımlanmış geçmiş sanal test kayıtları; gerçek para veya yeni maç seçimi yok. Veri tarihi: "+dateTR(history.updatedAt)+".","subtle"),metrics([["Kayıt",num(x.recorded)],["Sonuçlanan",num(x.settled)],["Bekleyen",num(x.pending)]]),metrics([["Doğru",num(x.won)],["Yanlış",num(x.lost)],["Geçmiş doğruluk",x.settled?pct(x.rate):"Veri yok"]])];
