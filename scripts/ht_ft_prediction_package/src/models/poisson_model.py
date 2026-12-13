@@ -24,8 +24,9 @@ def expected_rates(features: Dict, league_avg: Optional[Dict] = None, ht_effect:
     Compute expected HT and SH goal rates for home and away.
     Uses form + coefficients. Optionally modulates SH by typical HT effect.
     """
-    if league_avg is None:
-        league_avg = {"ht_hg": 0.55, "ht_ag": 0.40, "sh_hg": 0.75, "sh_ag": 0.55}
+    defaults = {"ht_hg": 0.55, "ht_ag": 0.40, "sh_hg": 0.75, "sh_ag": 0.55}
+    reference = league_avg if league_avg is not None else features.get("league_avg", {})
+    league_avg = {k: float(reference[k]) if k in reference and np.isfinite(reference[k]) and reference[k] > 0 else v for k,v in defaults.items()}
 
     hc = features.get("home_coeff", {})
     ac = features.get("away_coeff", {})
