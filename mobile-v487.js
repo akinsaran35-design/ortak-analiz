@@ -635,6 +635,14 @@ const views={
  }
  else legacy.append(node("p",state?"Maç öncesi olasılıklar gizlendi.":"Model tahmini yok.","subtle"));
  const scores=preview?preview.topScores.map(y=>({score:y.score.join("–"),p:y.probability*100})):topScores(c?.expectedGoals?.home,c?.expectedGoals?.away),score=node("article",undefined,"panel score-panel");score.append(node("h3","▥ En olası skorlar"),node("strong",scores.length?scores.map(s=>s.score).join(", "):"—","score-line"),node("p",preview?"Elo + İsabetli Şut Poisson · araştırma":"Poisson model senaryoları","subtle"));
+ const xr=preview?.xgResearch;
+ const xb=node("article",undefined,"panel");
+ xb.append(node("h3","PitchAPI xG + LightGBM · Kalibre model"));
+ const xv=xr?.source==="pitchapi_lightgbm_calibrated"&&xr.productionApproved===false?unifiedResearchDistribution(xr.expectedGoals):null;
+ if(xv){
+ xb.append(node("p",Date.now()>=Date.parse(preview.kickoff)?"Arşivlenmiş maç öncesi deneme tahmini; canlı tahmin değildir.":"Maç öncesi deneme tahmini; ana model onayı henüz yok.","subtle"),metrics([["Ev sahibi gol beklentisi",displayNumber(xv.goals[0])],["Deplasman gol beklentisi",displayNumber(xv.goals[1])]]),probabilityBars(xv.markets),node("p","En olası skorlar: "+topScores(...xv.goals).map(s=>s.score+" ("+pct(s.p)+")").join(" · "),"subtle"));
+ }else xb.append(node("p","Bu maç için doğrulanmış veri kapsamına uygun xG deneme tahmini yok.","subtle"));
+ out.append(xb);
  const hy=preview?.hybridResearch;
  if(hy?.model==="three_model_calibrated_mixture_v1"&&hy.productionApproved===false&&Array.isArray(hy.expectedGoals)&&hy.expectedGoals.length===2&&hy.expectedGoals.every(v=>Number.isFinite(v)&&v>=0&&v<=12)&&Array.isArray(hy.result)&&hy.result.length===3&&hy.result.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(hy.result.reduce((a,b)=>a+b,0)-1)<1e-6&&["over15","over25","btts"].every(k=>Number.isFinite(hy.markets?.[k])&&hy.markets[k]>=0&&hy.markets[k]<=1)&&hy.markets.over25<=hy.markets.over15&&["elo","xgboost","lightgbm"].every(k=>Number.isFinite(hy.weights?.[k])&&hy.weights[k]>=0&&hy.weights[k]<=1)&&Math.abs(Object.values(hy.weights).reduce((a,b)=>a+b,0)-1)<1e-6){
  const hb=node("article",undefined,"panel");
