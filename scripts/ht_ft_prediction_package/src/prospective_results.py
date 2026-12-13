@@ -110,6 +110,14 @@ def report(archive,matches,now,reader=read):
         except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
             item.update(status="unverified",reason=str(exc)[:180])
         counts[item["status"]]+=1;rows.append(item)
+    # Report completed single-source matches separately from corroborated results.
+    # Never include conflicts, unfinished fixtures or missing halftime scores.
+    observed=[]
+    for item in rows:
+        if item["status"] not in ("verified","provisional"):continue
+        observed.append(evaluate(archive["records"][item["id"]],item["ht"],item["ft"]))
+    observed_n=len(observed)
+    observed_summary={"matches":observed_n,"verified":counts["verified"],"singleSource":counts["provisional"],"metrics":{k:sum(r[k] for r in observed)/observed_n for k in ("top1","secondOnly","top2")} if observed_n else None}
     settled=[r["metrics"] for r in rows if r["status"]=="verified"]
     n=len(settled)
     summary=None if not n else {**{k:sum(r[k] for r in settled)/n for k in ("top1","secondOnly","top2")},**{m:{k:sum(r[m][k] for r in settled)/n for k in sorted(MARKETS)} for m in ("baselineBrier","challengerBrier")}}
@@ -129,7 +137,7 @@ def report(archive,matches,now,reader=read):
         for bucket in [group,*group["leagues"].values()]:
             for k in ("top1","top2"):
                 bucket[k+"Rate"]=bucket[k+"Hits"]/bucket["verified"] if bucket["verified"] else None
-    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(rows),"settled":n,"counts":dict(counts),"metrics":summary,"byModel":by_model,"rows":rows}
+    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(rows),"settled":n,"counts":dict(counts),"observedCompleted":observed_summary,"metrics":summary,"byModel":by_model,"rows":rows}
 
 if __name__=="__main__":
     p=Path("htft_prospective_archive.json")
