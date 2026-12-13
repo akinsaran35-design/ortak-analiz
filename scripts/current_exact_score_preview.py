@@ -11,7 +11,7 @@ from bayes_daily_shadow import LEAGUES,team_key
 def candidate_rates(report,fixture,kick,now):
     """Fail closed on stale, ambiguous or unapproved research candidates."""
     try:
-        if report.get("mode")!="research_only" or report.get("productionApproved") is not False or report["decision"].get("candidateApproved") is not True:return None
+        if report.get("mode")!="research_only" or report.get("productionApproved") is not False or report["decision"].get("status")!="evaluated":return None
         stamp=datetime.fromisoformat(report["generatedAt"])
         if not timedelta(0)<=now-stamp<=timedelta(hours=24) or stamp>=kick-timedelta(minutes=5):return None
         if report["historyCutoffExclusive"]!=stamp.astimezone(TR).date().isoformat():return None
@@ -120,7 +120,7 @@ def generate(daily,now,clock,reader=read,xg_report=None):
             stamp=clock()
             if stamp+timedelta(minutes=5)>=k:continue
             xg=candidate_rates(xg_report or {},f,k,stamp)
-            forecast.append(dict(xgResearch={"expectedGoals":xg,"topScores":[dict(score=[i,j],probability=p) for p,i,j in poisson_scores(xg)],"source":"pitchapi_lightgbm_calibrated","productionApproved":False} if xg else None,date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
+            forecast.append(dict(xgResearch={"expectedGoals":xg,"topScores":[dict(score=[i,j],probability=p) for p,i,j in poisson_scores(xg)],"source":"pitchapi_lightgbm_calibrated","candidateApproved":(xg_report or {}).get("decision",{}).get("candidateApproved") is True,"productionApproved":False} if xg else None,date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
     return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,mlError=ml_error,hybridAudit=hybrid_audit,forecasts=forecast)
 
 if __name__=="__main__":
