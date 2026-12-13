@@ -2,7 +2,12 @@
 from collections import Counter, defaultdict
 from datetime import date, datetime
 import math
-from recent_two_season_xg import canonical
+from recent_two_season_xg import canonical as primary_canonical
+from match_odds import normalize
+
+def canonical(code,name):
+    try: return primary_canonical(code,name)
+    except KeyError: return normalize(name)
 from extra_league_training_inventory import fetch_season
 from results_source_pilot import read, TR
 from pitchapi_probe import get
@@ -69,9 +74,12 @@ def audit(key,now,reader=get,reference=read):
                 item["status"]="coverage_gate_failed";continue
             for k,m in sorted(accepted,key=lambda x:x[0],reverse=True)[:5]:
                 try:
-                    totals(reader("matches/"+m["id"]+"/shots",key),m["home_team_id"],m["away_team_id"])
+                    totals(reader("matches/"+m["id"]+"/shots",key),m["home_team"]["id"],m["away_team"]["id"])
                     item["xgSamples"]+=1
-                except (ValueError,TypeError,KeyError,AttributeError,OSError):continue
+                except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:
+                    errors=item.setdefault("sampleErrors",{})
+                    t=type(e).__name__
+                    errors[t]=errors.get(t,0)+1
             item["status"]="aggregate_schema_checked" if item["xgSamples"] else "no_valid_xg"
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
     return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out)
