@@ -69,4 +69,6 @@ def fit_candidate(rows,future):
     ci=np.quantile(boot[:,0]/boot[:,1],[.025,.975])
     approved=bool(ci[0]>0 and (old-new).mean()>.005)
     audit.update(status="evaluated",candidateApproved=approved,baseline="goals_only_lightgbm",baselineLoss=float(old.mean()),xgLoss=float(new.mean()),dateBootstrap95=ci.tolist(),scales=scale.tolist())
-    return ({r["identity"]:v.tolist() for r,v in zip(future,pred)} if approved else {}),audit
+    # Keep unapproved forecasts available only for prospective shadow evaluation.
+    audit["shadowOnly"]=not approved
+    return {r["identity"]:v.tolist() for r,v in zip(future,pred)},audit
