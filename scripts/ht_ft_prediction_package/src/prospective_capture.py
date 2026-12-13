@@ -16,7 +16,7 @@ from prospective_archive import merge, timestamp, MARKETS
 
 TR=ZoneInfo("Europe/Istanbul")
 
-def enriched_half_distribution(preview, history, home, away):
+def enriched_half_distribution(preview, history, home, away, *, recent_venue=False):
     """Allocate frozen full-match means using prior half-specific scoring shares."""
     import math
     means=preview["expectedGoals"]
@@ -31,7 +31,23 @@ def enriched_half_distribution(preview, history, home, away):
             first+=x.ht_hg if use_home else x.ht_ag
             total+=x.ft_hg if use_home else x.ft_ag
         return (first+4.5)/(total+10)
-    fractions=[(share(home,True)+share(away,False))/2,(share(away,True)+share(home,False))/2]
+    def weighted_share(team,scored,venue):
+        import math
+        rows=history.loc[(history.home==team)|(history.away==team)].tail(20)
+        latest=history.date.max()
+        first=total=0.
+        for x in rows.itertuples():
+            own_home=x.home==team
+            use_home=own_home if scored else not own_home
+            weight=math.exp(-math.log(2)*max(0,(latest-x.date).days)/45)
+            weight*=1.5 if own_home==venue else .75
+            first+=weight*(x.ht_hg if use_home else x.ht_ag)
+            total+=weight*(x.ft_hg if use_home else x.ft_ag)
+        return (first+4.5)/(total+10)
+    if recent_venue:
+        fractions=[(weighted_share(home,True,True)+weighted_share(away,False,False))/2,(weighted_share(away,True,False)+weighted_share(home,False,True))/2]
+    else:
+        fractions=[(share(home,True)+share(away,False))/2,(share(away,True)+share(home,False))/2]
     first=[m*f for m,f in zip(means,fractions)]
     second=[m-v for m,v in zip(means,first)]
     def mass(l):
@@ -60,6 +76,18 @@ def enriched_half_distribution(preview, history, home, away):
     goals["both_halves_btts_yes"]=x*y
     goals["both_halves_btts_no"]=(1-x)*(1-y)
     return htft,goals
+
+def half_model_challengers(preview,history,home,away):
+    """Research alternatives on the same prematch history; never overwrite frozen V2."""
+    result={}
+    result["recentVenue"]=enriched_half_distribution(preview,history,home,away,recent_venue=True)
+    xg=preview.get("xgResearch") or {}
+    if xg.get("source")=="pitchapi_lightgbm_calibrated" and xg.get("productionApproved") is False:
+        rates=xg.get("expectedGoals")
+        import math
+        if isinstance(rates,list) and len(rates)==2 and all(type(v) in (int,float) and math.isfinite(v) and .15<=v<=4 for v in rates):
+            result["xgRecentVenue"]=enriched_half_distribution({"expectedGoals":rates},history,home,away,recent_venue=True)
+    return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
 def generate(daily, matches, now, clock, preview=None):
     previews=defaultdict(list)
@@ -98,6 +126,7 @@ def generate(daily, matches, now, clock, preview=None):
             baseline=predict_all_models(features)
             challenger=opponent_markets(features,history,home,away)
             if baseline["status"]!="OK" or challenger is None:skips["model_unavailable"]+=1;continue
+            research={}
             version="htft-baseline-opponent90-v1"
             htft=baseline["ensemble_htft"]
             candidates=[p for p in previews[event] if p.get("league")==f["league"] and p.get("match")==f["match"] and timestamp(p["kickoff"])==kickoff and timestamp(p["generatedAt"])<=now and timestamp(p["generatedAt"])<kickoff and p.get("historyCutoffExclusive")==str(cutoff.date())]
@@ -105,12 +134,14 @@ def generate(daily, matches, now, clock, preview=None):
                 try:
                     htft,challenger=enriched_half_distribution(candidates[0],history,home,away)
                     version="htft-elo-shots-half-v2"
+                    try:research=half_model_challengers(candidates[0],history,home,away)
+                    except (ValueError,TypeError,KeyError,AttributeError):skips["half_challenger_unavailable"]+=1
                 except (ValueError,TypeError,KeyError):skips["enriched_half_unavailable"]+=1
             stamp=clock()
             if stamp>=kickoff:skips["started"]+=1;continue
             rows.append({"league":league,"eventId":event,"home":home,"away":away,"fixtureHome":h,"fixtureAway":a,
                          "kickoff":kickoff.isoformat(),"generatedAt":stamp.isoformat(),"historyCutoffExclusive":str(cutoff.date()),
-                         "modelVersion":version,"htft":{k:float(v) for k,v in htft.items()},
+                         "modelVersion":version,"halfResearch":research,"htft":{k:float(v) for k,v in htft.items()},
                          "baselineGoals":{k:float(baseline["poisson"][k]) for k in sorted(MARKETS)},
                          "challengerGoals":{k:float(challenger[k]) for k in sorted(MARKETS)}})
             seen.add(key)
