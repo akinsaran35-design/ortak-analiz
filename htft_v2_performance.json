@@ -1,12 +1,13 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-13T11:34:30.455787+00:00",
+  "updatedAt": "2026-12-13T12:45:10.438694+00:00",
   "archived": 53,
   "settled": 0,
   "counts": {
-    "pending": 38,
-    "provisional": 15
+    "pending": 36,
+    "provisional": 16,
+    "unverified": 1
   },
   "metrics": null,
   "byModel": {
@@ -336,7 +337,8 @@
     },
     {
       "id": "N1:401875514",
-      "status": "pending"
+      "status": "unverified",
+      "reason": "CSV absent or ambiguous; ESPN final or halftime evidence unavailable; OpenFootball: 'ht'"
     },
     {
       "id": "N1:401875515",
@@ -468,7 +470,19 @@
     },
     {
       "id": "T1:401888222",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        2,
+        1
+      ],
+      "ft": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/summary?event=401888222"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "T1:401888223",
