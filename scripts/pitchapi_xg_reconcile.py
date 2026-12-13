@@ -53,7 +53,8 @@ def totals(shots,home,away):
 def audit(key,now,reader=get,reference=read):
     day=now.astimezone(TR).date();year=day.year-(day.month<7)
     data=reader("leagues",key);rows=data.get("leagues") if isinstance(data,dict) else data
-    out=[]
+    from statsbomb_xg_research import replay,evaluate
+    out=[]; all_replay=[]
     for code,name,csv in TARGETS:
         item=dict(league=code,status="unavailable",referenceMatches=0,scoreAgreements=0,xgSamples=0)
         out.append(item)
@@ -120,10 +121,12 @@ def audit(key,now,reader=get,reference=read):
             # Audit the entire admitted season cohort; stop globally on auth or quota errors.
             samples=sorted(accepted,key=lambda x:x[0],reverse=True)
             item["requestedSamples"]=len(samples)
+            loaded=[]
             for k,m in samples:
                 try:
-                    totals(reader("matches/"+m["id"]+"/shots",key),m["home_team"]["id"],m["away_team"]["id"])
+                    xg=totals(reader("matches/"+m["id"]+"/shots",key),m["home_team"]["id"],m["away_team"]["id"])
                     item["xgSamples"]+=1
+                    loaded.append((date.fromisoformat(k[0]),m["id"],k[1],k[2],m["score_home"],m["score_away"],xg))
                 except HTTPError as e:
                     item["sampleHttpStatus"]=e.code
                     if e.code in (401,403,429):
@@ -139,9 +142,15 @@ def audit(key,now,reader=get,reference=read):
             item["researchCoveragePassed"]=item["endToEndCoverage"]>=.95 and not gaps.get("score_conflict",0)
 
             item["status"]="full_cohort_checked" if item["sampleCoverage"]==1 else "partial_cohort_checked" if item["xgSamples"] else "no_valid_xg"
+            if item["researchCoveragePassed"]:
+                forecasts=replay(loaded)
+                item["replayMatches"]=len(forecasts)
+                item["historicalComparison"]=evaluate(forecasts,minimum=50)
+                all_replay.extend(forecasts)
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
     admitted=[v for v in out if v.get("researchCoveragePassed") is True]
     return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out,
+                historicalComparison=evaluate(all_replay,minimum=100),prospectiveValidated=False,
                 coverageSummary=dict(admittedLeagues=len(admitted),admittedXgMatches=sum(v["xgSamples"] for v in admitted),
                 totalReferenceMatches=sum(v["referenceMatches"] for v in out),minimumEndToEndCoverage=.95,
                 sourceRightsVerified=False,modelTrainingEnabled=False))
