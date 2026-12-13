@@ -74,8 +74,8 @@ def audit(key,now,reader=get,reference=read):
             if item["scoreCoverage"]<.95:
                 item["status"]="coverage_gate_failed";continue
             # Expand only cohorts that pass independent score coverage.
-            # Bound calls to 30 per league; stop on quota or auth errors.
-            samples=sorted(accepted,key=lambda x:x[0],reverse=True)[:30]
+            # Audit the entire admitted season cohort; stop globally on auth or quota errors.
+            samples=sorted(accepted,key=lambda x:x[0],reverse=True)
             item["requestedSamples"]=len(samples)
             for k,m in samples:
                 try:
@@ -83,13 +83,15 @@ def audit(key,now,reader=get,reference=read):
                     item["xgSamples"]+=1
                 except HTTPError as e:
                     item["sampleHttpStatus"]=e.code
-                    if e.code in (401,403,429):break
+                    if e.code in (401,403,429):
+                        item["status"]="provider_limit"
+                        return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out,stoppedEarly=True)
                 except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:
                     errors=item.setdefault("sampleErrors",{})
                     t=type(e).__name__
                     errors[t]=errors.get(t,0)+1
             item["sampleCoverage"]=item["xgSamples"]/len(samples) if samples else None
-            item["status"]="aggregate_schema_checked" if item["xgSamples"] else "no_valid_xg"
+            item["status"]="full_cohort_checked" if item["sampleCoverage"]==1 else "partial_cohort_checked" if item["xgSamples"] else "no_valid_xg"
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
     return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out)
 
