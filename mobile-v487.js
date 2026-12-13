@@ -893,7 +893,7 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  const c=by("coupon-summary");c.replaceChildren();
  const status=node("article",undefined,"coupon-status-card"),title=node("div",undefined,"coupon-status-title");
  title.append(node("span","Günün kuponu"));
- status.append(title,node("p","Otomatik sanal araştırma kuponu · gerçek para için onaylanmamıştır.","subtle"));
+ status.append(title);
  const eligible=verifiedFixtureRows(data,loadedAt).filter(r=>r.date===dateTR(loadedAt)&&!prematchState(r,data,loadedAt)&&Date.parse(scheduleFor(r))>loadedAt);
  const previews=[];
  for(const r of eligible){
@@ -905,22 +905,29 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
    if(best)previews.push({r,market:best[0],probability:best[1],markets});
  }
 
- // Independent virtual market experiments, with no cross-market mixing.
+
+ // Compact, independent virtual research tickets: no nested tabs or expandable cards.
  const groups=["1.5 Üst","2.5 Üst","2.5 Alt","KG Var","KG Yok","1.5 Alt","MS 1","MS X","MS 2"];
- status.append(node("p","Her kategori ayrı sanal kupondur. Ham model eşiği %60; kalibrasyon onayı yok.","subtle"));
+ status.append(node("p","Sanal test · Model yüzdeleri kalibre edilmemiştir.","subtle"));
+ let shown=0;
  for(const market of groups){
    const selections=previews.map(x=>({...x,probability:x.markets[market]})).filter(x=>Number.isFinite(x.probability)&&x.probability>=60&&x.probability<=100).sort((a,b)=>b.probability-a.probability||key(a.r).localeCompare(key(b.r))).slice(0,3);
-   const block=node("details",undefined,"panel");
-   block.open=market==="1.5 Üst";
-   block.append(node("summary",market+" · "+selections.length+" maç"));
+   if(!selections.length)continue;
+   shown++;
+   const block=node("article",undefined,"panel simple-research-ticket");
+   const heading=node("div",undefined,"simple-ticket-heading");
+   heading.append(node("strong",market),node("small",selections.length+" maç"));
+   block.append(heading);
    for(const x of selections){
-     const card=node("article",undefined,"panel");
-     card.append(node("h3",x.r.match),node("p",hourTR(scheduleFor(x.r))+" TSİ · "+pct(x.probability),"subtle"));
-     block.append(card);
+     const line=node("div",undefined,"simple-ticket-line");
+     const info=node("div",undefined,"simple-ticket-info");
+     info.append(node("strong",x.r.match),node("small",hourTR(scheduleFor(x.r))+" TSİ"));
+     line.append(info,node("strong",pct(x.probability),"simple-ticket-probability"));
+     block.append(line);
    }
-   if(!selections.length)block.append(node("p","Bu kategoride eşiği geçen tahmin yok.","subtle"));
    status.append(block);
  }
+ if(!shown)status.append(node("p","Güncel araştırma kaydı yok.","subtle"));
 
  c.append(status);
  const couponHistory=by("coupon-history");couponHistory.replaceChildren();
