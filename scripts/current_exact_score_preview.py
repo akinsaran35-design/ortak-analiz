@@ -14,7 +14,7 @@ def candidate_rates(report,fixture,kick,now):
         if report.get("mode")!="research_only" or report.get("productionApproved") is not False or report["decision"].get("status")!="evaluated":return None
         stamp=datetime.fromisoformat(report["generatedAt"])
         if not timedelta(0)<=now-stamp<=timedelta(hours=24) or stamp>=kick-timedelta(minutes=5):return None
-        if report["historyCutoffExclusive"]!=stamp.astimezone(TR).date().isoformat():return None
+        if report["historyCutoffExclusive"]!=stamp.astimezone(TR).date().isoformat() or stamp.astimezone(TR).date()!=now.astimezone(TR).date():return None
         hits=[r for r in report["forecasts"] if r["eventId"]==str(fixture["fixtureEventId"])]
         if len(hits)!=1:return None
         r=hits[0]
@@ -115,7 +115,7 @@ def generate(daily,now,clock,reader=read,xg_report=None):
         if any(fts.get(side+"_last10_shotsOnTarget_sample",0)<5 for side in ("home","away")):continue
         if any(fts.get(side+"_last10_goals_sample",0)<10 for side in ("home","away")):continue
         # Retain actual evidence dates and sample sizes for downstream HT/FT checks.
-        evidence={side:{"historyThrough":latest[r["league"],r[side]],"goalsSample":fts[side+"_last10_goals_sample"],"shotsOnTargetSample":fts[side+"_last10_shotsOnTarget_sample"]} for side in ("home","away")}
+        evidence={side:{"historyThrough":latest[r["league"],r[side]],"goalsSample":int(fts[side+"_last10_goals_sample"]),"shotsOnTargetSample":int(fts[side+"_last10_shotsOnTarget_sample"])} for side in ("home","away")}
         h,a=enriched_rates(r,.5,True)
         scores=top_scores(r,("elo_shots",.5,0.))
         for f,k in eligible[r["league"],r["home"],r["away"]]:
