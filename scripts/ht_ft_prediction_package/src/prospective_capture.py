@@ -89,6 +89,19 @@ def half_model_challengers(preview,history,home,away):
             result["xgRecentVenue"]=enriched_half_distribution({"expectedGoals":rates},history,home,away,recent_venue=True)
     return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
+def valid_preview_evidence(preview, cutoff):
+    """Require actual recent pre-cutoff match evidence for both teams."""
+    try:
+        for side in ("home","away"):
+            e=preview["inputEvidence"][side]
+            day=pd.Timestamp(e["historyThrough"])
+            if not cutoff-pd.Timedelta(days=21)<=day<cutoff:return False
+            if type(e["goalsSample"]) is not int or e["goalsSample"]<10:return False
+            if type(e["shotsOnTargetSample"]) is not int or e["shotsOnTargetSample"]<5:return False
+        return True
+    except (ValueError,TypeError,KeyError,AttributeError):
+        return False
+
 def generate(daily, matches, now, clock, preview=None):
     previews=defaultdict(list)
     if preview and preview.get("mode")=="research_only" and preview.get("productionApproved") is False and preview.get("model")=="elo_shots_poisson_frozen":
@@ -133,6 +146,9 @@ def generate(daily, matches, now, clock, preview=None):
             version="htft-baseline-opponent90-v1"
             htft=baseline["ensemble_htft"]
             candidates=[p for p in previews[event] if p.get("league")==f["league"] and p.get("match")==f["match"] and timestamp(p["kickoff"])==kickoff and timestamp(p["generatedAt"])<=now and timestamp(p["generatedAt"])<kickoff and p.get("historyCutoffExclusive")==str(cutoff.date())]
+            if len(candidates)==1 and not valid_preview_evidence(candidates[0],cutoff):
+                skips["preview_evidence_missing_or_stale"]+=1
+                candidates=[]
             if len(candidates)==1:
                 try:
                     htft,challenger=enriched_half_distribution(candidates[0],history,home,away)
