@@ -173,6 +173,32 @@ if __name__=="__main__":
     comparison={"matches":n,"productionApproved":False,"models":{}}
     for i,name in enumerate(("original","eloV2")):
         comparison["models"][name]={"top1":sum(v[i]["top1"] for v in common)/n if n else None,"top2":sum(v[i]["top2"] for v in common)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in common)/n for k in sorted(MARKETS)} if n else {}}
+    # Evaluate frozen half-model challengers against V2 on exactly the same matches.
+    # No retroactive forecasts: older records without halfResearch are excluded.
+    import math
+    half_comparison={}
+    for name in ("recentVenue","xgRecentVenue"):
+        pairs=[]
+        for ident,item in second.items():
+            row=v2archive[ident]
+            candidate=row.get("halfResearch",{}).get(name)
+            if not isinstance(candidate,dict) or candidate.get("productionApproved") is not False:continue
+            probs=candidate.get("htft",{});goals=candidate.get("goals",{})
+            if set(probs)!=set(row["htft"]) or set(goals)!=set(MARKETS):continue
+            if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in [*probs.values(),*goals.values()]):continue
+            if abs(sum(probs.values())-1)>1e-8:continue
+            actual,_=outcomes(item["ht"],item["ft"])
+            def measure(r):
+                m=evaluate(r,item["ht"],item["ft"])
+                m["logLoss"]=-math.log(max(1e-15,r["htft"][actual]))
+                return m
+            pairs.append((measure(row),measure(dict(row,htft=probs,challengerGoals=goals))))
+        n=len(pairs)
+        metrics={}
+        for i,label in enumerate(("eloV2","challenger")):
+            metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
+        half_comparison[name]={"matches":n,"models":metrics,"productionApproved":False}
+    v2["halfResearchComparison"]=half_comparison
     result["pairedComparison"]=comparison
     v2["pairedComparison"]=comparison
     Path("htft_prospective_performance.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
