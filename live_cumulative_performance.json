@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-13T16:04:24.049Z",
-  "recorded": 423,
+  "updatedAt": "2026-12-13T17:13:11.211Z",
+  "recorded": 437,
   "counts": {
-    "evaluated": 123,
-    "pending": 300,
+    "evaluated": 128,
+    "pending": 309,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 123,
-      "correct": 100,
-      "incorrect": 23,
+      "tested": 128,
+      "correct": 103,
+      "incorrect": 25,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8130081300813008,
-      "brier": 0.15327361221944297
+      "accuracy": 0.8046875,
+      "brier": 0.15688843741362793
     },
     "over15": {
-      "tested": 92,
-      "correct": 58,
-      "incorrect": 34,
+      "tested": 97,
+      "correct": 62,
+      "incorrect": 35,
       "excludedAlreadyReached": 31,
-      "accuracy": 0.6304347826086957,
-      "brier": 0.22764416156551978
+      "accuracy": 0.6391752577319587,
+      "brier": 0.22530342181609173
     },
     "over25": {
-      "tested": 109,
-      "correct": 68,
-      "incorrect": 41,
+      "tested": 114,
+      "correct": 71,
+      "incorrect": 43,
       "excludedAlreadyReached": 14,
-      "accuracy": 0.6238532110091743,
-      "brier": 0.2522011384559242
+      "accuracy": 0.6228070175438597,
+      "brier": 0.2503647712247358
     }
   },
   "rows": [
@@ -10083,7 +10083,32 @@
         "over15": 0.24869322291774665,
         "over25": 0.07269175193204025
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6162344950950284
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.24869322291774665
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.07269175193204025
+        }
+      }
     },
     {
       "key": "ind.1:401925391",
@@ -11661,7 +11686,32 @@
         "over15": 0.4978663144609762,
         "over25": 0.1519519977563154
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.4978663144609762
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.4978663144609762
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.1519519977563154
+        }
+      }
     },
     {
       "key": "ger.2:401885027",
@@ -11822,7 +11872,32 @@
         "over15": 0.7011436356466407,
         "over25": 0.3401872475315444
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466407
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466407
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3401872475315444
+        }
+      }
     },
     {
       "key": "fr.1:401876376",
@@ -11845,7 +11920,32 @@
         "over15": 0.6207319982320076,
         "over25": 0.25302704529840514
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6207319982320076
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6207319982320076
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.25302704529840514
+        }
+      }
     },
     {
       "key": "fr.1:401876374",
@@ -11914,7 +12014,32 @@
         "over15": 0.6438728797335107,
         "over25": 0.2761831906272003
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6438728797335107
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6438728797335107
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.2761831906272003
+        }
+      }
     },
     {
       "key": "jpn.1:401877518",
@@ -12741,6 +12866,328 @@
         "atLeastOne": 0.7228879476114978,
         "over15": 1,
         "over25": 0.7228879476114978
+      },
+      "status": "pending"
+    },
+    {
+      "key": "it.1:401874761",
+      "league": "it.1",
+      "eventId": "401874761",
+      "home": "Parma",
+      "away": "Fiorentina",
+      "minute": 13,
+      "observedClock": "13'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 13,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7881629611344598,
+        "over15": 0.4594050139958463,
+        "over25": 0.2042990410611547
+      },
+      "status": "pending"
+    },
+    {
+      "key": "en.1:401879208",
+      "league": "en.1",
+      "eventId": "401879208",
+      "home": "Coventry City",
+      "away": "Aston Villa",
+      "minute": 42,
+      "observedClock": "42'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 42,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        2
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6920376604822761,
+        "over15": 1,
+        "over25": 0.6920376604822761
+      },
+      "status": "pending"
+    },
+    {
+      "key": "de.1:401884707",
+      "league": "de.1",
+      "eventId": "401884707",
+      "home": "TSG Hoffenheim",
+      "away": "Bayern Munich",
+      "minute": 43,
+      "observedClock": "43'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 43,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        1,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7821055030398707,
+        "over15": 1,
+        "over25": 0.7821055030398707
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ita.2:401899499",
+      "league": "ita.2",
+      "eventId": "401899499",
+      "home": "US Avellino",
+      "away": "Empoli",
+      "minute": 45,
+      "observedClock": "45'+2'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 47,
+      "firstHalfAdded": 2,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        1,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7492043671156705,
+        "over15": 1,
+        "over25": 0.7492043671156705
+      },
+      "status": "pending"
+    },
+    {
+      "key": "fr.1:401876369",
+      "league": "fr.1",
+      "eventId": "401876369",
+      "home": "Stade Rennais",
+      "away": "AS Monaco",
+      "minute": 45,
+      "observedClock": "45'+5'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 50,
+      "firstHalfAdded": 5,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        2,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7358531287400063,
+        "over15": 1,
+        "over25": 1
+      },
+      "status": "pending"
+    },
+    {
+      "key": "tr.1:401888223",
+      "league": "tr.1",
+      "eventId": "401888223",
+      "home": "Fenerbahce",
+      "away": "Trabzonspor",
+      "minute": 50,
+      "observedClock": "50'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 50,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        2,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8047224371643142,
+        "over15": 1,
+        "over25": 1
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843514",
+      "league": "nor.1",
+      "eventId": "401843514",
+      "home": "Lillestrom",
+      "away": "Tromso",
+      "minute": 52,
+      "observedClock": "52'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 52,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.493218227348868,
+        "over15": 0.1487714290266352,
+        "over25": 0.03171552520655929
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843513",
+      "league": "nor.1",
+      "eventId": "401843513",
+      "home": "IK Start",
+      "away": "Kristiansund BK",
+      "minute": 53,
+      "observedClock": "53'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 53,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        2
+      ],
+      "probabilities": {
+        "atLeastOne": 0.5450420131114805,
+        "over15": 1,
+        "over25": 0.5450420131114805
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843512",
+      "league": "nor.1",
+      "eventId": "401843512",
+      "home": "Sandefjord",
+      "away": "Vålerenga",
+      "minute": 52,
+      "observedClock": "52'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 52,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        2,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.709389779382708,
+        "over15": 1,
+        "over25": 0.709389779382708
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843511",
+      "league": "nor.1",
+      "eventId": "401843511",
+      "home": "Rosenborg",
+      "away": "KFUM Oslo",
+      "minute": 52,
+      "observedClock": "52'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 52,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        4,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7799325388868815,
+        "over15": 1,
+        "over25": 1
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843510",
+      "league": "nor.1",
+      "eventId": "401843510",
+      "home": "Viking FK",
+      "away": "Hamarkameratene",
+      "minute": 53,
+      "observedClock": "53'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 53,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7668853530878199,
+        "over15": 0.4274179997932155,
+        "over25": 0.18024759355903164
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843509",
+      "league": "nor.1",
+      "eventId": "401843509",
+      "home": "Fredrikstad",
+      "away": "Molde",
+      "minute": 52,
+      "observedClock": "52'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 52,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6660446466281156,
+        "over15": 0.6660446466281156,
+        "over25": 0.29977979158854473
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843508",
+      "league": "nor.1",
+      "eventId": "401843508",
+      "home": "SK Brann",
+      "away": "Aalesund",
+      "minute": 52,
+      "observedClock": "52'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 52,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        2
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6162344950950284,
+        "over15": 1,
+        "over25": 0.6162344950950284
+      },
+      "status": "pending"
+    },
+    {
+      "key": "nor.1:401843507",
+      "league": "nor.1",
+      "eventId": "401843507",
+      "home": "Bodo/Glimt",
+      "away": "Sarpsborg FK",
+      "minute": 53,
+      "observedClock": "53'",
+      "observedStatus": "STATUS_SECOND_HALF",
+      "elapsed": 53,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T17:13:11.211Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.4799421694760051,
+        "over15": 0.1399204232538912,
+        "over25": 0.02876471987043705
       },
       "status": "pending"
     }
