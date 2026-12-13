@@ -49,9 +49,15 @@ def audit(key,now,reader=get,reference=read):
         out.append(item)
         try:
             ids=[v["id"] for v in rows if v.get("name")==name]
-            if len(ids)!=1:raise ValueError("ambiguous league")
+            if len(ids)!=1:
+                item["status"]="ambiguous_or_missing_catalogue"
+                item["catalogueMatches"]=len(ids)
+                continue
             ref,meta=fetch_season((code,csv,year),reference,end=day)
-            if meta["error"] or not ref:raise ValueError("reference unavailable")
+            if meta["error"] or not ref:
+                item["status"]="reference_unavailable"
+                item["referenceError"]=meta.get("error")
+                continue
             idx=defaultdict(list)
             for r in ref:idx[r["date"],canonical(code,r["home"]),canonical(code,r["away"])].append(tuple(r["score"]))
             item["referenceMatches"]=len(ref)
@@ -63,6 +69,33 @@ def audit(key,now,reader=get,reference=read):
                     k=identity(m,code)
                     if k[0]<day.isoformat():grouped[k].append(m)
                 except (ValueError,TypeError,KeyError,AttributeError):continue
+            # Distinguish missing fixture, ambiguity, and score disagreement.
+            # Never resolve a team identity using its score.
+            gaps=Counter()
+            unmatched_reference_names=Counter()
+            unmatched_provider_names=Counter()
+            for k,rs in idx.items():
+                if len(rs)!=1:
+                    gaps["ambiguous_reference"]+=1
+                elif k not in grouped:
+                    gaps["missing_provider_identity"]+=1
+                    unmatched_reference_names.update(k[1:])
+                elif len(grouped[k])!=1:
+                    gaps["ambiguous_provider_identity"]+=1
+                else:
+                    m=grouped[k][0]
+                    s=(m.get("score_home"),m.get("score_away"))
+                    if any(type(v) is not int for v in s):
+                        gaps["invalid_provider_score"]+=1
+                    elif s!=rs[0]:
+                        gaps["score_conflict"]+=1
+            for k in grouped:
+                if k not in idx:
+                    unmatched_provider_names.update(k[1:])
+            item["referenceGaps"]=dict(gaps)
+            # Aggregate unmatched team labels only, not provider match/shot rows.
+            item["referenceUnmatchedTeams"]=dict(unmatched_reference_names.most_common(30))
+            item["providerUnmatchedTeams"]=dict(unmatched_provider_names.most_common(30))
             accepted=[]
             for k,ms in grouped.items():
                 if len(ms)!=1 or len(idx[k])!=1:continue
