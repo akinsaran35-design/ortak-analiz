@@ -110,7 +110,59 @@ def run(key,reader=get):
         report.update(status="connection_or_schema_error",errorType=type(exc).__name__)
     return report
 
+def xg_pilot(rows,key,reader):
+    # Exact unique catalogue names only; country-ambiguous names remain excluded.
+    import math
+    from datetime import date
+    targets=("Super Lig","1. Lig","LaLiga","LaLiga2","Ligue 1","Ligue 2","Eredivisie","Liga Portugal","Championship","2. Bundesliga")
+    output=[]
+    for name in targets:
+        item=dict(name=name,status="unavailable",validShotMatches=0)
+        output.append(item)
+        candidates=[v for v in rows if isinstance(v,dict) and v.get("name")==name and isinstance(v.get("id"),str) and re.fullmatch(r"l_[A-Za-z0-9]{6}",v["id"])]
+        if len(candidates)!=1:
+            item["status"]="ambiguous_catalogue";continue
+        ident=candidates[0]["id"]
+        item["providerId"]=ident
+        try:
+            data=reader("leagues/"+ident+"/matches",key)
+            matches=data.get("matches") if isinstance(data,dict) else data
+            if not isinstance(matches,list):raise ValueError("match schema")
+            item["returnedMatches"]=len(matches)
+            eligible=[]
+            for m in matches:
+                if not isinstance(m,dict):continue
+                mid=m.get("id")
+                if not isinstance(mid,str) or not re.fullmatch(r"m_[A-Za-z0-9]+",mid):continue
+                if type(m.get("score_home")) is not int or type(m.get("score_away")) is not int:continue
+                try:d=date.fromisoformat(m["date"])
+                except (KeyError,TypeError,ValueError):continue
+                if d>=date.today():continue
+                eligible.append((d,mid))
+            item["eligibleMatches"]=len(eligible)
+            for d,mid in sorted(set(eligible),reverse=True)[:2]:
+                shots=reader("matches/"+mid+"/shots",key)
+                periods=shots.get("periods") if isinstance(shots,dict) else None
+                if not isinstance(periods,list):continue
+                allshots=[s for period in periods if isinstance(period,dict) for s in (period.get("shots") or [])]
+                if not allshots:continue
+                if any(not isinstance(s,dict) or type(s.get("expected_goals")) not in (int,float) or not math.isfinite(s["expected_goals"]) or not 0<=s["expected_goals"]<=1 or not isinstance(s.get("team_id"),str) for s in allshots):continue
+                if len({s["team_id"] for s in allshots})!=2:continue
+                item["validShotMatches"]+=1
+            item["status"]="shot_schema_observed" if item["validShotMatches"] else "no_valid_shot_sample"
+        except HTTPError as exc:item.update(status="http_error",**safe_http_diagnostics(exc))
+        except (URLError,OSError,ValueError,TypeError,KeyError,AttributeError) as exc:item.update(status="schema_or_connection_error",errorType=type(exc).__name__)
+    return dict(mode="research_only",productionApproved=False,independentScoreAgreement=False,leagues=output)
+
 if __name__=="__main__":
     report=run(os.environ.get("PITCHAPI_API_KEY","").strip())
+    if report["status"]=="catalog_received" and os.environ.get("PITCHAPI_XG_PILOT")=="1":
+        try:
+            key=os.environ["PITCHAPI_API_KEY"].strip()
+            data=get("leagues",key)
+            rows=data.get("leagues") if isinstance(data,dict) else data
+            report["xgPilot"]=xg_pilot(rows,key,get)
+        except (HTTPError,URLError,OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+            report["xgPilot"]=dict(mode="research_only",status="unavailable",errorType=type(exc).__name__)
     Path("pitchapi_connection_report.json").write_text(json.dumps(report,indent=2)+"\n")
     print("PITCHAPI_PROBE",json.dumps(report))
