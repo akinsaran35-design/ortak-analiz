@@ -13,6 +13,8 @@ on:
       - 'scripts/pitchapi_xg_reconcile.py'
       - 'scripts/test_pitchapi_probe.py'
       - '.github/workflows/pitchapi-probe.yml'
+  schedule:
+    - cron: '10 4 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,9 +28,13 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: tests
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6 scipy==1.15.3 lightgbm==4.6.0 scikit-learn==1.6.1
       - name: Verify rotated credential and league catalogue
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
