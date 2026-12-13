@@ -925,7 +925,18 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
      const ev=eventFor(x.r,data,loadedAt);
      const point=market.startsWith("1.5")?1.5:market.startsWith("2.5")?2.5:null;
      const side=market.endsWith("Üst")?"over":"under";
-     const quotes=point&&ev&&data.odds?.source==="The Odds API"&&data.odds?.region==="uk"&&Array.isArray(data.odds.errors)&&!data.odds.errors.length?arr(ev.bookmakers).flatMap(book=>arr(book.lines).filter(l=>l.point===point&&fresh(l.lastUpdate,loadedAt)&&Date.parse(l.lastUpdate)<=Date.parse(data.odds.updatedAt)&&Number.isFinite(l[side])&&l[side]>1).map(l=>({price:l[side],book:book.name}))):[];
+     let quotes=point&&ev&&data.odds?.source==="The Odds API"&&data.odds?.region==="uk"&&Array.isArray(data.odds.errors)&&!data.odds.errors.length?arr(ev.bookmakers).flatMap(book=>arr(book.lines).filter(l=>l.point===point&&fresh(l.lastUpdate,loadedAt)&&Date.parse(l.lastUpdate)<=Date.parse(data.odds.updatedAt)&&Number.isFinite(l[side])&&l[side]>1).map(l=>({price:l[side],book:book.name}))):[];
+     const extra=data.extra_markets;
+     if(ev&&(point===1.5||market==="KG Var"||market==="KG Yok")&&bound(data,"extra_markets",loadedAt)&&extra?.source==="The Odds API"&&extra.region==="uk"&&extra.mode==="research_only"&&extra.oddsSnapshotAt===data.odds.updatedAt&&Array.isArray(extra.errors)&&!extra.errors.length){
+       const matches=arr(extra.events).filter(e=>e.id===ev.id&&e.league===ev.league&&e.home===ev.home&&e.away===ev.away&&Date.parse(e.kickoff)===Date.parse(ev.kickoff));
+       if(matches.length===1){
+         const rows=arr(matches[0][point===1.5?"over15":"btts"]);
+         const outcome=point===1.5?(side==="over"?"Over":"Under"):(market==="KG Var"?"Yes":"No");
+         const counts=new Map();for(const q of rows)counts.set(q.bookmaker,(counts.get(q.bookmaker)||0)+1);
+         const extraQuotes=rows.filter(q=>typeof q.bookmaker==="string"&&q.bookmaker&&counts.get(q.bookmaker)===1&&fresh(q.lastUpdate,loadedAt)&&Date.parse(q.lastUpdate)<=Date.parse(extra.updatedAt)&&Number.isFinite(q.prices?.[outcome])&&q.prices[outcome]>1).map(q=>({price:q.prices[outcome],book:q.bookmaker}));
+         if(extraQuotes.length)quotes=extraQuotes;
+       }
+     }
      const quote=quotes.sort((a,b)=>a.price-b.price)[Math.floor(quotes.length/2)];
      info.append(node("small",market+" · Model "+pct(x.probability)+(quote?" · "+quote.book:"")));
      line.append(info,node("strong",quote?quote.price.toFixed(2):"—","simple-ticket-probability"));
