@@ -87,8 +87,26 @@ def load_matches(seasons: List[str] = None, leagues: List[str] = None, min_match
                 df["season"] = season
                 df["league"] = league
                 df["date"] = pd.to_datetime(df["date"], dayfirst=True, errors="coerce")
-                df = df.dropna(subset=["date", "ft_hg", "ft_ag", "ht_hg", "ht_ag"])
-                df[["ft_hg", "ft_ag", "ht_hg", "ht_ag"]] = df[["ft_hg", "ft_ag", "ht_hg", "ht_ag"]].astype(int)
+                # Reject corrupt rows before integer conversion (never truncate decimals).
+                import numpy as np
+                score_cols = ["ft_hg", "ft_ag", "ht_hg", "ht_ag"]
+                for col in score_cols:
+                    df[col] = pd.to_numeric(df[col], errors="coerce")
+                df = df.dropna(subset=["date", "home", "away"] + score_cols).copy()
+                for col in ("home", "away"):
+                    df[col] = df[col].astype(str).str.strip()
+                scores = df[score_cols]
+                valid = (np.isfinite(scores).all(axis=1)
+                         & scores.ge(0).all(axis=1)
+                         & scores.le(100).all(axis=1)
+                         & scores.eq(np.floor(scores)).all(axis=1)
+                         & df["ft_hg"].ge(df["ht_hg"])
+                         & df["ft_ag"].ge(df["ht_ag"])
+                         & df["home"].ne("") & df["away"].ne("")
+                         & df["home"].ne(df["away"]))
+                logger.info("Rejected %d inconsistent rows in %s", int((~valid).sum()), path)
+                df = df.loc[valid].copy()
+                df[score_cols] = df[score_cols].astype(int)
                 # Derive second half goals
                 df["sh_hg"] = df["ft_hg"] - df["ht_hg"]
                 df["sh_ag"] = df["ft_ag"] - df["ht_ag"]
@@ -100,8 +118,15 @@ def load_matches(seasons: List[str] = None, leagues: List[str] = None, min_match
         raise RuntimeError("No match data could be loaded. Check network or league codes.")
 
     matches = pd.concat(frames, ignore_index=True)
-    matches = matches.sort_values("date").reset_index(drop=True)
-    matches = matches[matches["date"].notna()]
+    keys = ["date", "league", "home", "away"]
+    score_cols = ["ft_hg", "ft_ag", "ht_hg", "ht_ag"]
+    matches = matches.drop_duplicates(subset=keys + score_cols)
+    # If valid sources disagree on the score of one fixture, exclude the fixture.
+    conflicts = matches.duplicated(subset=keys, keep=False)
+    logger.info("Excluded %d conflicting rows", int(conflicts.sum()))
+    matches = matches.loc[~conflicts].sort_values(keys, kind="mergesort").reset_index(drop=True)
+    if matches.empty:
+        raise RuntimeError("No valid match scores remain after quality checks.")
     logger.info(f"Loaded {len(matches)} matches from {seasons} / {leagues}")
     return matches
 
