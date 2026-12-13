@@ -1,5 +1,5 @@
 """Research preview only; uses the frozen Elo+shots Poisson formula, not production."""
-import json
+import json,math
 from datetime import datetime,timedelta
 from pathlib import Path
 from collections import defaultdict
@@ -8,7 +8,27 @@ from extra_league_training_inventory import parse_season,deduplicate
 from exact_score_distribution_research import prepare,enriched_rates,top_scores
 from bayes_daily_shadow import LEAGUES,team_key
 
-def generate(daily,now,clock,reader=read):
+def candidate_rates(report,fixture,kick,now):
+    """Fail closed on stale, ambiguous or unapproved research candidates."""
+    try:
+        if report.get("mode")!="research_only" or report.get("productionApproved") is not False or report["decision"].get("candidateApproved") is not True:return None
+        stamp=datetime.fromisoformat(report["generatedAt"])
+        if not timedelta(0)<=now-stamp<=timedelta(hours=24) or stamp>=kick-timedelta(minutes=5):return None
+        if report["historyCutoffExclusive"]!=stamp.astimezone(TR).date().isoformat():return None
+        hits=[r for r in report["forecasts"] if r["eventId"]==str(fixture["fixtureEventId"])]
+        if len(hits)!=1:return None
+        r=hits[0]
+        if r["league"]!=fixture["league"] or r["match"]!=fixture["match"] or datetime.fromisoformat(r["kickoff"])!=kick:return None
+        v=r["expectedGoals"]
+        if not isinstance(v,list) or len(v)!=2 or not all(type(x) in (int,float) and math.isfinite(x) and .15<=x<=4 for x in v):return None
+        return v
+    except (ValueError,TypeError,KeyError,AttributeError):return None
+
+def poisson_scores(rates):
+    h,a=rates
+    return sorted(((math.exp(-h-a)*h**i*a**j/(math.factorial(i)*math.factorial(j)),i,j) for i in range(21) for j in range(21)),key=lambda v:(-v[0],v[1],v[2]))[:3]
+
+def generate(daily,now,clock,reader=read,xg_report=None):
     cutoff=now.date()
     fixtures=[]
     for f in daily.get("upcoming",[]):
@@ -99,11 +119,14 @@ def generate(daily,now,clock,reader=read):
         for f,k in eligible[r["league"],r["home"],r["away"]]:
             stamp=clock()
             if stamp+timedelta(minutes=5)>=k:continue
-            forecast.append(dict(date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
+            xg=candidate_rates(xg_report or {},f,k,stamp)
+            forecast.append(dict(xgResearch={"expectedGoals":xg,"topScores":[dict(score=[i,j],probability=p) for p,i,j in poisson_scores(xg)],"source":"pitchapi_lightgbm_calibrated","productionApproved":False} if xg else None,date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
     return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,mlError=ml_error,hybridAudit=hybrid_audit,forecasts=forecast)
 
 if __name__=="__main__":
     clock=lambda:datetime.now(TR)
-    report=generate(json.loads(Path("daily.json").read_text()),clock(),clock)
+    try:xg_report=json.loads(Path("pitchapi_daily_candidates.json").read_text())
+    except (OSError,ValueError):xg_report={}
+    report=generate(json.loads(Path("daily.json").read_text()),clock(),clock,xg_report=xg_report)
     Path("current_exact_score_preview.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps(dict(forecasts=len(report["forecasts"]),errors=report["errors"])))
