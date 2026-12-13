@@ -904,7 +904,22 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
    const best=Object.entries(dist.markets).filter(([m,p])=>MARKETS.includes(m)&&Number.isFinite(p)&&p>=0&&p<=100).sort((a,b)=>b[1]-a[1])[0];
    if(best)previews.push({r,market:best[0],probability:best[1],markets});
  }
+ // Separate market cohorts for prospective research; no cross-market ranking or production approval.
  const selections=previews.sort((a,b)=>b.probability-a.probability||key(a.r).localeCompare(key(b.r))).slice(0,3);
+ const cohorts=node("details",undefined,"panel");cohorts.open=true;
+ cohorts.append(node("summary","Kategori bazlı sanal inceleme"));
+ for(const group of [["MS 1","MS X","MS 2"],["1.5 Üst","1.5 Alt"],["2.5 Üst","2.5 Alt"],["KG Var","KG Yok"],["1X","12","X2"]]){
+   const block=node("details",undefined,"panel");
+   block.append(node("summary",group.join(" / ")));
+   for(const market of group){
+     const vals=previews.map(x=>({match:x.r.match,p:x.markets[market]})).filter(x=>Number.isFinite(x.p)&&x.p>=0&&x.p<=100);
+     const mean=vals.length?vals.reduce((s,x)=>s+x.p,0)/vals.length:null;
+     block.append(metrics([[market+" · ortalama",pct(mean)],["Örneklem",num(vals.length)]]));
+   }
+   block.append(node("p","Bugünkü model dağılımı; geçmiş doğruluk veya bahis değeri değildir.","subtle"));
+   cohorts.append(block);
+ }
+ status.append(cohorts);
  if(selections.length){
    status.append(node("h3",selections.length+" maçlı sanal kupon"));
    for(const x of selections){
