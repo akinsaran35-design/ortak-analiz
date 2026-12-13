@@ -54,7 +54,8 @@ def audit(key,now,reader=get,reference=read):
     day=now.astimezone(TR).date();year=day.year-(day.month<7)
     data=reader("leagues",key);rows=data.get("leagues") if isinstance(data,dict) else data
     from statsbomb_xg_research import replay,evaluate
-    out=[]; all_replay=[]
+    out=[]; all_replay=[]; ml_rows=[]
+    from lightgbm_xg_ablation import prior_features, evaluate as evaluate_ml
     for code,name,csv in TARGETS:
         item=dict(league=code,status="unavailable",referenceMatches=0,scoreAgreements=0,xgSamples=0)
         out.append(item)
@@ -147,10 +148,28 @@ def audit(key,now,reader=get,reference=read):
                 item["replayMatches"]=len(forecasts)
                 item["historicalComparison"]=evaluate(forecasts,minimum=50)
                 all_replay.extend(forecasts)
+                features=prior_features(loaded)
+                # Use only prior-date features; no current-match xG in predictors.
+                histories=defaultdict(list)
+                days=defaultdict(list)
+                for row in loaded:days[row[0]].append(row)
+                for dt,batch in sorted(days.items()):
+                    for _,mid,h,a,hg,ag,xg in batch:
+                        f=features[dt.isoformat(),h,a]
+                        if any(f[k] is None for k in ("home_xg_10","away_xg_10","home_xga_10","away_xga_10")):continue
+                        base={}
+                        for side,team in (("home",h),("away",a)):
+                            past=histories[team][-10:]
+                            for j,label in enumerate(("gf","ga")):
+                                base[side+"_"+label]=sum(v[j] for v in past)/len(past)
+                        ml_rows.append(dict(date=dt.isoformat(),observedScore=[hg,ag],features={**base,**f}))
+                    for _,mid,h,a,hg,ag,xg in batch:
+                        histories[h].append((hg,ag));histories[a].append((ag,hg))
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
     admitted=[v for v in out if v.get("researchCoveragePassed") is True]
     return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out,
                 historicalComparison=evaluate(all_replay,minimum=100),prospectiveValidated=False,
+                lightgbmComparison=evaluate_ml(ml_rows),
                 coverageSummary=dict(admittedLeagues=len(admitted),admittedXgMatches=sum(v["xgSamples"] for v in admitted),
                 totalReferenceMatches=sum(v["referenceMatches"] for v in out),minimumEndToEndCoverage=.95,
                 sourceRightsVerified=False,modelTrainingEnabled=False))
