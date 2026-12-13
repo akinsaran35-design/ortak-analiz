@@ -134,9 +134,17 @@ def audit(key,now,reader=get,reference=read):
                     t=type(e).__name__
                     errors[t]=errors.get(t,0)+1
             item["sampleCoverage"]=item["xgSamples"]/len(samples) if samples else None
+            item["endToEndCoverage"]=item["xgSamples"]/len(ref)
+            item["missingXgSamples"]=len(samples)-item["xgSamples"]
+            item["researchCoveragePassed"]=item["endToEndCoverage"]>=.95 and not gaps.get("score_conflict",0)
+
             item["status"]="full_cohort_checked" if item["sampleCoverage"]==1 else "partial_cohort_checked" if item["xgSamples"] else "no_valid_xg"
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
-    return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out)
+    admitted=[v for v in out if v.get("researchCoveragePassed") is True]
+    return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out,
+                coverageSummary=dict(admittedLeagues=len(admitted),admittedXgMatches=sum(v["xgSamples"] for v in admitted),
+                totalReferenceMatches=sum(v["referenceMatches"] for v in out),minimumEndToEndCoverage=.95,
+                sourceRightsVerified=False,modelTrainingEnabled=False))
 
 if __name__=="__main__":
     import os,json
