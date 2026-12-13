@@ -2,45 +2,45 @@
   "pairedModels": {
     "all": {
       "elo": {
-        "matches": 1,
+        "matches": 9,
         "topRates": [
           0.0,
           0.0,
-          0.0
+          11.11111111111111
         ],
-        "logLoss": 2.686190179263691,
+        "logLoss": 3.146469626160218,
         "brier": {
-          "over15": 0.023813724748104555,
-          "over25": 0.1241332098859425,
-          "btts": 0.11863384170891633
+          "over15": 0.17217139992329297,
+          "over25": 0.21002002825354607,
+          "btts": 0.2624460384109025
         }
       },
       "xgboost": {
-        "matches": 1,
+        "matches": 9,
         "topRates": [
           0.0,
-          0.0,
-          0.0
+          11.11111111111111,
+          22.22222222222222
         ],
-        "logLoss": 2.736655719890244,
+        "logLoss": 3.196674306372257,
         "brier": {
-          "over15": 0.02885261916618476,
-          "over25": 0.1426990041314258,
-          "btts": 0.13679182080396335
+          "over15": 0.15866523751695694,
+          "over25": 0.19489859041075314,
+          "btts": 0.2531288301803164
         }
       },
       "lightgbm": {
-        "matches": 1,
+        "matches": 9,
         "topRates": [
           0.0,
-          0.0,
-          0.0
+          11.11111111111111,
+          22.22222222222222
         ],
-        "logLoss": 2.7258377289979063,
+        "logLoss": 3.233148605605296,
         "brier": {
-          "over15": 0.026938381371014525,
-          "over25": 0.13578584787405862,
-          "btts": 0.13155686085973184
+          "over15": 0.16115452886066362,
+          "over25": 0.1987084539327031,
+          "btts": 0.25273145737629776
         }
       }
     },
@@ -87,6 +87,270 @@
           "btts": 0.13155686085973184
         }
       }
+    },
+    "İngiltere Premier Lig": {
+      "elo": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 4.1934352371227925,
+        "brier": {
+          "over15": 0.036278126525679764,
+          "over25": 0.16813457390389178,
+          "btts": 0.16254262612161255
+        }
+      },
+      "xgboost": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 4.253857753504605,
+        "brier": {
+          "over15": 0.03200276245476026,
+          "over25": 0.15374153776104624,
+          "btts": 0.17000389697062768
+        }
+      },
+      "lightgbm": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 4.419202663689171,
+        "brier": {
+          "over15": 0.038680861743172285,
+          "over25": 0.17595436848544718,
+          "btts": 0.19361207267844277
+        }
+      }
+    },
+    "Fransa Ligue 1": {
+      "elo": {
+        "matches": 2,
+        "topRates": [
+          0.0,
+          0.0,
+          50.0
+        ],
+        "logLoss": 2.6483686563660944,
+        "brier": {
+          "over15": 0.34364672386489337,
+          "over25": 0.2519290695914438,
+          "btts": 0.25106405623753536
+        }
+      },
+      "xgboost": {
+        "matches": 2,
+        "topRates": [
+          0.0,
+          50.0,
+          50.0
+        ],
+        "logLoss": 2.4966960081081933,
+        "brier": {
+          "over15": 0.30673426855319247,
+          "over25": 0.2210334176630797,
+          "btts": 0.2273666339713305
+        }
+      },
+      "lightgbm": {
+        "matches": 2,
+        "topRates": [
+          0.0,
+          50.0,
+          50.0
+        ],
+        "logLoss": 2.5118399309669655,
+        "brier": {
+          "over15": 0.31236199329575465,
+          "over25": 0.22524538275565237,
+          "btts": 0.2308982628079853
+        }
+      }
+    },
+    "İtalya Serie A": {
+      "elo": {
+        "matches": 2,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.5145652713718194,
+        "brier": {
+          "over15": 0.34108550278057786,
+          "over25": 0.30075218955391986,
+          "btts": 0.2893968135099356
+        }
+      },
+      "xgboost": {
+        "matches": 2,
+        "topRates": [
+          0.0,
+          0.0,
+          50.0
+        ],
+        "logLoss": 2.48512800675144,
+        "brier": {
+          "over15": 0.3214405131513841,
+          "over25": 0.25541348170288536,
+          "btts": 0.2614919643074184
+        }
+      },
+      "lightgbm": {
+        "matches": 2,
+        "topRates": [
+          0.0,
+          0.0,
+          50.0
+        ],
+        "logLoss": 2.4935268010394767,
+        "brier": {
+          "over15": 0.32158251281927147,
+          "over25": 0.25063767846092094,
+          "btts": 0.2571853097247532
+        }
+      }
+    },
+    "Hollanda Eredivisie": {
+      "elo": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.8772141727119136,
+        "brier": {
+          "over15": 0.02724145311480831,
+          "over25": 0.13689124516296897,
+          "btts": 0.36873336756365627
+        }
+      },
+      "xgboost": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.8911321704029707,
+        "brier": {
+          "over15": 0.036735081181195665,
+          "over25": 0.16963592458180154,
+          "btts": 0.33476454396835126
+        }
+      },
+      "lightgbm": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.8802994648285525,
+        "brier": {
+          "over15": 0.03584699668153175,
+          "over25": 0.1667117900569551,
+          "btts": 0.3363937468864149
+        }
+      }
+    },
+    "Portekiz Primeira Liga": {
+      "elo": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 4.117524763368973,
+        "brier": {
+          "over15": 0.08472104956600583,
+          "over25": 0.3008632093589654,
+          "btts": 0.24012198292276088
+        }
+      },
+      "xgboost": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 3.9134939225683922,
+        "brier": {
+          "over15": 0.050559907402361555,
+          "over25": 0.2122299917527608,
+          "btts": 0.3095158006876972
+        }
+      },
+      "lightgbm": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 3.9822244911925626,
+        "brier": {
+          "over15": 0.05409756444928615,
+          "over25": 0.22237370959679917,
+          "btts": 0.30325313521157876
+        }
+      }
+    },
+    "İspanya La Liga": {
+      "elo": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 4.1179944274987665,
+        "brier": {
+          "over15": 0.008023792064095911,
+          "over25": 0.054795497679418805,
+          "btts": 0.39106078788623494
+        }
+      },
+      "xgboost": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 5.0112811612648365,
+        "brier": {
+          "over15": 0.02348720403895704,
+          "over25": 0.12288705673781364,
+          "btts": 0.34936621263471024
+        }
+      },
+      "lightgbm": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 5.080039637726588,
+        "brier": {
+          "over15": 0.026937943270915365,
+          "over25": 0.13578424694792116,
+          "btts": 0.3336001556850347
+        }
+      }
     }
   },
   "byLeague": {
@@ -106,153 +370,153 @@
     },
     "İngiltere Premier Lig": {
       "archived": 10,
-      "verified": 0,
+      "verified": 4,
       "topHits": [
         0,
         0,
         0
       ],
       "topRates": [
-        null,
-        null,
-        null
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "İngiltere Championship": {
       "archived": 8,
-      "verified": 0,
+      "verified": 7,
       "topHits": [
-        0,
-        0,
-        0
+        1,
+        3,
+        3
       ],
       "topRates": [
-        null,
-        null,
-        null
+        14.285714285714286,
+        42.857142857142854,
+        42.857142857142854
       ]
     },
     "Fransa Ligue 1": {
       "archived": 8,
-      "verified": 0,
+      "verified": 3,
       "topHits": [
         0,
         0,
-        0
+        1
       ],
       "topRates": [
-        null,
-        null,
-        null
+        0.0,
+        0.0,
+        33.333333333333336
       ]
     },
     "İtalya Serie A": {
       "archived": 9,
-      "verified": 0,
+      "verified": 3,
       "topHits": [
         0,
         0,
         0
       ],
       "topRates": [
-        null,
-        null,
-        null
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "Hollanda Eredivisie": {
       "archived": 8,
-      "verified": 0,
+      "verified": 2,
       "topHits": [
         0,
         0,
         0
       ],
       "topRates": [
-        null,
-        null,
-        null
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "Portekiz Primeira Liga": {
       "archived": 8,
-      "verified": 0,
+      "verified": 1,
       "topHits": [
         0,
         0,
         0
       ],
       "topRates": [
-        null,
-        null,
-        null
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "İspanya La Liga": {
       "archived": 8,
-      "verified": 0,
+      "verified": 3,
       "topHits": [
         0,
         0,
         0
       ],
       "topRates": [
-        null,
-        null,
-        null
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "Türkiye Süper Lig": {
       "archived": 7,
-      "verified": 0,
+      "verified": 2,
       "topHits": [
         0,
         0,
         0
       ],
       "topRates": [
-        null,
-        null,
-        null
+        0.0,
+        0.0,
+        0.0
       ]
     }
   },
   "marketQuality": {
     "over15": {
-      "matches": 4,
-      "brier": 0.026776895635788975,
-      "meanProbability": 0.8365605022834008,
-      "observedRate": 1.0
+      "matches": 29,
+      "brier": 0.17488183710327054,
+      "meanProbability": 0.7816830123562926,
+      "observedRate": 0.7586206896551724
     },
     "over25": {
-      "matches": 4,
-      "brier": 0.13503562572501218,
-      "meanProbability": 0.6327607893355862,
-      "observedRate": 1.0
+      "matches": 29,
+      "brier": 0.21829207174760462,
+      "meanProbability": 0.553086366371349,
+      "observedRate": 0.5517241379310345
     },
     "btts": {
-      "matches": 4,
-      "brier": 0.13880635726766632,
-      "meanProbability": 0.628028539918269,
-      "observedRate": 1.0
+      "matches": 29,
+      "brier": 0.24911779360269085,
+      "meanProbability": 0.5660189835117719,
+      "observedRate": 0.41379310344827586
     }
   },
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-13T16:30:53.916326+03:00",
+  "updatedAt": "2026-12-13T17:39:42.075471+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 73,
-  "verified": 4,
-  "pending": 69,
+  "verified": 29,
+  "pending": 44,
   "topHits": [
-    1,
-    1,
-    1
+    2,
+    4,
+    5
   ],
   "topRates": [
-    25.0,
-    25.0,
-    25.0
+    6.896551724137931,
+    13.793103448275861,
+    17.24137931034483
   ],
   "outcomes": {
     "Almanya Bundesliga|401884709": {
@@ -314,22 +578,397 @@
         true,
         true
       ]
+    },
+    "İngiltere Premier Lig|401879206": {
+      "result": [
+        0,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Premier Lig|401878744": {
+      "result": [
+        0,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Premier Lig|401878743": {
+      "result": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Premier Lig|401878742": {
+      "result": [
+        3,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Championship|401880100": {
+      "result": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Championship|401880098": {
+      "result": [
+        4,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Championship|401880097": {
+      "result": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "topHits": [
+        true,
+        true,
+        true
+      ]
+    },
+    "İngiltere Championship|401880095": {
+      "result": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        true,
+        true
+      ]
+    },
+    "İngiltere Championship|401880092": {
+      "result": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Championship|401880090": {
+      "result": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İngiltere Championship|401880089": {
+      "result": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        true,
+        true
+      ]
+    },
+    "Fransa Ligue 1|401876376": {
+      "result": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Fransa Ligue 1|401876371": {
+      "result": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        true
+      ]
+    },
+    "Fransa Ligue 1|401876370": {
+      "result": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İtalya Serie A|401874820": {
+      "result": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İtalya Serie A|401874821": {
+      "result": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İtalya Serie A|401874982": {
+      "result": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Hollanda Eredivisie|401875513": {
+      "result": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Hollanda Eredivisie|401875516": {
+      "result": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Portekiz Primeira Liga|401885372": {
+      "result": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/POR_1_primeira-liga/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İspanya La Liga|401882771": {
+      "result": [
+        3,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İspanya La Liga|401882770": {
+      "result": [
+        0,
+        6
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "İspanya La Liga|401882767": {
+      "result": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Türkiye Süper Lig|401888226": {
+      "result": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Türkiye Süper Lig|401888227": {
+      "result": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
     }
   },
   "pairedArchived": 52,
-  "pairedVerified": 1,
+  "pairedVerified": 9,
   "hybridResearch": {
     "archived": 51,
-    "verified": 1,
+    "verified": 8,
     "topHits": [
       0,
-      0,
-      0
+      1,
+      1
     ],
     "topRates": [
       0.0,
-      0.0,
-      0.0
+      12.5,
+      12.5
     ],
     "byLeague": {
       "Almanya Bundesliga": {
@@ -348,16 +987,16 @@
       },
       "İngiltere Premier Lig": {
         "archived": 7,
-        "verified": 0,
+        "verified": 1,
         "topHits": [
           0,
           0,
           0
         ],
         "topRates": [
-          null,
-          null,
-          null
+          0.0,
+          0.0,
+          0.0
         ]
       },
       "İngiltere Championship": {
@@ -376,72 +1015,72 @@
       },
       "Fransa Ligue 1": {
         "archived": 7,
-        "verified": 0,
+        "verified": 2,
         "topHits": [
           0,
-          0,
-          0
+          1,
+          1
         ],
         "topRates": [
-          null,
-          null,
-          null
+          0.0,
+          50.0,
+          50.0
         ]
       },
       "İtalya Serie A": {
         "archived": 7,
-        "verified": 0,
+        "verified": 1,
         "topHits": [
           0,
           0,
           0
         ],
         "topRates": [
-          null,
-          null,
-          null
+          0.0,
+          0.0,
+          0.0
         ]
       },
       "Hollanda Eredivisie": {
         "archived": 7,
-        "verified": 0,
+        "verified": 1,
         "topHits": [
           0,
           0,
           0
         ],
         "topRates": [
-          null,
-          null,
-          null
+          0.0,
+          0.0,
+          0.0
         ]
       },
       "Portekiz Primeira Liga": {
         "archived": 7,
-        "verified": 0,
+        "verified": 1,
         "topHits": [
           0,
           0,
           0
         ],
         "topRates": [
-          null,
-          null,
-          null
+          0.0,
+          0.0,
+          0.0
         ]
       },
       "İspanya La Liga": {
         "archived": 6,
-        "verified": 0,
+        "verified": 1,
         "topHits": [
           0,
           0,
           0
         ],
         "topRates": [
-          null,
-          null,
-          null
+          0.0,
+          0.0,
+          0.0
         ]
       },
       "Türkiye Süper Lig": {
@@ -462,26 +1101,26 @@
     "historicalAudit": {
       "status": "historical_holdout_only",
       "productionApproved": false,
-      "trainMatches": 7298,
-      "tuneMatches": 1537,
-      "testMatches": 1456,
+      "trainMatches": 6042,
+      "tuneMatches": 1239,
+      "testMatches": 1230,
       "tuneStart": "2025-12-19",
-      "testStart": "2026-04-29",
+      "testStart": "2026-04-27",
       "weights": {
         "elo": 0.1,
-        "xgboost": 0.1,
-        "lightgbm": 0.8
+        "xgboost": 0.4,
+        "lightgbm": 0.5
       },
       "goalScales": [
         1.0,
         0.925
       ],
-      "tuneLogLoss": 2.87043548943143,
-      "testLogLoss": 3.0313517266429693,
+      "tuneLogLoss": 2.881526929441941,
+      "testLogLoss": 3.0469557313529085,
       "baselineTestLogLoss": {
-        "elo": 3.0430086785404757,
-        "xgboost": 3.0251394341333233,
-        "lightgbm": 3.024282041697435
+        "elo": 3.0582587686373652,
+        "xgboost": 3.0405832622892124,
+        "lightgbm": 3.040048911332923
       },
       "beatsBestBaseline": false,
       "prospectiveValidated": false,
@@ -492,67 +1131,67 @@
         "model": "lightgbm_rate_calibration_v1",
         "productionApproved": false,
         "scales": [
-          0.9845453662543712,
-          0.9563259078080021
+          0.9956131485874267,
+          0.9408720628736934
         ],
         "optimizationSucceeded": true,
-        "testMatches": 1456,
-        "rawLogLoss": 3.024282041697435,
-        "calibratedLogLoss": 3.028695868974493,
+        "testMatches": 1230,
+        "rawLogLoss": 3.040048911332923,
+        "calibratedLogLoss": 3.0452632874669736,
         "rawMarkets": {
           "over15": {
-            "brier": 0.16055410343088775,
-            "accuracy": 0.7946428571428571,
-            "meanProbability": 0.7818569606189282,
-            "observedRate": 0.7946428571428571
+            "brier": 0.15820058395909067,
+            "accuracy": 0.7983739837398374,
+            "meanProbability": 0.7880301993309956,
+            "observedRate": 0.7983739837398374
           },
           "over25": {
-            "brier": 0.23929566401363073,
-            "accuracy": 0.5940934065934066,
-            "meanProbability": 0.5516965720701683,
-            "observedRate": 0.5789835164835165
+            "brier": 0.23689803109756838,
+            "accuracy": 0.6048780487804878,
+            "meanProbability": 0.5608837847842609,
+            "observedRate": 0.583739837398374
           },
           "btts": {
-            "brier": 0.2419809333146099,
-            "accuracy": 0.5714285714285714,
-            "meanProbability": 0.559278116594147,
-            "observedRate": 0.5714285714285714
+            "brier": 0.24119814475422593,
+            "accuracy": 0.5691056910569106,
+            "meanProbability": 0.5642850772304443,
+            "observedRate": 0.5699186991869919
           }
         },
         "calibratedMarkets": {
           "over15": {
-            "brier": 0.16103718844470022,
-            "accuracy": 0.7946428571428571,
-            "meanProbability": 0.7684389086940414,
-            "observedRate": 0.7946428571428571
+            "brier": 0.15863888524398315,
+            "accuracy": 0.7983739837398374,
+            "meanProbability": 0.7741970774215691,
+            "observedRate": 0.7983739837398374
           },
           "over25": {
-            "brier": 0.24070998568347357,
-            "accuracy": 0.5789835164835165,
-            "meanProbability": 0.5326649287317219,
-            "observedRate": 0.5789835164835165
+            "brier": 0.2382389246962004,
+            "accuracy": 0.5934959349593496,
+            "meanProbability": 0.5410255628073245,
+            "observedRate": 0.583739837398374
           },
           "btts": {
-            "brier": 0.24264299792044744,
-            "accuracy": 0.5879120879120879,
-            "meanProbability": 0.5435562701707254,
-            "observedRate": 0.5714285714285714
+            "brier": 0.24174741374399267,
+            "accuracy": 0.583739837398374,
+            "meanProbability": 0.546753967975153,
+            "observedRate": 0.5699186991869919
           }
         },
         "beatsRaw": false,
         "prospectiveValidated": false,
         "marketReview": {
           "over15": {
-            "brierDelta": 0.00048308501381247315,
+            "brierDelta": 0.0004383012848924728,
             "accuracyDelta": 0.0
           },
           "over25": {
-            "brierDelta": 0.001414321669842844,
-            "accuracyDelta": -0.015109890109890056
+            "brierDelta": 0.0013408935986320147,
+            "accuracyDelta": -0.011382113821138184
           },
           "btts": {
-            "brierDelta": 0.0006620646058375368,
-            "accuracyDelta": 0.016483516483516536
+            "brierDelta": 0.0005492689897667324,
+            "accuracyDelta": 0.014634146341463428
           }
         },
         "reviewDecision": "reject_promotion",
@@ -560,65 +1199,65 @@
         "minimumProspectiveReview": 100
       },
       "lightgbmFeatureAblation": {
-        "testMatches": 1456,
+        "testMatches": 1230,
         "oldFeatureCount": 160,
         "newFeatureCount": 176,
-        "oldLogLoss": 3.0242562708039493,
-        "newLogLoss": 3.024282041697435,
-        "improvement": -2.5770893486034293e-05,
+        "oldLogLoss": 3.0403510015264117,
+        "newLogLoss": 3.040048911332923,
+        "improvement": 0.0003020901934889238,
         "dateBootstrap80": [
-          -0.0002874519390956097,
-          0.0002418498392258084
+          2.522217014181782e-06,
+          0.0006214640896449948
         ],
         "dateBootstrap90": [
-          -0.00035712051655833836,
-          0.00030383763862258
+          -8.684807255752979e-05,
+          0.0006944374085351535
         ],
         "dateBootstrap95": [
-          -0.0004206336167797738,
-          0.00036394692238573607
+          -0.0001488488434986097,
+          0.0007726505320386116
         ],
-        "exploratorySignal": false,
+        "exploratorySignal": true,
         "candidateSignal": false,
         "promotionEvidence": false,
         "oldMarkets": {
           "over15": {
-            "brier": 0.1604946340156845,
-            "accuracy": 0.7946428571428571,
-            "meanProbability": 0.7817213949092471,
-            "observedRate": 0.7946428571428571
+            "brier": 0.15818217955126018,
+            "accuracy": 0.7983739837398374,
+            "meanProbability": 0.7880094595724234,
+            "observedRate": 0.7983739837398374
           },
           "over25": {
-            "brier": 0.23923643428122449,
-            "accuracy": 0.5899725274725275,
-            "meanProbability": 0.5515246256696504,
-            "observedRate": 0.5789835164835165
+            "brier": 0.2369609578505774,
+            "accuracy": 0.6016260162601627,
+            "meanProbability": 0.5608807466198321,
+            "observedRate": 0.583739837398374
           },
           "btts": {
-            "brier": 0.24193113223039053,
-            "accuracy": 0.5721153846153846,
-            "meanProbability": 0.5591185947729954,
-            "observedRate": 0.5714285714285714
+            "brier": 0.24125890952229945,
+            "accuracy": 0.5699186991869919,
+            "meanProbability": 0.5643024083250402,
+            "observedRate": 0.5699186991869919
           }
         },
         "newMarkets": {
           "over15": {
-            "brier": 0.16055410343088775,
-            "accuracy": 0.7946428571428571,
-            "meanProbability": 0.7818569606189282,
-            "observedRate": 0.7946428571428571
+            "brier": 0.15820058395909067,
+            "accuracy": 0.7983739837398374,
+            "meanProbability": 0.7880301993309956,
+            "observedRate": 0.7983739837398374
           },
           "over25": {
-            "brier": 0.23929566401363073,
-            "accuracy": 0.5940934065934066,
-            "meanProbability": 0.5516965720701683,
-            "observedRate": 0.5789835164835165
+            "brier": 0.23689803109756838,
+            "accuracy": 0.6048780487804878,
+            "meanProbability": 0.5608837847842609,
+            "observedRate": 0.583739837398374
           },
           "btts": {
-            "brier": 0.2419809333146099,
-            "accuracy": 0.5714285714285714,
-            "meanProbability": 0.559278116594147,
-            "observedRate": 0.5714285714285714
+            "brier": 0.24119814475422593,
+            "accuracy": 0.5691056910569106,
+            "meanProbability": 0.5642850772304443,
+            "observedRate": 0.5699186991869919
           }
         },
         "clearImprovement": false,
@@ -3582,6 +4221,426 @@
         "https://api.openligadb.de/getmatchdata/bl1/2026"
       ],
       "acceptedAt": "2026-12-13T10:22:29.355109+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.1",
+      "home": "Fulham FC",
+      "away": "Brentford FC",
+      "result": [
+        0,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.1",
+      "home": "Ipswich Town FC",
+      "away": "Newcastle United FC",
+      "result": [
+        0,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.1",
+      "home": "Liverpool FC",
+      "away": "Leeds United FC",
+      "result": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.1",
+      "home": "Manchester City FC",
+      "away": "Chelsea FC",
+      "result": [
+        3,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Blackburn Rovers FC",
+      "away": "Derby County FC",
+      "result": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Cardiff City FC",
+      "away": "Southampton FC",
+      "result": [
+        4,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Charlton Athletic FC",
+      "away": "Swansea City AFC",
+      "result": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Portsmouth FC",
+      "away": "Birmingham City FC",
+      "result": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Preston North End FC",
+      "away": "Middlesbrough FC",
+      "result": [
+        1,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Queens Park Rangers FC",
+      "away": "Watford FC",
+      "result": [
+        3,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Sheffield United FC",
+      "away": "Burnley FC",
+      "result": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Stoke City FC",
+      "away": "West Bromwich Albion FC",
+      "result": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "West Ham United FC",
+      "away": "Bristol City FC",
+      "result": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "en.2",
+      "home": "Wolverhampton Wanderers FC",
+      "away": "Millwall FC",
+      "result": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "es.1",
+      "home": "Levante UD",
+      "away": "Deportivo Alavés",
+      "result": [
+        3,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "es.1",
+      "home": "Málaga CF",
+      "away": "FC Barcelona",
+      "result": [
+        0,
+        6
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "es.1",
+      "home": "Villarreal CF",
+      "away": "Rayo Vallecano de Madrid",
+      "result": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ESP_1_la-liga/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "fr.1",
+      "home": "Angers SCO",
+      "away": "RC Strasbourg Alsace",
+      "result": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "fr.1",
+      "home": "OGC Nice",
+      "away": "Racing Club de Lens",
+      "result": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "fr.1",
+      "home": "Paris Saint-Germain FC",
+      "away": "Paris FC",
+      "result": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/FRA_1_ligue-1/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "it.1",
+      "home": "Cagliari Calcio",
+      "away": "Venezia FC",
+      "result": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "it.1",
+      "home": "Como 1907",
+      "away": "Bologna FC 1909",
+      "result": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "it.1",
+      "home": "US Lecce",
+      "away": "US Sassuolo Calcio",
+      "result": [
+        0,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "nl.1",
+      "home": "FC Utrecht",
+      "away": "Fortuna Sittard",
+      "result": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "nl.1",
+      "home": "SC Heerenveen",
+      "away": "Go Ahead Eagles",
+      "result": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "pt.1",
+      "home": "Gil Vicente FC",
+      "away": "Sporting Clube de Portugal",
+      "result": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/POR_1_primeira-liga/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "tr.1",
+      "home": "alanyaspor",
+      "away": "samsunspor",
+      "result": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "tr.1",
+      "home": "eyupspor",
+      "away": "galatasaray",
+      "result": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "acceptedAt": "2026-12-13T17:39:42.075471+03:00"
     }
   ],
   "quarantinedEvidence": []
