@@ -671,14 +671,23 @@ const views={
  const box=node("article",undefined,"panel score-scenarios");
  box.append(node("h3","En olası skor senaryoları"),node("p","Maç öncesi araştırma tahminleri; canlı tahmin veya üretim onayı değildir.","subtle"));
  if(!xv)box.append(node("p","Bu maç için xG tahmini yok; mevcut model gösteriliyor.","subtle"));
- const content=node("div"),select=node("select");select.setAttribute("aria-label","Skor tahmin modeli");select.style.cssText="width:100%;padding:12px;margin:8px 0 12px;border-radius:10px;background:#17363a;color:#fff;border:1px solid #42625e;font-size:16px";
- options.forEach(([name],i)=>{const op=node("option",name);op.value=String(i);select.append(op);});
- const render=()=>{content.replaceChildren();const choice=options[Number(select.value)||0];if(!choice){content.append(node("p","Eşleşen araştırma tahmini yok.","subtle"));return;}const [name,v,s]=choice;
- if(v)content.append(metrics([["Ev sahibi",displayNumber(v.goals[0])],["Deplasman",displayNumber(v.goals[1])]]));
- for(const [i,y] of s.entries()){const card=node("div",undefined,"score-scenario"),top=node("div",undefined,"score-scenario-top"),track=node("div",undefined,"prob-track"),fill=node("div",undefined,"prob-fill");card.style.padding="12px";fill.style.width=Math.max(0,Math.min(100,y.p))+"%";track.append(fill);top.append(node("strong",y.score,"score-value"),node("strong",pct(y.p),"score-percent"));card.append(node("span","Senaryo "+(i+1),"score-rank"),top,track);content.append(card);}
- if(v)content.append(metrics([["MS 1",pct(v.result[0])],["MS X",pct(v.result[1])],["MS 2",pct(v.result[2])]]),probabilityBars(v.markets));
+ const content=node("div"),picker=node("div");
+ picker.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px";
+ let selected=0;const buttons=[];
+ const render=()=>{content.replaceChildren();buttons.forEach((btn,i)=>{btn.setAttribute("aria-pressed",String(i===selected));btn.style.background=i===selected?"#76dcb4":"#17363a";btn.style.color=i===selected?"#092923":"#e8f4f2";});const choice=options[selected];if(!choice){content.append(node("p","Eşleşen araştırma tahmini yok.","subtle"));return;}
+ const [name,v,s]=choice;
+ const board=node("div");board.style.cssText="background:linear-gradient(145deg,#183b3e,#10262e);border:1px solid #355b59;border-radius:16px;padding:16px;margin:8px 0 14px;text-align:center";
+ board.append(node("p","EN OLASI SKOR","subtle"));
+ if(s.length){const hero=node("strong",s[0].score);hero.style.setProperty("font-size","2.8rem","important");hero.style.display="block";hero.style.lineHeight="1.2";const pp=node("strong",pct(s[0].p)+" model olasılığı");pp.style.setProperty("font-size","1.15rem","important");pp.style.color="#76dcb4";board.append(hero,pp);}
+ if(v)board.append(metrics([["Ev sahibi",displayNumber(v.goals[0])],["Deplasman",displayNumber(v.goals[1])]]));
+ content.append(board);
+ const alternatives=node("div");alternatives.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px";
+ for(const [i,y] of s.slice(1).entries()){const tile=node("div");tile.style.cssText="background:#17363a;border:1px solid #294b4b;border-radius:12px;padding:12px;text-align:center";const score=node("strong",y.score),prob=node("strong",pct(y.p));score.style.setProperty("font-size","1.8rem","important");prob.style.setProperty("font-size","1.1rem","important");prob.style.cssText+=";display:block;color:#76dcb4";tile.append(node("p","Senaryo "+(i+2),"subtle"),score,prob);alternatives.append(tile);}
+ content.append(alternatives);
+ if(v)content.append(node("h3","Maç sonucu"),metrics([["MS 1",pct(v.result[0])],["MS X",pct(v.result[1])],["MS 2",pct(v.result[2])]]),node("h3","Gol olasılıkları"),probabilityBars(v.markets));
  content.append(node("p",name+" · İlk üç skor toplam olasılığın yalnızca bir bölümüdür.","subtle"));};
- if(options.length){box.append(select);select.addEventListener("change",render);}box.append(content);render();out.append(box);
+ options.forEach(([name],i)=>{const btn=node("button",name);btn.type="button";btn.style.cssText="border:1px solid #42625e;border-radius:10px;padding:10px 12px;min-height:42px";btn.style.setProperty("font-size","1rem","important");btn.addEventListener("click",()=>{selected=i;render();});buttons.push(btn);picker.append(btn);});
+ if(options.length)box.append(picker);box.append(content);render();out.append(box);
  const more=node("details",undefined,"panel");more.append(node("summary","Mevcut model · ayrıntılı analiz"),overviewPanel(r,preview));out.append(more);
 },
 "Oranlar":()=>{const now=Date.now(),event=eventFor(r,data,now);for(const point of [2.5,1.5]){const h=observedTotalsFor(r,data,now,point);const p=node("article",undefined,"panel");p.append(node("h3",point+" Üst · Oran geçmişi"),metrics([["İlk gözlenen",h?.first!=null?h.first.toFixed(2):"—"],["Güncel",h?.current!=null?h.current.toFixed(2):"—"],["Düşüş %",h?.dropPct!=null?displayNumber(h.dropPct)+"%":"—"]]),node("p",h?.comparableCount>=3?h.comparableCount+" aynı kaynak · medyan değişim; ilk gözlenen gerçek açılış değildir.":(h?.currentCount||0)+" güncel kaynak · değişim için en az üç aynı kaynağın iki ayrı kaydı gerekir. İlk gözlenen gerçek açılış değildir.","subtle"));out.append(p);}if(!event){out.append(node("p","Kesin eşleşen güncel oran kaydı yok.","subtle"));return;}for(const p of [1.5,2.5]){const v=arr(event.bookmakers).flatMap(b=>arr(b.lines).filter(l=>l.point===p&&fresh(l.lastUpdate,now)&&typeof l.over==="number"&&Number.isFinite(l.over)&&l.over>1).map(l=>l.over));out.append(node("p",p+" Üst: "+(v.length?v.length+" kaynak · "+Math.min(...v).toFixed(2)+"–"+Math.max(...v).toFixed(2):"Veri yok")));}const movement=movementFor(r,data,now);for(const m of movement)out.append(node("p",m.market+" · "+m.movementBookmakers+" kaynak · "+displayNumber(m.medianChangePP)+" yüzde puan"));if(!movement.length)out.append(node("p","Doğrulanmış oran hareketi yok.","subtle"));},
