@@ -209,5 +209,7 @@ if __name__=="__main__":
     generated=datetime.now(TR)
     forecasts=[dict(v,expectedGoals=result[v["eventId"]]) for v in candidates if v["eventId"] in result and datetime.fromisoformat(v["kickoff"])>generated+timedelta(minutes=5)]
     print(json.dumps({"xgCandidateDecision":decision,"eligibleFixtures":len(targets),"candidateForecasts":len(forecasts),"admittedLeagues":len(history)},allow_nan=False))
+    # Emit aggregate diagnostics in the workflow log; raw provider data remains private.
+    print("PITCHAPI_COVERAGE_DIAGNOSTICS",json.dumps({"coverage":report.get("coverageSummary"),"leagues":[{k:v for k,v in item.items() if k in ("league","status","referenceMatches","scoreAgreements","scoreCoverage","xgSamples","endToEndCoverage","referenceGaps","referenceUnmatchedTeams","providerUnmatchedTeams","sampleErrors","sampleHttpStatus","errorType")} for item in report.get("leagues",[])]},ensure_ascii=False,allow_nan=False))
     Path("pitchapi_daily_candidates.json").write_text(json.dumps(dict(mode="research_only",productionApproved=False,generatedAt=generated.isoformat(),historyCutoffExclusive=now.date().isoformat(),decision=decision,forecasts=forecasts),allow_nan=False))
     Path("pitchapi_xg_reconcile.json").write_text(json.dumps(report,allow_nan=False))
