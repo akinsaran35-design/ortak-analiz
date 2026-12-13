@@ -29,7 +29,7 @@ def poisson_scores(rates):
     return sorted(((math.exp(-h-a)*h**i*a**j/(math.factorial(i)*math.factorial(j)),i,j) for i in range(21) for j in range(21)),key=lambda v:(-v[0],v[1],v[2]))[:3]
 
 def generate(daily,now,clock,reader=read,xg_report=None):
-    cutoff=now.date()
+    cutoff=now.astimezone(TR).date()
     fixtures=[]
     for f in daily.get("upcoming",[]):
         try:
@@ -61,7 +61,7 @@ def generate(daily,now,clock,reader=read,xg_report=None):
         for t in (r["home"],r["away"]):latest[r["league"],t]=max(latest.get((r["league"],t),""),r["date"])
     eligible={}
     for f,k,l,h,a in fixtures:
-        if not h or not a or h==a or any(latest.get((l,t),"")<(cutoff-timedelta(days=45)).isoformat() for t in (h,a)):continue
+        if not h or not a or h==a or any(latest.get((l,t),"")<(cutoff-timedelta(days=21)).isoformat() for t in (h,a)):continue
         eligible.setdefault((l,h,a),[]).append((f,k))
     # Synthetic target rows are all on cutoff day and never enter any target feature.
     targets=[dict(league=l,date=cutoff.isoformat(),home=h,away=a,score=[0,0],stats={},source="fixture_target_only",verification="single_source_only") for l,h,a in eligible]
@@ -114,13 +114,15 @@ def generate(daily,now,clock,reader=read,xg_report=None):
         fts=r["features"]
         if any(fts.get(side+"_last10_shotsOnTarget_sample",0)<5 for side in ("home","away")):continue
         if any(fts.get(side+"_last10_goals_sample",0)<10 for side in ("home","away")):continue
+        # Retain actual evidence dates and sample sizes for downstream HT/FT checks.
+        evidence={side:{"historyThrough":latest[r["league"],r[side]],"goalsSample":fts[side+"_last10_goals_sample"],"shotsOnTargetSample":fts[side+"_last10_shotsOnTarget_sample"]} for side in ("home","away")}
         h,a=enriched_rates(r,.5,True)
         scores=top_scores(r,("elo_shots",.5,0.))
         for f,k in eligible[r["league"],r["home"],r["away"]]:
             stamp=clock()
             if stamp+timedelta(minutes=5)>=k:continue
             xg=candidate_rates(xg_report or {},f,k,stamp)
-            forecast.append(dict(xgResearch={"expectedGoals":xg,"topScores":[dict(score=[i,j],probability=p) for p,i,j in poisson_scores(xg)],"source":"pitchapi_lightgbm_calibrated","candidateApproved":(xg_report or {}).get("decision",{}).get("candidateApproved") is True,"productionApproved":False} if xg else None,date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
+            forecast.append(dict(inputEvidence=evidence,xgResearch={"expectedGoals":xg,"topScores":[dict(score=[i,j],probability=p) for p,i,j in poisson_scores(xg)],"source":"pitchapi_lightgbm_calibrated","candidateApproved":(xg_report or {}).get("decision",{}).get("candidateApproved") is True,"productionApproved":False} if xg else None,date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
     return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,mlError=ml_error,hybridAudit=hybrid_audit,forecasts=forecast)
 
 if __name__=="__main__":
