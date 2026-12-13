@@ -900,8 +900,9 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
    const forecast=enrichedScorePreview(r,data,loadedAt);
    const dist=forecast&&unifiedResearchDistribution(forecast.expectedGoals);
    if(!dist||!fresh(forecast.generatedAt,loadedAt)&&loadedAt-Date.parse(forecast.generatedAt)>86400000)continue;
+   const markets={...dist.markets,"1.5 Alt":100-dist.markets["1.5 Üst"],"2.5 Alt":100-dist.markets["2.5 Üst"],"KG Yok":100-dist.markets["KG Var"],"MS 1":dist.result[0],"MS X":dist.result[1],"MS 2":dist.result[2],"1X":dist.result[0]+dist.result[1],"12":dist.result[0]+dist.result[2],"X2":dist.result[1]+dist.result[2]};
    const best=Object.entries(dist.markets).filter(([m,p])=>MARKETS.includes(m)&&Number.isFinite(p)&&p>=0&&p<=100).sort((a,b)=>b[1]-a[1])[0];
-   if(best)previews.push({r,market:best[0],probability:best[1]});
+   if(best)previews.push({r,market:best[0],probability:best[1],markets});
  }
  const selections=previews.sort((a,b)=>b.probability-a.probability||key(a.r).localeCompare(key(b.r))).slice(0,3);
  if(selections.length){
@@ -909,6 +910,13 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
    for(const x of selections){
      const card=node("article",undefined,"panel");
      card.append(node("h3",x.r.match),node("p",x.r.league+" · "+hourTR(scheduleFor(x.r))+" TSİ","subtle"),node("p",x.market+" · Model tahmini "+pct(x.probability)));
+     const detail=node("details",undefined,"panel");
+     detail.append(node("summary","Diğer kategoriler · model dağılımı"));
+     for(const group of [["MS 1","MS X","MS 2"],["1.5 Üst","1.5 Alt"],["2.5 Üst","2.5 Alt"],["KG Var","KG Yok"],["1X","12","X2"]]){
+       detail.append(metrics(group.map(m=>[m,pct(x.markets[m])])));
+     }
+     detail.append(node("p","İY/MS için doğrulanmış devre modeli bulunmuyor.","subtle"));
+     card.append(detail);
      status.append(card);
    }
    status.append(node("p","Kalibre edilmemiş model yüzdeleri; başarı garantisi veya onaylı bahis önerisi değildir.","subtle"));
