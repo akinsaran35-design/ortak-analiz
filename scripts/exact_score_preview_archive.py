@@ -188,6 +188,30 @@ if __name__=="__main__":
     report["hybridResearch"]={k:hy_report[k] for k in ("archived","verified","topHits","topRates","byLeague")}
     report["hybridResearch"]["historicalAudit"]=preview.get("hybridAudit")
 
+    # Keep the PitchAPI candidate and its original baseline together on identical fixtures.
+    xgpath=Path("exact_score_xg_archive.json")
+    previous_xg=json.loads(xgpath.read_text()) if xgpath.exists() else {"records":{}}
+    xg_rows=[]
+    for row in preview["forecasts"]:
+        xg=row.get("xgResearch")
+        if not isinstance(xg,dict) or xg.get("productionApproved") is not False or xg.get("source")!="pitchapi_lightgbm_calibrated":continue
+        rates=xg.get("expectedGoals")
+        if not isinstance(rates,list) or len(rates)!=2 or not all(type(v) in (int,float) and math.isfinite(v) and .15<=v<=4 for v in rates):continue
+        xg_rows.append(row)
+    xg_records=merge(previous_xg,dict(preview,forecasts=xg_rows),now)
+    xgpath.write_text(json.dumps(dict(mode="research_only",productionApproved=False,records=xg_records),ensure_ascii=False,indent=2)+"\n")
+    base_report=performance(xg_records,verified,now)
+    candidate_records={k:dict(r,expectedGoals=r["xgResearch"]["expectedGoals"],topScores=r["xgResearch"]["topScores"],researchML={}) for k,r in xg_records.items()}
+    candidate_report=performance(candidate_records,verified,now)
+    def score_loss(records,outcomes):
+        losses=[]
+        for k,v in outcomes.items():
+            h,a=records[k]["expectedGoals"]
+            x,y=v["result"]
+            if h>0 and a>0:losses.append(h+a-x*math.log(h)-y*math.log(a)+math.lgamma(x+1)+math.lgamma(y+1))
+        return sum(losses)/len(losses) if losses else None
+    fields=("archived","verified","topHits","topRates","marketQuality")
+    report["xgResearch"]={"productionApproved":False,"baseline":{k:base_report[k] for k in fields},"candidate":{k:candidate_report[k] for k in fields},"baselineLogLoss":score_loss(xg_records,base_report["outcomes"]),"candidateLogLoss":score_loss(candidate_records,candidate_report["outcomes"])}
     report["verifiedEvidence"]=verified
     report["quarantinedEvidence"]=quarantined
     reportpath.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
