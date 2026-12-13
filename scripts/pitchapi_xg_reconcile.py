@@ -5,9 +5,19 @@ import math
 from recent_two_season_xg import canonical as primary_canonical
 from match_odds import normalize
 
+# Exact league-scoped aliases observed in audit run 49101665982.
+# No fuzzy matching or inference from scores.
+ALIASES={
+    "tr.1":{"amed sportif":"amed"},
+    "es.1":{"deportivo a coruna":"deportivo la coruna"},
+    "es.2":{"real sociedad b":"sociedad b","ad ceuta":"ceuta","real oviedo":"oviedo","celta fortuna":"celta b","real valladolid":"valladolid","sporting gijon":"sp gijon"},
+    "fr.2":{"saint etienne":"st etienne","clermont foot":"clermont"},
+    "de.2":{"eintracht braunschweig":"braunschweig","hertha bsc":"hertha","1 nurnberg":"nurnberg","karlsruher":"karlsruhe","dynamo dresden":"dresden","arminia bielefeld":"bielefeld","energie cottbus":"cottbus","hannover 96":"hannover","vfl osnabruck":"osnabruck"},
+}
 def canonical(code,name):
-    try: return primary_canonical(code,name)
-    except KeyError: return normalize(name)
+    try: n=primary_canonical(code,name)
+    except KeyError: n=normalize(name)
+    return ALIASES.get(code,{}).get(n,n)
 from extra_league_training_inventory import fetch_season
 from results_source_pilot import read, TR
 from pitchapi_probe import get
