@@ -143,6 +143,17 @@ main{width:100%;max-width:none;padding:10px 8px 28px}
 .comparison-title,.section{font-size:16px;font-weight:700}
 .record-times{font-size:12px;color:#aebecb;line-height:1.5;margin-top:9px}
 @media(max-width:390px){.team-side{font-size:15px!important}.team-side img,.team-side .teammark{width:34px;height:34px}.htft-model .line>span:first-child{font-size:21px!important}.htft-model .line strong{font-size:18px!important}.comparison .cell{font-size:13px!important}.comparison .value{font-size:18px!important}}
+
+/* Final phone typography: stack team badges above names, keep percentages legible. */
+.team-pair{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:8px}
+.team-side,.team-side:last-child{flex-direction:column;align-items:center;text-align:center;gap:6px}
+.team-side strong{font-size:17px!important;line-height:1.25}
+.team-side img,.team-side .teammark{width:46px;height:46px}
+.htft-model .line>span:first-child{font-size:25px!important;font-weight:800}
+.htft-model .line strong{font-size:21px!important;font-weight:800}
+.comparison .value{font-size:21px!important;font-weight:800}
+.record-times{font-size:12px!important;margin-top:10px;opacity:.85}
+@media(max-width:380px){.team-side strong{font-size:16px!important}.team-side img,.team-side .teammark{width:40px;height:40px}.htft-model .line>span:first-child{font-size:22px!important}.htft-model .line strong,.comparison .value{font-size:19px!important}}
 </style></head>
 <body><main><nav><a href="index.html">← Ana programa dön</a></nav><h1>İY/MS ve yarı bazlı gol araştırması</h1><p>Deneysel model arşivi. Olasılıklar doğrulanmış başarı oranı veya bahis önerisi değildir. Ana tahmin motorundan ayrıdır.</p><div class="toolbar"><p id="status" role="status">Arşiv yükleniyor…</p><button id="refresh">↻ Yenile</button></div><details class="performance-wrap"><summary>İY/MS · Başarı ve performans</summary><section class="match" id="performance" aria-live="polite"><h2>İY/MS performansı</h2><p>Doğrulama raporu yükleniyor…</p></section></details><div class="filters"><input id="search" type="search" placeholder="Takım ara" aria-label="Takım ara"><select id="leagueFilter" aria-label="Lig seç"><option value="">Tüm ligler</option></select></div><div class="state-tabs" role="group" aria-label="Maç durumu"><button type="button" data-state="all" aria-pressed="true">Tümü</button><button type="button" data-state="upcoming" aria-pressed="false">Planlanan</button><button type="button" data-state="finished" aria-pressed="false">Sonucu gelen</button></div><div id="matches"></div></main>
 <script>
@@ -228,7 +239,9 @@ function compareCards(){for(const card of document.querySelectorAll("#matches .m
  card.insertBefore(title,v2);card.insertBefore(grid,v2);current.hidden=true;
  if(mainRows.length===2&&altRows.length===2){
  const notes=[...v2.querySelectorAll("p")].map(e=>e.textContent).filter(Boolean);
- const times=el("div",notes.join(" · ").replace(/^Kayıt:/,"V2 kaydı:"),card,"record-times");
+ const oldNote=[...card.children].find(e=>e.classList.contains("meta")&&e.textContent.startsWith("Kayıt:"));
+ if(oldNote){notes.unshift(oldNote.textContent.replace(/^Kayıt:/,"Mevcut kayıt:"));oldNote.remove();}
+ const times=el("div",notes.map(t=>t.replace(/^Kayıt:/,"V2 kaydı:")).join(" · "),card,"record-times");
  card.insertBefore(times,v2);v2.remove();
  }else{v2.open=false;for(const item of v2rows)item.hidden=true;v2rows.forEach(e=>e.classList.add("duplicate-kg"));}
 
