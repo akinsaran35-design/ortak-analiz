@@ -1,92 +1,130 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-13T14:21:11.636609+00:00",
+  "updatedAt": "2026-12-13T16:30:40.857238+00:00",
   "archived": 53,
   "settled": 0,
   "counts": {
-    "pending": 35,
-    "provisional": 18
+    "pending": 23,
+    "provisional": 30
   },
   "observedCompleted": {
-    "matches": 18,
+    "matches": 30,
     "verified": 0,
-    "singleSource": 18,
+    "singleSource": 30,
     "metrics": {
-      "top1": 0.2777777777777778,
-      "secondOnly": 0.2222222222222222,
-      "top2": 0.5
+      "top1": 0.26666666666666666,
+      "secondOnly": 0.2,
+      "top2": 0.4666666666666667
     },
     "markets": {
       "both_halves_btts_no": {
-        "matches": 18,
-        "accuracy": 0.6666666666666666,
-        "eventRate": 0.6111111111111112,
-        "meanProbability": 0.5393789629319601,
-        "brier": 0.23594739789304478
+        "matches": 30,
+        "accuracy": 0.5333333333333333,
+        "eventRate": 0.4666666666666667,
+        "meanProbability": 0.5454941531417934,
+        "brier": 0.2568234557338701
       },
       "both_halves_btts_yes": {
-        "matches": 18,
-        "accuracy": 0.9444444444444444,
-        "eventRate": 0.05555555555555555,
-        "meanProbability": 0.06954912485452219,
-        "brier": 0.049625714907996755
+        "matches": 30,
+        "accuracy": 0.8666666666666667,
+        "eventRate": 0.13333333333333333,
+        "meanProbability": 0.06806175680148661,
+        "brier": 0.11570812944030481
       },
       "ht_btts_yes": {
-        "matches": 18,
-        "accuracy": 0.8333333333333334,
-        "eventRate": 0.16666666666666666,
-        "meanProbability": 0.22845996868615298,
-        "brier": 0.14145609333699438
+        "matches": 30,
+        "accuracy": 0.6666666666666666,
+        "eventRate": 0.3333333333333333,
+        "meanProbability": 0.2257768375702255,
+        "brier": 0.22738486040198494
       },
       "ht_over_05": {
-        "matches": 18,
+        "matches": 30,
         "accuracy": 0.8333333333333334,
         "eventRate": 0.8333333333333334,
-        "meanProbability": 0.7361896169676886,
-        "brier": 0.13935142151909177
+        "meanProbability": 0.7297772419909574,
+        "brier": 0.14113467356521167
       },
       "ht_over_15": {
-        "matches": 18,
-        "accuracy": 0.7222222222222222,
-        "eventRate": 0.3888888888888889,
-        "meanProbability": 0.39141294086976636,
-        "brier": 0.20744538898270087
+        "matches": 30,
+        "accuracy": 0.6333333333333333,
+        "eventRate": 0.4666666666666667,
+        "meanProbability": 0.38240438284776895,
+        "brier": 0.2310576256701481
       },
       "ht_over_25": {
-        "matches": 18,
-        "accuracy": 0.8888888888888888,
-        "eventRate": 0.1111111111111111,
-        "meanProbability": 0.16003856786556778,
-        "brier": 0.09574674371979083
+        "matches": 30,
+        "accuracy": 0.7666666666666667,
+        "eventRate": 0.23333333333333334,
+        "meanProbability": 0.15353724803441182,
+        "brier": 0.17494560626011812
       },
       "sh_btts_yes": {
-        "matches": 18,
-        "accuracy": 0.7222222222222222,
-        "eventRate": 0.2777777777777778,
-        "meanProbability": 0.3017101932364089,
-        "brier": 0.20128467720219556
+        "matches": 30,
+        "accuracy": 0.6666666666666666,
+        "eventRate": 0.3333333333333333,
+        "meanProbability": 0.2967907660894678,
+        "brier": 0.23134712489394094
       },
       "sh_over_05": {
-        "matches": 18,
-        "accuracy": 0.7222222222222222,
-        "eventRate": 0.7222222222222222,
-        "meanProbability": 0.8026047958146956,
-        "brier": 0.20425212118404448
+        "matches": 30,
+        "accuracy": 0.7666666666666667,
+        "eventRate": 0.7666666666666667,
+        "meanProbability": 0.7981730416104842,
+        "brier": 0.18400040744546872
       },
       "sh_over_15": {
-        "matches": 18,
-        "accuracy": 0.4444444444444444,
-        "eventRate": 0.5,
-        "meanProbability": 0.4878340919914306,
-        "brier": 0.25121835279525195
+        "matches": 30,
+        "accuracy": 0.36666666666666664,
+        "eventRate": 0.5666666666666667,
+        "meanProbability": 0.4805839805882922,
+        "brier": 0.27005973493410057
       },
       "sh_over_25": {
-        "matches": 18,
-        "accuracy": 0.7222222222222222,
-        "eventRate": 0.2777777777777778,
-        "meanProbability": 0.2315342418549314,
-        "brier": 0.1858672651980571
+        "matches": 30,
+        "accuracy": 0.7,
+        "eventRate": 0.3,
+        "meanProbability": 0.22543280567730467,
+        "brier": 0.20364594238082862
+      }
+    },
+    "halfErrorDiagnostic": {
+      "H": {
+        "matches": 17,
+        "htHits": 5,
+        "ftHits": 8,
+        "jointHits": 5,
+        "htMissFtHit": 3,
+        "htHitFtMiss": 0,
+        "expectedHtHits": 6.457854623896393,
+        "htAccuracy": 0.29411764705882354,
+        "ftAccuracy": 0.47058823529411764,
+        "meanHtProbability": 0.3798738014056702
+      },
+      "D": {
+        "matches": 0,
+        "htHits": 0,
+        "ftHits": 0,
+        "jointHits": 0,
+        "htMissFtHit": 0,
+        "htHitFtMiss": 0,
+        "expectedHtHits": 0.0,
+        "htAccuracy": null,
+        "ftAccuracy": null,
+        "meanHtProbability": null
+      },
+      "A": {
+        "matches": 13,
+        "htHits": 3,
+        "ftHits": 4,
+        "jointHits": 3,
+        "htMissFtHit": 1,
+        "htHitFtMiss": 0,
+        "expectedHtHits": 4.664276465257534,
+        "htAccuracy": 0.23076923076923078,
+        "ftAccuracy": 0.3076923076923077,
+        "meanHtProbability": 0.3587904973275026
       }
     }
   },
@@ -198,7 +236,19 @@
     },
     {
       "id": "D1:401884706",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        2
+      ],
+      "ft": [
+        1,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884706"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "D1:401884707",
@@ -206,7 +256,19 @@
     },
     {
       "id": "E0:401878741",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        1
+      ],
+      "ft": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878741"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "E0:401878742",
@@ -226,11 +288,35 @@
     },
     {
       "id": "E0:401878745",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        0
+      ],
+      "ft": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878745"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "E0:401878746",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        1
+      ],
+      "ft": [
+        4,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878746"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "E0:401879205",
@@ -246,7 +332,19 @@
     },
     {
       "id": "E1:401880096",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        2,
+        1
+      ],
+      "ft": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880096"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "F1:401876368",
@@ -290,7 +388,19 @@
     },
     {
       "id": "F1:401876372",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        0,
+        0
+      ],
+      "ft": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876372"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "F1:401876373",
@@ -346,7 +456,19 @@
     },
     {
       "id": "I1:401874766",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        2
+      ],
+      "ft": [
+        3,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874766"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "I1:401874783",
@@ -410,7 +532,19 @@
     },
     {
       "id": "N1:401875512",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        0,
+        0
+      ],
+      "ft": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/summary?event=401875512"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "N1:401875513",
@@ -462,7 +596,19 @@
     },
     {
       "id": "N1:401875518",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        3,
+        2
+      ],
+      "ft": [
+        6,
+        5
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/summary?event=401875518"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "N1:401875519",
@@ -570,7 +716,19 @@
     },
     {
       "id": "SP1:401882776",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        2,
+        2
+      ],
+      "ft": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882776"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "T1:401888222",
@@ -594,11 +752,35 @@
     },
     {
       "id": "T1:401888224",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        0
+      ],
+      "ft": [
+        3,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/summary?event=401888224"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "T1:401888225",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        0
+      ],
+      "ft": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/summary?event=401888225"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "T1:401888228",
@@ -608,19 +790,41 @@
   "halfResearchComparison": {
     "recentVenue": {
       "archived": 24,
-      "matches": 0,
+      "matches": 1,
       "models": {
         "eloV2": {
-          "top1": null,
-          "top2": null,
-          "logLoss": null,
-          "marketBrier": {}
+          "top1": 1.0,
+          "top2": 1.0,
+          "logLoss": 1.2320933620030026,
+          "marketBrier": {
+            "both_halves_btts_no": 0.2380913516309572,
+            "both_halves_btts_yes": 0.008249270312440707,
+            "ht_btts_yes": 0.4969083190255862,
+            "ht_over_05": 0.042391178009895586,
+            "ht_over_15": 0.28226178073351477,
+            "ht_over_25": 0.6215889046315639,
+            "sh_btts_yes": 0.0947387976950172,
+            "sh_over_05": 0.03885272007323141,
+            "sh_over_15": 0.2675132608492263,
+            "sh_over_25": 0.04966612810754777
+          }
         },
         "challenger": {
-          "top1": null,
-          "top2": null,
-          "logLoss": null,
-          "marketBrier": {}
+          "top1": 1.0,
+          "top2": 1.0,
+          "logLoss": 1.2157868247400792,
+          "marketBrier": {
+            "both_halves_btts_no": 0.23882008655872042,
+            "both_halves_btts_yes": 0.008094908480991064,
+            "ht_btts_yes": 0.5179270638467013,
+            "ht_over_05": 0.046790103988358214,
+            "ht_over_15": 0.2997454760850714,
+            "ht_over_25": 0.6416255683397656,
+            "sh_btts_yes": 0.10300953530303064,
+            "sh_over_05": 0.03520001949990934,
+            "sh_over_15": 0.251568320461831,
+            "sh_over_25": 0.05558278600973578
+          }
         }
       },
       "productionApproved": false
@@ -647,39 +851,39 @@
   },
   "halfResearchArchived": 24,
   "pairedComparison": {
-    "matches": 18,
+    "matches": 30,
     "productionApproved": false,
     "models": {
       "original": {
-        "top1": 0.2777777777777778,
-        "top2": 0.5555555555555556,
+        "top1": 0.26666666666666666,
+        "top2": 0.5333333333333333,
         "marketBrier": {
-          "both_halves_btts_no": 0.2324345793751884,
-          "both_halves_btts_yes": 0.05273635765167554,
-          "ht_btts_yes": 0.13709586925933262,
-          "ht_over_05": 0.15026087816540276,
-          "ht_over_15": 0.1879190918464172,
-          "ht_over_25": 0.10426397483958219,
-          "sh_btts_yes": 0.21129509693725346,
-          "sh_over_05": 0.18303154267640098,
-          "sh_over_15": 0.22695788262101457,
-          "sh_over_25": 0.17296808439705702
+          "both_halves_btts_no": 0.2613590763097647,
+          "both_halves_btts_yes": 0.11933597391916949,
+          "ht_btts_yes": 0.2282106330204192,
+          "ht_over_05": 0.14394433926400557,
+          "ht_over_15": 0.2203716579009104,
+          "ht_over_25": 0.1836937006593372,
+          "sh_btts_yes": 0.2476267491504856,
+          "sh_over_05": 0.17327795805549473,
+          "sh_over_15": 0.27053427634037785,
+          "sh_over_25": 0.2004323087276772
         }
       },
       "eloV2": {
-        "top1": 0.2777777777777778,
-        "top2": 0.5,
+        "top1": 0.26666666666666666,
+        "top2": 0.4666666666666667,
         "marketBrier": {
-          "both_halves_btts_no": 0.23594739789304478,
-          "both_halves_btts_yes": 0.049625714907996755,
-          "ht_btts_yes": 0.14145609333699438,
-          "ht_over_05": 0.13935142151909177,
-          "ht_over_15": 0.20744538898270087,
-          "ht_over_25": 0.09574674371979083,
-          "sh_btts_yes": 0.20128467720219556,
-          "sh_over_05": 0.20425212118404448,
-          "sh_over_15": 0.25121835279525195,
-          "sh_over_25": 0.1858672651980571
+          "both_halves_btts_no": 0.2568234557338701,
+          "both_halves_btts_yes": 0.11570812944030481,
+          "ht_btts_yes": 0.22738486040198494,
+          "ht_over_05": 0.14113467356521167,
+          "ht_over_15": 0.2310576256701481,
+          "ht_over_25": 0.17494560626011812,
+          "sh_btts_yes": 0.23134712489394094,
+          "sh_over_05": 0.18400040744546872,
+          "sh_over_15": 0.27005973493410057,
+          "sh_over_25": 0.20364594238082862
         }
       }
     }
