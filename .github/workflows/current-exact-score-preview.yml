@@ -78,11 +78,12 @@ jobs:
           now=datetime.now(TR)
           kick=now+timedelta(hours=2)
           f=dict(fixtureEventId="123",league="test",match="A – B")
-          report=dict(mode="research_only",productionApproved=False,generatedAt=now.isoformat(),historyCutoffExclusive=now.date().isoformat(),decision=dict(candidateApproved=True),forecasts=[dict(eventId="123",league="test",match="A – B",kickoff=kick.isoformat(),expectedGoals=[1.8,0.9])])
+          report=dict(mode="research_only",productionApproved=False,generatedAt=now.isoformat(),historyCutoffExclusive=now.date().isoformat(),decision=dict(status="evaluated",candidateApproved=True),forecasts=[dict(eventId="123",league="test",match="A – B",kickoff=kick.isoformat(),expectedGoals=[1.8,0.9])])
           assert candidate_rates(report,f,kick,now)==[1.8,0.9]
           assert candidate_rates(report,dict(f,match="B – A"),kick,now) is None
           assert candidate_rates(report,f,kick,now+timedelta(days=2)) is None
-          assert candidate_rates(dict(report,decision=dict(candidateApproved=False)),f,kick,now) is None
+          assert candidate_rates(dict(report,decision=dict(status="evaluated",candidateApproved=False)),f,kick,now)==[1.8,0.9]
+          assert candidate_rates(dict(report,decision=dict(status="insufficient_split")),f,kick,now) is None
           assert len(poisson_scores([1.8,.9]))==3
           PY
       - run: python scripts/current_exact_score_preview.py
