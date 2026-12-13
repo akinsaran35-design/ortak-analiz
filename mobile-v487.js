@@ -649,11 +649,11 @@ const views={
  compare.append(node("h3","Model karşılaştırması"),node("p",preview&&Date.now()>=Date.parse(preview.kickoff)?"Arşivlenmiş maç öncesi tahminler; canlı tahmin değildir.":"Maç öncesi araştırma tahminleri · üretim onayı yok.","subtle"));
  if(!xv)compare.append(node("p","Bu maç için xG tahmini yok.","subtle"));
  if(models.length){
- const wrap=node("div");wrap.style.overflowX="auto";
- const table=node("table");table.style.width="100%";table.style.borderCollapse="collapse";table.style.fontSize="12px";
- const head=node("tr");for(const label of ["Model","1.5 Üst","2.5 Üst","KG Var"]){const cell=node("th",label);cell.style.padding="8px 4px";head.append(cell);}table.append(head);
- for(const m of models){const row=node("tr");for(const value of [m.name,pct(m.markets["1.5 Üst"]),pct(m.markets["2.5 Üst"]),pct(m.markets["KG Var"])]){const cell=node("td",value);cell.style.padding="9px 4px";cell.style.borderBottom="1px solid rgba(128,128,128,.25)";row.append(cell);}table.append(row);}
- wrap.append(table);compare.append(wrap);
+ const wrap=node("div");wrap.style.cssText="display:grid;grid-template-columns:minmax(0,1.55fr) repeat(3,minmax(0,1fr));gap:0;width:100%;margin:10px 0 18px;font-size:clamp(13px,3.5vw,17px);line-height:1.4";
+ const cell=(value,header,first)=>{const el=node(header?"span":"div",value);el.style.cssText="min-width:0;padding:12px 3px;border-bottom:1px solid rgba(128,128,128,.28);font-size:inherit;line-height:1.4;overflow-wrap:anywhere;text-align:"+(first?"left":"center")+";font-weight:"+(header||!first?"700":"600");if(header)el.style.opacity=".85";return el;};
+ ["Model","1.5 Üst","2.5 Üst","KG Var"].forEach((v,i)=>wrap.append(cell(v,true,i===0)));
+ for(const m of models){[m.name,pct(m.markets["1.5 Üst"]),pct(m.markets["2.5 Üst"]),pct(m.markets["KG Var"])].forEach((v,i)=>wrap.append(cell(v,false,i===0)));}
+ compare.append(wrap);
  for(const m of models){const detail=node("details");detail.append(node("summary",m.name+" · detay"),metrics([["Ev sahibi",displayNumber(m.goals[0])],["Deplasman",displayNumber(m.goals[1])]]),metrics([["MS 1",pct(m.result[0])],["MS X",pct(m.result[1])],["MS 2",pct(m.result[2])]]),node("p","En olası skorlar: "+m.scores,"subtle"));if(m===models[0]&&xv)detail.open=true;compare.append(detail);}
  }else compare.append(node("p","Eşleşen araştırma tahmini yok.","subtle"));
  out.append(compare);
