@@ -106,6 +106,7 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
     window_comparison = []
     blend_records = []
     opponent_records = []
+    opponent_blend_records = []
 
     for idx in range(min_history, len(matches), sample_every):
         row = matches.iloc[idx]
@@ -182,6 +183,9 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                                   "baseline": ensemble})
 
         adjusted = opponent_markets(features, history, row["home"], row["away"])
+        if adjusted is not None:
+            opponent_blend_records.append({"date": str(row["date"].date()), "actual": actual_code,
+                "baseline": ensemble, "opponent": adjusted["ht_ft"]})
         if adjusted is not None and challenger is not None:
             opponent_records.append({"date": str(row["date"].date()), "league": row["league"],
                 "actual": actual_code, "models": {"baseline": ensemble,
@@ -396,6 +400,31 @@ def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every:
                                   for i,name in enumerate(names)} for k in market_keys},
                 "note":"Fresh prospective evaluation required.",
             }
+    # Tune only on earlier dates, keeping the reviewed final period separate.
+    dates_o = sorted({r["date"] for r in opponent_blend_records})
+    if len(dates_o) >= 10:
+        start, end = (dates_o[int(len(dates_o)*q)] for q in (.6,.8))
+        val = [r for r in opponent_blend_records if start <= r["date"] < end]
+        test = [r for r in opponent_blend_records if r["date"] >= end]
+        if len(val) >= 100 and len(test) >= 100:
+            def evaluate_mix(rows, w):
+                probs = [{k:(1-w)*r["baseline"][k]+w*r["opponent"][k] for k in r["baseline"]} for r in rows]
+                ranked = [sorted(p,key=p.get,reverse=True) for p in probs]
+                return {"n":len(rows),
+                    "top1":float(np.mean([r["actual"]==t[0] for r,t in zip(rows,ranked)])),
+                    "top2":float(np.mean([r["actual"] in t[:2] for r,t in zip(rows,ranked)])),
+                    "logloss":float(np.mean([-np.log(max(1e-15,p[r["actual"]])) for r,p in zip(rows,probs)])),
+                    "brier":float(np.mean([sum((p[k]-float(r["actual"]==k))**2 for k in p) for r,p in zip(rows,probs)]))}
+            base = evaluate_mix(val,0.)
+            candidates = [(w,evaluate_mix(val,w)) for w in (0.,.1,.2,.3,.4,.5,.6,.7,.8,.9,1.)]
+            eligible = [(w,m) for w,m in candidates if m["top1"]>=base["top1"] and m["top2"]>=base["top2"] and m["brier"]<=base["brier"]]
+            chosen = min(eligible,key=lambda x:x[1]["logloss"])[0]
+            before, after = evaluate_mix(test,0.), evaluate_mix(test,chosen)
+            summary["opponent_weight_audit"] = {"productionApproved":False,"validationFrom":start,"testFrom":end,
+                "selectedWeight":chosen,"validation":dict(baseline=base,selected=evaluate_mix(val,chosen)),
+                "test":dict(baseline=before,selected=after),
+                "historicalGatePassed":bool(chosen>0 and after["top1"]>=before["top1"] and after["top2"]>=before["top2"] and after["logloss"]<before["logloss"] and after["brier"]<=before["brier"]),
+                "note":"Previously reviewed holdout; independent prospective evidence required."}
     summary["sample_records"] = records[:5]  # for inspection
     return summary
 
