@@ -908,7 +908,7 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
 
  // Compact, independent virtual research tickets: no nested tabs or expandable cards.
  const groups=["1.5 Üst","2.5 Üst","2.5 Alt","KG Var","KG Yok","1.5 Alt","MS 1","MS X","MS 2"];
- status.append(node("p","Sanal test · Model yüzdeleri kalibre edilmemiştir.","subtle"));
+ status.append(node("p","Sanal kupon · Yalnızca doğrulanmış güncel kaynak oranları gösterilir.","subtle"));
  let shown=0;
  for(const market of groups){
    const selections=previews.map(x=>({...x,probability:x.markets[market]})).filter(x=>Number.isFinite(x.probability)&&x.probability>=60&&x.probability<=100).sort((a,b)=>b.probability-a.probability||key(a.r).localeCompare(key(b.r))).slice(0,3);
@@ -922,9 +922,16 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
      const line=node("div",undefined,"simple-ticket-line");
      const info=node("div",undefined,"simple-ticket-info");
      info.append(node("strong",x.r.match),node("small",hourTR(scheduleFor(x.r))+" TSİ"));
-     line.append(info,node("strong",pct(x.probability),"simple-ticket-probability"));
+     const ev=eventFor(x.r,data,loadedAt);
+     const point=market.startsWith("1.5")?1.5:market.startsWith("2.5")?2.5:null;
+     const side=market.endsWith("Üst")?"over":"under";
+     const quotes=point&&ev&&data.odds?.source==="The Odds API"&&data.odds?.region==="uk"&&Array.isArray(data.odds.errors)&&!data.odds.errors.length?arr(ev.bookmakers).flatMap(book=>arr(book.lines).filter(l=>l.point===point&&fresh(l.lastUpdate,loadedAt)&&Date.parse(l.lastUpdate)<=Date.parse(data.odds.updatedAt)&&Number.isFinite(l[side])&&l[side]>1).map(l=>({price:l[side],book:book.name}))):[];
+     const quote=quotes.sort((a,b)=>a.price-b.price)[Math.floor(quotes.length/2)];
+     info.append(node("small",market+(quote?" · "+quote.book:" · Oran yok")));
+     line.append(info,node("strong",quote?quote.price.toFixed(2):"—","simple-ticket-probability"));
      block.append(line);
    }
+   block.append(node("p","Toplam oran: — · Tek kaynaklı kombine oran doğrulanmadı.","subtle"));
    status.append(block);
  }
  if(!shown)status.append(node("p","Güncel araştırma kaydı yok.","subtle"));
