@@ -7,28 +7,28 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-13T21:34:50.506Z",
+  "updatedAt": "2026-12-13T22:39:51.999Z",
   "recorded": 449,
   "counts": {
-    "evaluated": 138,
-    "pending": 310,
+    "evaluated": 139,
+    "pending": 309,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 138,
-      "correct": 112,
+      "tested": 139,
+      "correct": 113,
       "incorrect": 26,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8115942028985508,
-      "brier": 0.15581801857816746
+      "accuracy": 0.8129496402877698,
+      "brier": 0.15491143320740275
     },
     "over15": {
       "tested": 103,
       "correct": 66,
       "incorrect": 37,
-      "excludedAlreadyReached": 35,
+      "excludedAlreadyReached": 36,
       "accuracy": 0.6407766990291263,
       "brier": 0.22898329972098194
     },
@@ -36,7 +36,7 @@
       "tested": 124,
       "correct": 76,
       "incorrect": 48,
-      "excludedAlreadyReached": 14,
+      "excludedAlreadyReached": 15,
       "accuracy": 0.6129032258064516,
       "brier": 0.2561869090114366
     }
@@ -12737,7 +12737,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261213",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8273655537215324
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "en.1:401878746",
