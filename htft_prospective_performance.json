@@ -1,14 +1,13 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-13T12:46:45.829698+00:00",
+  "updatedAt": "2026-12-13T13:56:14.277985+00:00",
   "archived": 97,
   "settled": 12,
   "counts": {
-    "provisional": 48,
-    "pending": 36,
-    "verified": 12,
-    "unverified": 1
+    "provisional": 50,
+    "pending": 35,
+    "verified": 12
   },
   "metrics": {
     "top1": 0.08333333333333333,
@@ -1210,7 +1209,19 @@
     },
     {
       "id": "I1:401875007",
-      "status": "pending"
+      "status": "provisional",
+      "ht": [
+        1,
+        1
+      ],
+      "ft": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875007"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "I1:401875028",
@@ -1242,8 +1253,19 @@
     },
     {
       "id": "N1:401875514",
-      "status": "unverified",
-      "reason": "CSV absent or ambiguous; ESPN final or halftime evidence unavailable; OpenFootball: 'ht'"
+      "status": "provisional",
+      "ht": [
+        2,
+        0
+      ],
+      "ft": [
+        4,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/summary?event=401875514"
+      ],
+      "reason": "Second independent source pending"
     },
     {
       "id": "N1:401875515",
@@ -1581,5 +1603,21 @@
       ],
       "reason": "Second independent source pending"
     }
-  ]
+  ],
+  "pairedComparison": {
+    "matches": 0,
+    "productionApproved": false,
+    "models": {
+      "original": {
+        "top1": null,
+        "top2": null,
+        "marketBrier": {}
+      },
+      "eloV2": {
+        "top1": null,
+        "top2": null,
+        "marketBrier": {}
+      }
+    }
+  }
 }
