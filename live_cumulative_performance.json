@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-13T20:30:27.898Z",
+  "updatedAt": "2026-12-13T21:34:50.506Z",
   "recorded": 449,
   "counts": {
-    "evaluated": 133,
-    "pending": 316,
-    "conflict": 0,
+    "evaluated": 138,
+    "pending": 310,
+    "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 133,
-      "correct": 107,
+      "tested": 138,
+      "correct": 112,
       "incorrect": 26,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8045112781954887,
-      "brier": 0.15882270911121293
+      "accuracy": 0.8115942028985508,
+      "brier": 0.15581801857816746
     },
     "over15": {
-      "tested": 101,
-      "correct": 64,
+      "tested": 103,
+      "correct": 66,
       "incorrect": 37,
-      "excludedAlreadyReached": 32,
-      "accuracy": 0.6336633663366337,
-      "brier": 0.2316374724838592
+      "excludedAlreadyReached": 35,
+      "accuracy": 0.6407766990291263,
+      "brier": 0.22898329972098194
     },
     "over25": {
-      "tested": 119,
-      "correct": 73,
-      "incorrect": 46,
+      "tested": 124,
+      "correct": 76,
+      "incorrect": 48,
       "excludedAlreadyReached": 14,
-      "accuracy": 0.6134453781512605,
-      "brier": 0.25779371507625154
+      "accuracy": 0.6129032258064516,
+      "brier": 0.2561869090114366
     }
   },
   "rows": [
@@ -12622,7 +12622,30 @@
         "over15": 1,
         "over25": 0.8189067468102635
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261213",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8189067468102635
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8189067468102635
+        }
+      }
     },
     {
       "key": "ita.2:401899497",
@@ -12737,7 +12760,30 @@
         "over15": 1,
         "over25": 0.7011436356466406
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466406
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466406
+        }
+      }
     },
     {
       "key": "ita.2:401899491",
@@ -12783,7 +12829,32 @@
         "over15": 0.6918643558500912,
         "over25": 0.3291223950153883
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6918643558500912
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6918643558500912
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3291223950153883
+        }
+      }
     },
     {
       "key": "ita.2:401899490",
@@ -12829,7 +12900,30 @@
         "over15": 1,
         "over25": 0.7402670434098176
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7402670434098176
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7402670434098176
+        }
+      }
     },
     {
       "key": "nl.1:401875519",
@@ -13059,7 +13153,7 @@
         "over15": 1,
         "over25": 0.7821055030398707
       },
-      "status": "pending"
+      "status": "conflict"
     },
     {
       "key": "ita.2:401899499",
@@ -13496,7 +13590,32 @@
         "over15": 0.6918643558500911,
         "over25": 0.3291223950153883
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        3
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261213",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6918643558500911
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6918643558500911
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3291223950153883
+        }
+      }
     },
     {
       "key": "esp.2:401883087",
