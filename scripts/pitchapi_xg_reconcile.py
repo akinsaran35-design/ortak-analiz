@@ -50,7 +50,7 @@ def totals(shots,home,away):
     if not all(counts[t] for t in sums):raise ValueError("missing team shots")
     return sums[home],sums[away]
 
-def audit(key,now,reader=get,reference=read):
+def audit(key,now,reader=get,reference=read,admitted_history=None):
     day=now.astimezone(TR).date();year=day.year-(day.month<7)
     data=reader("leagues",key);rows=data.get("leagues") if isinstance(data,dict) else data
     from statsbomb_xg_research import replay,evaluate
@@ -144,6 +144,7 @@ def audit(key,now,reader=get,reference=read):
 
             item["status"]="full_cohort_checked" if item["sampleCoverage"]==1 else "partial_cohort_checked" if item["xgSamples"] else "no_valid_xg"
             if item["researchCoveragePassed"]:
+                if admitted_history is not None:admitted_history[code]=loaded
                 forecasts=replay(loaded)
                 item["replayMatches"]=len(forecasts)
                 item["historicalComparison"]=evaluate(forecasts,minimum=50)
