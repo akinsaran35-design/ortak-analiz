@@ -113,11 +113,19 @@ def report(archive,matches,now,reader=read):
     # Report completed single-source matches separately from corroborated results.
     # Never include conflicts, unfinished fixtures or missing halftime scores.
     observed=[]
+    market_stats={k:[] for k in sorted(MARKETS)}
     for item in rows:
         if item["status"] not in ("verified","provisional"):continue
-        observed.append(evaluate(archive["records"][item["id"]],item["ht"],item["ft"]))
+        record=archive["records"][item["id"]]
+        observed.append(evaluate(record,item["ht"],item["ft"]))
+        _,actual=outcomes(item["ht"],item["ft"])
+        for k in market_stats:
+            p=record["challengerGoals"][k]
+            y=int(actual[k])
+            market_stats[k].append((p,y))
     observed_n=len(observed)
     observed_summary={"matches":observed_n,"verified":counts["verified"],"singleSource":counts["provisional"],"metrics":{k:sum(r[k] for r in observed)/observed_n for k in ("top1","secondOnly","top2")} if observed_n else None}
+    observed_summary["markets"]={k:{"matches":len(v),"accuracy":sum((p>=.5)==bool(y) for p,y in v)/len(v),"eventRate":sum(y for p,y in v)/len(v),"meanProbability":sum(p for p,y in v)/len(v),"brier":sum((p-y)**2 for p,y in v)/len(v)} for k,v in market_stats.items() if v}
     settled=[r["metrics"] for r in rows if r["status"]=="verified"]
     n=len(settled)
     summary=None if not n else {**{k:sum(r[k] for r in settled)/n for k in ("top1","secondOnly","top2")},**{m:{k:sum(r[m][k] for r in settled)/n for k in sorted(MARKETS)} for m in ("baselineBrier","challengerBrier")}}
@@ -150,9 +158,9 @@ if __name__=="__main__":
     if not v2path.exists():
         v2path.write_text(json.dumps({"mode":"research_only","productionApproved":False,"records":{}})+"\n")
     v2=report(json.loads(v2path.read_text()),matches,datetime.now(timezone.utc))
-    # Compare only identical event IDs with independently verified identical scores.
-    first={r["id"]:r for r in result["rows"] if r["status"]=="verified"}
-    second={r["id"]:r for r in v2["rows"] if r["status"]=="verified"}
+    # Compare identical completed fixtures, excluding ambiguous or conflicting scores.
+    first={r["id"]:r for r in result["rows"] if r["status"] in ("verified","provisional")}
+    second={r["id"]:r for r in v2["rows"] if r["status"] in ("verified","provisional")}
     v2archive=json.loads(v2path.read_text())["records"]
     common=[]
     for ident in sorted(first.keys() & second.keys()):
@@ -160,7 +168,7 @@ if __name__=="__main__":
         old,new=archive["records"][ident],v2archive[ident]
         if any(old.get(k)!=new.get(k) for k in ("league","eventId","home","away","kickoff")):continue
         if x["ht"]!=y["ht"] or x["ft"]!=y["ft"]:continue
-        common.append((x["metrics"],y["metrics"]))
+        common.append((evaluate(old,x["ht"],x["ft"]),evaluate(new,y["ht"],y["ft"])))
     n=len(common)
     comparison={"matches":n,"productionApproved":False,"models":{}}
     for i,name in enumerate(("original","eloV2")):
