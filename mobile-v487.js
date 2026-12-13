@@ -893,7 +893,27 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  const c=by("coupon-summary");c.replaceChildren();
  const status=node("article",undefined,"coupon-status-card"),title=node("div",undefined,"coupon-status-title");
  title.append(node("span","Günün kuponu"));
- status.append(title,node("p","Henüz doğrulanmış otomatik seçim bulunmuyor."),node("p","Maç analizlerini ve kendi kayıtlı seçimlerini inceleyebilirsin.","subtle"));c.append(status);
+ status.append(title,node("p","Otomatik sanal araştırma kuponu · gerçek para için onaylanmamıştır.","subtle"));
+ const eligible=verifiedFixtureRows(data,loadedAt).filter(r=>r.date===dateTR(loadedAt)&&!prematchState(r,data,loadedAt)&&Date.parse(scheduleFor(r))>loadedAt);
+ const previews=[];
+ for(const r of eligible){
+   const forecast=enrichedScorePreview(r,data,loadedAt);
+   const dist=forecast&&unifiedResearchDistribution(forecast.expectedGoals);
+   if(!dist||!fresh(forecast.generatedAt,loadedAt)&&loadedAt-Date.parse(forecast.generatedAt)>86400000)continue;
+   const best=Object.entries(dist.markets).filter(([m,p])=>MARKETS.includes(m)&&Number.isFinite(p)&&p>=0&&p<=100).sort((a,b)=>b[1]-a[1])[0];
+   if(best)previews.push({r,market:best[0],probability:best[1]});
+ }
+ const selections=previews.sort((a,b)=>b.probability-a.probability||key(a.r).localeCompare(key(b.r))).slice(0,3);
+ if(selections.length){
+   status.append(node("h3",selections.length+" maçlı sanal kupon"));
+   for(const x of selections){
+     const card=node("article",undefined,"panel");
+     card.append(node("h3",x.r.match),node("p",x.r.league+" · "+hourTR(scheduleFor(x.r))+" TSİ","subtle"),node("p",x.market+" · Model tahmini "+pct(x.probability)));
+     status.append(card);
+   }
+   status.append(node("p","Kalibre edilmemiş model yüzdeleri; başarı garantisi veya onaylı bahis önerisi değildir.","subtle"));
+ }else status.append(node("p","Bugün için güncel fikstürle eşleşen maç öncesi model tahmini bulunamadı."));
+ c.append(status);
  const couponHistory=by("coupon-history");couponHistory.replaceChildren();
  const history=shadowHistory(data.shadow_performance,loadedAt);
  if(history){
