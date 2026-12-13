@@ -109,8 +109,25 @@ main{width:100%;max-width:760px;padding:12px 10px 32px;margin:0 auto}
 .v2-block>summary{font-size:15px}
 @media(max-width:420px){main{padding:10px 8px 28px}.match{padding:12px}.team-side{font-size:15px}.team-side img,.team-side .teammark{width:32px;height:32px}.comparison .cell{font-size:13px}.comparison .value{font-size:17px}.comparison .head{font-size:12px}}
 .v2-block .line[hidden]{display:none!important}
+
+/* Full-width phone layout and compact paired HT/FT cards. */
+main{width:100%;max-width:none;margin:0 auto;padding:10px 8px 28px}
+@media(min-width:900px){main{max-width:880px}}
+.match{padding:12px;width:100%;margin:10px 0}
+.team-side{font-size:17px;font-weight:700}.team-side img,.team-side .teammark{width:40px;height:40px}
+.comparison .cell{font-size:14px}.comparison .value{font-size:19px;font-weight:800}
+.htft-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.htft-model{min-width:0;background:#19363b;border-radius:10px;padding:10px}
+.htft-model h3{font-size:14px;color:#b5d9d1;margin:0 0 8px;text-align:center}
+.htft-model .line{font-size:16px;padding:10px 5px;flex-wrap:wrap}
+.htft-model .line strong{font-size:19px;color:#87e1bd}
+.htft-model .line .result-mark{flex-basis:100%;text-align:center}
+.performance-wrap{margin:10px 0;border:1px solid #273748;background:#151e2e;border-radius:12px;padding:12px}
+.performance-wrap>summary{font-size:16px;font-weight:700;cursor:pointer;color:#a9e4d0}
+.performance-wrap #performance{border:0;margin:8px 0 0;padding:0}
+@media(max-width:380px){.team-side{font-size:15px}.team-side img,.team-side .teammark{width:32px;height:32px}.comparison .value{font-size:17px}.htft-model .line strong{font-size:17px}}
 </style></head>
-<body><main><nav><a href="index.html">← Ana programa dön</a></nav><h1>İY/MS ve yarı bazlı gol araştırması</h1><p>Deneysel model arşivi. Olasılıklar doğrulanmış başarı oranı veya bahis önerisi değildir. Ana tahmin motorundan ayrıdır.</p><div class="toolbar"><p id="status" role="status">Arşiv yükleniyor…</p><button id="refresh">↻ Yenile</button></div><section class="match" id="performance" aria-live="polite"><h2>İY/MS performansı</h2><p>Doğrulama raporu yükleniyor…</p></section><div class="filters"><input id="search" type="search" placeholder="Takım ara" aria-label="Takım ara"><select id="leagueFilter" aria-label="Lig seç"><option value="">Tüm ligler</option></select></div><div class="state-tabs" role="group" aria-label="Maç durumu"><button type="button" data-state="all" aria-pressed="true">Tümü</button><button type="button" data-state="upcoming" aria-pressed="false">Planlanan</button><button type="button" data-state="finished" aria-pressed="false">Sonucu gelen</button></div><div id="matches"></div></main>
+<body><main><nav><a href="index.html">← Ana programa dön</a></nav><h1>İY/MS ve yarı bazlı gol araştırması</h1><p>Deneysel model arşivi. Olasılıklar doğrulanmış başarı oranı veya bahis önerisi değildir. Ana tahmin motorundan ayrıdır.</p><div class="toolbar"><p id="status" role="status">Arşiv yükleniyor…</p><button id="refresh">↻ Yenile</button></div><details class="performance-wrap"><summary>İY/MS · Başarı ve performans</summary><section class="match" id="performance" aria-live="polite"><h2>İY/MS performansı</h2><p>Doğrulama raporu yükleniyor…</p></section></details><div class="filters"><input id="search" type="search" placeholder="Takım ara" aria-label="Takım ara"><select id="leagueFilter" aria-label="Lig seç"><option value="">Tüm ligler</option></select></div><div class="state-tabs" role="group" aria-label="Maç durumu"><button type="button" data-state="all" aria-pressed="true">Tümü</button><button type="button" data-state="upcoming" aria-pressed="false">Planlanan</button><button type="button" data-state="finished" aria-pressed="false">Sonucu gelen</button></div><div id="matches"></div></main>
 <script>
 const labels={H:"1",D:"X",A:"2"};
 const pct=v=>new Intl.NumberFormat("tr-TR",{style:"percent",maximumFractionDigits:1}).format(v);
@@ -178,7 +195,20 @@ function compareCards(){for(const card of document.querySelectorAll("#matches .m
  for(const n of ["Kategori","Mevcut","Elo V2"])el("div",n,grid,"cell head");
  const names=["İY KG Var","2Y KG Var","İki yarıda KG Var","İki yarıda KG Yok"];
  source.forEach((e,i)=>{el("div",names[i],grid,"cell");for(const item of [e,v2rows[i]]){const value=el("div",item.querySelector("strong")?.textContent||"—",grid,"cell value");for(const cls of ["hit","miss"])if(item.classList.contains(cls))value.classList.add(cls);const mark=item.querySelector(".result-mark");if(mark)el("small",mark.textContent,value);}});
- card.insertBefore(title,v2);card.insertBefore(grid,v2);current.hidden=true;v2.open=false;for(const item of v2rows)item.hidden=true;v2.open=false;for(const item of v2rows)item.hidden=true;v2rows.forEach(e=>e.classList.add("duplicate-kg"));
+ const first=card.querySelector(".panels .panel:first-child");
+ const mainRows=first?[...first.querySelectorAll(".line")]:[];
+ const altRows=[...v2.querySelectorAll(".line")].slice(0,2);
+ if(mainRows.length===2&&altRows.length===2){
+ const pair=el("div","",card,"htft-pair");
+ for(const [name,items] of [["Mevcut model",mainRows],["Elo V2",altRows]]){
+ const col=el("div","",pair,"htft-model");el("h3",name,col);
+ for(const item of items){const clone=item.cloneNode(true);clone.removeAttribute("data-htft");col.append(clone);}
+ }
+ card.insertBefore(pair,card.querySelector(".panels"));
+ first.hidden=true;first.style.display="none";
+ for(const item of altRows){item.hidden=true;item.style.display="none";}
+ }
+ card.insertBefore(title,v2);card.insertBefore(grid,v2);current.hidden=true;v2.open=false;for(const item of v2rows)item.hidden=true;v2rows.forEach(e=>e.classList.add("duplicate-kg"));
  }}
 let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
 </script></body></html>
