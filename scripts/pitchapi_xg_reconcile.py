@@ -104,6 +104,19 @@ def audit(key,now,reader=get,reference=read,admitted_history=None):
             for k in grouped:
                 if k not in idx:
                     unmatched_provider_names.update(k[1:])
+            # Distinguish provider date discrepancies from genuinely missing fixtures.
+            # Diagnostic only: do not admit scores from a different date automatically.
+            by_teams=defaultdict(list)
+            for provider_key in grouped:
+                by_teams[provider_key[1:]].append(provider_key[0])
+            date_gaps=Counter()
+            for k,rs in idx.items():
+                if len(rs)!=1 or k in grouped:continue
+                nearby=[(date.fromisoformat(d)-date.fromisoformat(k[0])).days for d in by_teams[k[1:]] if abs((date.fromisoformat(d)-date.fromisoformat(k[0])).days)<=3]
+                if len(nearby)==1:date_gaps[str(nearby[0])]+=1
+                elif nearby:date_gaps["ambiguous"]+=1
+                else:date_gaps["no_nearby_same_teams"]+=1
+            item["missingIdentityDateOffsets"]=dict(date_gaps)
             item["referenceGaps"]=dict(gaps)
             # Aggregate unmatched team labels only, not provider match/shot rows.
             item["referenceUnmatchedTeams"]=dict(unmatched_reference_names.most_common(30))
@@ -210,6 +223,6 @@ if __name__=="__main__":
     forecasts=[dict(v,expectedGoals=result[v["eventId"]]) for v in candidates if v["eventId"] in result and datetime.fromisoformat(v["kickoff"])>generated+timedelta(minutes=5)]
     print(json.dumps({"xgCandidateDecision":decision,"eligibleFixtures":len(targets),"candidateForecasts":len(forecasts),"admittedLeagues":len(history)},allow_nan=False))
     # Emit aggregate diagnostics in the workflow log; raw provider data remains private.
-    print("PITCHAPI_COVERAGE_DIAGNOSTICS",json.dumps({"coverage":report.get("coverageSummary"),"leagues":[{k:v for k,v in item.items() if k in ("league","status","referenceMatches","scoreAgreements","scoreCoverage","xgSamples","endToEndCoverage","referenceGaps","referenceUnmatchedTeams","providerUnmatchedTeams","sampleErrors","sampleHttpStatus","errorType")} for item in report.get("leagues",[])]},ensure_ascii=False,allow_nan=False))
+    print("PITCHAPI_COVERAGE_DIAGNOSTICS",json.dumps({"coverage":report.get("coverageSummary"),"leagues":[{k:v for k,v in item.items() if k in ("league","status","referenceMatches","scoreAgreements","scoreCoverage","xgSamples","endToEndCoverage","referenceGaps","missingIdentityDateOffsets","referenceUnmatchedTeams","providerUnmatchedTeams","sampleErrors","sampleHttpStatus","errorType")} for item in report.get("leagues",[])]},ensure_ascii=False,allow_nan=False))
     Path("pitchapi_daily_candidates.json").write_text(json.dumps(dict(mode="research_only",productionApproved=False,generatedAt=generated.isoformat(),historyCutoffExclusive=now.date().isoformat(),decision=decision,forecasts=forecasts),allow_nan=False))
     Path("pitchapi_xg_reconcile.json").write_text(json.dumps(report,allow_nan=False))
