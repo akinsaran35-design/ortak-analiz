@@ -1,18 +1,107 @@
 {
-  "pairedModels": {},
+  "pairedModels": {
+    "all": {
+      "elo": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.686190179263691,
+        "brier": {
+          "over15": 0.023813724748104555,
+          "over25": 0.1241332098859425,
+          "btts": 0.11863384170891633
+        }
+      },
+      "xgboost": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.736655719890244,
+        "brier": {
+          "over15": 0.02885261916618476,
+          "over25": 0.1426990041314258,
+          "btts": 0.13679182080396335
+        }
+      },
+      "lightgbm": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.7258377289979063,
+        "brier": {
+          "over15": 0.026938381371014525,
+          "over25": 0.13578584787405862,
+          "btts": 0.13155686085973184
+        }
+      }
+    },
+    "Almanya Bundesliga": {
+      "elo": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.686190179263691,
+        "brier": {
+          "over15": 0.023813724748104555,
+          "over25": 0.1241332098859425,
+          "btts": 0.11863384170891633
+        }
+      },
+      "xgboost": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.736655719890244,
+        "brier": {
+          "over15": 0.02885261916618476,
+          "over25": 0.1426990041314258,
+          "btts": 0.13679182080396335
+        }
+      },
+      "lightgbm": {
+        "matches": 1,
+        "topRates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "logLoss": 2.7258377289979063,
+        "brier": {
+          "over15": 0.026938381371014525,
+          "over25": 0.13578584787405862,
+          "btts": 0.13155686085973184
+        }
+      }
+    }
+  },
   "byLeague": {
     "Almanya Bundesliga": {
       "archived": 7,
-      "verified": 3,
+      "verified": 4,
       "topHits": [
         1,
         1,
         1
       ],
       "topRates": [
-        33.333333333333336,
-        33.333333333333336,
-        33.333333333333336
+        25.0,
+        25.0,
+        25.0
       ]
     },
     "İngiltere Premier Lig": {
@@ -130,45 +219,60 @@
   },
   "marketQuality": {
     "over15": {
-      "matches": 3,
-      "brier": 0.027764619265017113,
-      "meanProbability": 0.8335196570307047,
+      "matches": 4,
+      "brier": 0.026776895635788975,
+      "meanProbability": 0.8365605022834008,
       "observedRate": 1.0
     },
     "over25": {
-      "matches": 3,
-      "brier": 0.1386697643380354,
-      "meanProbability": 0.6277895297107497,
+      "matches": 4,
+      "brier": 0.13503562572501218,
+      "meanProbability": 0.6327607893355862,
       "observedRate": 1.0
     },
     "btts": {
-      "matches": 3,
-      "brier": 0.14553052912058298,
-      "meanProbability": 0.6188489323589484,
+      "matches": 4,
+      "brier": 0.13880635726766632,
+      "meanProbability": 0.628028539918269,
       "observedRate": 1.0
     }
   },
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-12T21:19:19.168860+03:00",
+  "updatedAt": "2026-12-13T10:22:29.355109+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 73,
-  "verified": 3,
-  "pending": 70,
+  "verified": 4,
+  "pending": 69,
   "topHits": [
     1,
     1,
     1
   ],
   "topRates": [
-    33.333333333333336,
-    33.333333333333336,
-    33.333333333333336
+    25.0,
+    25.0,
+    25.0
   ],
   "outcomes": {
     "Almanya Bundesliga|401884709": {
       "result": [
         4,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Almanya Bundesliga|401884705": {
+      "result": [
+        2,
         2
       ],
       "sources": [
@@ -213,33 +317,33 @@
     }
   },
   "pairedArchived": 52,
-  "pairedVerified": 0,
+  "pairedVerified": 1,
   "hybridResearch": {
     "archived": 51,
-    "verified": 0,
+    "verified": 1,
     "topHits": [
       0,
       0,
       0
     ],
     "topRates": [
-      null,
-      null,
-      null
+      0.0,
+      0.0,
+      0.0
     ],
     "byLeague": {
       "Almanya Bundesliga": {
         "archived": 4,
-        "verified": 0,
+        "verified": 1,
         "topHits": [
           0,
           0,
           0
         ],
         "topRates": [
-          null,
-          null,
-          null
+          0.0,
+          0.0,
+          0.0
         ]
       },
       "İngiltere Premier Lig": {
@@ -3413,6 +3517,21 @@
       ],
       "sameDayFinalObservedAt": "2026-12-12T20:41:03.417351+03:00",
       "acceptedAt": "2026-12-12T20:45:58.508799+03:00"
+    },
+    {
+      "date": "2026-12-12",
+      "league": "de.1",
+      "home": "Borussia Mönchengladbach",
+      "away": "Eintracht Frankfurt",
+      "result": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "acceptedAt": "2026-12-13T10:22:29.355109+03:00"
     }
   ],
   "quarantinedEvidence": []
