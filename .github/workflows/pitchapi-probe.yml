@@ -32,7 +32,7 @@ jobs:
       - name: Verify rotated credential and league catalogue
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
-          PITCHAPI_XG_PILOT: '1'
+          PITCHAPI_XG_PILOT: '0'
         run: python scripts/pitchapi_probe.py
       - name: Check team aggregation and invalid shots
         run: |
