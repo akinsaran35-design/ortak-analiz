@@ -182,6 +182,10 @@ if __name__=="__main__":
     research_archive=json.loads(research_path.read_text())
     research_report=report(research_archive,matches,datetime.now(timezone.utc))
     research_completed={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
+    research_path=Path("htft_half_research_archive.json")
+    research_archive=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    research_report=report(research_archive,matches,datetime.now(timezone.utc))
+    research_finished={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
     half_comparison={}
     for name in ("recentVenue","xgRecentVenue"):
         pairs=[]
@@ -203,7 +207,7 @@ if __name__=="__main__":
         metrics={}
         for i,label in enumerate(("eloV2","challenger")):
             metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
-        half_comparison[name]={"matches":n,"models":metrics,"productionApproved":False}
+        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in research_archive["records"].values()),"matches":n,"models":metrics,"productionApproved":False}
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
     result["pairedComparison"]=comparison
