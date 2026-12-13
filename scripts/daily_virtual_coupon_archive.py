@@ -46,7 +46,7 @@ def capture(old,preview,now):
         if k in records:continue
         ranked=sorted(((r,p[market],ident) for ident,(r,p) in rows.items() if p[market]>=60),key=lambda x:(-x[1],x[0]["date"],x[0]["league"],x[0]["match"]))[:3]
         if ranked:
-            records[k]={"date":day,"market":market,"archivedAt":now.isoformat(),"selections":[{**{f:r[f] for f in ("date","league","match","eventId","kickoff","generatedAt")},"probability":p,"identity":ident} for r,p,ident in ranked]}
+            records[k]={"date":day,"market":market,"archivedAt":now.isoformat(),"selections":[{**{f:r[f] for f in ("date","league","match","eventId","kickoff","generatedAt")},"expectedGoalsSource":r.get("expectedGoalsSource","elo_shots"),"probability":p,"identity":ident} for r,p,ident in ranked]}
     return records
 
 def hit(m,x,y):
