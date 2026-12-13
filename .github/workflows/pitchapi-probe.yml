@@ -24,12 +24,13 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: tests
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Verify rotated credential and league catalogue
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+          PITCHAPI_XG_PILOT: '1'
         run: python scripts/pitchapi_probe.py
       - uses: actions/upload-artifact@v4
         with:
