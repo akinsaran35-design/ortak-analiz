@@ -15,7 +15,10 @@ from exact_score_ml_research import enrich_history
 from extra_league_retraining import vector
 
 def prior_features(matched):
+    from recent_xg_strength import strength_rows
+    strength=strength_rows(matched)
     history=defaultdict(list)
+    venue=defaultdict(list)
     out={}
     days=defaultdict(list)
     for row in matched:days[row[0]].append(row)
@@ -29,10 +32,23 @@ def prior_features(matched):
                     for j,label in enumerate(("xg","xga")):
                         f[f"{side}_{label}_{window}"]=sum(v[j] for v in pairs)/len(pairs) if len(pairs)>=5 else None
                     f[f"{side}_xg_sample_{window}"]=len(pairs)
+            for side,team,location in (("home",h,"home"),("away",a,"away")):
+                for window in (5,10):
+                    past=venue[team,location][-window:]
+                    pairs=[v for v in past if v is not None]
+                    f[f"{side}_venue_xg_sample_{window}"]=len(pairs)
+                    for j,label in enumerate(("xg","xga")):
+                        f[f"{side}_venue_{label}_{window}"]=sum(v[j] for v in pairs)/len(pairs) if len(pairs)>=3 else None
+                    for label in ("xgf","xga"):
+                        sf=strength[d,h,a]
+                        count=sf[f"{side}_strength{window}_xg_matches"]
+                        f[f"{side}_adjusted_{'xg' if label=='xgf' else 'xga'}_{window}"]=sf[f"{side}_strength{window}_adjusted_{label}"] if count>=5 else None
             out[d.isoformat(),h,a]=f
         for d,mid,h,a,hg,ag,xg in rows:
             history[h].append(xg)
             history[a].append(None if xg is None else xg[::-1])
+            venue[h,"home"].append(xg)
+            venue[a,"away"].append(None if xg is None else xg[::-1])
     return out
 
 def evaluate(rows):
@@ -59,14 +75,15 @@ def evaluate(rows):
         probs=np.column_stack((1-np.exp(-l)*(1+l),1-np.exp(-l)*(1+l+l*l/2),-np.expm1(-h)*-np.expm1(-a)))
         labels=np.column_stack((actual.sum(axis=1)>=2,actual.sum(axis=1)>=3,(actual[:,0]>0)&(actual[:,1]>0)))
         return dict(logLoss=float(loss.mean()),markets={k:dict(brier=float(np.mean((probs[:,i]-labels[:,i])**2)),accuracy=float(np.mean((probs[:,i]>=.5)==labels[:,i]))) for i,k in enumerate(("over15","over25","btts"))}),loss
-    old,l0=metrics(fit(base));new,l1=metrics(fit(keys))
+    basic=[k for k in keys if "_venue_" not in k and "_adjusted_" not in k]
+    old,l0=metrics(fit(base));simple,ls=metrics(fit(basic));new,l1=metrics(fit(keys))
     groups=defaultdict(list)
     for r,v in zip(test,l0-l1):groups[r["date"]].append(float(v))
     daily=np.array([[sum(v),len(v)] for v in groups.values()])
     rng=np.random.default_rng(42)
     sample=daily[rng.integers(0,len(daily),(1000,len(daily)))].sum(axis=1)
     ci=np.quantile(sample[:,0]/sample[:,1],[.025,.975]).tolist()
-    return dict(status="evaluated",trainMatches=len(train),testMatches=len(test),testStart=boundary,baseFeatures=len(base),xgFeatures=len(keys)-len(base),baseline=old,withXg=new,dateBootstrap95=ci,clearImprovement=ci[0]>0)
+    return dict(status="evaluated",trainMatches=len(train),testMatches=len(test),testStart=boundary,baseFeatures=len(base),xgFeatures=len(keys)-len(base),baseline=old,basicXg=simple,withXg=new,incrementalFeatures=len(keys)-len(basic),incrementalLogLossImprovement=float((ls-l1).mean()),dateBootstrap95=ci,clearImprovement=ci[0]>0)
 
 def build(now,reader=read,historical=False,alternate=False):
     if historical and alternate:raise ValueError("provider mixing")
