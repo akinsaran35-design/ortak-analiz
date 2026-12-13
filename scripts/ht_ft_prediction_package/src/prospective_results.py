@@ -126,6 +126,27 @@ def report(archive,matches,now,reader=read):
     observed_n=len(observed)
     observed_summary={"matches":observed_n,"verified":counts["verified"],"singleSource":counts["provisional"],"metrics":{k:sum(r[k] for r in observed)/observed_n for k in ("top1","secondOnly","top2")} if observed_n else None}
     observed_summary["markets"]={k:{"matches":len(v),"accuracy":sum((p>=.5)==bool(y) for p,y in v)/len(v),"eventRate":sum(y for p,y in v)/len(v),"meanProbability":sum(p for p,y in v)/len(v),"brier":sum((p-y)**2 for p,y in v)/len(v)} for k,v in market_stats.items() if v}
+    # Diagnose first-half versus full-time errors independently, without changing forecasts.
+    diagnostic={k:{"matches":0,"htHits":0,"ftHits":0,"jointHits":0,"htMissFtHit":0,"htHitFtMiss":0,"expectedHtHits":0.0} for k in ("H","D","A")}
+    for item in rows:
+        if item["status"] not in ("verified","provisional"):continue
+        row=archive["records"][item["id"]]
+        actual,_=outcomes(item["ht"],item["ft"])
+        predicted=max(row["htft"],key=row["htft"].get)
+        bucket=diagnostic[predicted[0]]
+        h=predicted[0]==actual[0]; f=predicted[1]==actual[1]
+        bucket["matches"]+=1
+        bucket["htHits"]+=int(h);bucket["ftHits"]+=int(f)
+        bucket["jointHits"]+=int(h and f)
+        bucket["htMissFtHit"]+=int(not h and f)
+        bucket["htHitFtMiss"]+=int(h and not f)
+        bucket["expectedHtHits"]+=sum(v for k,v in row["htft"].items() if k[0]==predicted[0])
+    for bucket in diagnostic.values():
+        n=bucket["matches"]
+        bucket["htAccuracy"]=bucket["htHits"]/n if n else None
+        bucket["ftAccuracy"]=bucket["ftHits"]/n if n else None
+        bucket["meanHtProbability"]=bucket["expectedHtHits"]/n if n else None
+    observed_summary["halfErrorDiagnostic"]=diagnostic
     settled=[r["metrics"] for r in rows if r["status"]=="verified"]
     n=len(settled)
     summary=None if not n else {**{k:sum(r[k] for r in settled)/n for k in ("top1","secondOnly","top2")},**{m:{k:sum(r[m][k] for r in settled)/n for k in sorted(MARKETS)} for m in ("baselineBrier","challengerBrier")}}
