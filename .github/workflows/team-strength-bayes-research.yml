@@ -1,0 +1,43 @@
+name: Team strength Bayesian research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/team-strength-bayes-research.yml'
+      - 'scripts/team_strength_bayes_research.py'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regression checks
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from team_strength_bayes_research import posterior, probabilities, walk, evaluate
+          from datetime import date, timedelta
+          assert posterior([2]*10,2)==2
+          assert 1 < posterior([2]*10,1) < 2
+          assert probabilities(0,0)==(0,0,0)
+          p=probabilities(1.5,1.2)
+          assert 0<=p[1]<=p[0]<=1 and 0<=p[2]<=p[0]
+          d=date(2025,8,1)
+          rows=[(d+timedelta(days=i),'E0','A','B',2,1) for i in range(31)]
+          nextday=d+timedelta(days=31)
+          x=walk(rows+[(nextday,'E0','A','B',0,0),(nextday,'E0','A','C',9,0)])
+          y=walk(rows+[(nextday,'E0','A','B',8,7),(nextday,'E0','A','C',0,0)])
+          assert x[-1][2]==y[-1][2]
+          assert evaluate([])['productionApproved'] is False
+          PY
+      - name: Run historical comparison
+        run: python scripts/team_strength_bayes_research.py > team_strength_bayes_report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: team-strength-bayes-report
+          path: team_strength_bayes_report.json
+          if-no-files-found: error

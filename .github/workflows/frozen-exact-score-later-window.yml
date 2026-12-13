@@ -1,6 +1,12 @@
 name: Frozen exact score later window
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/frozen_exact_score_later_window.py'
+      - 'scripts/test_frozen_exact_score_later_window.py'
+      - '.github/workflows/frozen-exact-score-later-window.yml'
   pull_request:
     paths:
       - 'scripts/frozen_exact_score_later_window.py'

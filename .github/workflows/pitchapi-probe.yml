@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Probe league catalogue
+      - name: Recheck existing credential and league catalogue
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
         run: python scripts/pitchapi_probe.py

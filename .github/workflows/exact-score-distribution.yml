@@ -1,6 +1,12 @@
 name: Exact score distribution research
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/exact_score_distribution_research.py'
+      - 'scripts/test_exact_score_distribution_research.py'
+      - '.github/workflows/exact-score-distribution.yml'
   pull_request:
     paths:
       - 'scripts/exact_score_distribution_research.py'

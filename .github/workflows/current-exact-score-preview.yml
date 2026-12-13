@@ -1,0 +1,139 @@
+name: Current exact score research preview
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 5,9,13,17 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/current_exact_score_preview.py'
+      - 'scripts/hybrid_score_calibration.py'
+      - 'scripts/exact_score_ml_research.py'
+      - 'scripts/extra_league_features.py'
+      - 'scripts/extra_league_retraining.py'
+      - 'scripts/exact_score_preview_archive.py'
+      - '.github/workflows/current-exact-score-preview.yml'
+permissions:
+  contents: write
+concurrency:
+  group: current-exact-score-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import datetime
+          from results_source_pilot import TR
+          from current_exact_score_preview import generate
+          now=datetime.now(TR)
+          d=generate({},now,lambda:now)
+          assert not d["forecasts"] and not d["productionApproved"]
+          PY
+      - run: pip install numpy==2.2.6 xgboost==3.0.2 lightgbm==4.6.0 scikit-learn==1.6.1 scipy==1.15.3
+      - name: Test mixture calibration on synthetic chronological data
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from hybrid_score_calibration import fit_candidate
+          import numpy as np
+          from datetime import date,timedelta
+          class Dummy:
+              def fit(self,X,y): self.mean=max(.15,float(np.mean(y)))
+              def predict(self,X): return np.full(len(X),self.mean)
+          rows=[dict(date=(date(2024,1,1)+timedelta(days=i//10)).isoformat(),league="T",home="A",away="B",observedScore=[i%4,i%3]) for i in range(1000)]
+          future=[dict(date="2025-01-01",league="T",home="A",away="B")]
+          f,a=fit_candidate(rows,future,[],lambda rows,keys:np.zeros((len(rows),1)),{"xgboost":Dummy,"lightgbm":Dummy},lambda r,*args:(1.5,1.0))
+          v=f["T","A","B"]
+          assert abs(sum(v["result"])-1)<1e-9
+          assert abs(sum(v["weights"].values())-1)<1e-9
+          assert 0<=v["markets"]["over25"]<=v["markets"]["over15"]<=1
+          assert not v["productionApproved"] and a["testMatches"]>=100
+          PY
+      - run: python scripts/current_exact_score_preview.py
+      - name: Test durable corroboration and score conflicts
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import datetime,timedelta
+          from results_source_pilot import TR
+          from multi_league_results import source_urls
+          from exact_score_preview_archive import retain_evidence
+          now=datetime(2026,12,12,20,0,tzinfo=TR)
+          day=now.date().isoformat()
+          row=dict(date=day,league="de.1",home="Borussia Dortmund",away="FC Augsburg",result=[2,1],sources=list(source_urls("de.1",day)),sameDayFinalObservedAt=now.isoformat())
+          evidence,blocked=retain_evidence({},[row],{},now)
+          assert len(evidence)==1 and not blocked
+          later=now+timedelta(hours=2)
+          saved=dict(verifiedEvidence=evidence,quarantinedEvidence=blocked)
+          evidence,blocked=retain_evidence(saved,[],{},later)
+          assert len(evidence)==1 and not blocked
+          conflict=dict(row,result=[3,1],sameDayFinalObservedAt=later.isoformat())
+          evidence,blocked=retain_evidence(saved,[conflict],{},later)
+          assert not evidence and len(blocked)==1
+          assert not retain_evidence({},[row],{},later)[0]
+          PY
+      - run: python scripts/exact_score_preview_archive.py
+      - name: Publish only research preview
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add current_exact_score_preview.json exact_score_preview_archive.json exact_score_preview_performance.json exact_score_paired_archive.json exact_score_hybrid_archive.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish current exact score research preview'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main; then break; fi
+            git rebase --abort
+            git reset --hard origin/main
+            python scripts/current_exact_score_preview.py
+            python scripts/exact_score_preview_archive.py
+            git add current_exact_score_preview.json exact_score_preview_archive.json exact_score_preview_performance.json exact_score_paired_archive.json exact_score_hybrid_archive.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'Regenerate score research against latest main'
+          done
+          git merge-base --is-ancestor origin/main HEAD
+          python - <<'PY'
+          import json,subprocess
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          p="exact_score_preview_archive.json"
+          new=json.loads(Path(p).read_text())["records"]
+          try:old=json.loads(subprocess.check_output(["git","show","origin/main:"+p]))["records"]
+          except subprocess.CalledProcessError:old={}
+          assert all(new.get(k)==v for k,v in old.items()),"Archive mutation"
+          for k in new.keys()-old.keys():
+              assert datetime.fromisoformat(new[k]["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=1),"Late archive publication"
+          PY
+          python - <<'PY'
+          import json,subprocess
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          p="exact_score_paired_archive.json"
+          new=json.loads(Path(p).read_text())["records"]
+          try:old=json.loads(subprocess.check_output(["git","show","origin/main:"+p]))["records"]
+          except subprocess.CalledProcessError:old={}
+          assert all(new.get(k)==v for k,v in old.items()),"Paired archive mutation"
+          assert all(datetime.fromisoformat(new[k]["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=1) for k in new.keys()-old.keys()),"Late paired publication"
+          PY
+          git cat-file -e HEAD:exact_score_paired_archive.json
+          git diff --exit-code HEAD -- exact_score_paired_archive.json
+          python - <<'PY'
+          import json,subprocess
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          p="exact_score_hybrid_archive.json"
+          new=json.loads(Path(p).read_text())["records"]
+          try:old=json.loads(subprocess.check_output(["git","show","origin/main:"+p]))["records"]
+          except subprocess.CalledProcessError:old={}
+          assert all(new.get(k)==v for k,v in old.items()),"Hybrid archive mutation"
+          assert all(datetime.fromisoformat(new[k]["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=1) for k in new.keys()-old.keys()),"Late hybrid capture"
+          PY
+          git cat-file -e HEAD:exact_score_hybrid_archive.json
+          git diff --exit-code HEAD -- exact_score_hybrid_archive.json
+          git push origin HEAD:main

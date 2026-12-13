@@ -1,0 +1,15 @@
+name: Basketball world source check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/basketball-world.yml','scripts/basketball_world_probe.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/basketball_world_probe.py

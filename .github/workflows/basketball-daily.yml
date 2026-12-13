@@ -1,0 +1,51 @@
+name: Basketball daily public feed
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/basketball-daily.yml','scripts/basketball_public_feed.py','scripts/basketball_highlightly_feed.py','scripts/basketball_globalscorex_history.py']
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5,11,17,21 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: basketball-daily-feed
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Collect GlobalScoreX history
+        continue-on-error: true
+        run: |
+          python3 -m pip install beautifulsoup4
+          python3 scripts/basketball_globalscorex_history.py
+      - name: Refresh Highlightly or fallback public feed
+        env:
+          HIGHLIGHTLY_API_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
+        run: |
+          python3 scripts/basketball_highlightly_feed.py || python3 scripts/basketball_public_feed.py
+      - name: Publish archive
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add basketbol-arsiv.json
+          if test -d basketball-predictions; then git add basketball-predictions; fi
+          if test -f basketball-globalscorex-history.json; then git add basketball-globalscorex-history.json; fi
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh basketball fixtures and results'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "Archive changed concurrently; refusing to overwrite newer records."
+              exit 1
+            fi
+          done
+          exit 1

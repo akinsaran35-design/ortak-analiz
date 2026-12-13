@@ -1,0 +1,141 @@
+name: Basketball alternate source check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/basketball-alternate-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public source responses
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, re, json
+          sources = {
+              'Sofascore': 'https://api.sofascore.com/api/v1/sport/basketball/scheduled-events/2026-12-05',
+              'GlobalScoreX': 'https://www.globalscorex.com/basketball/game/518239/jl-bourg-vs-dijon-2026-12-05',
+              'Mackolik archive': 'https://arsiv.mackolik.com/Basket-Mac/4567539/JL-Bourg-Elan-Chalon'
+          }
+          for name,url in sources.items():
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'}),timeout=20) as res:
+                      raw=res.read(2000000).decode('utf-8','replace')
+                      print(json.dumps({'source':name,'status':res.status,'events':len(json.loads(raw).get('events',[])) if name=='Sofascore' else None,'bytes':len(raw),'h2h_marker':bool(re.search(r'head.to.head|karşılaşma|karsilasma',raw,re.I)),'score_marker':bool(re.search(r'101\s*[-–]\s*83',raw))}))
+              except urllib.error.HTTPError as e:
+                  print(json.dumps({'source':name,'status':e.code}))
+              except Exception as e:
+                  print(json.dumps({'source':name,'error':type(e).__name__}))
+          PY
+      - name: Validate structured basketball history and regulation scores
+        run: |
+          python3 -m pip install beautifulsoup4
+          python3 - <<'PY'
+          import urllib.request, re, json
+          from bs4 import BeautifulSoup
+          from urllib.parse import urljoin
+          base='https://www.globalscorex.com'
+          def page(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  return BeautifulSoup(r.read(),'html.parser')
+          root=page(base+'/basketball/game/518239/jl-bourg-vs-dijon-2026-12-05')
+          urls={}
+          for a in root.select('a[href]'):
+              href=a['href']
+              if re.search(r'/basketball/game/\d+/',href) and re.fullmatch(r'\s*\d+\s*[-–]\s*\d+\s*',a.get_text(' ',strip=True)):
+                  urls[urljoin(base,href)]=a.get_text(' ',strip=True)
+          print('HISTORY_LINKS',len(urls))
+          assert urls, 'No historical links extracted'
+          for url,score in urls.items():
+              print('HISTORY_MATCH',url,score)
+          candidates=[url for url in urls if '2026-05-09' in url]
+          assert len(candidates)==1, 'Historical match link not uniquely resolved'
+          detail=page(candidates[0])
+          for table in detail.find_all('table'):
+              print('TABLE_LAYOUT', table.get_text(' | ',strip=True)[:1200])
+          for node in detail.find_all(string=re.compile(r'^\s*(Q1|1st Quarter|1st quarter)\s*$')):
+              print('QUARTER_LAYOUT',node.parent.parent.get_text(' | ',strip=True)[:900])
+          found=[]
+          for node in detail.find_all(string=re.compile(r'^\s*Q1\s*$')):
+              header=node.parent.parent
+              labels=[x.get_text(' ',strip=True) for x in header.find_all('span',recursive=False)]
+              if not all(q in labels for q in ('Team','Q1','Q2','Q3','Q4','Total')): continue
+              parsed=[]
+              for row in header.find_next_siblings('div'):
+                  cells=[x.get_text(' ',strip=True) for x in row.find_all('span',recursive=False)]
+                  if len(cells)!=len(labels): continue
+                  q=[cells[labels.index(k)] for k in ('Q1','Q2','Q3','Q4')]
+                  total=cells[labels.index('Total')]
+                  if not all(v.isdigit() for v in q+[total]): continue
+                  points=list(map(int,q))
+                  if sum(points)>int(total): continue
+                  parsed.append({'team':cells[labels.index('Team')],'quarters':points,'regulation':sum(points),'full':int(total)})
+              if len(parsed)==2:
+                  found=parsed
+                  break
+          print('REGULATION_ROWS',json.dumps(found,ensure_ascii=False))
+          assert {x['team']:x['regulation'] for x in found}=={'Dijon':101,'JL Bourg':83}, 'Quarter parsing not validated'
+          PY
+      - name: Check additional public statistics endpoints
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json
+          sources={
+              'Basketora':'https://basketora.app/',
+              'BasketballStats247':'https://www.basketballstats247.com/',
+              'Sahadan':'https://www.sahadan.com/',
+              'AiScore':'https://www.aiscore.com/basketball',
+              'Basketball Reference':'https://www.basketball-reference.com/leagues/NBA_2026_games.html',
+              'EuroLeague':'https://api-live.euroleague.net/v2/competitions/E/seasons/E2025/games',
+              'PBP Stats':'https://api.pbpstats.com/get-games/nba?Season=2025-26&SeasonType=Regular%20Season'
+          }
+          for name,url in sources.items():
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'}),timeout=15) as r:
+                      raw=r.read(2000000)
+                      try:
+                          data=json.loads(raw)
+                          shape=list(data.keys())[:12] if isinstance(data,dict) else len(data)
+                      except ValueError:
+                          shape='HTML or other non-JSON response'
+                      print(json.dumps({'source':name,'status':r.status,'bytes':len(raw),'shape':shape}))
+              except urllib.error.HTTPError as e:
+                  print(json.dumps({'source':name,'status':e.code}))
+              except Exception as e:
+                  print(json.dumps({'source':name,'error':type(e).__name__}))
+          PY
+      - name: Collect verified GlobalScoreX sample history
+        continue-on-error: true
+        run: |
+          python3 scripts/basketball_globalscorex_history.py
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: basketball-globalscorex-history
+          path: basketball-globalscorex-history.json
+      - name: Inspect public basketball market availability
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, re
+          from bs4 import BeautifulSoup
+          from urllib.parse import urljoin
+          sources={'Sahadan':'https://www.sahadan.com/iddaa-programi/basketbol','Nesine':'https://www.nesine.com/','Misli':'https://www.misli.com/','SporLens':'https://sporlens.com/basketbol'}
+          for name,url in sources.items():
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'OrtakAnaliz source validation/1.0'}),timeout=15) as r:
+                      soup=BeautifulSoup(r.read(2500000),'html.parser')
+                      links=[{'text':a.get_text(' ',strip=True)[:100],'url':urljoin(r.url,a['href'])} for a in soup.select('a[href]') if re.search(r'basketbol|basketball',a.get_text(' ',strip=True)+' '+a['href'],re.I)]
+                      body=soup.get_text(' ',strip=True)
+                      for node in soup.find_all(string=re.compile(r'alt\s*/\s*üst|toplam sayı|uzatma',re.I))[:12]:
+                          print('MARKET_CONTEXT',name,node.parent.parent.get_text(' | ',strip=True)[:700])
+                      print(json.dumps({'source':name,'status':r.status,'basketball_links':links[:12],'total_market_marker':bool(re.search(r'alt\s*/\s*üst|toplam sayı',body,re.I)),'regulation_marker':bool(re.search(r'uzatma\s*hariç|normal süre',body,re.I))},ensure_ascii=False))
+              except urllib.error.HTTPError as e:
+                  print(json.dumps({'source':name,'status':e.code}))
+              except Exception as e:
+                  print(json.dumps({'source':name,'error':type(e).__name__}))
+          PY

@@ -1,0 +1,37 @@
+name: Odds research status page
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'odds-research-status.html'
+      - '.github/workflows/odds-research-status.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check status-only page
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links=[]
+                  self.tags=[]
+              def handle_starttag(self,tag,attrs):
+                  self.tags.append(tag)
+                  if tag=="a": self.links.append(dict(attrs).get("href"))
+          page=Path("odds-research-status.html").read_text()
+          p=Page()
+          p.feed(page)
+          assert "./index.html" in p.links
+          assert "Canlı oran radarı henüz aktif değil." in page
+          assert not set(p.tags)&{"script","iframe","form"}
+          assert 'href="./odds-research-status.html"' in Path("index.html").read_text()
+          PY

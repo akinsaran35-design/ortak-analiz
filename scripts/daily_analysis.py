@@ -128,14 +128,18 @@ for league, code in LEAGUES.items():
     diagnostic = {"league": league, "status": "unavailable", "today": 0,
                   "next7": 0, "completedMatches": 0, "candidates": 0,
                   "excluded": {"alreadyScored": 0, "insufficientHistory": 0},
-                  "seasonsLoaded": [], "seasonErrors": {}, "cachedHistoricalSeasons": {}}
+                  "seasonsLoaded": [], "seasonErrors": {}, "cachedHistoricalSeasons": {},
+                  "sourceScoreCoverage": {}, "reviewedHistoricalRowsAdded": {}}
     all_matches = []
     for season in seasons:
         try:
             matches = fetch(season, code)
-            all_matches.extend(matches)
-            diagnostic["seasonsLoaded"].append(season)
+            diagnostic["sourceScoreCoverage"][season]=history_cache.fresh_score_coverage(matches,today,final_score)
+            augmented,added=history_cache.supplement_fresh_history(matches,code,season,today,final_score)
             history_cache.remember(history_archive,code,season,matches,now)
+            all_matches.extend(augmented)
+            diagnostic["reviewedHistoricalRowsAdded"][season]=added
+            diagnostic["seasonsLoaded"].append(season)
         except Exception as exc:
             diagnostic["seasonErrors"][season] = f"{type(exc).__name__}: {str(exc)[:90]}"
             cached,stamp=history_cache.recover(history_archive,code,season,now)

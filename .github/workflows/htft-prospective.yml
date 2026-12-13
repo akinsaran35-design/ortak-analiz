@@ -1,0 +1,103 @@
+name: HT FT Prospective Capture
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+    - cron: '45 2,7,11,15,21 * * *'
+  push:
+    paths:
+      - '.github/workflows/htft-prospective.yml'
+      - 'scripts/ht_ft_prediction_package/src/prospective_results.py'
+      - 'scripts/ht_ft_prediction_package/src/prospective_capture.py'
+      - 'scripts/ht_ft_prediction_package/tests/**'
+permissions:
+  contents: write
+concurrency:
+  group: htft-prospective-capture
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r scripts/ht_ft_prediction_package/requirements.txt
+      - name: Test research package
+        working-directory: scripts/ht_ft_prediction_package
+        run: python -m pytest tests/ -q
+      - name: Verify new half distribution
+        run: |
+          PYTHONPATH=scripts/ht_ft_prediction_package/src python - <<'PY'
+          import pandas as pd
+          from prospective_capture import enriched_half_distribution
+          from prospective_archive import CODES, MARKETS
+          rows=pd.DataFrame([dict(home='A',away='B',ht_hg=1,ht_ag=0,ft_hg=2,ft_ag=1) for _ in range(10)])
+          for means in ([1.5,1.2],[0.,0.],[4.,3.]):
+              p,m=enriched_half_distribution({'expectedGoals':means},rows,'A','B')
+              assert set(p)==CODES and set(m)==MARKETS
+              assert abs(sum(p.values())-1)<1e-9
+              assert all(0<=v<=1 for v in [*p.values(),*m.values()])
+          assert p['HH']>0
+          PY
+      - name: Capture future fixtures
+        if: github.event_name != 'schedule' || github.event.schedule == '45 2,7,11,15,21 * * *'
+        run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
+      - name: Remove cached current-season CSV before verification
+        run: mkdir -p scripts/ht_ft_prediction_package/data && find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
+      - name: Verify halftime and fulltime results
+        run: python scripts/ht_ft_prediction_package/src/prospective_results.py
+      - name: Publish research archive and performance only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add htft_prospective_archive.json htft_prospective_performance.json htft_v2_archive.json htft_v2_performance.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive pre-match HT FT research forecasts'
+          # On concurrent publication, regenerate against latest main rather than overwrite a newer report.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main; then
+              break
+            fi
+            git rebase --abort
+            git reset --hard origin/main
+            if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "45 2,7,11,15,21 * * *" ]; then
+              python scripts/ht_ft_prediction_package/src/prospective_capture.py
+            fi
+            mkdir -p scripts/ht_ft_prediction_package/data && find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
+            python scripts/ht_ft_prediction_package/src/prospective_results.py
+            git add htft_prospective_archive.json htft_prospective_performance.json htft_v2_archive.json htft_v2_performance.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'Refresh HT FT report against latest main'
+          done
+          python - <<'PY'
+          import json, subprocess
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          p=Path("htft_prospective_archive.json")
+          new=json.loads(p.read_text())["records"]
+          try:
+              old=json.loads(subprocess.check_output(["git","show","origin/main:htft_prospective_archive.json"]))["records"]
+          except subprocess.CalledProcessError:
+              old={}
+          for key,row in old.items():
+              if new.get(key)!=row:raise SystemExit("Archive mutation")
+          for key in new.keys()-old.keys():
+              if datetime.fromisoformat(new[key]["kickoff"])<=datetime.now(timezone.utc)+timedelta(minutes=2):
+                  raise SystemExit("Capture too close to kickoff")
+          PY
+          python - <<'PY'
+          import json,subprocess
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          p="htft_v2_archive.json"
+          new=json.loads(Path(p).read_text())["records"]
+          try:old=json.loads(subprocess.check_output(["git","show","origin/main:"+p]))["records"]
+          except subprocess.CalledProcessError:old={}
+          assert all(new.get(k)==v for k,v in old.items()),"V2 archive mutation"
+          assert all(datetime.fromisoformat(new[k]["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=2) for k in new.keys()-old.keys()),"Late V2 capture"
+          PY
+          git push origin HEAD:main

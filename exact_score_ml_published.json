@@ -1,0 +1,80 @@
+{
+  "mode": "historical_research_only",
+  "independentValidation": false,
+  "productionModelValidated": false,
+  "xgIncluded": false,
+  "trainMatches": 1791,
+  "tuneMatches": 1874,
+  "testMatches": 2001,
+  "selectedBlend": {
+    "model": "xgboost",
+    "weight": 0.5
+  },
+  "models": {
+    "xgboost": {
+      "matches": 2001,
+      "top1Rate": 13.093453273363318,
+      "top2Rate": 23.238380809595203,
+      "top3Rate": 32.68365817091454,
+      "logLoss": 2.919526358773147
+    },
+    "lightgbm": {
+      "matches": 2001,
+      "top1Rate": 12.893553223388306,
+      "top2Rate": 23.488255872063966,
+      "top3Rate": 33.183408295852075,
+      "logLoss": 2.916688142622804
+    },
+    "eloShotsPoisson": {
+      "matches": 2001,
+      "top1Rate": 12.293853073463268,
+      "top2Rate": 22.938530734632682,
+      "top3Rate": 33.483258370814596,
+      "logLoss": 2.9173810593230747
+    },
+    "selectedBlend": {
+      "matches": 2001,
+      "top1Rate": 12.393803098450775,
+      "top2Rate": 22.788605697151425,
+      "top3Rate": 33.033483258370815,
+      "logLoss": 2.9120369073423786
+    }
+  },
+  "laterMatches": 573,
+  "laterModels": {
+    "xgboost": {
+      "matches": 573,
+      "top1Rate": 11.343804537521814,
+      "top2Rate": 21.291448516579408,
+      "top3Rate": 29.144851657940663,
+      "logLoss": 2.9813389825987358
+    },
+    "lightgbm": {
+      "matches": 573,
+      "top1Rate": 11.69284467713787,
+      "top2Rate": 21.291448516579408,
+      "top3Rate": 30.36649214659686,
+      "logLoss": 2.977851393559287
+    },
+    "eloShotsPoisson": {
+      "matches": 573,
+      "top1Rate": 11.518324607329843,
+      "top2Rate": 21.291448516579408,
+      "top3Rate": 31.762652705061083,
+      "logLoss": 2.9908653056038044
+    },
+    "selectedBlend": {
+      "matches": 573,
+      "top1Rate": 10.820244328097731,
+      "top2Rate": 21.640488656195462,
+      "top3Rate": 30.017452006980804,
+      "logLoss": 2.9785859464436797
+    }
+  },
+  "laterStart": "2026-08-30",
+  "laterEndExclusive": "2026-11-30",
+  "laterRefitted": false,
+  "runId": 48973332411,
+  "sourceCommit": "04b8d16c1974d832d1384ab082b479eb0bd39717",
+  "publishedResearchOnly": true
+}

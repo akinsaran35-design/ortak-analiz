@@ -186,6 +186,24 @@ for record in records.values():
 pending_date_status = {k: pending_dates[k] for k in ("future", "today", "past", "invalidDate")}
 assert sum(pending_date_status.values()) == len(records) - n
 
+# Separate already-reviewed score evidence from unresolved past dates; never settle here.
+reviewed_keys = set()
+try:
+    review = json.loads((ROOT / "calendar_mackolik_review.json").read_text(encoding="utf-8"))
+    if review.get("includedInMainValidation") is False:
+        for row in review["rows"]:
+            score = row.get("score")
+            if row.get("preMatchFixtureIdentityVerified") is False and isinstance(score, list) and len(score)==2 and all(type(x) is int and x>=0 for x in score):
+                reviewed_keys.add(tuple(row[k] for k in ("archivedDate","league","home","away")))
+except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    reviewed_keys = set()
+reviewed_pending = sum(
+    r.get("result") is None and isinstance(r.get("date"),str) and r["date"] < TODAY.isoformat()
+    and tuple(r.get(k) for k in ("date","league","home","away")) in reviewed_keys
+    for r in records.values()
+)
+reviewed_pending = min(reviewed_pending,pending_date_status["past"])
+
 report = {
     "version": "4.4",
     "market": "2.5 Ust",
@@ -203,6 +221,8 @@ report = {
     "tested": n,
     "pending": len(records) - n,
     "pendingDateStatus": pending_date_status,
+    "reviewedPastPending": reviewed_pending,
+    "unresolvedPastPending": pending_date_status["past"] - reviewed_pending,
     "pendingDateStatusAsOf": TODAY.isoformat(),
     "minimumMatches": 500,
     "liveEnabled": False,

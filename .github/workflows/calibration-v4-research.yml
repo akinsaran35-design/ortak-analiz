@@ -1,0 +1,35 @@
+name: Calibration V4 research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/calibration-v4-research.yml'
+      - 'scripts/calibration_walkforward_v2.py'
+      - 'scripts/run_calibration.py'
+      - 'scripts/test_calibration_v4.py'
+permissions:
+  contents: read
+concurrency:
+  group: calibration-v4-research
+  cancel-in-progress: true
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run calibration regression tests
+        run: python scripts/test_calibration_v4.py
+      - name: Train and evaluate on historical data
+        run: python scripts/run_calibration.py
+      - name: Preserve research outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: calibration-v4-research
+          path: |
+            calibration_walkforward_report.json
+            calibration_best.json
+          if-no-files-found: error

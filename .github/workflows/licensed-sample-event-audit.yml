@@ -1,0 +1,37 @@
+name: Licensed sample event integrity
+on:
+  pull_request:
+    paths:
+      - 'scripts/licensed_sample_event_audit.py'
+      - 'scripts/football_history_cache.py'
+      - 'scripts/test_score_supplement_cache.py'
+      - 'research/licensed-premier-league-2025-26-supplement.json'
+      - 'scripts/test_licensed_sample_event_audit.py'
+      - '.github/workflows/licensed-sample-event-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_licensed_sample_event_audit.py
+      - run: python scripts/test_score_supplement_cache.py
+      - name: Inspect public CC BY sample event file
+        run: |
+          trap 'rm -f /tmp/licensed-events.csv' EXIT
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --max-redirs 3 --max-time 30 --max-filesize 2097152 'https://huggingface.co/datasets/odds-api-io/historical-closing-odds-sample/resolve/main/events.csv' -o /tmp/licensed-events.csv
+          python scripts/licensed_sample_event_audit.py /tmp/licensed-events.csv --cache football_history_cache.json --reference --stage-output /tmp/licensed-score-candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licensed-score-candidates-review
+          path: /tmp/licensed-score-candidates.json
+          retention-days: 7
+          if-no-files-found: error

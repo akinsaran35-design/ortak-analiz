@@ -18,8 +18,29 @@ def cap(v):return max(.15,min(4.,v))
 def prepare(rows):
     scores={(r["league"],r["date"],r["home"],r["away"]):r["score"] for r in rows}
     out=feature_rows(rows)
-    for r in out:
-        r["observedScore"]=scores[(r["league"],r["date"],r["home"],r["away"])]
+    from extra_league_training_inventory import deduplicate
+    from collections import defaultdict
+    unique,_,_=deduplicate(rows)
+    days=defaultdict(list)
+    targets=defaultdict(list)
+    for r in unique:
+        if r.get("verification")=="single_source_only":days[r["date"]].append(r)
+    for r in out:targets[r["date"]].append(r)
+    elo=defaultdict(lambda:1500.)
+    for day,group in sorted(days.items()):
+        for r in targets[day]:
+            l,h,a=r["league"],r["home"],r["away"]
+            r["features"]["eloGap"]=elo[l,h]-elo[l,a]
+            r["observedScore"]=scores[(l,day,h,a)]
+        changes=defaultdict(float)
+        for r in group:
+            l,h,a=r["league"],r["home"],r["away"]
+            x,y=r["score"]
+            expected=1/(1+10**((elo[l,a]-elo[l,h]-60)/400))
+            delta=20*((1 if x>y else .5 if x==y else 0)-expected)
+            changes[l,h]+=delta
+            changes[l,a]-=delta
+        for k,v in changes.items():elo[k]+=v
     return out
 
 def rates(r,w):
@@ -45,6 +66,47 @@ def venue_rates(r,w):
     hd=shrunk("homeVenue","against",a)
     return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
 
+def weighted_venue_rates(r,w):
+    """Recent five matches get extra weight; opposing attack/defence are combined."""
+    f=r["features"]
+    h,a=cap(f["leagueHomeGoals"]),cap(f["leagueAwayGoals"])
+    def blend(prefix,direction,prior):
+        n=f.get(prefix+"_last10_goals_sample",0)
+        v=f.get(prefix+"_last10_goals_"+direction)
+        n5=f.get(prefix+"_last5_goals_sample",0)
+        v5=f.get(prefix+"_last5_goals_"+direction)
+        if not n or v is None:return prior
+        extra=n5 if n5 and v5 is not None else 0
+        return (n*v+extra*(v5 if extra else 0)+VENUE_PRIOR*prior)/(n+extra+VENUE_PRIOR)
+    ha=blend("homeVenue","for",h)
+    ad=blend("awayVenue","against",h)
+    aa=blend("awayVenue","for",a)
+    hd=blend("homeVenue","against",a)
+    return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
+
+def hybrid_rates(r,w):
+    """Combine venue-specific opposition defence with recent overall form."""
+    h,a=weighted_venue_rates(r,w)
+    x,y=rates(r,w)
+    return cap(math.sqrt(h*x)),cap(math.sqrt(a*y))
+
+def enriched_rates(r,w,shots=False):
+    f=r["features"]
+    h,a=hybrid_rates(r,w)
+    gap=max(-400,min(400,f.get("eloGap",0)))
+    h,a=h*math.exp(w*gap/800),a*math.exp(-w*gap/800)
+    if shots:
+        def shot_rate(side,opp):
+            keys=[side+"_last10_shotsOnTarget_for",opp+"_last10_shotsOnTarget_against"]
+            vals=[f.get(k) for k in keys]
+            samples=[f.get(side+"_last10_shotsOnTarget_sample",0),f.get(opp+"_last10_shotsOnTarget_sample",0)]
+            if any(v is None for v in vals) or min(samples)<5:return None
+            return .28*sum(vals)/2
+        x,y=shot_rate("home","away"),shot_rate("away","home")
+        if x is not None:h=(1-w/2)*h+w/2*x
+        if y is not None:a=(1-w/2)*a+w/2*y
+    return cap(h),cap(a)
+
 def poisson_mass(mean,k):
     if mean==0:return float(k==0)
     return math.exp(-mean+k*math.log(mean)-math.lgamma(k+1))
@@ -67,7 +129,7 @@ def negative_binomial_mass(mean,k,alpha):
 
 def prob(r,model,i,j):
     kind,w,p=model
-    h,a=venue_rates(r,w) if kind=="venue" else rates(r,w)
+    h,a=enriched_rates(r,w,kind=="elo_shots") if kind in ("elo","elo_shots") else hybrid_rates(r,w) if kind=="hybrid" else weighted_venue_rates(r,w) if kind=="weighted_venue" else venue_rates(r,w) if kind=="venue" else rates(r,w)
     if kind=="bivariate":return bivariate_score(h,a,i,j,p)
     if kind=="negative_binomial":return negative_binomial_mass(h,i,p)*negative_binomial_mass(a,j,p)
     return score_probability(h,a,i,j,p)
@@ -93,15 +155,18 @@ def coverage_calibration(pairs):
 
 def evaluate(rows,model,baseline):
     loss=losses(rows,model);base=losses(rows,baseline)
-    top1=top3=0;mass=0.;by_day={};top1_pairs=[];top3_pairs=[];paired_top3={}
+    top1=top2=top3=0;mass=0.;by_day={};top1_pairs=[];top2_pairs=[];top3_pairs=[];paired_top3={}
     for r,l,b in zip(rows,loss,base):
         rank=top_scores(r,model)
         actual=tuple(r["observedScore"])
         hit1=int(actual==rank[0][1:])
+        hit2=int(actual in [x[1:] for x in rank[:2]])
         hit3=int(actual in [x[1:] for x in rank])
         base_hit3=int(actual in [x[1:] for x in top_scores(r,baseline)])
         p3=sum(x[0] for x in rank)
         top1+=hit1
+        top2+=hit2
+        top2_pairs.append((sum(x[0] for x in rank[:2]),hit2))
         top3+=hit3
         mass+=p3
         top1_pairs.append((rank[0][0],hit1))
@@ -110,9 +175,10 @@ def evaluate(rows,model,baseline):
         by_day.setdefault(r["date"],[]).append(b-l)
     n=len(rows)
     return dict(matches=n,model=list(model),top1Rate=round(100*top1/n,3),
-        top3Rate=round(100*top3/n,3),meanTop3Probability=round(mass/n,6),
+        top2Rate=round(100*top2/n,3),top3Rate=round(100*top3/n,3),
+        top1Hits=top1,top2Hits=top2,top3Hits=top3,meanTop3Probability=round(mass/n,6),
         logLoss=round(sum(loss)/n,6),pairedLogLossImprovement=paired_date_bootstrap(by_day),
-        top1Calibration=coverage_calibration(top1_pairs),top3Calibration=coverage_calibration(top3_pairs),
+        top1Calibration=coverage_calibration(top1_pairs),top2Calibration=coverage_calibration(top2_pairs),top3Calibration=coverage_calibration(top3_pairs),
         pairedTop3HitRateImprovement=paired_date_bootstrap(paired_top3))
 
 def compare(rows):
@@ -133,6 +199,17 @@ def compare(rows):
     vw=choose([("venue",v,0.) for v in WEIGHTS],train)[1]
     candidates["venuePoisson"]=("venue",vw,0.)
     candidates["venueDixonColes"]=choose([("venue",vw,rho) for rho in RHOS],train)
+    rw=choose([("weighted_venue",v,0.) for v in WEIGHTS],train)[1]
+    candidates["weightedVenuePoisson"]=("weighted_venue",rw,0.)
+    candidates["weightedVenueDixonColes"]=choose([("weighted_venue",rw,rho) for rho in RHOS],train)
+    hw=choose([("hybrid",v,0.) for v in WEIGHTS],train)[1]
+    candidates["hybridPoisson"]=("hybrid",hw,0.)
+    candidates["hybridDixonColes"]=choose([("hybrid",hw,rho) for rho in RHOS],train)
+    for kind,name in (("elo","elo"),("elo_shots","eloShots")):
+        ew=choose([(kind,v,0.) for v in WEIGHTS],train)[1]
+        candidates[name+"Poisson"]=(kind,ew,0.)
+        candidates[name+"DixonColes"]=choose([(kind,ew,rho) for rho in RHOS],train)
+    report["shotCoverageTest"]=sum(all(r["features"].get(side+"_last10_shotsOnTarget_sample",0)>=5 for side in ("home","away")) for r in test)
     selected=min(candidates,key=lambda name:sum(losses(tune,candidates[name])))
     report.update(status="evaluated",selectedOnTune=selected,weights=list(WEIGHTS),
         sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),venuePriorMatches=VENUE_PRIOR,

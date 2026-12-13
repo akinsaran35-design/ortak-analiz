@@ -1,0 +1,46 @@
+name: BSD free football connection
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/bsd-free-probe.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bsd-free-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check free football API without exposing secret
+        env:
+          BSD_TOKEN: ${{ secrets.BZZOIRO_API_KEY }}
+        shell: python
+        run: |
+          import os,json,urllib.request,urllib.error,datetime,math
+          token=os.environ.get("BSD_TOKEN")
+          if not token:
+              raise SystemExit("Secret missing")
+          def get(path):
+              request=urllib.request.Request("https://sports.bzzoiro.com/api/v2/"+path,headers={"Authorization":"Token "+token,"Accept":"application/json"})
+              try:
+                  with urllib.request.urlopen(request,timeout=20) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit("HTTP "+str(e.code))
+          day=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+          data=get("events/?status=upcoming&date_from="+day+"&date_to="+day+"&limit=10")
+          rows=data["results"]
+          print("Upcoming count:",data["count"],"sample:",len(rows))
+          covered=0
+          for row in rows[:3]:
+              fid=int(row["id"])
+              odds=get("events/"+str(fid)+"/odds/")
+              prices=odds.get("odds",{})
+              n=sum(type(v) in (int,float) and math.isfinite(v) and v>1 for v in prices.values())
+              covered+=bool(n)
+              print("Valid consensus markets:",n,"source timestamp present:",bool(odds.get("last_update_at")))
+          print("Sample fixtures with consensus odds:",covered)

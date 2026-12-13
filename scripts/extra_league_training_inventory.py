@@ -47,6 +47,13 @@ def parse_season(raw,league,year,url,end=END):
                 stats[name]=score(*(r.get(c) for c in columns))
             except (ValueError,TypeError,KeyError):
                 continue
+        try:
+            ht=score(r.get("HTHG"),r.get("HTAG"))
+            if all(0<=v<=total for v,total in zip(ht,s)):
+                stats["firstHalfGoals"]=ht
+                stats["secondHalfGoals"]=tuple(total-v for total,v in zip(s,ht))
+        except (ValueError,TypeError,KeyError):
+            pass
         if "shots" in stats and "shotsOnTarget" in stats and any(t>v for t,v in zip(stats["shotsOnTarget"],stats["shots"])):
             del stats["shotsOnTarget"]
         rows.append(dict(league=league,date=d.isoformat(),home=h,away=a,score=s,stats=stats,source=url,
