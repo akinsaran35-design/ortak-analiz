@@ -142,6 +142,24 @@ if __name__=="__main__":
     if not v2path.exists():
         v2path.write_text(json.dumps({"mode":"research_only","productionApproved":False,"records":{}})+"\n")
     v2=report(json.loads(v2path.read_text()),matches,datetime.now(timezone.utc))
+    # Compare only identical event IDs with independently verified identical scores.
+    first={r["id"]:r for r in result["rows"] if r["status"]=="verified"}
+    second={r["id"]:r for r in v2["rows"] if r["status"]=="verified"}
+    v2archive=json.loads(v2path.read_text())["records"]
+    common=[]
+    for ident in sorted(first.keys() & second.keys()):
+        x,y=first[ident],second[ident]
+        old,new=archive["records"][ident],v2archive[ident]
+        if any(old.get(k)!=new.get(k) for k in ("league","eventId","home","away","kickoff")):continue
+        if x["ht"]!=y["ht"] or x["ft"]!=y["ft"]:continue
+        common.append((x["metrics"],y["metrics"]))
+    n=len(common)
+    comparison={"matches":n,"productionApproved":False,"models":{}}
+    for i,name in enumerate(("original","eloV2")):
+        comparison["models"][name]={"top1":sum(v[i]["top1"] for v in common)/n if n else None,"top2":sum(v[i]["top2"] for v in common)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in common)/n for k in sorted(MARKETS)} if n else {}}
+    result["pairedComparison"]=comparison
+    v2["pairedComparison"]=comparison
+    Path("htft_prospective_performance.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
     Path("htft_v2_performance.json").write_text(json.dumps(v2,ensure_ascii=False,indent=2)+"\n")
     print("HTFT_V2",json.dumps({k:v for k,v in v2.items() if k!="rows"}))
 
