@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/pitchapi_probe.py'
       - 'scripts/pitchapi_xg_reconcile.py'
+      - 'scripts/xg_integrated_engine.py'
       - 'scripts/test_pitchapi_probe.py'
       - '.github/workflows/pitchapi-probe.yml'
   push:
@@ -11,6 +12,7 @@ on:
     paths:
       - 'scripts/pitchapi_probe.py'
       - 'scripts/pitchapi_xg_reconcile.py'
+      - 'scripts/xg_integrated_engine.py'
       - 'scripts/test_pitchapi_probe.py'
       - '.github/workflows/pitchapi-probe.yml'
   schedule:
@@ -60,6 +62,7 @@ jobs:
           path: |
             pitchapi_connection_report.json
             pitchapi_xg_reconcile.json
+            pitchapi_daily_candidates.json
           if-no-files-found: error
           retention-days: 30
       - name: Require successful API response
