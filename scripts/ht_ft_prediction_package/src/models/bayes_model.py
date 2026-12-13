@@ -29,8 +29,12 @@ def predict_bayes(features: Dict, history_stats: Optional[Dict] = None) -> Dict:
     # Shrink form toward league defaults
     hf = features.get("home_form7", {})
     af = features.get("away_form7", {})
-    prior_ht_h, prior_ht_a = 0.55, 0.40
-    prior_sh_h, prior_sh_a = 0.75, 0.55
+    reference = history_stats if history_stats is not None else features.get("league_avg", {})
+    def prior(key, default):
+        value = reference.get(key, default)
+        return float(value) if np.isfinite(value) and value > 0 else default
+    prior_ht_h, prior_ht_a = prior("ht_hg", 0.55), prior("ht_ag", 0.40)
+    prior_sh_h, prior_sh_a = prior("sh_hg", 0.75), prior("sh_ag", 0.55)
 
     n_h = hf.get("matches", 0)
     n_a = af.get("matches", 0)
