@@ -23,7 +23,7 @@ from results_source_pilot import read, TR
 from pitchapi_probe import get
 from urllib.error import HTTPError
 
-TARGETS=(("tr.1","Super Lig","T1"),("tr.2","1. Lig","T2"),("es.1","LaLiga","SP1"),("es.2","LaLiga2","SP2"),("fr.1","Ligue 1","F1"),("fr.2","Ligue 2","F2"),("nl.1","Eredivisie","N1"),("pt.1","Liga Portugal","P1"),("en.2","Championship","E1"),("de.2","2. Bundesliga","D2"))
+TARGETS=(("tr.1","Super Lig","T1"),("tr.2","1. Lig","T2"),("es.1","LaLiga","SP1"),("es.2","LaLiga2","SP2"),("fr.1","Ligue 1","F1"),("fr.2","Ligue 2","F2"),("nl.1","Eredivisie","N1"),("pt.1","Liga Portugal","P1"),("en.2","Championship","E1"),("de.2","2. Bundesliga","D2"),("en.1","Premier League","E0"),("de.1","Bundesliga","D1"),("it.1","Serie A","I1"))
 
 def identity(m,code):
     def name(side):
@@ -61,7 +61,7 @@ def audit(key,now,reader=get,reference=read,admitted_history=None):
         out.append(item)
         try:
             ids=[v["id"] for v in rows if v.get("name")==name]
-            if len(ids)!=1:
+            if not ids or len(ids)>4 or len(set(ids))!=len(ids):
                 item["status"]="ambiguous_or_missing_catalogue"
                 item["catalogueMatches"]=len(ids)
                 continue
@@ -73,8 +73,27 @@ def audit(key,now,reader=get,reference=read,admitted_history=None):
             idx=defaultdict(list)
             for r in ref:idx[r["date"],canonical(code,r["home"]),canonical(code,r["away"])].append(tuple(r["score"]))
             item["referenceMatches"]=len(ref)
-            payload=reader("leagues/"+ids[0]+"/matches",key)
-            matches=payload.get("matches") if isinstance(payload,dict) else payload
+            # Ambiguous catalogue labels: identify the league by independent
+            # date/team identities, never by a guessed country or score.
+            options=[]
+            for ident in ids:
+                payload=reader("leagues/"+ident+"/matches",key)
+                matches=payload.get("matches") if isinstance(payload,dict) else payload
+                if not isinstance(matches,list):continue
+                identities=Counter()
+                for m in matches:
+                    try:
+                        k=identity(m,code)
+                        if k[0]<day.isoformat():identities[k]+=1
+                    except (ValueError,TypeError,KeyError,AttributeError):continue
+                overlap=sum(len(rs)==1 and identities[k]==1 for k,rs in idx.items())/len(ref)
+                if overlap>=.95:options.append(matches)
+            if len(options)!=1:
+                item["status"]="catalogue_identity_gate_failed"
+                item["catalogueMatches"]=len(ids)
+                item["identityEligibleCatalogues"]=len(options)
+                continue
+            matches=options[0]
             grouped=defaultdict(list)
             for m in matches:
                 try:
