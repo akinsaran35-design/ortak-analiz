@@ -66,6 +66,25 @@ jobs:
           mkdir -p /tmp/xg-ledger
           if [ "$EVENT" = "pull_request" ] || [ "$REF" != "refs/heads/main" ]; then BOOTSTRAP=--bootstrap; fi
           python scripts/current_xg_prospective_ledger.py --preview current_xg_shadow_preview.json --ledger /tmp/xg-ledger/ledger.json --summary /tmp/xg-ledger/summary.json $BOOTSTRAP
+      - name: Publish aggregate xG evaluation to run summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path("/tmp/xg-ledger/summary.json")
+          if not p.exists():
+              raise SystemExit("No verified research summary produced")
+          s=json.loads(p.read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as out:
+              out.write("# xG prospective research\n\n")
+              out.write(f"Recorded: {s['recorded']} | Settled: {s['settled']} | Pending: {s['pending']}\n\n")
+              out.write("| Model | Over 1.5 Brier | Over 2.5 Brier | BTTS Brier |\n|---|---:|---:|---:|\n")
+              for model,values in s["models"].items():
+                  cells=["—" if values.get(m) is None else f"{values[m]:.5f}" for m in ("over15","over25","btts")]
+                  out.write("| "+model+" | "+" | ".join(cells)+" |\n")
+              out.write("\nResearch only. No automatic production approval. Lower Brier is better.\n")
+          PY
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
