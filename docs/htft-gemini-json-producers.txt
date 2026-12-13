@@ -1,0 +1,1327 @@
+Source review snapshot: JSON producers and selected dependencies. The v1.6 candidates and upcoming/formResearch are sections of daily.json; current_exact_score_preview.json is produced separately. Review freshness, actual data coverage versus exclusive cutoff, and feature flow. No credentials or environment values included.
+
+
+===== scripts/daily_analysis.py (blob fc9877bbd796c0e06355da3ccc17041acdafaaac) =====
+"""Ortak Analiz V1.6 — transparent historical football model diagnostics.
+OpenFootball community data; statistical candidates are NOT betting selections.
+"""
+import json
+import math
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+TR = timezone(timedelta(hours=3))
+now = datetime.now(TR)
+today = now.date()
+year = today.year if today.month >= 7 else today.year - 1
+seasons = [f"{y}-{str(y+1)[-2:]}" for y in (year, year-1)]
+from league_config import FIXTURE_CODES as LEAGUES
+BASE = "https://raw.githubusercontent.com/openfootball/football.json/master"
+
+
+def parse_date(value):
+    try:
+        return datetime.strptime(str(value)[:10], "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return None
+
+
+def team_name(value):
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, dict):
+        return str(value.get("name") or value.get("code") or "").strip()
+    return ""
+
+
+from fixture_schema import matches_in
+from football_form import form
+import football_history_cache as history_cache
+
+def final_score(match):
+    score = match.get("score")
+    if not isinstance(score, dict):
+        return None
+    # Check keys for presence, not truthiness: 0-0 is a valid result.
+    for key in ("ft", "fulltime", "fullTime"):
+        if key not in score or score[key] is None:
+            continue
+        value = score[key]
+        if isinstance(value, list) and len(value) == 2 and all(type(n) is int and n >= 0 for n in value):
+            return tuple(value)
+        if isinstance(value, dict):
+            home, away = value.get("home"), value.get("away")
+            if type(home) is int and type(away) is int and home >= 0 and away >= 0:
+                return home, away
+    return None
+
+
+def fetch(season, code):
+    if code == "tr.1":
+        from turkey_source import fetch as turkey_fetch
+        return turkey_fetch(season)
+    url = f"{BASE}/{season}/{code}.json"
+    req = urllib.request.Request(url, headers={"User-Agent": "OrtakAnaliz/1.6"})
+    with urllib.request.urlopen(req, timeout=15) as response:
+        return matches_in(json.loads(response.read(4_000_000).decode("utf-8")))
+
+
+def recent_stats(history, team, home_only):
+    selected = []
+    for d, home, away, hg, ag in history:
+        if home_only and home == team:
+            selected.append((d, hg, ag))
+        elif not home_only and away == team:
+            selected.append((d, ag, hg))
+    selected.sort(key=lambda item: item[0], reverse=True)
+    # Prefer home/away data, but transparently fall back to all venues.
+    venue_count = len(selected)
+    if venue_count < 5:
+        selected = []
+        for d, home, away, hg, ag in history:
+            if home == team:
+                selected.append((d, hg, ag))
+            elif away == team:
+                selected.append((d, ag, hg))
+        selected.sort(key=lambda item: item[0], reverse=True)
+        mode = "all_venues_fallback"
+    else:
+        mode = "venue_specific"
+    recent = selected[:10]
+    if len(recent) < 5:
+        return None, {"availableVenue": venue_count, "availableAll": len(selected)}
+    return {
+        "n": len(recent), "gf": sum(x[1] for x in recent) / len(recent),
+        "ga": sum(x[2] for x in recent) / len(recent), "mode": mode,
+        "venueMatchesAvailable": venue_count,
+    }, None
+
+
+def over_probability(expected, threshold):
+    return 1 - sum(math.exp(-expected) * expected ** k / math.factorial(k)
+                   for k in range(threshold + 1))
+
+
+def percentage(probability):
+    return round(100 * min(1, max(0, probability)), 1)
+
+
+report = {
+    "date": today.isoformat(), "decision": "PAS", "picks": [],
+    "version": "1.6", "updatedAt": now.isoformat(timespec="seconds"),
+    "source": "https://github.com/openfootball/football.json",
+    "fixtureSource": "ESPN",
+    "additionalSources": {"tr.1": {"results": "https://football-data.co.uk/turkeym.php", "fixtures": "The Odds API UK snapshot or independent ESPN scheduled fixtures; incomplete coverage possible"}},
+    "method": "Son 10 maç; önce iç/dış saha, eksikse tüm sahalar; basit Poisson. Kalibrasyon yok.",
+    "leaguesChecked": len(LEAGUES), "leaguesLoaded": 0,
+    "fixturesToday": 0, "fixturesNext7Days": 0,
+    "leagueDiagnostics": [], "upcoming": [], "candidates": [], "candidateCount": 0,
+    "fixtureWindowDays": 3, "upcomingCount": 0, "upcomingCountsByDate": {},
+    "dataQuality": {"verifiedOdds": False, "verifiedKickoffTimes": False,
+                    "modelCalibrated": False, "bettingRecommendation": False},
+}
+
+from schedule_first import boards,select
+from daily_history_integrity import clean_history
+from historical_source_quality import compare_history
+from league_config import ODDS_CODES
+schedule_boards=boards(now)
+history_archive=history_cache.read()
+for league, code in LEAGUES.items():
+    diagnostic = {"league": league, "status": "unavailable", "today": 0,
+                  "next7": 0, "completedMatches": 0, "candidates": 0,
+                  "excluded": {"alreadyScored": 0, "insufficientHistory": 0},
+                  "seasonsLoaded": [], "seasonErrors": {}, "cachedHistoricalSeasons": {},
+                  "sourceScoreCoverage": {}, "reviewedHistoricalRowsAdded": {}}
+    all_matches = []
+    for season in seasons:
+        try:
+            matches = fetch(season, code)
+            diagnostic["sourceScoreCoverage"][season]=history_cache.fresh_score_coverage(matches,today,final_score)
+            augmented,added=history_cache.supplement_fresh_history(matches,code,season,today,final_score)
+            history_cache.remember(history_archive,code,season,matches,now)
+            all_matches.extend(augmented)
+            diagnostic["reviewedHistoricalRowsAdded"][season]=added
+            diagnostic["seasonsLoaded"].append(season)
+        except Exception as exc:
+            diagnostic["seasonErrors"][season] = f"{type(exc).__name__}: {str(exc)[:90]}"
+            cached,stamp=history_cache.recover(history_archive,code,season,now)
+            if cached:
+                all_matches.extend(cached)
+                diagnostic["cachedHistoricalSeasons"][season]=stamp
+    if diagnostic["seasonsLoaded"]:report["leaguesLoaded"] += 1
+    diagnostic["status"] = "ok" if len(diagnostic["seasonsLoaded"]) == len(seasons) else "partial"
+    history = []
+    fixtures = []
+    fixture_metadata = {}
+    for match in all_matches:
+        if not isinstance(match, dict):
+            continue
+        d = parse_date(match.get("date") or match.get("datetime"))
+        home = team_name(match.get("team1") or match.get("home") or match.get("homeTeam"))
+        away = team_name(match.get("team2") or match.get("away") or match.get("awayTeam"))
+        if code == "tr.1":
+            from turkey_source import team_key
+            home, away = team_key(home), team_key(away)
+        if not d or not home or not away or home == away:
+            continue
+        score = final_score(match)
+        if d < today and score is not None:
+            history.append((d, home, away, score[0], score[1]))
+    history,canonical_rows,diagnostic["historyIntegrity"]=clean_history(code,history,today)
+    form_history=history
+    # Upcoming dates come exclusively from positively observed scheduled fixtures.
+    fixtures,fixture_metadata,healthy_days=select(code,ODDS_CODES[league],history,schedule_boards,now)
+    diagnostic["scheduleHealthyDays"]=healthy_days
+    diagnostic["next7"]=len(fixtures)
+    diagnostic["today"]=sum(d==today for d,h,a,s in fixtures)
+    report["fixturesNext7Days"]+=diagnostic["next7"]
+    report["fixturesToday"]+=diagnostic["today"]
+    if code == "tr.1":
+        sources=sorted({m.get("fixtureSource") for m in all_matches if isinstance(m,dict) and m.get("fixtureSource") in ("ESPN","The Odds API")})
+        diagnostic["fixtureSources"]=sources
+        diagnostic["fixtureScope"]="independent_espn_fallback" if "ESPN" in sources else "fresh_odds_events_only" if sources else "unavailable"
+        diagnostic["status"] = "partial"
+    diagnostic["completedMatches"] = len(history)
+    history_through = max((r[0] for r in history), default=None)
+    fallback_history=None
+    fallback_source=None
+    diagnostic["fallbackCandidates"]=0
+    for d, home, away, score in fixtures:
+        if score is not None:
+            diagnostic["excluded"]["alreadyScored"] += 1
+            continue
+        report["upcoming"].append({"date": d.isoformat(), "league": league,
+                                    "match": f"{home} – {away}",
+                                    "formResearch": form(form_history,home,away,today),
+                                    **fixture_metadata.get((d,home,away),{})})
+        home_stats, home_error = recent_stats(history, home, True)
+        away_stats, away_error = recent_stats(history, away, False)
+        candidate_history_through=history_through
+        candidate_source="primary"
+        if home_error or away_error:
+            from forecast_history_fallback import history_fallback, fixture_keys
+            if fallback_history is None:
+                try:
+                    fallback_history,fallback_source=history_fallback(league,code,today)
+                    comparison=compare_history(canonical_rows,fallback_history,today)
+                    diagnostic["fallbackSourceComparison"]={k:v for k,v in comparison.items() if k!="conflicts"}
+                    diagnostic["fallbackSourceComparison"]["scoreConflicts"]=len(comparison["conflicts"])
+                    if not comparison["eligible"] or diagnostic["historyIntegrity"]["conflicts"] or diagnostic["historyIntegrity"]["invalid"]:
+                        fallback_history=[]
+                        diagnostic["fallbackError"]="historical_source_agreement_not_established"
+                except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
+                    fallback_history=[]
+                    diagnostic["fallbackError"]=type(exc).__name__
+            hk,ak=fixture_keys(home,away,league,code)
+            if hk and ak and hk!=ak:
+                home_stats,home_error=recent_stats(fallback_history,hk,True)
+                away_stats,away_error=recent_stats(fallback_history,ak,False)
+                if not home_error and not away_error:
+                    candidate_history_through=max(r[0] for r in fallback_history)
+                    candidate_source=fallback_source
+                    diagnostic["fallbackCandidates"]+=1
+            if home_error or away_error:
+                diagnostic["excluded"]["insufficientHistory"] += 1
+                continue
+        home_expected = max(0.15, min(4.0, (home_stats["gf"] + away_stats["ga"]) / 2))
+        away_expected = max(0.15, min(4.0, (away_stats["gf"] + home_stats["ga"]) / 2))
+        markets = {
+            "1.5 Üst": percentage(over_probability(home_expected + away_expected, 1)),
+            "2.5 Üst": percentage(over_probability(home_expected + away_expected, 2)),
+            "KG Var": percentage((1 - math.exp(-home_expected)) * (1 - math.exp(-away_expected))),
+        }
+        report["candidates"].append({
+            "date": d.isoformat(), "league": league, "match": f"{home} – {away}",
+            "markets": markets, "historyThrough": candidate_history_through.isoformat() if candidate_history_through else None, "historySource": candidate_source, "sample": {"home": home_stats["n"], "away": away_stats["n"]},
+            "sampleMode": {"home": home_stats["mode"], "away": away_stats["mode"]},
+            "expectedGoals": {"home": round(home_expected, 2), "away": round(away_expected, 2)},
+            "historyIntegrity": diagnostic["historyIntegrity"],
+            "historyCacheUsed": bool(diagnostic["cachedHistoricalSeasons"]),
+            "historyCachedSeasons": dict(diagnostic["cachedHistoricalSeasons"]),
+            "status": "Kalibre edilmemiş istatistiksel aday; geçmiş veri yedeği kullanıldı; bahis önerisi değil" if diagnostic["cachedHistoricalSeasons"] else "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+            "odds": None, "edge": None,
+        })
+        diagnostic["candidates"] += 1
+    report["leagueDiagnostics"].append(diagnostic)
+
+report["upcoming"].sort(key=lambda item: (item["date"], item["league"], item["match"]))
+report["upcomingCount"] = len(report["upcoming"])
+for fixture in report["upcoming"]:
+    day = fixture["date"]
+    report["upcomingCountsByDate"][day] = report["upcomingCountsByDate"].get(day, 0) + 1
+report["fixtureCoverageComplete"] = all(d["status"] == "ok" and d.get("scheduleHealthyDays")==4 for d in report["leagueDiagnostics"])
+report["candidateListLimit"] = None
+report["candidates"].sort(key=lambda item: (item["date"], -item["markets"]["1.5 Üst"], item["match"]))
+report["candidateCount"] = len(report["candidates"])
+report["candidateListComplete"] = True
+report["reason"] = (
+    f"PAS — {report['leaguesLoaded']}/{report['leaguesChecked']} lig okundu; "
+    f"bugün {report['fixturesToday']}, 4 günlük pencerede {report['fixturesNext7Days']} fikstür; "
+    f"{report['candidateCount']} istatistiksel aday. "
+    "Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından "
+    "otomatik bahis seçimi yapılmadı."
+)
+report["forecastTimingVersion"] = "6.82"
+report["historyCutoffExclusive"] = today.isoformat()
+report["generationCompletedAt"] = datetime.now(TR).isoformat()
+history_cache.write(history_archive,now,LEAGUES.values(),seasons)
+Path("daily.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(report["reason"])
+for diagnostic in report["leagueDiagnostics"]:
+    print(json.dumps(diagnostic, ensure_ascii=False))
+
+
+===== scripts/current_exact_score_preview.py (blob 514d8c92a6078e4bbed2d4cb9447284e9376347b) =====
+"""Research preview only; uses the frozen Elo+shots Poisson formula, not production."""
+import json,math
+from datetime import datetime,timedelta
+from pathlib import Path
+from collections import defaultdict
+from results_source_pilot import TR,read
+from extra_league_training_inventory import parse_season,deduplicate
+from exact_score_distribution_research import prepare,enriched_rates,top_scores
+from bayes_daily_shadow import LEAGUES,team_key
+
+def candidate_rates(report,fixture,kick,now):
+    """Fail closed on stale, ambiguous or unapproved research candidates."""
+    try:
+        if report.get("mode")!="research_only" or report.get("productionApproved") is not False or report["decision"].get("status")!="evaluated":return None
+        stamp=datetime.fromisoformat(report["generatedAt"])
+        if not timedelta(0)<=now-stamp<=timedelta(hours=24) or stamp>=kick-timedelta(minutes=5):return None
+        if report["historyCutoffExclusive"]!=stamp.astimezone(TR).date().isoformat():return None
+        hits=[r for r in report["forecasts"] if r["eventId"]==str(fixture["fixtureEventId"])]
+        if len(hits)!=1:return None
+        r=hits[0]
+        if r["league"]!=fixture["league"] or r["match"]!=fixture["match"] or datetime.fromisoformat(r["kickoff"])!=kick:return None
+        v=r["expectedGoals"]
+        if not isinstance(v,list) or len(v)!=2 or not all(type(x) in (int,float) and math.isfinite(x) and .15<=x<=4 for x in v):return None
+        return v
+    except (ValueError,TypeError,KeyError,AttributeError):return None
+
+def poisson_scores(rates):
+    h,a=rates
+    return sorted(((math.exp(-h-a)*h**i*a**j/(math.factorial(i)*math.factorial(j)),i,j) for i in range(21) for j in range(21)),key=lambda v:(-v[0],v[1],v[2]))[:3]
+
+def generate(daily,now,clock,reader=read,xg_report=None):
+    cutoff=now.date()
+    fixtures=[]
+    for f in daily.get("upcoming",[]):
+        try:
+            k=datetime.fromisoformat(f["fixtureKickoff"].replace("Z","+00:00"))
+            if not now+timedelta(minutes=5)<k<=now+timedelta(days=3) or f.get("fixtureSource")!="ESPN":continue
+            l=LEAGUES[f["league"]]
+            h,a=f["match"].split(" – ")
+            if not str(f["fixtureEventId"]).isdigit():continue
+            fixtures.append((f,k,l,team_key(l,h),team_key(l,a)))
+        except (ValueError,TypeError,KeyError,AttributeError):continue
+    rows=[];errors=[]
+    for l in sorted({x[2] for x in fixtures}):
+        league_rows=[]
+        for year in range(2023,cutoff.year+1):
+            if cutoff.month<7 and year==cutoff.year:continue
+            url=f"https://football-data.co.uk/mmz4281/{year%100:02d}{(year+1)%100:02d}/{l}.csv"
+            try:
+                rs,_=parse_season(reader(url),l,year,url,end=cutoff)
+                for r in rs:
+                    r["home"]=team_key(l,r["home"]);r["away"]=team_key(l,r["away"])
+                league_rows.extend(r for r in rs if r["home"] and r["away"] and r["home"]!=r["away"])
+            except (OSError,ValueError,TypeError,KeyError,AttributeError) as e:
+                errors.append(l+":"+str(year)+":"+type(e).__name__)
+                league_rows=[];break
+        rows.extend(league_rows)
+    rows,_,_=deduplicate(rows)
+    latest={}
+    for r in rows:
+        for t in (r["home"],r["away"]):latest[r["league"],t]=max(latest.get((r["league"],t),""),r["date"])
+    eligible={}
+    for f,k,l,h,a in fixtures:
+        if not h or not a or h==a or any(latest.get((l,t),"")<(cutoff-timedelta(days=45)).isoformat() for t in (h,a)):continue
+        eligible.setdefault((l,h,a),[]).append((f,k))
+    # Synthetic target rows are all on cutoff day and never enter any target feature.
+    targets=[dict(league=l,date=cutoff.isoformat(),home=h,away=a,score=[0,0],stats={},source="fixture_target_only",verification="single_source_only") for l,h,a in eligible]
+    prepared=prepare(rows+targets)
+    forecast=[]
+    ml={}
+    ml_error=None
+    hybrid={}
+    hybrid_audit=None
+    try:
+        from exact_score_ml_research import enrich_history
+        from extra_league_retraining import vector
+        from xgboost import XGBRegressor
+        from lightgbm import LGBMRegressor
+        import numpy as np
+        enriched=enrich_history(rows+targets,prepared)
+        train=[r for r in enriched if r["date"]<cutoff.isoformat()]
+        future=[r for r in enriched if r["date"]==cutoff.isoformat()]
+        if len(train)>=1000 and future:
+            keys=sorted(train[0]["features"])
+            X=vector(train,keys)
+            Y=np.array([r["observedScore"] for r in train])
+            F=vector(future,keys)
+            factories={"xgboost":lambda:XGBRegressor(objective="count:poisson",n_estimators=100,max_depth=3,learning_rate=.03,n_jobs=1,random_state=42,reg_lambda=10),"lightgbm":lambda:LGBMRegressor(objective="poisson",n_estimators=100,num_leaves=7,min_child_samples=40,learning_rate=.03,n_jobs=1,random_state=42,verbosity=-1)}
+            # Chronological fitting, calibration and untouched evaluation.
+            # Separate from the existing full-history ML candidates.
+            from hybrid_score_calibration import fit_candidate
+            try:
+                hybrid,hybrid_audit=fit_candidate(train,future,keys,vector,factories,enriched_rates)
+            except (ValueError,TypeError,KeyError,RuntimeError) as e:
+                hybrid_audit={"status":"unavailable","reason":type(e).__name__}
+            for name,factory in factories.items():
+                # Preserve the established 160-feature LightGBM reference.
+                # New trends/conversion columns remain isolated in research ablation.
+                model_keys=[k for k in keys if not (k.endswith("_trend") or "_conversion_" in k)] if name=="lightgbm" else keys
+                model_X=vector(train,model_keys)
+                model_F=vector(future,model_keys)
+                rates=[]
+                for j in range(2):
+                    model=factory()
+                    model.fit(model_X,Y[:,j])
+                    rates.append(np.clip(model.predict(model_F),.15,4.))
+                for i,r in enumerate(future):
+                    ml.setdefault((r["league"],r["home"],r["away"]),{})[name]=[float(v[i]) for v in rates]
+    except (ImportError,ValueError,TypeError,KeyError,RuntimeError) as e:
+        ml={}
+        ml_error=type(e).__name__
+    for r in prepared:
+        if r["date"]!=cutoff.isoformat():continue
+        fts=r["features"]
+        if any(fts.get(side+"_last10_shotsOnTarget_sample",0)<5 for side in ("home","away")):continue
+        if any(fts.get(side+"_last10_goals_sample",0)<10 for side in ("home","away")):continue
+        h,a=enriched_rates(r,.5,True)
+        scores=top_scores(r,("elo_shots",.5,0.))
+        for f,k in eligible[r["league"],r["home"],r["away"]]:
+            stamp=clock()
+            if stamp+timedelta(minutes=5)>=k:continue
+            xg=candidate_rates(xg_report or {},f,k,stamp)
+            forecast.append(dict(xgResearch={"expectedGoals":xg,"topScores":[dict(score=[i,j],probability=p) for p,i,j in poisson_scores(xg)],"source":"pitchapi_lightgbm_calibrated","candidateApproved":(xg_report or {}).get("decision",{}).get("candidateApproved") is True,"productionApproved":False} if xg else None,date=f["date"],league=f["league"],match=f["match"],eventId=str(f["fixtureEventId"]),kickoff=k.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=cutoff.isoformat(),expectedGoals=[h,a],researchML=ml.get((r["league"],r["home"],r["away"]),{}),hybridResearch=hybrid.get((r["league"],r["home"],r["away"])),topScores=[dict(score=[i,j],probability=p) for p,i,j in scores]))
+    return dict(mode="research_only",productionApproved=False,model="elo_shots_poisson_frozen",updatedAt=clock().isoformat(),sourceUpdatedAt=daily.get("updatedAt"),errors=errors,mlError=ml_error,hybridAudit=hybrid_audit,forecasts=forecast)
+
+if __name__=="__main__":
+    clock=lambda:datetime.now(TR)
+    try:xg_report=json.loads(Path("pitchapi_daily_candidates.json").read_text())
+    except (OSError,ValueError):xg_report={}
+    report=generate(json.loads(Path("daily.json").read_text()),clock(),clock,xg_report=xg_report)
+    Path("current_exact_score_preview.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+    print(json.dumps(dict(forecasts=len(report["forecasts"]),errors=report["errors"])))
+
+
+===== scripts/football_history_cache.py (blob cac66c059dc84abfcdcdabf3a7a4014e74d301bb) =====
+"""Bounded last-good historical scores only. Never replay old fixtures as live."""
+import json
+from datetime import date,datetime,timedelta
+from pathlib import Path
+
+PATH=Path("football_history_cache.json")
+MAX_AGE=timedelta(hours=72)
+SCORE_SUPPLEMENT=Path(__file__).resolve().parents[1]/"research/licensed-premier-league-2025-26-supplement.json"
+
+def read():
+    try:
+        doc=json.loads(PATH.read_text(encoding="utf-8"))
+        if doc.get("version")=="6.96" and isinstance(doc.get("seasons"),dict):return doc
+    except (OSError,ValueError,TypeError,AttributeError):pass
+    return {"version":"6.96","seasons":{}}
+
+def rows_only(rows,season,cutoff):
+    year=int(season[:4])
+    grouped={}
+    for r in rows:
+        try:
+            d=date.fromisoformat(r["date"])
+            h,a=r["team1"],r["team2"]
+            ft=r["score"]["ft"]
+            if not date(year,7,1)<=d<date(year+1,7,1) or d>=cutoff or not all(isinstance(x,str) and x.strip() for x in (h,a)) or h==a or not isinstance(ft,list) or len(ft)!=2 or not all(type(n) is int and n>=0 for n in ft):continue
+            key=(d.isoformat(),h,a)
+            grouped.setdefault(key,[]).append(ft)
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    return [dict(date=k[0],team1=k[1],team2=k[2],score={"ft":v[0]}) for k,v in sorted(grouped.items()) if len({tuple(x) for x in v})==1]
+
+def merge_score_supplement(scores,code,season,cutoff):
+    """Keep reviewed missing scores in the historical cache only."""
+    if (code,season)!=("en.1","2025-26"):
+        return scores
+    from licensed_sample_event_audit import identity
+    doc=json.loads(SCORE_SUPPLEMENT.read_text(encoding="utf-8"))
+    if (doc.get("league"),doc.get("season"),doc.get("license"),doc.get("sampleSha256"))!=(code,season,"CC BY 4.0","4b3ace44b3808bf1ade80161038af6f8b25bbd5e6b002f2db2a5e04d6fad6e1d"):
+        raise ValueError("invalid_score_supplement_metadata")
+    supplement=doc["rows"]
+    if len(supplement)!=19 or any(r["score"]["ft"]!=[0,0] for r in supplement):
+        raise ValueError("invalid_score_supplement")
+    if len(rows_only(supplement,season,date(2026,7,1)))!=19:
+        raise ValueError("invalid_score_supplement_rows")
+    def pair(r):
+        return identity(r["team1"]),identity(r["team2"])
+    pairs={pair(r) for r in scores}
+    extra_pairs=[pair(r) for r in supplement]
+    if any(None in p or p[0]==p[1] for p in extra_pairs) or len(set(extra_pairs))!=19:
+        raise ValueError("invalid_score_supplement_identity")
+    if any(None in p for p in pairs):
+        return scores
+    added=[]
+    for r in supplement:
+        if date.fromisoformat(r["date"])<cutoff and pair(r) not in pairs:
+            added.append(r)
+            pairs.add(pair(r))
+    return sorted([*scores,*added],key=lambda r:(r["date"],r["team1"],r["team2"]))
+
+def fresh_score_coverage(rows,cutoff,score_parser):
+    """Past kickoff dates are not proof a match was played."""
+    report={"pastDatedRows":0,"validFinalScores":0,"missingOrInvalidFinalScores":0,
+            "goallessFinalScores":0,"unknownDateRows":0}
+    for row in rows:
+        try:
+            day=date.fromisoformat(str(row.get("date") or row.get("datetime"))[:10])
+        except (ValueError,TypeError,AttributeError):
+            report["unknownDateRows"]+=1
+            continue
+        if day>=cutoff:
+            continue
+        report["pastDatedRows"]+=1
+        score=score_parser(row)
+        if score is None:
+            report["missingOrInvalidFinalScores"]+=1
+        else:
+            report["validFinalScores"]+=1
+            report["goallessFinalScores"]+=tuple(score)==(0,0)
+    return report
+
+def supplement_fresh_history(rows,code,season,cutoff,score_parser):
+    """Append reviewed historical results, never replace a fresh valid score."""
+    if (code,season)!=("en.1","2025-26"):
+        return list(rows),0
+    scored=[]
+    for row in rows:
+        score=score_parser(row)
+        if score is None:
+            continue
+        # Fail closed on unfamiliar source shapes instead of guessing identity.
+        try:
+            day=date.fromisoformat(row["date"])
+            h,a=row["team1"],row["team2"]
+            if not isinstance(h,str) or not isinstance(a,str):
+                return list(rows),0
+        except (KeyError,ValueError,TypeError):
+            return list(rows),0
+        # Include all valid source scores in pair guards, even conflicting dates.
+        scored.append({"date":day.isoformat(),"team1":h,"team2":a,"score":{"ft":list(score)}})
+    if not scored:
+        return list(rows),0
+    combined=merge_score_supplement(scored,code,season,cutoff)
+    existing={ (r["date"],r["team1"],r["team2"],tuple(r["score"]["ft"])) for r in scored }
+    added=[r for r in combined if (r["date"],r["team1"],r["team2"],tuple(r["score"]["ft"])) not in existing]
+    return [*rows,*added],len(added)
+
+def remember(doc,code,season,rows,now):
+    scores=rows_only(rows,season,now.date())
+    if not scores:return False
+    scores=merge_score_supplement(scores,code,season,now.date())
+    key=code+"|"+season
+    old=doc["seasons"].get(key)
+    # A suspiciously incomplete refresh must not erase known historical scores.
+    if isinstance(old,dict) and isinstance(old.get("rows"),list) and len(scores)<len(old["rows"]):return False
+    doc["seasons"][key]=dict(capturedAt=now.isoformat(),rows=scores)
+    return True
+
+def recover(doc,code,season,now):
+    try:
+        old=doc["seasons"][code+"|"+season]
+        stamp=datetime.fromisoformat(old["capturedAt"])
+        if stamp.tzinfo is None or not timedelta(0)<=now-stamp<=MAX_AGE:return [],None
+        scores=rows_only(old["rows"],season,stamp.date())
+        if len(scores)!=len(old["rows"]) or not scores:return [],None
+        return scores,old["capturedAt"]
+    except (KeyError,ValueError,TypeError,AttributeError):return [],None
+
+def write(doc,now,codes,seasons):
+    allowed={code+"|"+season for code in codes for season in seasons}
+    doc["seasons"]={k:v for k,v in doc["seasons"].items() if k in allowed}
+    doc["updatedAt"]=now.isoformat()
+    tmp=PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(doc,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+    tmp.replace(PATH)
+
+
+===== scripts/daily_history_integrity.py (blob 0718c878bf961cdc868df676067cb07054a90aab) =====
+"""Keep source display names while deduplicating canonical historical match identities."""
+from collections import defaultdict,Counter
+from prospective_capture_window import identity
+from prospective_history import canonical_history
+
+def clean_history(league,rows,today):
+    normalized,audit=canonical_history(league,rows,today)
+    # Choose a stable original name for each canonical team from accepted scores only.
+    accepted={(d,h,a,hg,ag) for d,h,a,hg,ag in normalized}
+    names=defaultdict(Counter)
+    seen=set()
+    for d,h,a,hg,ag in rows:
+        try:
+            _,_,hk,ak=identity(league,d.isoformat(),h,a)
+            if (d,hk,ak,hg,ag) not in accepted:continue
+            token=(d,h,a,hg,ag)
+            if token in seen:continue
+            seen.add(token)
+            names[hk][h]+=1
+            names[ak][a]+=1
+        except (KeyError,TypeError,ValueError,AttributeError):continue
+    display={k:sorted(v,key=lambda n:(-v[n],n))[0] for k,v in names.items()}
+    clean=sorted((d,display[h],display[a],hg,ag) for d,h,a,hg,ag in normalized)
+    return clean,normalized,{**audit,"inputRows":len(rows),"acceptedRows":len(clean),"removedRows":len(rows)-len(clean)}
+
+
+===== scripts/historical_source_quality.py (blob 0e15caeb21746c8e70520b1d9377e456acac7f9c) =====
+"""Read-only independent source comparison for same-league historical scores."""
+import json
+from datetime import date,datetime,timedelta
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from backtest import fetch,team
+from prospective_history import canonical_history
+from forecast_history_fallback import history_fallback
+from fixture_schema import final_score
+from league_config import LEAGUES
+from results_source_pilot import TR
+
+MIN_AGREEMENT=5
+
+def index(rows,cutoff):
+    out={};blocked=set();invalid=0
+    for d,h,a,hg,ag in rows:
+        if not isinstance(d,date) or d>=cutoff or not h or not a or h==a or any(type(x) is not int or x<0 for x in (hg,ag)):
+            invalid+=1;continue
+        key=(d,h,a);value=(hg,ag)
+        if key in out and out[key]!=value:blocked.add(key)
+        out[key]=value
+    return {k:v for k,v in out.items() if k not in blocked},blocked,invalid
+
+def compare_history(primary,secondary,cutoff):
+    a,ab,ai=index(primary,cutoff);b,bb,bi=index(secondary,cutoff)
+    shared=set(a)&set(b)
+    conflicts=[dict(date=k[0].isoformat(),home=k[1],away=k[2],primary=a[k],secondary=b[k]) for k in sorted(shared) if a[k]!=b[k]]
+    agreed=len(shared)-len(conflicts)
+    return dict(primaryRows=len(a),secondaryRows=len(b),matched=len(shared),agreed=agreed,conflicts=conflicts,primaryOnly=len(set(a)-set(b)),secondaryOnly=len(set(b)-set(a)),internalConflicts=len(ab)+len(bb),invalidRows=ai+bi,eligible=agreed>=MIN_AGREEMENT and not conflicts and not ab and not bb and not ai and not bi)
+
+def probe(entry,cutoff,fetcher=fetch,loader=history_fallback):
+    label,code,_=entry
+    year=cutoff.year-(cutoff.month<7);season=f"{year}-{str(year+1)[-2:]}"
+    try:
+        raw=fetcher(season,code)
+        rows=[]
+        for m in raw:
+            try:
+                d=date.fromisoformat(m["date"][:10]);ft=final_score(m)
+                if date(year,7,1)<=d<cutoff and ft is not None:rows.append((d,team(m.get("team1")),team(m.get("team2")),*ft))
+            except (ValueError,TypeError,KeyError):continue
+        primary,quality=canonical_history(code,rows,cutoff)
+        secondary,url=loader(label,code,cutoff)
+        report=compare_history(primary,secondary,cutoff)
+        if quality["conflicts"] or quality["invalid"]:report["eligible"]=False
+        return dict(league=code,status="compared",primarySource="openfootball_or_configured_turkey_source",secondarySource=url,primaryIdentityAudit=quality,**report)
+    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:return dict(league=code,status="unavailable",eligible=False,error=type(exc).__name__)
+
+def main():
+    now=datetime.now(TR)
+    with ThreadPoolExecutor(max_workers=4) as pool:groups=list(pool.map(lambda e:probe(e,now.date()),LEAGUES))
+    report=dict(mode="historical_quality_audit",updatedAt=now.isoformat(),minimumAgreement=MIN_AGREEMENT,groups=groups,comparedLeagues=sum(g["status"]=="compared" for g in groups),eligibleLeagues=sum(g["eligible"] for g in groups),matched=sum(g.get("matched",0) for g in groups),agreed=sum(g.get("agreed",0) for g in groups),conflicts=sum(len(g.get("conflicts",[])) for g in groups),limitation="Exact canonical league/date/team matches only; unmatched records are not treated as conflicts or independently verified. Audit does not settle outcomes or approve models.")
+    Path("historical_source_quality.json").write_text(json.dumps(report,indent=2)+"\n")
+    print(json.dumps(report,indent=2))
+if __name__=="__main__":main()
+
+
+===== scripts/football_form.py (blob df384f1be5cfe32443d48e5ddbcbef73954bb165) =====
+"""Descriptive historical football statistics, never a betting recommendation."""
+from datetime import date
+
+def form(history,home,away,cutoff):
+    if not isinstance(cutoff,date) or not home or not away or home==away:
+        raise ValueError("invalid fixture")
+    unique={};conflicts=set()
+    for d,h,a,hg,ag in history:
+        if not isinstance(d,date) or d>=cutoff or not h or not a or h==a:
+            continue
+        if not all(type(x) is int and x>=0 for x in (hg,ag)):continue
+        k=(d,h,a)
+        if k in unique and unique[k]!=(hg,ag):conflicts.add(k)
+        unique[k]=(hg,ag)
+    rows=[(*k,*v) for k,v in unique.items() if k not in conflicts]
+    rows.sort(reverse=True)
+    def team(name):
+        out=[]
+        for d,h,a,hg,ag in rows:
+            if name==h:op,gf,ga,venue=a,hg,ag,"home"
+            elif name==a:op,gf,ga,venue=h,ag,hg,"away"
+            else:continue
+            out.append(dict(date=d.isoformat(),opponent=op,gf=gf,ga=ga,venue=venue,
+                            result="W" if gf>ga else "D" if gf==ga else "L"))
+            if len(out)==5:break
+        n=len(out)
+        return dict(sample=n,rows=out,wins=sum(x["result"]=="W" for x in out),
+            draws=sum(x["result"]=="D" for x in out),losses=sum(x["result"]=="L" for x in out),
+            goalsFor=sum(x["gf"] for x in out),goalsAgainst=sum(x["ga"] for x in out))
+    h2h=[dict(date=d.isoformat(),home=h,away=a,score=[hg,ag]) for d,h,a,hg,ag in rows if {h,a}=={home,away}][:5]
+    return dict(version="5.06",asOfExclusive=cutoff.isoformat(),scope="available_league_history_only",
+        sourceConflictsExcluded=len(conflicts),home=team(home),away=team(away),h2h=h2h,
+        injuriesAvailable=False,lineupsAvailable=False,advancedStatsAvailable=False)
+
+
+===== scripts/exact_score_distribution_research.py (blob f56c1dd34a383653d7d7d75400be2a88539bda68) =====
+"""Matched exact-score research on six historical leagues; not a live model."""
+import math,json
+from datetime import date,datetime
+from pathlib import Path
+from collections import Counter
+from extra_league_training_inventory import build
+from extra_league_features import feature_rows
+from extra_league_retraining import partition,MIN_TRAIN,MIN_TUNE,MIN_TEST
+from extra_league_score_audit import paired_date_bootstrap
+from score_backtest import score_probability,RHOS
+from results_source_pilot import TR
+
+SHARED=(0.,.05,.1,.15,.2)
+DISPERSION=(0.,.05,.1,.2,.4)
+WEIGHTS=(0.,.25,.5,.75,1.)
+def cap(v):return max(.15,min(4.,v))
+
+def prepare(rows):
+    scores={(r["league"],r["date"],r["home"],r["away"]):r["score"] for r in rows}
+    out=feature_rows(rows)
+    from extra_league_training_inventory import deduplicate
+    from collections import defaultdict
+    unique,_,_=deduplicate(rows)
+    days=defaultdict(list)
+    targets=defaultdict(list)
+    for r in unique:
+        if r.get("verification")=="single_source_only":days[r["date"]].append(r)
+    for r in out:targets[r["date"]].append(r)
+    elo=defaultdict(lambda:1500.)
+    for day,group in sorted(days.items()):
+        for r in targets[day]:
+            l,h,a=r["league"],r["home"],r["away"]
+            r["features"]["eloGap"]=elo[l,h]-elo[l,a]
+            r["observedScore"]=scores[(l,day,h,a)]
+        changes=defaultdict(float)
+        for r in group:
+            l,h,a=r["league"],r["home"],r["away"]
+            x,y=r["score"]
+            expected=1/(1+10**((elo[l,a]-elo[l,h]-60)/400))
+            delta=20*((1 if x>y else .5 if x==y else 0)-expected)
+            changes[l,h]+=delta
+            changes[l,a]-=delta
+        for k,v in changes.items():elo[k]+=v
+    return out
+
+def rates(r,w):
+    f=r["features"]
+    h,a=cap(f["leagueHomeGoals"]),cap(f["leagueAwayGoals"])
+    x=(f["home_last10_goals_for"]+f["away_last10_goals_against"])/2
+    y=(f["away_last10_goals_for"]+f["home_last10_goals_against"])/2
+    return cap((1-w)*h+w*x),cap((1-w)*a+w*y)
+
+VENUE_PRIOR=5
+def venue_rates(r,w):
+    """Venue-specific attack and opposition defence; shrink sparse history to league means."""
+    f=r["features"]
+    h,a=cap(f["leagueHomeGoals"]),cap(f["leagueAwayGoals"])
+    def shrunk(prefix,direction,prior):
+        n=f.get(prefix+"_last10_goals_sample",0)
+        v=f.get(prefix+"_last10_goals_"+direction)
+        if not n or v is None:return prior
+        return (n*v+VENUE_PRIOR*prior)/(n+VENUE_PRIOR)
+    ha=shrunk("homeVenue","for",h)
+    ad=shrunk("awayVenue","against",h)
+    aa=shrunk("awayVenue","for",a)
+    hd=shrunk("homeVenue","against",a)
+    return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
+
+def weighted_venue_rates(r,w):
+    """Recent five matches get extra weight; opposing attack/defence are combined."""
+    f=r["features"]
+    h,a=cap(f["leagueHomeGoals"]),cap(f["leagueAwayGoals"])
+    def blend(prefix,direction,prior):
+        n=f.get(prefix+"_last10_goals_sample",0)
+        v=f.get(prefix+"_last10_goals_"+direction)
+        n5=f.get(prefix+"_last5_goals_sample",0)
+        v5=f.get(prefix+"_last5_goals_"+direction)
+        if not n or v is None:return prior
+        extra=n5 if n5 and v5 is not None else 0
+        return (n*v+extra*(v5 if extra else 0)+VENUE_PRIOR*prior)/(n+extra+VENUE_PRIOR)
+    ha=blend("homeVenue","for",h)
+    ad=blend("awayVenue","against",h)
+    aa=blend("awayVenue","for",a)
+    hd=blend("homeVenue","against",a)
+    return cap((1-w)*h+w*ha*ad/h),cap((1-w)*a+w*aa*hd/a)
+
+def hybrid_rates(r,w):
+    """Combine venue-specific opposition defence with recent overall form."""
+    h,a=weighted_venue_rates(r,w)
+    x,y=rates(r,w)
+    return cap(math.sqrt(h*x)),cap(math.sqrt(a*y))
+
+def enriched_rates(r,w,shots=False):
+    f=r["features"]
+    h,a=hybrid_rates(r,w)
+    gap=max(-400,min(400,f.get("eloGap",0)))
+    h,a=h*math.exp(w*gap/800),a*math.exp(-w*gap/800)
+    if shots:
+        def shot_rate(side,opp):
+            keys=[side+"_last10_shotsOnTarget_for",opp+"_last10_shotsOnTarget_against"]
+            vals=[f.get(k) for k in keys]
+            samples=[f.get(side+"_last10_shotsOnTarget_sample",0),f.get(opp+"_last10_shotsOnTarget_sample",0)]
+            if any(v is None for v in vals) or min(samples)<5:return None
+            return .28*sum(vals)/2
+        x,y=shot_rate("home","away"),shot_rate("away","home")
+        if x is not None:h=(1-w/2)*h+w/2*x
+        if y is not None:a=(1-w/2)*a+w/2*y
+    return cap(h),cap(a)
+
+def poisson_mass(mean,k):
+    if mean==0:return float(k==0)
+    return math.exp(-mean+k*math.log(mean)-math.lgamma(k+1))
+
+def bivariate_score(h,a,i,j,fraction):
+    if not 0<=fraction<=.2:raise ValueError("shared fraction")
+    c=min(h,a)*fraction
+    return math.fsum(poisson_mass(h-c,i-k)*poisson_mass(a-c,j-k)*poisson_mass(c,k)
+                     for k in range(min(i,j)+1))
+
+def negative_binomial_mass(mean,k,alpha):
+    """Gamma-Poisson predictive mass, variance = mean + alpha * mean**2."""
+    if not math.isfinite(mean) or mean<0 or type(k) is not int or k<0 or not math.isfinite(alpha) or not 0<=alpha<=.4:
+        raise ValueError("invalid negative binomial parameters")
+    if mean==0 or alpha==0:return poisson_mass(mean,k)
+    shape=1/alpha
+    z=math.log1p(alpha*mean)
+    return math.exp(math.lgamma(k+shape)-math.lgamma(shape)-math.lgamma(k+1)
+                    -shape*z+k*(math.log(alpha*mean)-z))
+
+def prob(r,model,i,j):
+    kind,w,p=model
+    h,a=enriched_rates(r,w,kind=="elo_shots") if kind in ("elo","elo_shots") else hybrid_rates(r,w) if kind=="hybrid" else weighted_venue_rates(r,w) if kind=="weighted_venue" else venue_rates(r,w) if kind=="venue" else rates(r,w)
+    if kind=="bivariate":return bivariate_score(h,a,i,j,p)
+    if kind=="negative_binomial":return negative_binomial_mass(h,i,p)*negative_binomial_mass(a,j,p)
+    return score_probability(h,a,i,j,p)
+
+def losses(rows,model):
+    return [-math.log(max(1e-15,prob(r,model,*r["observedScore"]))) for r in rows]
+
+def top_scores(r,model):
+    return sorted(((prob(r,model,i,j),i,j) for i in range(11) for j in range(11)),
+                  key=lambda x:(-x[0],x[1],x[2]))[:3]
+
+def coverage_calibration(pairs):
+    bins=[]
+    for i in range(5):
+        group=[(p,y) for p,y in pairs if min(4,int(p*5))==i]
+        if group:
+            bins.append(dict(lower=i/5,upper=(i+1)/5,matches=len(group),
+                meanProbability=sum(p for p,y in group)/len(group),
+                observedFrequency=sum(y for p,y in group)/len(group)))
+    n=len(pairs)
+    return dict(matches=n,brier=sum((p-y)**2 for p,y in pairs)/n if n else None,
+                bins=bins)
+
+def evaluate(rows,model,baseline):
+    loss=losses(rows,model);base=losses(rows,baseline)
+    top1=top2=top3=0;mass=0.;by_day={};top1_pairs=[];top2_pairs=[];top3_pairs=[];paired_top3={}
+    for r,l,b in zip(rows,loss,base):
+        rank=top_scores(r,model)
+        actual=tuple(r["observedScore"])
+        hit1=int(actual==rank[0][1:])
+        hit2=int(actual in [x[1:] for x in rank[:2]])
+        hit3=int(actual in [x[1:] for x in rank])
+        base_hit3=int(actual in [x[1:] for x in top_scores(r,baseline)])
+        p3=sum(x[0] for x in rank)
+        top1+=hit1
+        top2+=hit2
+        top2_pairs.append((sum(x[0] for x in rank[:2]),hit2))
+        top3+=hit3
+        mass+=p3
+        top1_pairs.append((rank[0][0],hit1))
+        top3_pairs.append((p3,hit3))
+        paired_top3.setdefault(r["date"],[]).append(hit3-base_hit3)
+        by_day.setdefault(r["date"],[]).append(b-l)
+    n=len(rows)
+    return dict(matches=n,model=list(model),top1Rate=round(100*top1/n,3),
+        top2Rate=round(100*top2/n,3),top3Rate=round(100*top3/n,3),
+        top1Hits=top1,top2Hits=top2,top3Hits=top3,meanTop3Probability=round(mass/n,6),
+        logLoss=round(sum(loss)/n,6),pairedLogLossImprovement=paired_date_bootstrap(by_day),
+        top1Calibration=coverage_calibration(top1_pairs),top2Calibration=coverage_calibration(top2_pairs),top3Calibration=coverage_calibration(top3_pairs),
+        pairedTop3HitRateImprovement=paired_date_bootstrap(paired_top3))
+
+def compare(rows):
+    train,tune,test=partition(rows)
+    report=dict(mode="historical_exact_score_research_only",repeatedHoldout=True,
+        independentValidation=False,productionModelValidated=False,existingArchivesModified=False,
+        xgIncluded=False,trainingSourceVerification="single_source_only",
+        trainMatches=len(train),tuneMatches=len(tune),testMatches=len(test),status="insufficient_data")
+    if len(train)<MIN_TRAIN or len(tune)<MIN_TUNE or len(test)<MIN_TEST:return report
+    baseline=("poisson",0.,0.)
+    def choose(models,group):
+        return min(models,key=lambda m:sum(losses(group,m)))
+    w=choose([("poisson",w,0.) for w in WEIGHTS],train)[1]
+    candidates={"leaguePoisson":baseline,"teamPoisson":("poisson",w,0.),
+                "dixonColes":choose([("poisson",w,rho) for rho in RHOS],train),
+                "bivariate":choose([("bivariate",w,p) for p in SHARED],train),
+                "negativeBinomial":choose([("negative_binomial",w,p) for p in DISPERSION],train)}
+    vw=choose([("venue",v,0.) for v in WEIGHTS],train)[1]
+    candidates["venuePoisson"]=("venue",vw,0.)
+    candidates["venueDixonColes"]=choose([("venue",vw,rho) for rho in RHOS],train)
+    rw=choose([("weighted_venue",v,0.) for v in WEIGHTS],train)[1]
+    candidates["weightedVenuePoisson"]=("weighted_venue",rw,0.)
+    candidates["weightedVenueDixonColes"]=choose([("weighted_venue",rw,rho) for rho in RHOS],train)
+    hw=choose([("hybrid",v,0.) for v in WEIGHTS],train)[1]
+    candidates["hybridPoisson"]=("hybrid",hw,0.)
+    candidates["hybridDixonColes"]=choose([("hybrid",hw,rho) for rho in RHOS],train)
+    for kind,name in (("elo","elo"),("elo_shots","eloShots")):
+        ew=choose([(kind,v,0.) for v in WEIGHTS],train)[1]
+        candidates[name+"Poisson"]=(kind,ew,0.)
+        candidates[name+"DixonColes"]=choose([(kind,ew,rho) for rho in RHOS],train)
+    report["shotCoverageTest"]=sum(all(r["features"].get(side+"_last10_shotsOnTarget_sample",0)>=5 for side in ("home","away")) for r in test)
+    selected=min(candidates,key=lambda name:sum(losses(tune,candidates[name])))
+    report.update(status="evaluated",selectedOnTune=selected,weights=list(WEIGHTS),
+        sharedFractions=list(SHARED),rhoGrid=list(RHOS),dispersionGrid=list(DISPERSION),venuePriorMatches=VENUE_PRIOR,
+        testLeagueCounts=dict(Counter(r["league"] for r in test)),
+        models={name:evaluate(test,m,baseline) for name,m in candidates.items()},
+        selectedModelLeagueEvidence={code:evaluate([r for r in test if r["league"]==code],candidates[selected],baseline)
+            for code in sorted({r["league"] for r in test}) if sum(r["league"]==code for r in test)>=100},
+        leagueEvidenceMinimum=100,leagueEvidenceExploratory=True)
+    return report
+
+if __name__=="__main__":
+    inventory,rows=build()
+    if inventory["successfulSources"]!=inventory["requestedSources"]:raise SystemExit("incomplete sources")
+    report=compare(prepare(rows))
+    report["updatedAt"]=datetime.now(TR).isoformat()
+    Path("exact_score_distribution_research.json").write_text(json.dumps(report,indent=2)+"\n")
+    print("EXACT_SCORE_DISTRIBUTION",json.dumps(report))
+    if report["status"]!="evaluated":raise SystemExit("insufficient historical data")
+
+
+===== scripts/extra_league_training_inventory.py (blob a8ddd880c966b6a130d48e8b80558fcc48367c67) =====
+"""V6.49 historical training-source inventory, not a verified result archive."""
+import csv,io,json
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date,datetime
+from pathlib import Path
+from extra_league_score_audit import COMPETITIONS
+from results_source_pilot import read,score,TR
+from match_odds import normalize
+
+START=date(2023,7,1)
+END=date(2026,8,30)  # Exclusive: before the original 90-day pilot.
+SEASONS=range(2023,2027)
+
+def parse_season(raw,league,year,url,end=END):
+    reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    if not {"Date","HomeTeam","AwayTeam","FTHG","FTAG"}.issubset(reader.fieldnames or []):
+        raise ValueError("CSV schema")
+    counts=Counter()
+    rows=[]
+    for r in reader:
+        counts["read"]+=1
+        d=None
+        for fmt in ("%d/%m/%Y","%d/%m/%y"):
+            try:
+                d=datetime.strptime(r["Date"],fmt).date()
+                break
+            except (ValueError,TypeError):
+                pass
+        if d is None:
+            counts["invalidDate"]+=1
+            continue
+        if not date(year,7,1)<=d<date(year+1,7,1) or not START<=d<end:
+            counts["outsideWindow"]+=1
+            continue
+        try:
+            h,a=normalize(r["HomeTeam"]),normalize(r["AwayTeam"])
+            if not h or not a or h==a:
+                raise ValueError("identity")
+            s=score(r["FTHG"],r["FTAG"])
+        except (ValueError,TypeError,KeyError,AttributeError):
+            counts["invalidScoreOrIdentity"]+=1
+            continue
+        stats={}
+        for name,columns in {"shots":("HS","AS"),"shotsOnTarget":("HST","AST"),"corners":("HC","AC")}.items():
+            try:
+                stats[name]=score(*(r.get(c) for c in columns))
+            except (ValueError,TypeError,KeyError):
+                continue
+        try:
+            ht=score(r.get("HTHG"),r.get("HTAG"))
+            if all(0<=v<=total for v,total in zip(ht,s)):
+                stats["firstHalfGoals"]=ht
+                stats["secondHalfGoals"]=tuple(total-v for total,v in zip(s,ht))
+        except (ValueError,TypeError,KeyError):
+            pass
+        if "shots" in stats and "shotsOnTarget" in stats and any(t>v for t,v in zip(stats["shotsOnTarget"],stats["shots"])):
+            del stats["shotsOnTarget"]
+        rows.append(dict(league=league,date=d.isoformat(),home=h,away=a,score=s,stats=stats,source=url,
+            season=year,verification="single_source_only"))
+        counts["eligibleRows"]+=1
+    return rows,dict(counts)
+
+def deduplicate(rows):
+    grouped={}
+    for r in rows:
+        k=(r["league"],r["date"],r["home"],r["away"])
+        grouped.setdefault(k,[]).append(r)
+    kept=[]
+    duplicates=0
+    conflicts=0
+    for k,items in sorted(grouped.items()):
+        if len(items)!=1:
+            if len({tuple(r["score"]) for r in items})>1:
+                conflicts+=1
+            else:
+                duplicates+=1
+            continue
+        kept.append(items[0])
+    return kept,duplicates,conflicts
+
+def fetch_season(job,reader,end=END):
+    league,code,year=job
+    url=f"https://football-data.co.uk/mmz4281/{year%100:02d}{(year+1)%100:02d}/{code}.csv"
+    try:
+        rows,counts=parse_season(reader(url),league,year,url,end=end)
+        return rows,dict(league=league,season=year,source=url,counts=counts,error=None)
+    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+        return [],dict(league=league,season=year,source=url,counts={},error=type(exc).__name__)
+
+def build(reader=read,end=END):
+    if not isinstance(end,date) or not START<end<=date(2027,7,1):
+        raise ValueError('unsupported historical cutoff')
+    jobs=[(l,c,y) for l,c in COMPETITIONS for y in SEASONS]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results=list(pool.map(lambda job:fetch_season(job,reader,end=end),jobs))
+    rows,duplicates,conflicts=deduplicate([r for rs,_ in results for r in rs])
+    sources=[s for _,s in results]
+    report=dict(version="6.49",mode="single_source_training_inventory",start=START.isoformat(),
+        endExclusive=end.isoformat(),requestedSources=len(jobs),successfulSources=sum(s["error"] is None for s in sources),
+        nonemptySources=sum(bool(rs) for rs,_ in results),uniqueTrainingCandidates=len(rows),
+        duplicateIdentitiesExcluded=duplicates,conflictingIdentitiesExcluded=conflicts,
+        independentlyVerified=0,leagueCounts=dict(Counter(r["league"] for r in rows)),
+        seasonCounts=dict(Counter(str(r["season"]) for r in rows)),sources=sources,
+        overlapsPilotDateWindow=end>END,existingArchivesModified=False,usedForTraining=False,productionModelValidated=False)
+    return report,rows
+
+if __name__=="__main__":
+    report,rows=build()
+    report["updatedAt"]=datetime.now(TR).isoformat()
+    Path("extra_training_inventory.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    Path("extra_training_candidates.json").write_text(json.dumps(rows,ensure_ascii=False)+"\n",encoding="utf-8")
+    print("TRAINING_INVENTORY_649",json.dumps(report))
+
+
+===== scripts/bayes_daily_shadow.py (blob c436657fdf71cd2b932ff2e973ec1117014a653a) =====
+"""Separate prospective research forecasts; never modifies production data."""
+import json, unicodedata
+from datetime import datetime, timezone, date, timedelta
+from collections import defaultdict
+from pathlib import Path
+from team_strength_bayes_research import load, shadow_fixture, MARKETS
+from prospective_capture_window import SPORTS
+from nine_league_results_pilot import result_key
+
+def team_key(league, name):
+    code=dict(zip(('E0','E1','D1','SP1','I1','F1','N1','P1','T1'),('en.1','en.2','de.1','es.1','it.1','fr.1','nl.1','pt.1','tr.1')))[league]
+    return result_key(name,code,SPORTS[code])
+
+LEAGUES=dict(zip(("İngiltere Premier Lig","İngiltere Championship","Almanya Bundesliga","İspanya La Liga","İtalya Serie A","Fransa Ligue 1","Hollanda Eredivisie","Portekiz Primeira Liga","Türkiye Süper Lig"),("E0","E1","D1","SP1","I1","F1","N1","P1","T1")))
+def norm(s):
+    return " ".join("".join(c for c in unicodedata.normalize("NFKD",s.casefold().replace("ı","i")) if not unicodedata.combining(c)).split())
+
+def generate(daily, rows, now, clock=None):
+    clock=clock or (lambda:now)
+    hist=defaultdict(lambda:defaultdict(list))
+    totals=defaultdict(lambda:[0,0,0])
+    names=defaultdict(lambda:defaultdict(set))
+    latest={}
+    for d,l,h,a,hg,ag in sorted(rows):
+        if d>=now.date():continue
+        hist[l][h].append(("h",hg,ag))
+        hist[l][a].append(("a",ag,hg))
+        t=totals[l];t[0]+=hg;t[1]+=ag;t[2]+=1
+        for team in (h,a):
+            names[l][team_key(l,team)].add(team)
+            latest[l,team]=d
+    result=[];skipped=defaultdict(int);seen=set()
+    for f in daily.get("upcoming",[]):
+        try:
+            kickoff=datetime.fromisoformat(f["fixtureKickoff"].replace("Z","+00:00"))
+            if kickoff<=now or kickoff>now+timedelta(hours=48):continue
+            l=LEAGUES[f["league"]]
+            if f.get("fixtureSource")!="ESPN" or not str(f["fixtureEventId"]).isdigit():raise ValueError("fixture")
+            h,a=f["match"].split(" – ")
+            hs,aw=names[l][team_key(l,h)],names[l][team_key(l,a)]
+            if not team_key(l,h) or not team_key(l,a) or len(hs)!=1 or len(aw)!=1:skipped["unmatched_team"]+=1;continue
+            h,a=next(iter(hs)),next(iter(aw))
+            if h==a or min(latest[l,h],latest[l,a])<now.date()-timedelta(days=45):skipped["stale_history"]+=1;continue
+            key=(l,str(f["fixtureEventId"]))
+            if key in seen:continue
+            p=shadow_fixture(hist[l],totals[l],h,a)
+            if p is None:skipped["insufficient_history"]+=1;continue
+            stamp=clock()
+            if stamp>=kickoff:skipped["started"]+=1;continue
+            seen.add(key)
+            result.append(dict(eventId=key[1],league=l,match=f["match"],kickoff=kickoff.isoformat(),generatedAt=stamp.isoformat(),historyCutoffExclusive=str(now.date()),models={k:dict(zip(MARKETS,v)) for k,v in p.items()}))
+        except (ValueError,KeyError,TypeError,AttributeError):skipped["invalid_fixture"]+=1
+    return dict(mode="research_only",productionApproved=False,updatedAt=clock().isoformat(),forecasts=result,skipped=dict(skipped))
+
+if __name__=="__main__":
+    daily=json.loads(Path("daily.json").read_text())
+    rows,sources=load()
+    now=datetime.now(timezone.utc)
+    report=generate(daily,rows,now,lambda:datetime.now(timezone.utc))
+    report["sources"]=sources
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+
+
+===== scripts/current_xg_shadow_preview.py (blob 89080c8e657eefcd4ddcfd69dca179c3ded22fba) =====
+"""Current-season same-provider model replay and prospective shadow preview; never production."""
+import hashlib,json,math
+from collections import Counter,defaultdict
+from datetime import datetime,date,timedelta
+from pathlib import Path
+from current_season_xg_preflight import (CURRENT_EXPORT_BASE, LEAGUES, SOURCES, parse_sportmonks,
+    reconcile, canonical, fetch_season, fixture_batch, TR, read, MIN_AGREEMENT, MIN_TEAM, MAX_AGE)
+from statsbomb_xg_research import replay,evaluate
+from team_strength_research import cap,probability,MARKETS
+from score_backtest import score_probability
+
+def rates(history,h,a,cutoff):
+    teams=defaultdict(list)
+    for d,mid,home,away,hg,ag,xg in sorted(history):
+        if d>=cutoff or xg is None:continue
+        teams[home].append((hg,ag,*xg,d))
+        teams[away].append((ag,hg,xg[1],xg[0],d))
+    hh,aa=teams[h][-10:],teams[a][-10:]
+    if min(len(hh),len(aa))<MIN_TEAM:return None
+    if any((cutoff-max(v[4] for v in seq)).days>MAX_AGE for seq in (hh,aa)):return None
+    def mean(seq,i):return sum(v[i] for v in seq)/len(seq)
+    goals=(cap((mean(hh,0)+mean(aa,1))/2),cap((mean(aa,0)+mean(hh,1))/2))
+    xg=(cap((mean(hh,2)+mean(aa,3))/2),cap((mean(aa,2)+mean(hh,3))/2))
+    return {"goals_only":goals,"prior_xg":xg,"fixed_blend":tuple((u+v)/2 for u,v in zip(goals,xg))}
+
+def forecast(history,fixture,code,now):
+    kickoff=datetime.fromisoformat(fixture["kickoff"].replace("Z","+00:00"))
+    day=date.fromisoformat(fixture["date"])
+    if kickoff.tzinfo is None or kickoff<=now or day<=now.astimezone(TR).date() or kickoff.astimezone(TR).date()!=day:return None
+    h,a=canonical(code,fixture["home"]),canonical(code,fixture["away"])
+    if not h or not a or h==a:return None
+    # No inputs from the current or future local date even if source returns them.
+    prior=[r for r in history if r[0]<now.astimezone(TR).date()]
+    model_rates=rates(prior,h,a,day)
+    if model_rates is None:return None
+    models={}
+    for name,(x,y) in model_rates.items():
+        ranks=sorted(((score_probability(x,y,i,j,0.),i,j) for i in range(11) for j in range(11)),key=lambda z:(-z[0],z[1],z[2]))[:3]
+        models[name]=dict(rates=[x,y],probabilities={m:probability((x,y),i) for i,m in enumerate(MARKETS)},
+                          topScores=[dict(score=[i,j],probability=p) for p,i,j in ranks])
+    return dict(league=code,eventId=fixture["eventId"],kickoff=kickoff.isoformat(),
+                capturedAt=now.isoformat(),date=day.isoformat(),home=h,away=a,models=models)
+
+def collect(code,year,now,reader):
+    day=now.astimezone(TR).date()
+    url=f"{CURRENT_EXPORT_BASE}/{LEAGUES[code][0]}/{year}/fixtures.csv"
+    raw=reader(url);parsed,_=parse_sportmonks(raw,code,year)
+    ref,status=fetch_season((code,SOURCES[code][0],year),reader,end=day)
+    if status["error"]:raise ValueError("reference unavailable")
+    matched,agreement,_=reconcile({k:v for k,v in parsed.items() if k[0]<day},ref,code)
+    if not ref or len(matched)/len(ref)<MIN_AGREEMENT or agreement.get("reportedXgPairs",0)/len(ref)<MIN_AGREEMENT or agreement.get("scoreConflict",0):
+        raise ValueError("coverage gate failed")
+    fixtures=[]
+    for offset in (1,2,3):
+        batch,error=fixture_batch(code,day+timedelta(days=offset),now,reader)
+        if error:raise ValueError("schedule incomplete")
+        fixtures.extend(batch)
+    ids=Counter(f["eventId"] for f in fixtures)
+    keys=Counter((f["date"],canonical(code,f["home"]),canonical(code,f["away"])) for f in fixtures)
+    previews=[]
+    for f in fixtures:
+        if ids[f["eventId"]]!=1 or keys[(f["date"],canonical(code,f["home"]),canonical(code,f["away"]))]!=1:continue
+        entry=forecast(matched,f,code,now)
+        if entry is not None:previews.append(entry)
+    # Retrospective comparison only; this is not independent prospective evidence.
+    return dict(league=code,status="research_only",matched=len(matched),sourceSha256=hashlib.sha256(raw).hexdigest(),
+                source=url),replay(matched),previews
+
+def pair_archived_baseline(previews,records,now):
+    """Read-only, same fixture and capture-day comparison; never overwrite production."""
+    from league_config import FIXTURE_CODES
+    labels={"over15":"1.5 Üst","over25":"2.5 Üst","btts":"KG Var"}
+    indexed=defaultdict(list)
+    for r in records.values():
+        try:
+            code=FIXTURE_CODES[r["league"]]
+            h,a=r["match"].split(" – ")
+            indexed[code,r["date"],canonical(code,h),canonical(code,a)].append(r)
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    counts=Counter();pairs=[]
+    def dt(v):
+        t=datetime.fromisoformat(v.replace("Z","+00:00"))
+        if t.tzinfo is None:raise ValueError("naive time")
+        return t
+    for p in previews:
+        try:
+            k=(p["league"],p["date"],p["home"],p["away"])
+            candidates=indexed[k]
+            if len(candidates)!=1:
+                counts["missingOrAmbiguousArchive"]+=1;continue
+            r=candidates[0];ev=r.get("fixtureEvidence") or {};timing=r.get("forecastTiming") or {}
+            kickoff=dt(p["kickoff"]);captured=dt(p["capturedAt"]);baseline=dt(r["recordedAt"])
+            if r.get("result") is not None or not captured<=now<kickoff or not baseline<=now or kickoff.astimezone(TR).date().isoformat()!=p["date"] or captured.astimezone(TR).date()>=kickoff.astimezone(TR).date():
+                counts["invalidTimeOrSettled"]+=1;continue
+            if str(ev.get("eventId"))!=str(p["eventId"]) or ev.get("source")!="ESPN" or dt(ev["kickoff"])!=kickoff or dt(ev["observedAt"])>baseline:
+                counts["fixtureEvidenceMismatch"]+=1;continue
+            day=captured.astimezone(TR).date().isoformat()
+            if baseline.astimezone(TR).date().isoformat()!=day or timing.get("version")!="6.82" or timing.get("historyCutoffExclusive")!=day:
+                counts["differentCaptureDayOrCutoff"]+=1;continue
+            if not dt(timing["generationStartedAt"])<=dt(timing["generationCompletedAt"])<=baseline or date.fromisoformat(timing["historyThrough"])>=date.fromisoformat(day):
+                counts["invalidTimeOrSettled"]+=1;continue
+            def prob(v,upper):
+                if type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=upper:raise ValueError("invalid probability")
+                return v/upper
+            models={"archived_daily":{m:prob(r["markets"][label],100) for m,label in labels.items()}}
+            for name in ("goals_only","prior_xg","fixed_blend"):
+                models[name]={m:prob(p["models"][name]["probabilities"][m],1) for m in labels}
+            if any(v["over25"]>v["over15"] for v in models.values()):raise ValueError("inconsistent totals")
+            pairs.append(dict(league=p["league"],date=p["date"],home=p["home"],away=p["away"],eventId=p["eventId"],kickoff=p["kickoff"],recordedAt=now.isoformat(),baselineRecordedAt=r["recordedAt"],shadowCapturedAt=p["capturedAt"],baselineModelVersion=r.get("modelVersion"),models=models,result=None))
+        except (KeyError,ValueError,TypeError,AttributeError):
+            counts["invalidEvidenceOrProbability"]+=1
+    return dict(mode="read_only_same_fixture_candidates",matched=len(pairs),excluded=dict(counts),
+        sameCaptureDayRequired=True,sameSourceDataEstablished=False,appendOnlyLedger=False,
+        upstreamRightsVerified=False,productionEnabled=False,prospectiveSettled=0,pairs=pairs)
+
+def build(now,reader=read):
+    if now.tzinfo is None:raise ValueError("timezone required")
+    now=now.astimezone(TR);year=now.year-(now.month<7)
+    cohorts=[];replayed=[];previews=[]
+    for code in LEAGUES:
+        try:
+            cohort,rows,entries=collect(code,year,now,reader)
+            cohort.update(replayMatches=len(rows),previewMatches=len(entries))
+            cohorts.append(cohort);replayed.extend(rows);previews.extend(entries)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+            cohorts.append(dict(league=code,status="unavailable",reason=type(exc).__name__+": "+str(exc)[:120]))
+    # A preview that finishes after kickoff cannot be represented as a pre-match capture.
+    finished=datetime.now(TR)
+    previews=[p for p in previews if datetime.fromisoformat(p["kickoff"])>finished]
+    return dict(mode="isolated_shadow_preview",updatedAt=now.isoformat(),completedAt=finished.isoformat(),
+                cohorts=cohorts,replayComparison=evaluate(replayed),replayMatches=len(replayed),
+                previewMatches=len(previews),previews=previews,prospectiveSettled=0,
+                appendOnlyLedger=False,productionModelValidated=False,productionEnabled=False,
+                upstreamRightsVerified=False,xgValuesIndependentlyVerified=False,
+                existingArchivesModified=False,automaticApproval=False)
+
+if __name__=="__main__":
+    report=build(datetime.now(TR))
+    archive=Path(__file__).resolve().parent.parent/"prediction_archive.json"
+    try:
+        report["archivedBaselineComparison"]=pair_archived_baseline(report["previews"],json.loads(archive.read_text()),datetime.fromisoformat(report["completedAt"]))
+    except (OSError,ValueError,TypeError,AttributeError):
+        report["archivedBaselineComparison"]=dict(mode="unavailable",matched=0,pairs=[],productionEnabled=False)
+    Path("current_xg_shadow_preview.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+    summary={k:v for k,v in report.items() if k not in ("previews","archivedBaselineComparison")}
+    summary["archivedBaselineComparison"]={k:v for k,v in report["archivedBaselineComparison"].items() if k!="pairs"}
+    print("CURRENT_XG_SHADOW_SUMMARY",json.dumps(summary,allow_nan=False))
+
+
+===== scripts/league_config.py (blob 3636bf827a3cae5da877783a74eb17a6ac8c3261) =====
+"""Shared configured football coverage; source and provider availability checked at runtime."""
+LEAGUES = (
+    ("İngiltere Premier Lig", "en.1", "soccer_epl"),
+    ("İngiltere Championship", "en.2", "soccer_efl_champ"),
+    ("Almanya Bundesliga", "de.1", "soccer_germany_bundesliga"),
+    ("İspanya La Liga", "es.1", "soccer_spain_la_liga"),
+    ("İtalya Serie A", "it.1", "soccer_italy_serie_a"),
+    ("Fransa Ligue 1", "fr.1", "soccer_france_ligue_one"),
+    ("Hollanda Eredivisie", "nl.1", "soccer_netherlands_eredivisie"),
+    ("Portekiz Primeira Liga", "pt.1", "soccer_portugal_primeira_liga"),
+    ("Türkiye Süper Lig", "tr.1", "soccer_turkey_super_league"),
+)
+FIXTURE_CODES = {name: code for name, code, odds in LEAGUES}
+ODDS_CODES = {name: odds for name, code, odds in LEAGUES}
+RESULT_CODES = {odds: code for name, code, odds in LEAGUES}
+
+
+===== scripts/fixture_schema.py (blob 62735a185307a87cbf72a7b567b76033a3958320) =====
+"""Normalize documented OpenFootball collection shapes without hiding invalid data."""
+def matches_in(data):
+    if isinstance(data,list):
+        rows=data
+    elif isinstance(data,dict) and isinstance(data.get("matches"),list):
+        rows=data["matches"]
+    elif isinstance(data,dict) and isinstance(data.get("rounds"),list):
+        rows=[]
+        for rnd in data["rounds"]:
+            if not isinstance(rnd,dict) or not isinstance(rnd.get("matches"),list):
+                raise ValueError("invalid round")
+            rows.extend(rnd["matches"])
+    else:
+        raise ValueError("unsupported fixture collection")
+    if any(not isinstance(row,dict) for row in rows):
+        raise ValueError("invalid fixture row")
+    return rows
+
+
+def final_score(row):
+    """Return only a validated explicit full-time score; unknown shapes stay unresolved."""
+    score=row.get("score")
+    if not isinstance(score,dict):
+        return None
+    ft=score.get("ft")
+    if isinstance(ft,list) and len(ft)==2 and all(type(x) is int and x>=0 for x in ft):
+        return ft
+    return None
+
+
+===== scripts/schedule_first.py (blob 7e6fa2959beed9bb47672ee31c7db697f20a4854) =====
+"""Generate forecasts from observed scheduled fixtures rather than nominal calendar dates."""
+from collections import defaultdict
+from datetime import datetime,timedelta
+from concurrent.futures import ThreadPoolExecutor
+from scoreboard_snapshot import build,TR
+from nine_league_results_pilot import result_key
+from league_config import LEAGUES
+
+def boards(now,reader=build):
+    days=[(now.astimezone(TR).date()+timedelta(days=i)).isoformat() for i in range(4)]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        return list(pool.map(lambda d:reader(now,query_date=d),days))
+
+def select(code,sport,history,snapshots,now):
+    names=defaultdict(set)
+    for d,h,a,hg,ag in history:
+        for n in (h,a):names[result_key(n,code,sport)].add(n)
+    def name(n):
+        k=result_key(n,code,sport)
+        values=names[k]
+        return next(iter(values)) if len(values)==1 else n
+    events=defaultdict(list);healthy=0
+    for board in snapshots:
+        for g in board["groups"]:
+            if g["league"]!=code or g["error"] is not None or g["invalid"]!=0:continue
+            healthy+=1
+            for x in g["rows"]:
+                try:
+                    k=datetime.fromisoformat(x["kickoff"]);d=k.astimezone(TR).date()
+                    if k.tzinfo is None or k<=now or d.isoformat()!=board["date"] or x["state"]!="pre" or x["status"]!="STATUS_SCHEDULED" or not str(x["eventId"]).isdigit():continue
+                    h,a=name(x["home"]),name(x["away"])
+                    hk,ak=result_key(h,code,sport),result_key(a,code,sport)
+                    if not hk or not ak or hk==ak:continue
+                    events[(d,hk,ak)].append((d,h,a,x))
+                except (KeyError,TypeError,ValueError,AttributeError):continue
+    fixtures=[];metadata={}
+    ids=defaultdict(int)
+    for rows in events.values():
+        for _,_,_,x in rows:ids[x["eventId"]]+=1
+    for rows in events.values():
+        if len(rows)!=1:continue
+        d,h,a,x=rows[0]
+        if ids[x["eventId"]]!=1:continue
+        fixtures.append((d,h,a,None))
+        metadata[(d,h,a)]={"fixtureSource":"ESPN","fixtureKickoff":x["kickoff"],"fixtureEventId":x["eventId"]}
+    return sorted(fixtures),metadata,healthy
