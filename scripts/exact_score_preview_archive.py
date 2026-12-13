@@ -212,6 +212,32 @@ if __name__=="__main__":
         return sum(losses)/len(losses) if losses else None
     fields=("archived","verified","topHits","topRates","marketQuality")
     report["xgResearch"]={"productionApproved":False,"baseline":{k:base_report[k] for k in fields},"candidate":{k:candidate_report[k] for k in fields},"baselineLogLoss":score_loss(xg_records,base_report["outcomes"]),"candidateLogLoss":score_loss(candidate_records,candidate_report["outcomes"])}
+    # Prospective promotion evidence: compare both models only on identical settled fixtures.
+    paired_losses=[]
+    for k in sorted(set(base_report["outcomes"]) & set(candidate_report["outcomes"])):
+        x,y=base_report["outcomes"][k]["result"]
+        def loss(r):
+            h,a=r["expectedGoals"]
+            return h+a-x*math.log(max(h,1e-12))-y*math.log(max(a,1e-12))
+        paired_losses.append((xg_records[k]["date"],loss(xg_records[k])-loss(candidate_records[k])))
+    from collections import defaultdict
+    by_day=defaultdict(list)
+    for day,delta in paired_losses:by_day[day].append(delta)
+    evidence={"matches":len(paired_losses),"days":len(by_day),"minimumMatches":100,"minimumDays":14,"ready":False,"meanImprovement":None,"dateBootstrap95":None}
+    if paired_losses:
+        evidence["meanImprovement"]=sum(v for _,v in paired_losses)/len(paired_losses)
+    if len(paired_losses)>=100 and len(by_day)>=14:
+        import random
+        groups=list(by_day.values())
+        rng=random.Random(42)
+        samples=[]
+        for _ in range(2000):
+            draw=[rng.choice(groups) for _ in groups]
+            samples.append(sum(map(sum,draw))/sum(map(len,draw)))
+        samples.sort()
+        evidence["dateBootstrap95"]=[samples[50],samples[1949]]
+        evidence["ready"]=samples[50]>0 and evidence["meanImprovement"]>.005
+    report["xgResearch"]["prospectiveEvidence"]=evidence
     report["verifiedEvidence"]=verified
     report["quarantinedEvidence"]=quarantined
     reportpath.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
