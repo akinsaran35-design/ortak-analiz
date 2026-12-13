@@ -16,6 +16,7 @@ on:
       - '.github/workflows/current-exact-score-preview.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: current-exact-score-preview
   cancel-in-progress: false
@@ -55,6 +56,34 @@ jobs:
           assert abs(sum(v["weights"].values())-1)<1e-9
           assert 0<=v["markets"]["over25"]<=v["markets"]["over15"]<=1
           assert not v["productionApproved"] and a["testMatches"]>=100
+          PY
+      - name: Retrieve latest successful xG candidate artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f pitchapi_daily_candidates.json
+          run_id=$(gh run list --workflow pitchapi-probe.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name pitchapi-connection-report --dir "$RUNNER_TEMP/pitchapi" || true
+            if [ -f "$RUNNER_TEMP/pitchapi/pitchapi_daily_candidates.json" ]; then
+              cp "$RUNNER_TEMP/pitchapi/pitchapi_daily_candidates.json" .
+            fi
+          fi
+      - name: Test xG candidate identity and fallback
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from datetime import datetime,timedelta
+          from results_source_pilot import TR
+          from current_exact_score_preview import candidate_rates,poisson_scores
+          now=datetime.now(TR)
+          kick=now+timedelta(hours=2)
+          f=dict(fixtureEventId="123",league="test",match="A – B")
+          report=dict(mode="research_only",productionApproved=False,generatedAt=now.isoformat(),historyCutoffExclusive=now.date().isoformat(),decision=dict(candidateApproved=True),forecasts=[dict(eventId="123",league="test",match="A – B",kickoff=kick.isoformat(),expectedGoals=[1.8,0.9])])
+          assert candidate_rates(report,f,kick,now)==[1.8,0.9]
+          assert candidate_rates(report,dict(f,match="B – A"),kick,now) is None
+          assert candidate_rates(report,f,kick,now+timedelta(days=2)) is None
+          assert candidate_rates(dict(report,decision=dict(candidateApproved=False)),f,kick,now) is None
+          assert len(poisson_scores([1.8,.9]))==3
           PY
       - run: python scripts/current_exact_score_preview.py
       - name: Test durable corroboration and score conflicts
