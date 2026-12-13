@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/lightgbm_xg_ablation.py'
+      - 'scripts/recent_xg_strength.py'
       - '.github/workflows/lightgbm-xg-ablation.yml'
 permissions:
   contents: read
@@ -32,6 +33,14 @@ jobs:
           assert abs(f[key]["away_xga_5"]-1.2)<1e-9
           changed=rows[:-1]+[(*rows[-1][:-1],(99.,99.))]
           assert prior_features(changed)[key]==f[key]
+          assert abs(f[key]["home_venue_xg_5"]-1.2)<1e-9
+          assert abs(f[key]["away_venue_xga_5"]-1.2)<1e-9
+          assert f[key]["home_adjusted_xg_5"] is not None
+          assert f[d.isoformat(),"A","B"]["home_adjusted_xg_5"] is None
+          reverse=rows[:5]+[(rows[-1][0],5,"B","A",0,1,(.4,1.2))]
+          opposite=prior_features(reverse)[key[0],"B","A"]
+          assert opposite["home_venue_xg_5"] is None
+          assert opposite["away_venue_xga_5"] is None
           PY
       - run: python scripts/lightgbm_xg_ablation.py
       - uses: actions/upload-artifact@v4
