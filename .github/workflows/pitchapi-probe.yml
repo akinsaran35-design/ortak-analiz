@@ -3,12 +3,14 @@ on:
   pull_request:
     paths:
       - 'scripts/pitchapi_probe.py'
+      - 'scripts/pitchapi_xg_reconcile.py'
       - 'scripts/test_pitchapi_probe.py'
       - '.github/workflows/pitchapi-probe.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/pitchapi_probe.py'
+      - 'scripts/pitchapi_xg_reconcile.py'
       - 'scripts/test_pitchapi_probe.py'
       - '.github/workflows/pitchapi-probe.yml'
   workflow_dispatch:
@@ -32,10 +34,26 @@ jobs:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
           PITCHAPI_XG_PILOT: '1'
         run: python scripts/pitchapi_probe.py
+      - name: Check team aggregation and invalid shots
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from pitchapi_xg_reconcile import totals
+          s={"periods":[{"shots":[{"team_id":"h","expected_goals":.2},{"team_id":"a","expected_goals":.4},{"team_id":"h","expected_goals":.3}]}]}
+          assert totals(s,"h","a")==(.5,.4)
+          try: totals(s,"h","b")
+          except ValueError: pass
+          else: raise AssertionError("unknown team accepted")
+          PY
+      - name: Check independently matched team xG research samples
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: python scripts/pitchapi_xg_reconcile.py
       - uses: actions/upload-artifact@v4
         with:
           name: pitchapi-connection-report
-          path: pitchapi_connection_report.json
+          path: |
+            pitchapi_connection_report.json
+            pitchapi_xg_reconcile.json
           if-no-files-found: error
           retention-days: 30
       - name: Require successful API response
