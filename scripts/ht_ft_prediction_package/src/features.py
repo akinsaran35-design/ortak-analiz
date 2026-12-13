@@ -20,7 +20,7 @@ def compute_team_stats(history: pd.DataFrame, team: str, n: int = 10, home_only:
     else:
         mask = (history["home"] == team) | (history["away"] == team)
 
-    recent = history[mask].tail(n)
+    recent = history[mask].sort_values("date", kind="mergesort").tail(n) if "date" in history.columns else history[mask].tail(n)
     if len(recent) == 0:
         return {"matches": 0, "goals_scored": 0.0, "goals_conceded": 0.0,
                 "ht_goals_scored": 0.0, "ht_goals_conceded": 0.0,
@@ -144,11 +144,14 @@ def get_features_for_match(history: pd.DataFrame, home: str, away: str, n_form: 
     away_form7 = compute_team_stats(history, away, n=7)
     away_form10 = compute_team_stats(history, away, n=10)
 
+    # Use the same historical league reference for coefficients and rate models.
+    # The caller supplies strictly pre-match, same-league history.
+    league_avg = {k: float(history[k].mean()) for k in ("ht_hg","ht_ag","sh_hg","sh_ag","ft_hg","ft_ag")} if not history.empty else {}
     # Home/away specific
     home_home_form = compute_team_stats(history, home, n=7, home_only=True)
     away_away_form = compute_team_stats(history, away, n=7, home_only=False)
 
-    coeffs = attack_defense_coefficients(history)
+    coeffs = attack_defense_coefficients(history, league_avg)
     home_coeff = coeffs.get(home, {})
     away_coeff = coeffs.get(away, {})
 
@@ -161,6 +164,7 @@ def get_features_for_match(history: pd.DataFrame, home: str, away: str, n_form: 
     )
 
     return {
+        "league_avg": league_avg,
         "home_form5": home_form5,
         "home_form7": home_form7,
         "home_form10": home_form10,
