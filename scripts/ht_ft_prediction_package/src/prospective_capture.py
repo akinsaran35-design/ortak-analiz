@@ -171,6 +171,13 @@ if __name__=="__main__":
     print(json.dumps({"halfResearchArchived":len(research["records"]),"halfResearchAdded":len(research["records"])-len(research_old["records"])}))
     v2path=Path("htft_v2_archive.json")
     v2old=json.loads(v2path.read_text()) if v2path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    # Independent append-only ledger for newly generated research predictions.
+    research_path=Path("htft_half_research_archive.json")
+    research_old=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    research_rows=[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2" and r.get("halfResearch")]
+    research_archive=merge(research_old,research_rows,stamp)
+    research_path.write_text(json.dumps(research_archive,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    print(json.dumps({"halfResearchArchived":len(research_archive["records"]),"halfResearchAdded":len(research_archive["records"])-len(research_old["records"])}))
     v2=merge(v2old,[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2"],stamp)
     v2path.write_text(json.dumps(v2,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"v2Archived":len(v2["records"]),"v2Added":len(v2["records"])-len(v2old["records"])}))
