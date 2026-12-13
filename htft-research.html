@@ -63,6 +63,18 @@ main{width:100%;max-width:none;margin:0 auto;padding:12px 10px 30px}
 .state-tabs button{font-size:15px;min-height:44px}
 @media(min-width:900px) and (pointer:fine){main{max-width:760px}}
 @media(max-width:360px){.team-side{font-size:15px}.team-side img,.team-side .teammark{width:30px;height:30px}.comparison .cell{font-size:13px}.comparison .value{font-size:16px}}
+
+/* Full-width phone layout, readable without zooming. */
+main{width:100%;max-width:880px;margin:0 auto;padding:10px 10px 32px}
+@media(max-width:600px){main{max-width:none;width:100%;padding:8px 8px 28px}body{width:100%;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}}
+#matches .match{width:100%;padding:14px 12px;margin:12px 0;border-radius:14px}
+.team-side{font-size:17px;font-weight:700;gap:8px}.team-side img,.team-side .teammark{width:38px;height:38px}.team-pair{grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr)}
+.comparison{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:6px}
+.comparison .cell{font-size:15px;line-height:1.3;padding:11px 6px}.comparison .value{font-size:18px;font-weight:800}.comparison .head{font-size:14px}.comparison small{font-size:11px}
+.panel:first-child .line>span:first-child{font-size:30px}.panel:first-child .line strong{font-size:21px;font-weight:800}.panel:first-child .line{min-height:92px}
+.matchhead{font-size:13px}.section,.comparison-title,.v2-block>summary{font-size:16px}.meta{font-size:13px}.state{font-size:12px}
+@media(max-width:360px){.team-side{font-size:15px}.team-side img,.team-side .teammark{width:30px;height:30px}.comparison .cell{font-size:13px}.comparison .value{font-size:16px}}
+.comparison~.v2-block .line.duplicate-kg{display:none}
 </style></head>
 <body><main><nav><a href="index.html">← Ana programa dön</a></nav><h1>İY/MS ve yarı bazlı gol araştırması</h1><p>Deneysel model arşivi. Olasılıklar doğrulanmış başarı oranı veya bahis önerisi değildir. Ana tahmin motorundan ayrıdır.</p><div class="toolbar"><p id="status" role="status">Arşiv yükleniyor…</p><button id="refresh">↻ Yenile</button></div><section class="match" id="performance" aria-live="polite"><h2>İY/MS performansı</h2><p>Doğrulama raporu yükleniyor…</p></section><div class="filters"><input id="search" type="search" placeholder="Takım ara" aria-label="Takım ara"><select id="leagueFilter" aria-label="Lig seç"><option value="">Tüm ligler</option></select></div><div class="state-tabs" role="group" aria-label="Maç durumu"><button type="button" data-state="all" aria-pressed="true">Tümü</button><button type="button" data-state="upcoming" aria-pressed="false">Planlanan</button><button type="button" data-state="finished" aria-pressed="false">Sonucu gelen</button></div><div id="matches"></div></main>
 <script>
@@ -132,7 +144,7 @@ function compareCards(){for(const card of document.querySelectorAll("#matches .m
  for(const n of ["Kategori","Mevcut","Elo V2"])el("div",n,grid,"cell head");
  const names=["İY KG Var","2Y KG Var","İki yarıda KG Var","İki yarıda KG Yok"];
  source.forEach((e,i)=>{el("div",names[i],grid,"cell");for(const item of [e,v2rows[i]]){const value=el("div",item.querySelector("strong")?.textContent||"—",grid,"cell value");for(const cls of ["hit","miss"])if(item.classList.contains(cls))value.classList.add(cls);const mark=item.querySelector(".result-mark");if(mark)el("small",mark.textContent,value);}});
- card.insertBefore(title,v2);card.insertBefore(grid,v2);current.hidden=true;
+ card.insertBefore(title,v2);card.insertBefore(grid,v2);current.hidden=true;v2rows.forEach(e=>e.classList.add("duplicate-kg"));
  }}
 let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
 </script></body></html>
