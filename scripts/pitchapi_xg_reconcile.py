@@ -11,6 +11,7 @@ def canonical(code,name):
 from extra_league_training_inventory import fetch_season
 from results_source_pilot import read, TR
 from pitchapi_probe import get
+from urllib.error import HTTPError
 
 TARGETS=(("tr.1","Super Lig","T1"),("tr.2","1. Lig","T2"),("es.1","LaLiga","SP1"),("es.2","LaLiga2","SP2"),("fr.1","Ligue 1","F1"),("fr.2","Ligue 2","F2"),("nl.1","Eredivisie","N1"),("pt.1","Liga Portugal","P1"),("en.2","Championship","E1"),("de.2","2. Bundesliga","D2"))
 
@@ -72,14 +73,22 @@ def audit(key,now,reader=get,reference=read):
             item["scoreCoverage"]=len(accepted)/len(ref)
             if item["scoreCoverage"]<.95:
                 item["status"]="coverage_gate_failed";continue
-            for k,m in sorted(accepted,key=lambda x:x[0],reverse=True)[:5]:
+            # Expand only cohorts that pass independent score coverage.
+            # Bound calls to 30 per league; stop on quota or auth errors.
+            samples=sorted(accepted,key=lambda x:x[0],reverse=True)[:30]
+            item["requestedSamples"]=len(samples)
+            for k,m in samples:
                 try:
                     totals(reader("matches/"+m["id"]+"/shots",key),m["home_team"]["id"],m["away_team"]["id"])
                     item["xgSamples"]+=1
+                except HTTPError as e:
+                    item["sampleHttpStatus"]=e.code
+                    if e.code in (401,403,429):break
                 except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:
                     errors=item.setdefault("sampleErrors",{})
                     t=type(e).__name__
                     errors[t]=errors.get(t,0)+1
+            item["sampleCoverage"]=item["xgSamples"]/len(samples) if samples else None
             item["status"]="aggregate_schema_checked" if item["xgSamples"] else "no_valid_xg"
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
     return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out)
