@@ -15,6 +15,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -60,6 +61,34 @@ jobs:
           python scripts/current_xg_shadow_preview.py
           python scripts/current_xg_public_summary.py current_xg_shadow_preview.json /tmp/current_xg_public_summary.json
           mv /tmp/current_xg_public_summary.json _site/current_xg_public_summary.json
+      - name: Publish validated xG prospective aggregate
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -f _site/current_xg_prospective_summary.json
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/current-xg-prospective-ledger.yml/runs?branch=main&status=success&per_page=10" --jq '.workflow_runs[0].id // empty')
+          test -n "$run_id"
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name xg-prospective-ledger --dir /tmp/xg-prospective
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          s=json.loads(Path("/tmp/xg-prospective/summary.json").read_text())
+          assert s["mode"]=="isolated_xg_prospective_research" and s["productionEnabled"] is False and s["automaticApproval"] is False
+          assert all(type(s[k]) is int and s[k]>=0 for k in ("recorded","settled","pending"))
+          assert s["recorded"]==s["settled"]+s["pending"]
+          models={}
+          for m in ("goals_only","prior_xg","fixed_blend"):
+              models[m]={}
+              for k in ("over15","over25","btts"):
+                  v=s["models"][m][k]
+                  assert (v is None and s["settled"]==0) or (type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 and s["settled"]>0)
+                  models[m][k]=v
+          out={k:s[k] for k in ("recorded","settled","pending")}
+          out.update(models=models,productionEnabled=False,mode="isolated_xg_prospective_research")
+          Path("_site/current_xg_prospective_summary.json").write_text(json.dumps(out,allow_nan=False))
+          PY
       - name: Generate isolated corner and card research aggregate
         timeout-minutes: 5
         continue-on-error: true
