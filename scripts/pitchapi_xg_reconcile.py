@@ -1,0 +1,85 @@
+"""Bounded, isolated aggregate research; no upstream rows published."""
+from collections import Counter, defaultdict
+from datetime import date, datetime
+import math
+from recent_two_season_xg import canonical
+from extra_league_training_inventory import fetch_season
+from results_source_pilot import read, TR
+from pitchapi_probe import get
+
+TARGETS=(("tr.1","Super Lig","T1"),("tr.2","1. Lig","T2"),("es.1","LaLiga","SP1"),("es.2","LaLiga2","SP2"),("fr.1","Ligue 1","F1"),("fr.2","Ligue 2","F2"),("nl.1","Eredivisie","N1"),("pt.1","Liga Portugal","P1"),("en.2","Championship","E1"),("de.2","2. Bundesliga","D2"))
+
+def identity(m,code):
+    def name(side):
+        v=m.get(side+"_team")
+        if isinstance(v,dict):v=v.get("name")
+        if not isinstance(v,str):raise ValueError("team name unavailable")
+        return canonical(code,v)
+    d=date.fromisoformat(m["date"])
+    h,a=name("home"),name("away")
+    if not h or not a or h==a:raise ValueError("identity")
+    return d.isoformat(),h,a
+
+def totals(shots,home,away):
+    if not isinstance(home,str) or not isinstance(away,str) or not home or home==away:raise ValueError("team identifiers")
+    sums={home:0.,away:0.};counts=Counter()
+    periods=shots["periods"]
+    if not isinstance(periods,list) or not periods:raise ValueError("periods")
+    for p in periods:
+        if not isinstance(p["shots"],list):raise ValueError("shots")
+        for s in p["shots"]:
+            team=s["team_id"];x=s["expected_goals"]
+            if team not in sums or type(x) not in (int,float) or not math.isfinite(x) or not 0<=x<=1:raise ValueError("invalid shot")
+            sums[team]+=x;counts[team]+=1
+    if not all(counts[t] for t in sums):raise ValueError("missing team shots")
+    return sums[home],sums[away]
+
+def audit(key,now,reader=get,reference=read):
+    day=now.astimezone(TR).date();year=day.year-(day.month<7)
+    data=reader("leagues",key);rows=data.get("leagues") if isinstance(data,dict) else data
+    out=[]
+    for code,name,csv in TARGETS:
+        item=dict(league=code,status="unavailable",referenceMatches=0,scoreAgreements=0,xgSamples=0)
+        out.append(item)
+        try:
+            ids=[v["id"] for v in rows if v.get("name")==name]
+            if len(ids)!=1:raise ValueError("ambiguous league")
+            ref,meta=fetch_season((code,csv,year),reference,end=day)
+            if meta["error"] or not ref:raise ValueError("reference unavailable")
+            idx=defaultdict(list)
+            for r in ref:idx[r["date"],canonical(code,r["home"]),canonical(code,r["away"])].append(tuple(r["score"]))
+            item["referenceMatches"]=len(ref)
+            payload=reader("leagues/"+ids[0]+"/matches",key)
+            matches=payload.get("matches") if isinstance(payload,dict) else payload
+            grouped=defaultdict(list)
+            for m in matches:
+                try:
+                    k=identity(m,code)
+                    if k[0]<day.isoformat():grouped[k].append(m)
+                except (ValueError,TypeError,KeyError,AttributeError):continue
+            accepted=[]
+            for k,ms in grouped.items():
+                if len(ms)!=1 or len(idx[k])!=1:continue
+                m=ms[0];score=(m.get("score_home"),m.get("score_away"))
+                if any(type(v) is not int for v in score) or score!=idx[k][0]:continue
+                accepted.append((k,m))
+            item["scoreAgreements"]=len(accepted)
+            item["scoreCoverage"]=len(accepted)/len(ref)
+            if item["scoreCoverage"]<.95:
+                item["status"]="coverage_gate_failed";continue
+            for k,m in sorted(accepted,key=lambda x:x[0],reverse=True)[:5]:
+                try:
+                    totals(reader("matches/"+m["id"]+"/shots",key),m["home_team_id"],m["away_team_id"])
+                    item["xgSamples"]+=1
+                except (ValueError,TypeError,KeyError,AttributeError,OSError):continue
+            item["status"]="aggregate_schema_checked" if item["xgSamples"] else "no_valid_xg"
+        except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
+    return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out)
+
+if __name__=="__main__":
+    import os,json
+    from pathlib import Path
+    key=os.environ.get("PITCHAPI_API_KEY","").strip()
+    if not key:raise SystemExit("Missing credential")
+    report=audit(key,datetime.now(TR))
+    Path("pitchapi_xg_reconcile.json").write_text(json.dumps(report,allow_nan=False))
