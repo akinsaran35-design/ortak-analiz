@@ -1,0 +1,1999 @@
+HT/FT source review snapshot — actual repository files, not example code.
+Data loader output: home, away, ft_hg, ft_ag, ht_hg, ht_ag, date, season, league, sh_hg, sh_ag. The loader does not return xG or shot columns. Review external preview inputs separately.
+Goal: audit existing engine, leakage, calibration and chronological tests. No new UI or untested model weights.
+
+
+===== scripts/ht_ft_prediction_package/src/backtest.py (blob 08a583336870aeb5a2aafa69907a142b81f01106) =====
+"""
+Chronological backtest with strict data leakage control.
+For each match, features and model are built only from matches before that date.
+Computes Brier Score, Log Loss, and realization frequency (calibration bins)
+for HT/FT top-2 (individual and joint), BTTS halves, and O/U markets.
+"""
+import pandas as pd
+import numpy as np
+from typing import Dict, List, Any
+from datetime import datetime
+import logging
+
+from data_loader import load_matches
+from features import get_features_for_match, attack_defense_coefficients, ht_score_effect_table
+from models.predictor import predict_all_models, top_two_htft
+from models.poisson_model import predict_poisson
+from models.conditional_research import conditional_markets
+from models.opponent_research import opponent_markets
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def brier_score(probs: List[float], outcomes: List[int]) -> float:
+    """Brier score (lower is better)."""
+    if not probs:
+        return float("nan")
+    return float(np.mean((np.array(probs) - np.array(outcomes)) ** 2))
+
+
+def log_loss(probs: List[float], outcomes: List[int], eps: float = 1e-15) -> float:
+    """Binary log loss."""
+    if not probs:
+        return float("nan")
+    p = np.clip(np.array(probs), eps, 1 - eps)
+    o = np.array(outcomes)
+    return float(-np.mean(o * np.log(p) + (1 - o) * np.log(1 - p)))
+
+
+def realization_frequency(probs: List[float], outcomes: List[int], bins: int = 10) -> List[Dict]:
+    """Calibration: average predicted prob vs actual frequency in bins."""
+    if len(probs) < bins * 2:
+        return []
+    df = pd.DataFrame({"p": probs, "o": outcomes})
+    df["bin"] = pd.cut(df["p"], bins=np.linspace(0, 1, bins + 1), labels=False, include_lowest=True)
+    cal = []
+    for b, group in df.groupby("bin"):
+        if len(group) < 5:
+            continue
+        cal.append({
+            "bin": int(b),
+            "avg_predicted": round(float(group["p"].mean()), 4),
+            "actual_frequency": round(float(group["o"].mean()), 4),
+            "count": int(len(group)),
+        })
+    return cal
+
+
+def actual_htft(row: pd.Series) -> str:
+    """Derive actual HT/FT code from a match row."""
+    hth, hta = int(row["ht_hg"]), int(row["ht_ag"])
+    fth, fta = int(row["ft_hg"]), int(row["ft_ag"])
+    if hth > hta:
+        ht = "H"
+    elif hth == hta:
+        ht = "D"
+    else:
+        ht = "A"
+    if fth > fta:
+        ft = "H"
+    elif fth == fta:
+        ft = "D"
+    else:
+        ft = "A"
+    return ht + ft
+
+
+def run_backtest(leagues: List[str] = None, min_history: int = 80, sample_every: int = 1) -> Dict[str, Any]:
+    """
+    Full chronological backtest.
+    Processes matches in date order. Features use only prior data.
+    """
+    if leagues is None:
+        leagues = ["E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1", "T1"]
+
+    matches = load_matches(leagues=leagues)
+    matches = matches.sort_values("date").reset_index(drop=True)
+    logger.info(f"Backtesting on {len(matches)} matches")
+
+    # Storage for metrics
+    records = []
+    # For top-2 joint success: both correct, first correct, second correct
+    top1_correct = []
+    top2_correct = []
+    both_top_correct = []  # both of the shown top-2 were among actual? Wait, better: whether the actual was one of the top-2
+
+    # Binary markets
+    market_keys = [
+        "ht_btts_yes", "sh_btts_yes", "both_halves_btts_yes", "both_halves_btts_no",
+        "ht_over_05", "ht_over_15", "ht_over_25",
+        "sh_over_05", "sh_over_15", "sh_over_25",
+    ]
+    market_probs = {k: [] for k in market_keys}
+    market_outcomes = {k: [] for k in market_keys}
+    comparison = []
+    window_comparison = []
+    blend_records = []
+    opponent_records = []
+
+    for idx in range(min_history, len(matches), sample_every):
+        row = matches.iloc[idx]
+        history = matches[(matches["date"] < row["date"]) & (matches["league"] == row["league"])]
+
+        if len(history) < min_history:
+            continue
+        features = get_features_for_match(history, row["home"], row["away"])
+        if not features["sufficient_data"]:
+            continue
+
+        pred = predict_all_models(features)
+        if pred["status"] != "OK":
+            continue
+
+        # Actual outcomes
+        actual_code = actual_htft(row)
+        actual_ht_btts = int(row["ht_hg"] > 0 and row["ht_ag"] > 0)
+        actual_sh_btts = int(row["sh_hg"] > 0 and row["sh_ag"] > 0)
+        actual_both_yes = int(actual_ht_btts and actual_sh_btts)
+        actual_both_no = int(not actual_ht_btts and not actual_sh_btts)
+        actual_ht_total = row["ht_hg"] + row["ht_ag"]
+        actual_sh_total = row["sh_hg"] + row["sh_ag"]
+
+        # Ensemble top-2
+        ensemble = pred["ensemble_htft"]
+        top2 = top_two_htft(ensemble)
+        top2_codes = [t["code"] for t in top2]
+
+        is_top1 = int(actual_code == top2_codes[0]) if top2 else 0
+        is_in_top2 = int(actual_code in top2_codes)
+        top1_correct.append(is_top1)
+        top2_correct.append(is_in_top2)
+        # Joint: both predictions "successful" if actual is one of them (coverage)
+        both_top_correct.append(is_in_top2)
+
+        challenger = conditional_markets(features, history)
+        if challenger is not None:
+            ranked = sorted(challenger["ht_ft"], key=challenger["ht_ft"].get, reverse=True)
+            comparison.append({
+                "date": str(row["date"].date()), "league": row["league"],
+                "baseline_top1": is_top1, "baseline_top2": is_in_top2,
+                "challenger_top1": int(actual_code == ranked[0]),
+                "challenger_top2": int(actual_code in ranked[:2]),
+                "baseline_logloss": -float(np.log(max(1e-15, ensemble[actual_code]))),
+                "challenger_logloss": -float(np.log(max(1e-15, challenger["ht_ft"][actual_code]))),
+                "binary": {k: (pred["poisson"][k], challenger[k]) for k in market_keys},
+            })
+
+        # Matched samples only: all three windows must have full history.
+        if all(features[f"{side}_form10"]["matches"] >= 10 for side in ("home", "away")):
+            candidates = {}
+            for window in (5, 7, 10):
+                variant = dict(features)
+                for side in ("home", "away"):
+                    variant[f"{side}_form7"] = features[f"{side}_form{window}"]
+                candidate = conditional_markets(variant, history)
+                if candidate is not None:
+                    candidates[str(window)] = candidate["ht_ft"]
+            if len(candidates) == 3:
+                window_comparison.append({
+                    "date": str(row["date"].date()),
+                    "actual": actual_code,
+                    "models": {"baseline": ensemble, **candidates},
+                })
+
+        # Preserve individual distributions for a matched, chronological research audit.
+        components = [pred.get(k,{}) for k in ("poisson","bayes","monte_carlo")]
+        if all(m.get("status") == "OK" and set(m.get("ht_ft",{})) == set(ensemble)
+               and all(np.isfinite(v) and v >= 0 for v in m["ht_ft"].values())
+               and abs(sum(m["ht_ft"].values())-1)<1e-5 for m in components):
+            blend_records.append({"date": str(row["date"].date()), "league": row["league"],
+                                  "actual": actual_code, "components": [m["ht_ft"] for m in components],
+                                  "baseline": ensemble})
+
+        adjusted = opponent_markets(features, history, row["home"], row["away"])
+        if adjusted is not None and challenger is not None:
+            opponent_records.append({"date": str(row["date"].date()), "league": row["league"],
+                "actual": actual_code, "models": {"baseline": ensemble,
+                "conditional": challenger["ht_ft"], "opponent": adjusted["ht_ft"]},
+                "binary": {k: (pred["poisson"][k], challenger[k], adjusted[k]) for k in market_keys}})
+
+        # Store for binary markets (using Poisson as primary, or ensemble average)
+        p_src = pred["poisson"]  # or average across models
+        for key in market_keys:
+            p = p_src[key]
+            if not np.isfinite(p) or not 0 <= p <= 1:
+                raise ValueError(f"Invalid probability: {key}={p}")
+            market_probs[key].append(p)
+            if key == "ht_btts_yes":
+                market_outcomes[key].append(actual_ht_btts)
+            elif key == "sh_btts_yes":
+                market_outcomes[key].append(actual_sh_btts)
+            elif key == "both_halves_btts_yes":
+                market_outcomes[key].append(actual_both_yes)
+            elif key == "both_halves_btts_no":
+                market_outcomes[key].append(actual_both_no)
+            elif key.startswith("ht_over"):
+                line = float(key.split("_")[-1].replace("05", "0.5").replace("15", "1.5").replace("25", "2.5"))
+                market_outcomes[key].append(int(actual_ht_total > line))
+            elif key.startswith("sh_over"):
+                line = float(key.split("_")[-1].replace("05", "0.5").replace("15", "1.5").replace("25", "2.5"))
+                market_outcomes[key].append(int(actual_sh_total > line))
+
+        if challenger is not None:
+            comparison[-1]["outcomes"] = {k: market_outcomes[k][-1] for k in market_keys}
+
+        if adjusted is not None and challenger is not None:
+            opponent_records[-1]["outcomes"] = {k: market_outcomes[k][-1] for k in market_keys}
+
+        records.append({
+            "date": str(row["date"].date()),
+            "league": row["league"],
+            "home": row["home"],
+            "away": row["away"],
+            "actual_htft": actual_code,
+            "top1": top2_codes[0] if top2 else None,
+            "top1_prob": top2[0]["probability"] if top2 else None,
+            "top2": top2_codes[1] if len(top2) > 1 else None,
+            "in_top2": is_in_top2,
+        })
+
+    # Compute summary metrics
+    n = len(records)
+    summary = {
+        "n_matches_evaluated": n,
+        "top1_accuracy": float(np.mean(top1_correct)) if top1_correct else None,
+        "top2_coverage": float(np.mean(top2_correct)) if top2_correct else None,  # actual was among the two shown
+        "joint_top2_success_rate": float(np.mean(both_top_correct)) if both_top_correct else None,
+        "second_only_accuracy": float(np.mean(np.array(top2_correct) - np.array(top1_correct))) if n else None,
+        "league_counts": pd.Series([r["league"] for r in records]).value_counts().to_dict(),
+        "markets": {},
+    }
+
+    for key in market_keys:
+        probs = market_probs[key]
+        outs = market_outcomes[key]
+        if len(probs) < 20:
+            continue
+        summary["markets"][key] = {
+            "brier": round(brier_score(probs, outs), 4),
+            "log_loss": round(log_loss(probs, outs), 4),
+            "mean_predicted": round(float(np.mean(probs)), 4),
+            "actual_rate": round(float(np.mean(outs)), 4),
+            "calibration": realization_frequency(probs, outs),
+        }
+
+    # Fixed chronological holdout: final 20% of distinct dates.
+    # No selection or tuning using the holdout results.
+    dates = sorted({r["date"] for r in comparison})
+    if len(dates) >= 5:
+        cutoff = dates[int(len(dates)*0.8)]
+        holdout = [r for r in comparison if r["date"] >= cutoff]
+        summary["conditional_research"] = {
+            "productionApproved": False, "testFrom": cutoff, "matchedN": len(holdout),
+            "metrics": {k: float(np.mean([r[k] for r in holdout]))
+                        for k in ("baseline_top1","baseline_top2","challenger_top1","challenger_top2",
+                                  "baseline_logloss","challenger_logloss")},
+            "binary_brier": {k: {
+                "baseline": float(np.mean([(r["binary"][k][0]-r["outcomes"][k])**2 for r in holdout])),
+                "challenger": float(np.mean([(r["binary"][k][1]-r["outcomes"][k])**2 for r in holdout]))
+            } for k in market_keys},
+        }
+    # Select window on earlier validation dates only, then report later dates.
+    dates_w = sorted({r["date"] for r in window_comparison})
+    if len(dates_w) >= 10:
+        val_start, test_start = (dates_w[int(len(dates_w)*q)] for q in (0.6, 0.8))
+        validation = [r for r in window_comparison if val_start <= r["date"] < test_start]
+        test = [r for r in window_comparison if r["date"] >= test_start]
+        def window_metrics(rows, name):
+            probs = [r["models"][name] for r in rows]
+            ranked = [sorted(p, key=p.get, reverse=True) for p in probs]
+            actual = [r["actual"] for r in rows]
+            return {
+                "top1": float(np.mean([a == t[0] for a,t in zip(actual,ranked)])),
+                "top2": float(np.mean([a in t[:2] for a,t in zip(actual,ranked)])),
+                "logloss": float(np.mean([-np.log(max(1e-15,p[a])) for a,p in zip(actual,probs)])),
+            }
+        names = ("baseline","5","7","10")
+        if len(validation) >= 100 and len(test) >= 100:
+            vm = {name: window_metrics(validation,name) for name in names}
+            winner = min(names,key=lambda name: vm[name]["logloss"])
+            summary["form_window_research"] = {
+                "productionApproved": False,
+                "status": "exploratory_previously_reviewed_period",
+                "validationFrom": val_start, "testFrom": test_start,
+                "validationN": len(validation), "testN": len(test),
+                "selectedOnValidation": winner, "validation": vm,
+                "test": {name: window_metrics(test,name) for name in names},
+                "note": "Fresh prospective evaluation required; prior test period has already been reviewed.",
+            }
+    # Fit weights on the earlier validation interval; never optimize on the later interval.
+    blend_dates = sorted({r["date"] for r in blend_records})
+    if len(blend_dates) >= 10:
+        start, end = (blend_dates[int(len(blend_dates)*q)] for q in (.6,.8))
+        val = [r for r in blend_records if start <= r["date"] < end]
+        test = [r for r in blend_records if r["date"] >= end]
+        if len(val) >= 100 and len(test) >= 100:
+            grid = [(i/10,j/10,(10-i-j)/10) for i in range(11) for j in range(11-i)]
+            grid.append((1/3,1/3,1/3))
+            def mixture(r,w):
+                return {k: sum(a*m[k] for a,m in zip(w,r["components"])) for k in r["baseline"]}
+            def loss(rows,w):
+                return float(np.mean([-np.log(max(1e-15,mixture(r,w)[r["actual"]])) for r in rows]))
+            weights = min(grid,key=lambda w: loss(val,w))
+            def measure(rows,fn):
+                ps = [fn(r) for r in rows]
+                ranks = [sorted(p,key=p.get,reverse=True) for p in ps]
+                return {"top1":float(np.mean([r["actual"]==t[0] for r,t in zip(rows,ranks)])),
+                        "top2":float(np.mean([r["actual"] in t[:2] for r,t in zip(rows,ranks)])),
+                        "logloss":float(np.mean([-np.log(max(1e-15,p[r["actual"]])) for r,p in zip(rows,ps)]))}
+            summary["blend_research"] = {
+                "productionApproved":False, "status":"exploratory_previously_reviewed_period",
+                "validationFrom":start,"testFrom":end,"validationN":len(val),"testN":len(test),
+                "weights":dict(zip(("poisson","bayes","monte_carlo"),weights)),
+                "validation":{"baseline":measure(val,lambda r:r["baseline"]),"blend":measure(val,lambda r:mixture(r,weights))},
+                "test":{"baseline":measure(test,lambda r:r["baseline"]),"blend":measure(test,lambda r:mixture(r,weights))},
+            }
+    # Research-only league calibration. Fit on early dates, choose regularization
+    # on validation dates, and measure on the later, previously reviewed cohort.
+    if len(blend_dates) >= 10:
+        fit_end, val_end = (blend_dates[int(len(blend_dates)*q)] for q in (.6,.8))
+        fit = [r for r in blend_records if r["date"] < fit_end]
+        valid = [r for r in blend_records if fit_end <= r["date"] < val_end]
+        audit = [r for r in blend_records if r["date"] >= val_end]
+        if len(fit) >= 200 and len(valid) >= 100 and len(audit) >= 100:
+            codes = sorted(fit[0]["baseline"])
+            def residual(rows):
+                return np.array([sum(float(r["actual"]==k)-r["baseline"][k] for r in rows)
+                                 for k in codes])
+            global_res = residual(fit)
+            global_bias = global_res/(len(fit)+100)
+            grouped = {l:[r for r in fit if r["league"]==l] for l in sorted({r["league"] for r in fit})}
+            local_res = {l:residual(rows) for l,rows in grouped.items()}
+            def calibrated(r, strength):
+                p = np.array([r["baseline"][k] for k in codes])
+                l = r["league"]
+                if l in grouped:
+                    bias = (local_res[l]+100*global_bias)/(len(grouped[l])+100)
+                else:
+                    bias = global_bias
+                q = np.maximum(1e-8,p+strength*bias)
+                q /= q.sum()
+                return dict(zip(codes,q))
+            def cal_metrics(rows, fn):
+                ps = [fn(r) for r in rows]
+                ranks = [sorted(p,key=p.get,reverse=True) for p in ps]
+                return {"n":len(rows),
+                        "top1":float(np.mean([r["actual"]==t[0] for r,t in zip(rows,ranks)])),
+                        "top2":float(np.mean([r["actual"] in t[:2] for r,t in zip(rows,ranks)])),
+                        "logloss":float(np.mean([-np.log(max(1e-15,p[r["actual"]])) for r,p in zip(rows,ps)])),
+                        "multiclass_brier":float(np.mean([sum((p[k]-float(r["actual"]==k))**2 for k in codes) for r,p in zip(rows,ps)]))}
+            choices = (0.,.25,.5,.75,1.)
+            # Zero explicitly retains unmodified baseline.
+            def apply(r,s):
+                return r["baseline"] if s==0 else calibrated(r,s)
+            strength = min(choices,key=lambda s:cal_metrics(valid,lambda r:apply(r,s))["logloss"])
+            compare = lambda rows: {"baseline":cal_metrics(rows,lambda r:r["baseline"]),
+                                    "calibrated":cal_metrics(rows,lambda r:apply(r,strength))}
+            summary["league_calibration_research"] = {
+                "productionApproved":False,"status":"exploratory_previously_reviewed_period",
+                "fitN":len(fit),"validationFrom":fit_end,"testFrom":val_end,
+                "selectedStrength":strength,"leagueFitCounts":{l:len(rs) for l,rs in grouped.items()},
+                "validation":compare(valid),"test":compare(audit),
+                "perLeague":{l:compare(rs) for l in sorted({r["league"] for r in audit})
+                             if len(rs:=[r for r in audit if r["league"]==l])>=20},
+                "note":"Fresh prospective evaluation required before deployment.",
+            }
+    # Same chronological cohort, no tuning on the reviewed test period.
+    odates = sorted({r["date"] for r in opponent_records})
+    if len(odates) >= 10:
+        cutoff = odates[int(len(odates)*.8)]
+        audit = [r for r in opponent_records if r["date"] >= cutoff]
+        def opponent_metrics(rows,name):
+            ps = [r["models"][name] for r in rows]
+            ranked = [sorted(p,key=p.get,reverse=True) for p in ps]
+            return {"n":len(rows),
+                    "top1":float(np.mean([r["actual"]==t[0] for r,t in zip(rows,ranked)])),
+                    "top2":float(np.mean([r["actual"] in t[:2] for r,t in zip(rows,ranked)])),
+                    "logloss":float(np.mean([-np.log(max(1e-15,p[r["actual"]])) for r,p in zip(rows,ps)]))}
+        names = ("baseline","conditional","opponent")
+        if len(audit)>=100:
+            summary["opponent_strength_research"] = {
+                "productionApproved":False,"status":"exploratory_previously_reviewed_period",
+                "testFrom":cutoff,"matchedN":len(audit),
+                "metrics":{name:opponent_metrics(audit,name) for name in names},
+                "binary_brier":{k:{name:float(np.mean([(r["binary"][k][i]-r["outcomes"][k])**2 for r in audit]))
+                                  for i,name in enumerate(names)} for k in market_keys},
+                "note":"Fresh prospective evaluation required.",
+            }
+    summary["sample_records"] = records[:5]  # for inspection
+    return summary
+
+
+if __name__ == "__main__":
+    result = run_backtest(leagues=["E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1", "T1"], min_history=100, sample_every=1)
+    import json
+    print(json.dumps({k: v for k, v in result.items() if k != "sample_records"}, indent=2, default=str))
+    print(f"\nEvaluated {result['n_matches_evaluated']} matches")
+    print(f"Top-1 accuracy: {result.get('top1_accuracy')}")
+    print(f"Top-2 coverage: {result.get('top2_coverage')}")
+
+
+===== scripts/ht_ft_prediction_package/src/data_loader.py (blob 2bcb5d20091d72f1c997bbfe17dae3699fcb066b) =====
+"""
+Data loader for football-data.co.uk last two seasons.
+Downloads and caches CSV files with HT and FT scores.
+"""
+import os
+import pandas as pd
+import requests
+from pathlib import Path
+from typing import List, Optional
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Season codes for football-data.co.uk (last two full/ongoing as of late 2026)
+SEASON_CODES = ["2526", "2627"]  # 2025/26 and 2026/27
+LEAGUE_CODES = {
+    "E0": "Premier League",
+    "E1": "Championship",
+    "SP1": "La Liga",
+    "I1": "Serie A",
+    "D1": "Bundesliga",
+    "F1": "Ligue 1",
+    "N1": "Eredivisie",
+    "P1": "Primeira Liga",
+    "B1": "Belgian Pro League",
+    "T1": "Super Lig",
+}
+
+BASE_URL = "https://www.football-data.co.uk/mmz4281/{season}/{league}.csv"
+CACHE_DIR = Path(__file__).parent.parent / "data"
+
+
+def download_season_league(season: str, league: str, force: bool = False) -> Optional[Path]:
+    """Download a single season-league CSV if not cached."""
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    path = CACHE_DIR / f"{league}_{season}.csv"
+    if path.exists() and not force:
+        logger.info(f"Using cached {path}")
+        return path
+    url = BASE_URL.format(season=season, league=league)
+    try:
+        resp = requests.get(url, timeout=30)
+        resp.raise_for_status()
+        path.write_bytes(resp.content)
+        logger.info(f"Downloaded {url} -> {path}")
+        return path
+    except Exception as e:
+        logger.warning(f"Failed to download {url}: {e}")
+        return None
+
+
+def load_matches(seasons: List[str] = None, leagues: List[str] = None, min_matches: int = 10) -> pd.DataFrame:
+    """
+    Load and clean matches from last two seasons.
+    Returns DataFrame with standardized columns, sorted by date.
+    """
+    if seasons is None:
+        seasons = SEASON_CODES
+    if leagues is None:
+        leagues = ["E0"]  # Default to Premier League for reliability; expand as needed
+
+    frames = []
+    for season in seasons:
+        for league in leagues:
+            path = download_season_league(season, league)
+            if path is None or not path.exists():
+                continue
+            try:
+                df = pd.read_csv(path, encoding="utf-8", on_bad_lines="skip")
+                # Standardize column names (football-data uses mixed case)
+                df.columns = [c.strip() for c in df.columns]
+                rename = {
+                    "HomeTeam": "home",
+                    "AwayTeam": "away",
+                    "FTHG": "ft_hg",
+                    "FTAG": "ft_ag",
+                    "HTHG": "ht_hg",
+                    "HTAG": "ht_ag",
+                    "Date": "date",
+                }
+                df = df.rename(columns={k: v for k, v in rename.items() if k in df.columns})
+                required = ["home", "away", "ft_hg", "ft_ag", "ht_hg", "ht_ag", "date"]
+                if not all(c in df.columns for c in required):
+                    logger.warning(f"Missing columns in {path}")
+                    continue
+                df["season"] = season
+                df["league"] = league
+                df["date"] = pd.to_datetime(df["date"], dayfirst=True, errors="coerce")
+                df = df.dropna(subset=["date", "ft_hg", "ft_ag", "ht_hg", "ht_ag"])
+                df[["ft_hg", "ft_ag", "ht_hg", "ht_ag"]] = df[["ft_hg", "ft_ag", "ht_hg", "ht_ag"]].astype(int)
+                # Derive second half goals
+                df["sh_hg"] = df["ft_hg"] - df["ht_hg"]
+                df["sh_ag"] = df["ft_ag"] - df["ht_ag"]
+                frames.append(df[required + ["season", "league", "sh_hg", "sh_ag"]])
+            except Exception as e:
+                logger.warning(f"Error processing {path}: {e}")
+
+    if not frames:
+        raise RuntimeError("No match data could be loaded. Check network or league codes.")
+
+    matches = pd.concat(frames, ignore_index=True)
+    matches = matches.sort_values("date").reset_index(drop=True)
+    matches = matches[matches["date"].notna()]
+    logger.info(f"Loaded {len(matches)} matches from {seasons} / {leagues}")
+    return matches
+
+
+if __name__ == "__main__":
+    df = load_matches()
+    print(df.head())
+    print(f"Total matches: {len(df)}")
+    print(f"Date range: {df['date'].min()} to {df['date'].max()}")
+
+
+===== scripts/ht_ft_prediction_package/src/features.py (blob 798b0dfd3cf475cb5332c35f7749f0fdb18e1a25) =====
+"""
+Feature engineering for half-time / full-time models.
+- Last N matches form (goals scored/conceded, home/away)
+- Home/away attack and defense coefficients
+- Empirical effect of HT score on second half
+All computed strictly from past matches only (no leakage).
+"""
+import pandas as pd
+import numpy as np
+from typing import Dict, Tuple, Optional
+from collections import defaultdict
+
+
+def compute_team_stats(history: pd.DataFrame, team: str, n: int = 10, home_only: Optional[bool] = None) -> Dict:
+    """Compute recent form stats for a team from history DataFrame (past matches only)."""
+    if home_only is True:
+        mask = history["home"] == team
+    elif home_only is False:
+        mask = history["away"] == team
+    else:
+        mask = (history["home"] == team) | (history["away"] == team)
+
+    recent = history[mask].tail(n)
+    if len(recent) == 0:
+        return {"matches": 0, "goals_scored": 0.0, "goals_conceded": 0.0,
+                "ht_goals_scored": 0.0, "ht_goals_conceded": 0.0,
+                "sh_goals_scored": 0.0, "sh_goals_conceded": 0.0}
+
+    scored, conceded = [], []
+    ht_s, ht_c, sh_s, sh_c = [], [], [], []
+    for _, row in recent.iterrows():
+        if row["home"] == team:
+            scored.append(row["ft_hg"])
+            conceded.append(row["ft_ag"])
+            ht_s.append(row["ht_hg"])
+            ht_c.append(row["ht_ag"])
+            sh_s.append(row["sh_hg"])
+            sh_c.append(row["sh_ag"])
+        else:
+            scored.append(row["ft_ag"])
+            conceded.append(row["ft_hg"])
+            ht_s.append(row["ht_ag"])
+            ht_c.append(row["ht_hg"])
+            sh_s.append(row["sh_ag"])
+            sh_c.append(row["sh_hg"])
+
+    return {
+        "matches": len(recent),
+        "goals_scored": np.mean(scored),
+        "goals_conceded": np.mean(conceded),
+        "ht_goals_scored": np.mean(ht_s),
+        "ht_goals_conceded": np.mean(ht_c),
+        "sh_goals_scored": np.mean(sh_s),
+        "sh_goals_conceded": np.mean(sh_c),
+    }
+
+
+def attack_defense_coefficients(history: pd.DataFrame, league_avg: Optional[Dict] = None) -> Dict[str, Dict]:
+    """
+    Compute relative attack/defense strengths for all teams in history.
+    Returns dict[team] = {home_att, home_def, away_att, away_def, ...}
+    """
+    if history.empty:
+        return {}
+
+    # League averages (per match)
+    if league_avg is None:
+        league_avg = {
+            "ht_hg": history["ht_hg"].mean(),
+            "ht_ag": history["ht_ag"].mean(),
+            "sh_hg": history["sh_hg"].mean(),
+            "sh_ag": history["sh_ag"].mean(),
+            "ft_hg": history["ft_hg"].mean(),
+            "ft_ag": history["ft_ag"].mean(),
+        }
+
+    teams = set(history["home"].unique()) | set(history["away"].unique())
+    coeffs = {}
+    for team in teams:
+        home_matches = history[history["home"] == team]
+        away_matches = history[history["away"] == team]
+        n_h, n_a = len(home_matches), len(away_matches)
+
+        def safe_mean(series, default=1.0):
+            return series.mean() if len(series) > 0 else default
+
+        home_att_ht = safe_mean(home_matches["ht_hg"]) / max(league_avg["ht_hg"], 0.1)
+        home_def_ht = safe_mean(home_matches["ht_ag"]) / max(league_avg["ht_ag"], 0.1)
+        away_att_ht = safe_mean(away_matches["ht_ag"]) / max(league_avg["ht_ag"], 0.1)
+        away_def_ht = safe_mean(away_matches["ht_hg"]) / max(league_avg["ht_hg"], 0.1)
+
+        home_att_sh = safe_mean(home_matches["sh_hg"]) / max(league_avg["sh_hg"], 0.1)
+        home_def_sh = safe_mean(home_matches["sh_ag"]) / max(league_avg["sh_ag"], 0.1)
+        away_att_sh = safe_mean(away_matches["sh_ag"]) / max(league_avg["sh_ag"], 0.1)
+        away_def_sh = safe_mean(away_matches["sh_hg"]) / max(league_avg["sh_hg"], 0.1)
+
+        coeffs[team] = {
+            "matches_home": n_h,
+            "matches_away": n_a,
+            "home_att_ht": home_att_ht,
+            "home_def_ht": home_def_ht,
+            "away_att_ht": away_att_ht,
+            "away_def_ht": away_def_ht,
+            "home_att_sh": home_att_sh,
+            "home_def_sh": home_def_sh,
+            "away_att_sh": away_att_sh,
+            "away_def_sh": away_def_sh,
+        }
+    return coeffs
+
+
+def ht_score_effect_table(history: pd.DataFrame) -> Dict[Tuple[int, int], Dict]:
+    """
+    Empirical conditional distribution of second half goals given HT score.
+    Returns dict[(ht_hg, ht_ag)] -> {"sh_hg_mean", "sh_ag_mean", "count", "btts_rate", ...}
+    """
+    if history.empty:
+        return {}
+    grouped = history.groupby(["ht_hg", "ht_ag"])
+    effect = {}
+    for (hth, hta), group in grouped:
+        if len(group) < 5:  # too sparse
+            continue
+        effect[(int(hth), int(hta))] = {
+            "count": len(group),
+            "sh_hg_mean": group["sh_hg"].mean(),
+            "sh_ag_mean": group["sh_ag"].mean(),
+            "sh_btts_rate": ((group["sh_hg"] > 0) & (group["sh_ag"] > 0)).mean(),
+            "ft_hg_mean": group["ft_hg"].mean(),
+            "ft_ag_mean": group["ft_ag"].mean(),
+        }
+    return effect
+
+
+def get_features_for_match(history: pd.DataFrame, home: str, away: str, n_form: int = 7) -> Dict:
+    """
+    Build feature dict for a single upcoming match using only prior history.
+    Includes form for last 5/7/10, coefficients, and HT effect lookup key.
+    """
+    home_form5 = compute_team_stats(history, home, n=5)
+    home_form7 = compute_team_stats(history, home, n=7)
+    home_form10 = compute_team_stats(history, home, n=10)
+    away_form5 = compute_team_stats(history, away, n=5)
+    away_form7 = compute_team_stats(history, away, n=7)
+    away_form10 = compute_team_stats(history, away, n=10)
+
+    # Home/away specific
+    home_home_form = compute_team_stats(history, home, n=7, home_only=True)
+    away_away_form = compute_team_stats(history, away, n=7, home_only=False)
+
+    coeffs = attack_defense_coefficients(history)
+    home_coeff = coeffs.get(home, {})
+    away_coeff = coeffs.get(away, {})
+
+    # Data sufficiency
+    sufficient = (
+        home_form7["matches"] >= 5 and
+        away_form7["matches"] >= 5 and
+        home_coeff.get("matches_home", 0) >= 3 and
+        away_coeff.get("matches_away", 0) >= 3
+    )
+
+    return {
+        "home_form5": home_form5,
+        "home_form7": home_form7,
+        "home_form10": home_form10,
+        "away_form5": away_form5,
+        "away_form7": away_form7,
+        "away_form10": away_form10,
+        "home_home_form": home_home_form,
+        "away_away_form": away_away_form,
+        "home_coeff": home_coeff,
+        "away_coeff": away_coeff,
+        "sufficient_data": sufficient,
+        "ht_effect_available": True,  # table computed separately
+    }
+
+
+===== scripts/ht_ft_prediction_package/src/prospective_archive.py (blob b0c91679543033ae58adf322ac7743848c428c95) =====
+"""Append-only HT/FT research archive. No production publication."""
+from datetime import datetime, timezone
+import math
+CODES={"HH","HD","HA","DH","DD","DA","AH","AD","AA"}
+MARKETS={"ht_btts_yes","sh_btts_yes","both_halves_btts_yes","both_halves_btts_no",
+"ht_over_05","ht_over_15","ht_over_25","sh_over_05","sh_over_15","sh_over_25"}
+
+def timestamp(value):
+    t=datetime.fromisoformat(value.replace("Z","+00:00"))
+    if t.tzinfo is None: raise ValueError("timezone required")
+    return t
+
+def validate(row, now):
+    if not timestamp(row["generatedAt"]) <= now < timestamp(row["kickoff"]):
+        raise ValueError("not a pre-match capture")
+    if row["generatedAt"] is None or not all(isinstance(row[k],str) and row[k].strip() for k in ("league","eventId","home","away","modelVersion")):
+        raise ValueError("identity")
+    if row["home"]==row["away"]:raise ValueError("team identity")
+    for key,expected in (("htft",CODES),("baselineGoals",MARKETS),("challengerGoals",MARKETS)):
+        p=row[key]
+        if set(p)!=expected or any(type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=1 for v in p.values()):
+            raise ValueError("probability schema")
+    if abs(sum(row["htft"].values())-1)>1e-6:raise ValueError("HTFT normalization")
+
+def merge(old, rows, now):
+    if old.get("mode")!="research_only" or old.get("productionApproved") is not False:
+        raise ValueError("scope")
+    records=dict(old["records"])
+    for row in rows:
+        key=row["league"]+":"+row["eventId"]
+        if key in records:continue
+        validate(row,now)
+        records[key]=row
+    return {"mode":"research_only","productionApproved":False,"records":records}
+
+def outcomes(ht,ft):
+    if len(ht)!=2 or len(ft)!=2 or any(type(v) is not int or v<0 for v in (*ht,*ft)) or any(h>f for h,f in zip(ht,ft)):
+        raise ValueError("invalid scores")
+    sh=[f-h for h,f in zip(ht,ft)]
+    result=lambda s:"H" if s[0]>s[1] else "A" if s[0]<s[1] else "D"
+    b1,b2=all(ht),all(sh)
+    y={"ht_btts_yes":int(b1),"sh_btts_yes":int(b2),"both_halves_btts_yes":int(b1 and b2),"both_halves_btts_no":int(not b1 and not b2)}
+    for prefix,score in (("ht",ht),("sh",sh)):
+        for threshold,suffix in ((0,"05"),(1,"15"),(2,"25")):
+            y[prefix+"_over_"+suffix]=int(sum(score)>threshold)
+    return result(ht)+result(ft),y
+
+def evaluate(row,ht,ft):
+    """Caller must independently verify final and halftime scores and identity."""
+    actual,y=outcomes(ht,ft)
+    ranked=sorted(row["htft"],key=row["htft"].get,reverse=True)[:2]
+    return {"top1":int(actual==ranked[0]),"secondOnly":int(actual==ranked[1]),"top2":int(actual in ranked),
+            "baselineBrier":{k:(row["baselineGoals"][k]-v)**2 for k,v in y.items()},
+            "challengerBrier":{k:(row["challengerGoals"][k]-v)**2 for k,v in y.items()}}
+
+
+===== scripts/ht_ft_prediction_package/src/prospective_capture.py (blob 409588624df7d03e3a47ed4acb32231fd592e7a8) =====
+"""Generate isolated pre-match HT/FT research records from the existing fixture feed."""
+import json
+import sys
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+from collections import Counter, defaultdict
+from zoneinfo import ZoneInfo
+import pandas as pd
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from bayes_daily_shadow import LEAGUES, team_key
+from data_loader import load_matches
+from features import get_features_for_match
+from models.predictor import predict_all_models
+from models.opponent_research import opponent_markets
+from prospective_archive import merge, timestamp, MARKETS
+
+TR=ZoneInfo("Europe/Istanbul")
+
+def enriched_half_distribution(preview, history, home, away, *, recent_venue=False):
+    """Allocate frozen full-match means using prior half-specific scoring shares."""
+    import math
+    means=preview["expectedGoals"]
+    if len(means)!=2 or not all(math.isfinite(v) and 0<=v<=10 for v in means):raise ValueError("means")
+    def share(team, scored):
+        rows=history.loc[(history.home==team)|(history.away==team)].tail(10)
+        if len(rows)<10:raise ValueError("half history")
+        first=total=0.
+        for x in rows.itertuples():
+            own_home=x.home==team
+            use_home=own_home if scored else not own_home
+            first+=x.ht_hg if use_home else x.ht_ag
+            total+=x.ft_hg if use_home else x.ft_ag
+        return (first+4.5)/(total+10)
+    def weighted_share(team,scored,venue):
+        import math
+        rows=history.loc[(history.home==team)|(history.away==team)].tail(20)
+        latest=history.date.max()
+        first=total=0.
+        for x in rows.itertuples():
+            own_home=x.home==team
+            use_home=own_home if scored else not own_home
+            weight=math.exp(-math.log(2)*max(0,(latest-x.date).days)/45)
+            weight*=1.5 if own_home==venue else .75
+            first+=weight*(x.ht_hg if use_home else x.ht_ag)
+            total+=weight*(x.ft_hg if use_home else x.ft_ag)
+        return (first+4.5)/(total+10)
+    if recent_venue:
+        fractions=[(weighted_share(home,True,True)+weighted_share(away,False,False))/2,(weighted_share(away,True,False)+weighted_share(home,False,True))/2]
+    else:
+        fractions=[(share(home,True)+share(away,False))/2,(share(away,True)+share(home,False))/2]
+    first=[m*f for m,f in zip(means,fractions)]
+    second=[m-v for m,v in zip(means,first)]
+    def mass(l):
+        p=[math.exp(-l)]
+        for i in range(1,31):p.append(p[-1]*l/i)
+        return p
+    def diff_dist(means):
+        a,b=map(mass,means)
+        out=defaultdict(float)
+        for i,x in enumerate(a):
+            for j,y in enumerate(b):out[i-j]+=x*y
+        return out
+    sign=lambda n:"H" if n>0 else "A" if n<0 else "D"
+    htft={a+b:0. for a in "HDA" for b in "HDA"}
+    for d,p in diff_dist(first).items():
+        for e,q in diff_dist(second).items():htft[sign(d)+sign(d+e)]+=p*q
+    z=sum(htft.values())
+    htft={k:v/z for k,v in htft.items()}
+    goals={}
+    for prefix,(h,a) in (("ht",first),("sh",second)):
+        goals[prefix+"_btts_yes"]=(1-math.exp(-h))*(1-math.exp(-a))
+        l=h+a
+        for n,suffix in ((0,"05"),(1,"15"),(2,"25")):
+            goals[prefix+"_over_"+suffix]=max(0.,1-sum(math.exp(-l)*l**i/math.factorial(i) for i in range(n+1)))
+    x,y=goals["ht_btts_yes"],goals["sh_btts_yes"]
+    goals["both_halves_btts_yes"]=x*y
+    goals["both_halves_btts_no"]=(1-x)*(1-y)
+    return htft,goals
+
+def half_model_challengers(preview,history,home,away):
+    """Research alternatives on the same prematch history; never overwrite frozen V2."""
+    result={}
+    result["recentVenue"]=enriched_half_distribution(preview,history,home,away,recent_venue=True)
+    xg=preview.get("xgResearch") or {}
+    if xg.get("source")=="pitchapi_lightgbm_calibrated" and xg.get("productionApproved") is False:
+        rates=xg.get("expectedGoals")
+        import math
+        if isinstance(rates,list) and len(rates)==2 and all(type(v) in (int,float) and math.isfinite(v) and .15<=v<=4 for v in rates):
+            result["xgRecentVenue"]=enriched_half_distribution({"expectedGoals":rates},history,home,away,recent_venue=True)
+    return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
+
+def generate(daily, matches, now, clock, preview=None):
+    previews=defaultdict(list)
+    if preview and preview.get("mode")=="research_only" and preview.get("productionApproved") is False and preview.get("model")=="elo_shots_poisson_frozen":
+        for p in preview.get("forecasts",[]):previews[str(p.get("eventId"))].append(p)
+
+    cutoff=pd.Timestamp(now.astimezone(TR).date())
+    matches=matches.loc[(matches.date<cutoff)&(matches.sh_hg>=0)&(matches.sh_ag>=0)&(matches.ht_hg>=0)&(matches.ht_ag>=0)].copy()
+    matches=matches.drop_duplicates()
+    keys=["league","date","home","away"]
+    matches=matches.loc[~matches.duplicated(keys,keep=False)].sort_values("date")
+    rows=[]; skips=Counter(); seen=set()
+    for f in daily.get("upcoming",[]):
+        try:
+            kickoff=timestamp(f["fixtureKickoff"])
+            if not now<kickoff<=now+timedelta(hours=48):continue
+            if f.get("fixtureSource")!="ESPN" or not str(f["fixtureEventId"]).isdigit():raise ValueError("fixture")
+            league=LEAGUES[f["league"]]
+            event=str(f["fixtureEventId"])
+            key=(league,event)
+            if key in seen:continue
+            h,a=f["match"].split(" – ")
+            history=matches.loc[matches.league==league]
+            if len(history)<100:skips["league_history"]+=1;continue
+            names=defaultdict(set)
+            for t in set(history.home)|set(history.away):
+                names[team_key(league,t)].add(t)
+            hs,aws=names[team_key(league,h)],names[team_key(league,a)]
+            if len(hs)!=1 or len(aws)!=1:skips["unmatched_team"]+=1;continue
+            home,away=next(iter(hs)),next(iter(aws))
+            if home==away:raise ValueError("team identity")
+            if any(history.loc[(history.home==t)|(history.away==t),"date"].max()<cutoff-pd.Timedelta(days=45) for t in (home,away)):
+                skips["stale_history"]+=1;continue
+            features=get_features_for_match(history,home,away)
+            if not features["sufficient_data"]:skips["insufficient_history"]+=1;continue
+            baseline=predict_all_models(features)
+            challenger=opponent_markets(features,history,home,away)
+            if baseline["status"]!="OK" or challenger is None:skips["model_unavailable"]+=1;continue
+            research={}
+            version="htft-baseline-opponent90-v1"
+            htft=baseline["ensemble_htft"]
+            candidates=[p for p in previews[event] if p.get("league")==f["league"] and p.get("match")==f["match"] and timestamp(p["kickoff"])==kickoff and timestamp(p["generatedAt"])<=now and timestamp(p["generatedAt"])<kickoff and p.get("historyCutoffExclusive")==str(cutoff.date())]
+            if len(candidates)==1:
+                try:
+                    htft,challenger=enriched_half_distribution(candidates[0],history,home,away)
+                    version="htft-elo-shots-half-v2"
+                    try:research=half_model_challengers(candidates[0],history,home,away)
+                    except (ValueError,TypeError,KeyError,AttributeError):skips["half_challenger_unavailable"]+=1
+                except (ValueError,TypeError,KeyError):skips["enriched_half_unavailable"]+=1
+            stamp=clock()
+            if stamp>=kickoff:skips["started"]+=1;continue
+            rows.append({"league":league,"eventId":event,"home":home,"away":away,"fixtureHome":h,"fixtureAway":a,
+                         "kickoff":kickoff.isoformat(),"generatedAt":stamp.isoformat(),"historyCutoffExclusive":str(cutoff.date()),
+                         "modelVersion":version,"halfResearch":research,"htft":{k:float(v) for k,v in htft.items()},
+                         "baselineGoals":{k:float(baseline["poisson"][k]) for k in sorted(MARKETS)},
+                         "challengerGoals":{k:float(challenger[k]) for k in sorted(MARKETS)}})
+            seen.add(key)
+        except (ValueError,KeyError,TypeError,AttributeError):skips["invalid_fixture"]+=1
+    return rows,dict(skips)
+
+if __name__=="__main__":
+    now=datetime.now(timezone.utc)
+    clock=lambda:datetime.now(timezone.utc)
+    daily=json.loads(Path("daily.json").read_text())
+    matches=load_matches(leagues=list(LEAGUES.values()))
+    preview_path=Path("current_exact_score_preview.json")
+    preview=json.loads(preview_path.read_text()) if preview_path.exists() else None
+    rows,skips=generate(daily,matches,now,clock,preview)
+    p=Path("htft_prospective_archive.json")
+    old=json.loads(p.read_text()) if p.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    stamp=clock()
+    rows=[r for r in rows if timestamp(r["kickoff"])>stamp+timedelta(minutes=5)]
+    # Keep existing fixture keys immutable. Store second model in its own ledger.
+    # Separate append-only capture of experimental forecasts, even if V2
+    # already has a frozen prediction for this fixture.
+    research_path=Path("htft_half_research_archive.json")
+    research_old=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    research_rows=[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2" and r.get("halfResearch")]
+    research=merge(research_old,research_rows,stamp)
+    research_path.write_text(json.dumps(research,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    print(json.dumps({"halfResearchArchived":len(research["records"]),"halfResearchAdded":len(research["records"])-len(research_old["records"])}))
+    v2path=Path("htft_v2_archive.json")
+    v2old=json.loads(v2path.read_text()) if v2path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    # Independent append-only ledger for newly generated research predictions.
+    research_path=Path("htft_half_research_archive.json")
+    research_old=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    research_rows=[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2" and r.get("halfResearch")]
+    research_archive=merge(research_old,research_rows,stamp)
+    research_path.write_text(json.dumps(research_archive,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    print(json.dumps({"halfResearchArchived":len(research_archive["records"]),"halfResearchAdded":len(research_archive["records"])-len(research_old["records"])}))
+    v2=merge(v2old,[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2"],stamp)
+    v2path.write_text(json.dumps(v2,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    print(json.dumps({"v2Archived":len(v2["records"]),"v2Added":len(v2["records"])-len(v2old["records"])}))
+    result=merge(old,[r for r in rows if r["modelVersion"]!="htft-elo-shots-half-v2"],stamp)
+    p.write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    print(json.dumps({"captured":len(rows),"added":len(result["records"])-len(old["records"]),"archived":len(result["records"]),"skipped":skips}))
+
+
+===== scripts/ht_ft_prediction_package/src/prospective_results.py (blob 11cb5119a23df5ffce1c53cef0648df6e491f0dc) =====
+"""Two-source HT/FT research settlement; never modifies forecast archive."""
+import json,sys
+from pathlib import Path
+from datetime import datetime,timezone,timedelta
+from collections import Counter
+from zoneinfo import ZoneInfo
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from results_source_pilot import read
+from nine_league_results_pilot import SOURCES
+from bayes_daily_shadow import team_key
+from data_loader import load_matches
+from prospective_archive import evaluate,timestamp,outcomes,validate,MARKETS
+TR=ZoneInfo("Europe/Istanbul")
+ESPN={csv:espn for csv,espn in SOURCES.values()}
+
+def integer(v):
+    if type(v) is int and v>=0:return v
+    if isinstance(v,str) and v.isascii() and v.isdigit():return int(v)
+    raise ValueError("score")
+
+def espn_score(payload,row):
+    events=[e for e in payload["events"] if str(e["id"])==row["eventId"]]
+    if len(events)!=1:return None
+    c,=events[0]["competitions"]
+    status=c["status"]["type"]
+    if status.get("completed") is not True or status.get("name")!="STATUS_FULL_TIME":return None
+    if timestamp(c["date"])!=timestamp(row["kickoff"]):return None
+    teams={t["homeAway"]:t for t in c["competitors"]}
+    if len(c["competitors"])!=2 or set(teams)!={"home","away"}:return None
+    ht=[];ft=[]
+    for side in ("home","away"):
+        t=teams[side]
+        if team_key(row["league"],t["team"]["displayName"])!=team_key(row["league"],row[side]):return None
+        periods=t.get("linescores",[])
+        if len(periods)!=2:return None
+        # ESPN soccer linescores represent goals per period.
+        first,second=[integer(p.get("displayValue",p.get("value"))) for p in periods]
+        total=integer(t["score"])
+        if first+second!=total:return None
+        ht.append(first);ft.append(total)
+    outcomes(ht,ft)
+    return ht,ft
+
+def report(archive,matches,now,reader=read):
+    if archive.get("mode")!="research_only" or archive.get("productionApproved") is not False:raise ValueError("scope")
+    rows=[];counts=Counter();cache={}
+    for key,r in archive["records"].items():
+        item={"id":key,"status":"pending"}
+        try:
+            k=timestamp(r["kickoff"]);g=timestamp(r["generatedAt"])
+            validate(r,g)
+            if k+timedelta(minutes=90)>now:
+                counts["pending"]+=1;rows.append(item);continue
+            day=k.astimezone(TR).date()
+            # CSV dates are local to the competition, not Istanbul.
+            zones={"E0":"Europe/London","E1":"Europe/London","P1":"Europe/Lisbon","SP1":"Europe/Madrid","D1":"Europe/Berlin","F1":"Europe/Paris","I1":"Europe/Rome","N1":"Europe/Amsterdam","T1":"Europe/Istanbul"}
+            csv_day=k.astimezone(ZoneInfo(zones.get(r["league"],"Europe/Istanbul"))).date()
+            candidates=matches.loc[(matches.league==r["league"])&(matches.date.dt.date==csv_day)&(matches.home==r["home"])&(matches.away==r["away"])]
+            scores=candidates[["ht_hg","ht_ag","ft_hg","ft_ag"]].drop_duplicates()
+            evidence={}
+            errors=[]
+            if len(scores)==1:
+                a,b,c,d=map(int,scores.iloc[0])
+                csv=([a,b],[c,d])
+                outcomes(*csv)
+                evidence["https://www.football-data.co.uk/"]=csv
+            else:
+                errors.append("CSV absent or ambiguous")
+            urls=[f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/scoreboard?dates={d:%Y%m%d}" for d in dict.fromkeys((day,csv_day))]
+            urls.append(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ESPN[r['league']]}/summary?event={r['eventId']}")
+            for url in urls:
+                try:
+                    if url not in cache:cache[url]=json.loads(reader(url))
+                    payload=cache[url]
+                    if "/summary?" in url:payload={"events":[payload.get("header",{})]}
+                    espn=espn_score(payload,r)
+                    if espn is not None:
+                        evidence[url]=espn
+                        break
+                except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
+                    errors.append("ESPN: "+str(exc)[:80])
+            if not any("espn.com" in u for u in evidence):
+                errors.append("ESPN final or halftime evidence unavailable")
+            if len(evidence)<2:
+                codes={"E0":"en.1","E1":"en.2","D1":"de.1","SP1":"es.1","I1":"it.1","F1":"fr.1","N1":"nl.1","P1":"pt.1","T1":"tr.1"}
+                year=csv_day.year if csv_day.month>=7 else csv_day.year-1
+                url=f"https://raw.githubusercontent.com/openfootball/football.json/master/{year}-{str(year+1)[-2:]}/{codes[r['league']]}.json"
+                try:
+                    if url not in cache:cache[url]=json.loads(reader(url))
+                    candidates=[m for m in cache[url]["matches"] if m.get("date")==csv_day.isoformat() and team_key(r["league"],m["team1"])==team_key(r["league"],r["home"]) and team_key(r["league"],m["team2"])==team_key(r["league"],r["away"])]
+                    if len(candidates)==1:
+                        score=candidates[0].get("score",{})
+                        ht,ft=score["ht"],score["ft"]
+                        outcomes(ht,ft)
+                        evidence[url]=(ht,ft)
+                    else:errors.append("OpenFootball absent or ambiguous")
+                except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
+                    errors.append("OpenFootball: "+str(exc)[:80])
+            if len(evidence)<2:
+                if len(evidence)==1:
+                    source,(ht,ft)=next(iter(evidence.items()))
+                    item.update(status="provisional",ht=ht,ft=ft,sources=[source],reason="Second independent source pending")
+                else:
+                    item.update(status="unverified",reason="; ".join(errors)[:180])
+            elif any(v!=next(iter(evidence.values())) for v in evidence.values()):
+                item.update(status="conflict",evidence=evidence)
+            else:
+                ht,ft=next(iter(evidence.values()))
+                item.update(status="verified",ht=ht,ft=ft,metrics=evaluate(r,ht,ft),sources=list(evidence))
+        except (ValueError,KeyError,TypeError,IndexError,OSError,AttributeError) as exc:
+            item.update(status="unverified",reason=str(exc)[:180])
+        counts[item["status"]]+=1;rows.append(item)
+    # Report completed single-source matches separately from corroborated results.
+    # Never include conflicts, unfinished fixtures or missing halftime scores.
+    observed=[]
+    market_stats={k:[] for k in sorted(MARKETS)}
+    for item in rows:
+        if item["status"] not in ("verified","provisional"):continue
+        record=archive["records"][item["id"]]
+        observed.append(evaluate(record,item["ht"],item["ft"]))
+        _,actual=outcomes(item["ht"],item["ft"])
+        for k in market_stats:
+            p=record["challengerGoals"][k]
+            y=int(actual[k])
+            market_stats[k].append((p,y))
+    observed_n=len(observed)
+    observed_summary={"matches":observed_n,"verified":counts["verified"],"singleSource":counts["provisional"],"metrics":{k:sum(r[k] for r in observed)/observed_n for k in ("top1","secondOnly","top2")} if observed_n else None}
+    observed_summary["markets"]={k:{"matches":len(v),"accuracy":sum((p>=.5)==bool(y) for p,y in v)/len(v),"eventRate":sum(y for p,y in v)/len(v),"meanProbability":sum(p for p,y in v)/len(v),"brier":sum((p-y)**2 for p,y in v)/len(v)} for k,v in market_stats.items() if v}
+    # Diagnose first-half versus full-time errors independently, without changing forecasts.
+    diagnostic={k:{"matches":0,"htHits":0,"ftHits":0,"jointHits":0,"htMissFtHit":0,"htHitFtMiss":0,"expectedHtHits":0.0} for k in ("H","D","A")}
+    for item in rows:
+        if item["status"] not in ("verified","provisional"):continue
+        row=archive["records"][item["id"]]
+        actual,_=outcomes(item["ht"],item["ft"])
+        predicted=max(row["htft"],key=row["htft"].get)
+        bucket=diagnostic[predicted[0]]
+        h=predicted[0]==actual[0]; f=predicted[1]==actual[1]
+        bucket["matches"]+=1
+        bucket["htHits"]+=int(h);bucket["ftHits"]+=int(f)
+        bucket["jointHits"]+=int(h and f)
+        bucket["htMissFtHit"]+=int(not h and f)
+        bucket["htHitFtMiss"]+=int(h and not f)
+        bucket["expectedHtHits"]+=sum(v for k,v in row["htft"].items() if k[0]==predicted[0])
+    for bucket in diagnostic.values():
+        n=bucket["matches"]
+        bucket["htAccuracy"]=bucket["htHits"]/n if n else None
+        bucket["ftAccuracy"]=bucket["ftHits"]/n if n else None
+        bucket["meanHtProbability"]=bucket["expectedHtHits"]/n if n else None
+    observed_summary["halfErrorDiagnostic"]=diagnostic
+    settled=[r["metrics"] for r in rows if r["status"]=="verified"]
+    n=len(settled)
+    summary=None if not n else {**{k:sum(r[k] for r in settled)/n for k in ("top1","secondOnly","top2")},**{m:{k:sum(r[m][k] for r in settled)/n for k in sorted(MARKETS)} for m in ("baselineBrier","challengerBrier")}}
+    by_model={}
+    for item in rows:
+        record=archive["records"][item["id"]]
+        version=record["modelVersion"]
+        group=by_model.setdefault(version,{"archived":0,"verified":0,"top1Hits":0,"top2Hits":0,"leagues":{}})
+        league=group["leagues"].setdefault(record["league"],{"archived":0,"verified":0,"top1Hits":0,"top2Hits":0})
+        for bucket in (group,league):
+            bucket["archived"]+=1
+            if item["status"]=="verified":
+                bucket["verified"]+=1
+                bucket["top1Hits"]+=item["metrics"]["top1"]
+                bucket["top2Hits"]+=item["metrics"]["top2"]
+    for group in by_model.values():
+        for bucket in [group,*group["leagues"].values()]:
+            for k in ("top1","top2"):
+                bucket[k+"Rate"]=bucket[k+"Hits"]/bucket["verified"] if bucket["verified"] else None
+    return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(rows),"settled":n,"counts":dict(counts),"observedCompleted":observed_summary,"metrics":summary,"byModel":by_model,"rows":rows}
+
+if __name__=="__main__":
+    p=Path("htft_prospective_archive.json")
+    archive=json.loads(p.read_text())
+    matches=load_matches(leagues=list(ESPN))
+    result=report(archive,matches,datetime.now(timezone.utc))
+    Path("htft_prospective_performance.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
+    print(json.dumps({k:v for k,v in result.items() if k!="rows"}))
+    v2path=Path("htft_v2_archive.json")
+    if not v2path.exists():
+        v2path.write_text(json.dumps({"mode":"research_only","productionApproved":False,"records":{}})+"\n")
+    v2=report(json.loads(v2path.read_text()),matches,datetime.now(timezone.utc))
+    # Compare identical completed fixtures, excluding ambiguous or conflicting scores.
+    first={r["id"]:r for r in result["rows"] if r["status"] in ("verified","provisional")}
+    second={r["id"]:r for r in v2["rows"] if r["status"] in ("verified","provisional")}
+    v2archive=json.loads(v2path.read_text())["records"]
+    common=[]
+    for ident in sorted(first.keys() & second.keys()):
+        x,y=first[ident],second[ident]
+        old,new=archive["records"][ident],v2archive[ident]
+        if any(old.get(k)!=new.get(k) for k in ("league","eventId","home","away","kickoff")):continue
+        if x["ht"]!=y["ht"] or x["ft"]!=y["ft"]:continue
+        common.append((evaluate(old,x["ht"],x["ft"]),evaluate(new,y["ht"],y["ft"])))
+    n=len(common)
+    comparison={"matches":n,"productionApproved":False,"models":{}}
+    for i,name in enumerate(("original","eloV2")):
+        comparison["models"][name]={"top1":sum(v[i]["top1"] for v in common)/n if n else None,"top2":sum(v[i]["top2"] for v in common)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in common)/n for k in sorted(MARKETS)} if n else {}}
+    # Evaluate frozen half-model challengers against V2 on exactly the same matches.
+    # No retroactive forecasts: older records without halfResearch are excluded.
+    import math
+    research_path=Path("htft_half_research_archive.json")
+    if not research_path.exists():
+        research_path.write_text(json.dumps({"mode":"research_only","productionApproved":False,"records":{}})+"\n")
+    research_archive=json.loads(research_path.read_text())
+    research_report=report(research_archive,matches,datetime.now(timezone.utc))
+    research_completed={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
+    research_path=Path("htft_half_research_archive.json")
+    research_archive=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    research_report=report(research_archive,matches,datetime.now(timezone.utc))
+    research_finished={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
+    half_comparison={}
+    for name in ("recentVenue","xgRecentVenue"):
+        pairs=[]
+        for ident,item in research_completed.items():
+            row=research_archive["records"][ident]
+            candidate=row.get("halfResearch",{}).get(name)
+            if not isinstance(candidate,dict) or candidate.get("productionApproved") is not False:continue
+            probs=candidate.get("htft",{});goals=candidate.get("goals",{})
+            if set(probs)!=set(row["htft"]) or set(goals)!=set(MARKETS):continue
+            if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in [*probs.values(),*goals.values()]):continue
+            if abs(sum(probs.values())-1)>1e-8:continue
+            actual,_=outcomes(item["ht"],item["ft"])
+            def measure(r):
+                m=evaluate(r,item["ht"],item["ft"])
+                m["logLoss"]=-math.log(max(1e-15,r["htft"][actual]))
+                return m
+            pairs.append((measure(row),measure(dict(row,htft=probs,challengerGoals=goals))))
+        n=len(pairs)
+        metrics={}
+        for i,label in enumerate(("eloV2","challenger")):
+            metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
+        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in research_archive["records"].values()),"matches":n,"models":metrics,"productionApproved":False}
+    v2["halfResearchComparison"]=half_comparison
+    v2["halfResearchArchived"]=len(research_archive["records"])
+    result["pairedComparison"]=comparison
+    v2["pairedComparison"]=comparison
+    Path("htft_prospective_performance.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
+    Path("htft_v2_performance.json").write_text(json.dumps(v2,ensure_ascii=False,indent=2)+"\n")
+    print("HTFT_V2",json.dumps({k:v for k,v in v2.items() if k!="rows"}))
+
+
+
+===== scripts/ht_ft_prediction_package/src/models/bayes_model.py (blob 9ec67e2926341642997b809b941fce863c96d961) =====
+"""
+Simple Bayesian / empirical frequency model.
+Uses historical frequencies of markets with Dirichlet-style smoothing
+and team-specific rate adjustments from features.
+"""
+import numpy as np
+from typing import Dict, Optional
+from collections import Counter
+
+
+def bayesian_rate_estimate(observed_mean: float, n: int, prior_mean: float = 0.5, prior_strength: float = 5.0) -> float:
+    """Posterior mean for a rate (conjugate normal/gamma approximation or simple shrinkage)."""
+    if n <= 0:
+        return prior_mean
+    weight = n / (n + prior_strength)
+    return weight * observed_mean + (1 - weight) * prior_mean
+
+
+def predict_bayes(features: Dict, history_stats: Optional[Dict] = None) -> Dict:
+    """
+    Bayesian-style prediction.
+    Shrinks team form toward league average, then uses Poisson-like enumeration
+    or direct market frequencies if available.
+    For simplicity and robustness, we re-use Poisson machinery with shrunk rates.
+    """
+    if not features.get("sufficient_data", False):
+        return {"status": "PAS", "reason": "insufficient_data"}
+
+    # Shrink form toward league defaults
+    hf = features.get("home_form7", {})
+    af = features.get("away_form7", {})
+    prior_ht_h, prior_ht_a = 0.55, 0.40
+    prior_sh_h, prior_sh_a = 0.75, 0.55
+
+    n_h = hf.get("matches", 0)
+    n_a = af.get("matches", 0)
+
+    ht_home = bayesian_rate_estimate(hf.get("ht_goals_scored", prior_ht_h), n_h, prior_ht_h, 8.0)
+    ht_away = bayesian_rate_estimate(af.get("ht_goals_scored", prior_ht_a), n_a, prior_ht_a, 8.0)
+    sh_home = bayesian_rate_estimate(hf.get("sh_goals_scored", prior_sh_h), n_h, prior_sh_h, 8.0)
+    sh_away = bayesian_rate_estimate(af.get("sh_goals_scored", prior_sh_a), n_a, prior_sh_a, 8.0)
+
+    # Further adjust with coefficients if available
+    hc = features.get("home_coeff", {})
+    ac = features.get("away_coeff", {})
+    if hc and ac:
+        ht_home *= (hc.get("home_att_ht", 1.0) ** 0.5) * (ac.get("away_def_ht", 1.0) ** 0.5)
+        ht_away *= (ac.get("away_att_ht", 1.0) ** 0.5) * (hc.get("home_def_ht", 1.0) ** 0.5)
+        sh_home *= (hc.get("home_att_sh", 1.0) ** 0.5) * (ac.get("away_def_sh", 1.0) ** 0.5)
+        sh_away *= (ac.get("away_att_sh", 1.0) ** 0.5) * (hc.get("home_def_sh", 1.0) ** 0.5)
+
+    rates = {
+        "ht_home": np.clip(ht_home, 0.15, 2.5),
+        "ht_away": np.clip(ht_away, 0.10, 2.2),
+        "sh_home": np.clip(sh_home, 0.20, 3.0),
+        "sh_away": np.clip(sh_away, 0.15, 2.8),
+    }
+
+    # Reuse Poisson enumeration for market probabilities (Bayesian rates)
+    from .poisson_model import compute_all_markets
+    markets = compute_all_markets(rates)
+    markets["model"] = "bayes"
+    markets["status"] = "OK"
+    markets["rates"] = rates
+    return markets
+
+
+===== scripts/ht_ft_prediction_package/src/models/conditional_research.py (blob 44a4213671632fac428a06caa31d125066a80cc4) =====
+"""Research-only conditional half score model. Not a production predictor."""
+import numpy as np
+from .poisson_model import expected_rates, poisson_probs
+
+CODES = ("HH","HD","HA","DH","DD","DA","AH","AD","AA")
+MARKETS = ("ht_btts_yes","sh_btts_yes","both_halves_btts_yes","both_halves_btts_no",
+           "ht_over_05","ht_over_15","ht_over_25","sh_over_05","sh_over_15","sh_over_25")
+
+def conditional_markets(features, history, max_goals=10):
+    cols = ["ht_hg","ht_ag","sh_hg","sh_ag"]
+    avg = history[cols].mean().to_dict()
+    if not all(np.isfinite(v) and v > 0 for v in avg.values()):
+        return None
+    rates = expected_rates(features, league_avg=avg)
+    # Estimate second-half score-state effects exclusively from past league matches.
+    # Shrink small groups toward the league mean (30 pseudo-observations).
+    states = np.sign(history["ht_hg"] - history["ht_ag"])
+    factors = {}
+    for state in (-1,0,1):
+        group = history.loc[states == state]
+        factors[state] = tuple((group[c].sum()+30*avg[c]) /
+                               ((len(group)+30)*avg[c]) for c in ("sh_hg","sh_ag"))
+    axis = np.arange(max_goals+1)
+    h,a = np.meshgrid(axis,axis,indexing="ij")
+    diff = h-a
+    sh_btts = (h>0)&(a>0)
+    total = h+a
+    half = np.outer(poisson_probs(rates["ht_home"],max_goals),
+                    poisson_probs(rates["ht_away"],max_goals))
+    second = {s:np.outer(poisson_probs(rates["sh_home"]*f[0],max_goals),
+                         poisson_probs(rates["sh_away"]*f[1],max_goals))
+              for s,f in factors.items()}
+    result = dict.fromkeys(MARKETS,0.0)
+    combos = dict.fromkeys(CODES,0.0)
+    for i,j in np.ndindex(half.shape):
+        weight = float(half[i,j])
+        state = int(np.sign(i-j))
+        p = second[state]
+        ht = "H" if state>0 else "A" if state<0 else "D"
+        final = diff+i-j
+        for label,mask in (("H",final>0),("D",final==0),("A",final<0)):
+            combos[ht+label] += weight*float(p[mask].sum())
+        b1 = i>0 and j>0
+        b2 = float(p[sh_btts].sum())
+        result["ht_btts_yes"] += weight*b1
+        result["sh_btts_yes"] += weight*b2
+        result["both_halves_btts_yes"] += weight*b1*b2
+        result["both_halves_btts_no"] += weight*(not b1)*(1-b2)
+        for threshold,suffix in ((0,"05"),(1,"15"),(2,"25")):
+            result["ht_over_"+suffix] += weight*(i+j>threshold)
+            result["sh_over_"+suffix] += weight*float(p[total>threshold].sum())
+    assert abs(sum(combos.values())-1)<1e-8
+    return {"ht_ft":combos,**{k:min(1.,max(0.,v)) for k,v in result.items()}}
+
+
+===== scripts/ht_ft_prediction_package/src/models/monte_carlo_model.py (blob b9c3d70f52ba3f97eb634a61e66f37dda26f70d1) =====
+"""
+Monte Carlo simulation model.
+Simulates many matches using Poisson rates (or more complex processes)
+and estimates market probabilities from the empirical distribution of simulations.
+Useful for joint events like both-halves BTTS.
+"""
+import numpy as np
+from typing import Dict, Optional
+from .poisson_model import expected_rates
+
+
+def simulate_match(rates: Dict, n_sims: int = 20000, seed: Optional[int] = None) -> Dict:
+    """Run Monte Carlo simulations and compute market frequencies."""
+    rng = np.random.default_rng(seed)
+    ht_h = rng.poisson(rates["ht_home"], n_sims)
+    ht_a = rng.poisson(rates["ht_away"], n_sims)
+    sh_h = rng.poisson(rates["sh_home"], n_sims)
+    sh_a = rng.poisson(rates["sh_away"], n_sims)
+
+    ft_h = ht_h + sh_h
+    ft_a = ht_a + sh_a
+
+    # HT result
+    ht_res = np.where(ht_h > ht_a, "H", np.where(ht_h == ht_a, "D", "A"))
+    # FT result
+    ft_res = np.where(ft_h > ft_a, "H", np.where(ft_h == ft_a, "D", "A"))
+    combos = np.char.add(ht_res.astype(str), ft_res.astype(str))
+
+    ht_ft_counts = {c: 0 for c in ["HH", "HD", "HA", "DH", "DD", "DA", "AH", "AD", "AA"]}
+    for c in combos:
+        if c in ht_ft_counts:
+            ht_ft_counts[c] += 1
+
+    ht_ft_probs = {k: v / n_sims for k, v in ht_ft_counts.items()}
+
+    ht_btts = (ht_h > 0) & (ht_a > 0)
+    sh_btts = (sh_h > 0) & (sh_a > 0)
+    both_btts = ht_btts & sh_btts
+    neither_btts = ~ht_btts & ~sh_btts
+
+    ht_total = ht_h + ht_a
+    sh_total = sh_h + sh_a
+
+    return {
+        "ht_ft": ht_ft_probs,
+        "ht_btts_yes": float(ht_btts.mean()),
+        "ht_btts_no": float(1.0 - ht_btts.mean()),
+        "sh_btts_yes": float(sh_btts.mean()),
+        "sh_btts_no": float(1.0 - sh_btts.mean()),
+        "both_halves_btts_yes": float(both_btts.mean()),
+        "both_halves_btts_no": float(neither_btts.mean()),
+        "ht_over_05": float((ht_total > 0.5).mean()),
+        "ht_over_15": float((ht_total > 1.5).mean()),
+        "ht_over_25": float((ht_total > 2.5).mean()),
+        "sh_over_05": float((sh_total > 0.5).mean()),
+        "sh_over_15": float((sh_total > 1.5).mean()),
+        "sh_over_25": float((sh_total > 2.5).mean()),
+        "n_sims": n_sims,
+        "rates": rates,
+    }
+
+
+def predict_monte_carlo(features: Dict, n_sims: int = 15000, seed: int = 42) -> Dict:
+    if not features.get("sufficient_data", False):
+        return {"status": "PAS", "reason": "insufficient_data"}
+    rates = expected_rates(features)
+    markets = simulate_match(rates, n_sims=n_sims, seed=seed)
+    markets["model"] = "monte_carlo"
+    markets["status"] = "OK"
+    return markets
+
+
+===== scripts/ht_ft_prediction_package/src/models/opponent_research.py (blob 4619399ae93f330ad53ad5430b6f11ce40f5130f) =====
+"""Research-only opponent strengths with time decay."""
+import numpy as np
+from .conditional_research import conditional_markets
+
+
+def opponent_features(features, history, home, away,
+                      prior=8., iterations=8, half_life=90):
+    teams = sorted(set(history.home) | set(history.away))
+    ids = {t: i for i, t in enumerate(teams)}
+
+    if home not in ids or away not in ids:
+        return None
+
+    h = history.home.map(ids).to_numpy(dtype=int)
+    a = history.away.map(ids).to_numpy(dtype=int)
+    n = len(teams)
+
+    age = (history.date.max() - history.date).dt.days
+    weights = np.exp(-np.log(2) * age.to_numpy() / half_life)
+
+    hc = dict(features["home_coeff"])
+    ac = dict(features["away_coeff"])
+
+    for half in ("ht", "sh"):
+        for venue, col, attack_idx, defense_idx in (
+            ("home", half+"_hg", h, a),
+            ("away", half+"_ag", a, h)
+        ):
+            goals = history[col].to_numpy(dtype=float)
+
+            if not np.isfinite(goals).all() or (goals < 0).any():
+                return None
+
+            mu = np.average(goals, weights=weights)
+
+            if mu <= 0:
+                return None
+
+            att = np.ones(n)
+            defense = np.ones(n)
+
+            ga = np.bincount(
+                attack_idx, weights=goals*weights,
+                minlength=n
+            )
+            gd = np.bincount(
+                defense_idx, weights=goals*weights,
+                minlength=n
+            )
+
+            for _ in range(iterations):
+                att = (ga+prior*mu)/(mu*(
+                    np.bincount(
+                        attack_idx,
+                        weights=defense[defense_idx]*weights,
+                        minlength=n
+                    )+prior
+                ))
+
+                defense = (gd+prior*mu)/(mu*(
+                    np.bincount(
+                        defense_idx,
+                        weights=att[attack_idx]*weights,
+                        minlength=n
+                    )+prior
+                ))
+
+            if venue == "home":
+                hc["home_att_"+half] = float(att[ids[home]])
+                ac["away_def_"+half] = float(defense[ids[away]])
+            else:
+                ac["away_att_"+half] = float(att[ids[away]])
+                hc["home_def_"+half] = float(defense[ids[home]])
+
+    return {
+        **features,
+        "home_coeff": hc,
+        "away_coeff": ac
+    }
+
+
+def opponent_markets(features, history, home, away):
+    adjusted = opponent_features(
+        features, history, home, away
+    )
+    return conditional_markets(
+        adjusted, history
+    ) if adjusted is not None else None
+
+
+===== scripts/ht_ft_prediction_package/src/models/poisson_model.py (blob e025623304fca97ddf8a8f69b95eec4849f4e0ff) =====
+"""
+Poisson-based model for half-time and second-half goals.
+Independent Poisson for HT home/away and SH home/away.
+Rates adjusted by team form, home/away coefficients, and optional HT score effect.
+"""
+import numpy as np
+from scipy.stats import poisson
+from typing import Dict, Tuple, Optional
+import itertools
+
+
+def poisson_probs(lam: float, max_goals: int = 8) -> np.ndarray:
+    """Probability mass for 0..max_goals under Poisson(lam)."""
+    if lam <= 0 or not np.isfinite(lam):
+        lam = 0.1
+    k = np.arange(0, max_goals + 1)
+    p = poisson.pmf(k, lam)
+    p = p / p.sum()  # renormalize in case of truncation
+    return p
+
+
+def expected_rates(features: Dict, league_avg: Optional[Dict] = None, ht_effect: Optional[Dict] = None) -> Dict:
+    """
+    Compute expected HT and SH goal rates for home and away.
+    Uses form + coefficients. Optionally modulates SH by typical HT effect.
+    """
+    if league_avg is None:
+        league_avg = {"ht_hg": 0.55, "ht_ag": 0.40, "sh_hg": 0.75, "sh_ag": 0.55}
+
+    hc = features.get("home_coeff", {})
+    ac = features.get("away_coeff", {})
+    hf7 = features.get("home_form7", {})
+    af7 = features.get("away_form7", {})
+
+    # Base rates from coefficients * league avg
+    ht_home = league_avg["ht_hg"] * hc.get("home_att_ht", 1.0) * ac.get("away_def_ht", 1.0)
+    ht_away = league_avg["ht_ag"] * ac.get("away_att_ht", 1.0) * hc.get("home_def_ht", 1.0)
+    sh_home = league_avg["sh_hg"] * hc.get("home_att_sh", 1.0) * ac.get("away_def_sh", 1.0)
+    sh_away = league_avg["sh_ag"] * ac.get("away_att_sh", 1.0) * hc.get("home_def_sh", 1.0)
+
+    # Blend with recent form (simple weighted)
+    if hf7.get("matches", 0) >= 5:
+        ht_home = 0.6 * ht_home + 0.4 * hf7.get("ht_goals_scored", ht_home)
+        sh_home = 0.6 * sh_home + 0.4 * hf7.get("sh_goals_scored", sh_home)
+    if af7.get("matches", 0) >= 5:
+        ht_away = 0.6 * ht_away + 0.4 * af7.get("ht_goals_scored", ht_away)
+        sh_away = 0.6 * sh_away + 0.4 * af7.get("sh_goals_scored", sh_away)
+
+    # Cap extremes
+    for key in ["ht_home", "ht_away", "sh_home", "sh_away"]:
+        pass  # will assign below
+    rates = {
+        "ht_home": np.clip(ht_home, 0.15, 2.5),
+        "ht_away": np.clip(ht_away, 0.10, 2.2),
+        "sh_home": np.clip(sh_home, 0.20, 3.0),
+        "sh_away": np.clip(sh_away, 0.15, 2.8),
+    }
+    return rates
+
+
+def compute_all_markets(rates: Dict, max_goals: int = 6) -> Dict:
+    """
+    From independent Poisson rates for HT and SH, compute all requested markets.
+    Returns probabilities for HT/FT 9 combos, BTTS halves, O/U, etc.
+    """
+    p_ht_h = poisson_probs(rates["ht_home"], max_goals)
+    p_ht_a = poisson_probs(rates["ht_away"], max_goals)
+    p_sh_h = poisson_probs(rates["sh_home"], max_goals)
+    p_sh_a = poisson_probs(rates["sh_away"], max_goals)
+
+    # Joint HT and SH (independent)
+    # We'll enumerate possible HT and SH scores
+    ht_ft_probs = {combo: 0.0 for combo in [
+        "HH", "HD", "HA", "DH", "DD", "DA", "AH", "AD", "AA"
+    ]}
+    ht_btts_yes = 0.0
+    sh_btts_yes = 0.0
+    both_halves_btts_yes = 0.0
+    both_halves_btts_no = 0.0  # neither half has BTTS
+
+    ht_over = {0.5: 0.0, 1.5: 0.0, 2.5: 0.0}
+    sh_over = {0.5: 0.0, 1.5: 0.0, 2.5: 0.0}
+
+    for ht_h in range(max_goals + 1):
+        for ht_a in range(max_goals + 1):
+            p_ht = p_ht_h[ht_h] * p_ht_a[ht_a]
+            if p_ht < 1e-8:
+                continue
+            ht_total = ht_h + ht_a
+            ht_btts = (ht_h > 0 and ht_a > 0)
+            if ht_btts:
+                ht_btts_yes += p_ht
+
+            for line in [0.5, 1.5, 2.5]:
+                if ht_total > line:
+                    ht_over[line] += p_ht
+
+            # HT result
+            if ht_h > ht_a:
+                ht_res = "H"
+            elif ht_h == ht_a:
+                ht_res = "D"
+            else:
+                ht_res = "A"
+
+            for sh_h in range(max_goals + 1):
+                for sh_a in range(max_goals + 1):
+                    p_sh = p_sh_h[sh_h] * p_sh_a[sh_a]
+                    p = p_ht * p_sh
+                    if p < 1e-10:
+                        continue
+
+                    sh_total = sh_h + sh_a
+                    sh_btts = (sh_h > 0 and sh_a > 0)
+                    if sh_btts:
+                        sh_btts_yes += p
+                    if ht_btts and sh_btts:
+                        both_halves_btts_yes += p
+                    if not ht_btts and not sh_btts:
+                        both_halves_btts_no += p
+
+                    for line in [0.5, 1.5, 2.5]:
+                        if sh_total > line:
+                            sh_over[line] += p
+
+                    # FT result
+                    ft_h = ht_h + sh_h
+                    ft_a = ht_a + sh_a
+                    if ft_h > ft_a:
+                        ft_res = "H"
+                    elif ft_h == ft_a:
+                        ft_res = "D"
+                    else:
+                        ft_res = "A"
+
+                    combo = ht_res + ft_res
+                    ht_ft_probs[combo] += p
+
+    # Normalize HT/FT (should already sum ~1)
+    total_htft = sum(ht_ft_probs.values())
+    if total_htft > 0:
+        ht_ft_probs = {k: v / total_htft for k, v in ht_ft_probs.items()}
+
+    return {
+        "ht_ft": ht_ft_probs,
+        "ht_btts_yes": min(ht_btts_yes, 1.0),
+        "ht_btts_no": max(1.0 - ht_btts_yes, 0.0),
+        "sh_btts_yes": min(sh_btts_yes, 1.0),
+        "sh_btts_no": max(1.0 - sh_btts_yes, 0.0),
+        "both_halves_btts_yes": min(both_halves_btts_yes, 1.0),
+        "both_halves_btts_no": min(both_halves_btts_no, 1.0),
+        "ht_over_05": ht_over[0.5],
+        "ht_over_15": ht_over[1.5],
+        "ht_over_25": ht_over[2.5],
+        "sh_over_05": sh_over[0.5],
+        "sh_over_15": sh_over[1.5],
+        "sh_over_25": sh_over[2.5],
+        "rates": rates,
+    }
+
+
+def predict_poisson(features: Dict, league_avg: Optional[Dict] = None) -> Dict:
+    """Full Poisson prediction for a match."""
+    if not features.get("sufficient_data", False):
+        return {"status": "PAS", "reason": "insufficient_data"}
+    rates = expected_rates(features, league_avg)
+    markets = compute_all_markets(rates)
+    markets["model"] = "poisson"
+    markets["status"] = "OK"
+    return markets
+
+
+===== scripts/ht_ft_prediction_package/src/models/predictor.py (blob 45419758d82263eca5300946e1f7e8179ae2792b) =====
+"""
+Unified predictor: runs Poisson, Bayes, and Monte Carlo, compares them,
+and exposes a UI-safe interface that returns only the top-2 HT/FT combinations
+with real (non-inflated) probabilities, or PAS if data is insufficient.
+"""
+from typing import Dict, List, Tuple, Optional
+import numpy as np
+from .poisson_model import predict_poisson
+from .bayes_model import predict_bayes
+from .monte_carlo_model import predict_monte_carlo
+
+
+HTFT_LABELS = {
+    "HH": "İY/MS 1/1",
+    "HD": "İY/MS 1/X",
+    "HA": "İY/MS 1/2",
+    "DH": "İY/MS X/1",
+    "DD": "İY/MS X/X",
+    "DA": "İY/MS X/2",
+    "AH": "İY/MS 2/1",
+    "AD": "İY/MS 2/X",
+    "AA": "İY/MS 2/2",
+}
+
+
+def top_two_htft(ht_ft_probs: Dict[str, float]) -> List[Dict]:
+    """Return the two highest probability HT/FT combinations with labels and raw probs."""
+    sorted_items = sorted(ht_ft_probs.items(), key=lambda x: -x[1])
+    result = []
+    for code, prob in sorted_items[:2]:
+        result.append({
+            "code": code,
+            "label": HTFT_LABELS.get(code, code),
+            "probability": round(float(prob), 4),  # raw, not inflated
+            "percentage": round(float(prob) * 100, 1),
+        })
+    return result
+
+
+def predict_all_models(features: Dict) -> Dict:
+    """Run all three models and return full results + comparison."""
+    if not features.get("sufficient_data", False):
+        return {
+            "status": "PAS",
+            "reason": "insufficient_data",
+            "ui": {"status": "PAS", "message": "Veri yetersiz"},
+        }
+
+    poisson = predict_poisson(features)
+    bayes = predict_bayes(features)
+    mc = predict_monte_carlo(features)
+
+    # Simple ensemble: average of the three for HT/FT
+    ensemble_htft = {}
+    for code in HTFT_LABELS.keys():
+        probs = []
+        for m in [poisson, bayes, mc]:
+            if m.get("status") == "OK" and "ht_ft" in m:
+                probs.append(m["ht_ft"].get(code, 0.0))
+        ensemble_htft[code] = float(np.mean(probs)) if probs else 0.0
+
+    # Renormalize ensemble
+    total = sum(ensemble_htft.values())
+    if total > 0:
+        ensemble_htft = {k: v / total for k, v in ensemble_htft.items()}
+
+    ui_top2 = top_two_htft(ensemble_htft)
+
+    return {
+        "status": "OK",
+        "poisson": poisson,
+        "bayes": bayes,
+        "monte_carlo": mc,
+        "ensemble_htft": ensemble_htft,
+        "ui": {
+            "status": "OK",
+            "top_two": ui_top2,
+            "note": "Yalnızca en yüksek iki kombinasyon gösterilir. Yüzdeler yapay olarak yükseltilmemiştir.",
+        },
+    }
+
+
+def get_ui_display(features: Dict) -> Dict:
+    """
+    Safe interface for the existing mobile UI.
+    Returns only what the UI should show: top 2 HT/FT or PAS.
+    Does not alter any existing production models.
+    """
+    result = predict_all_models(features)
+    if result["status"] != "OK":
+        return {"status": "PAS", "message": "Veri yetersiz - PAS"}
+    return result["ui"]
+
+
+===== scripts/ht_ft_prediction_package/tests/test_models.py (blob 3d9f9eef58847b466414e0d6be589f9fade7008a) =====
+"""
+Unit tests for the new HT/FT and half-time market models.
+Tests data sufficiency (PAS), probability integrity (sum ~1, no inflation),
+and basic metric functions.
+"""
+import unittest
+import sys
+import os
+import pandas as pd
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+from features import get_features_for_match, compute_team_stats
+from models.predictor import get_ui_display, top_two_htft, predict_all_models
+from models.poisson_model import predict_poisson, compute_all_markets
+from backtest import brier_score, log_loss, actual_htft
+
+
+class TestFeaturesAndPAS(unittest.TestCase):
+    def setUp(self):
+        # Minimal history
+        self.history = pd.DataFrame({
+            "date": pd.date_range("2024-01-01", periods=20),
+            "home": ["TeamA", "TeamB"] * 10,
+            "away": ["TeamB", "TeamA"] * 10,
+            "ft_hg": [1, 0] * 10,
+            "ft_ag": [0, 1] * 10,
+            "ht_hg": [1, 0] * 10,
+            "ht_ag": [0, 0] * 10,
+            "sh_hg": [0, 0] * 10,
+            "sh_ag": [0, 1] * 10,
+        })
+
+    def test_insufficient_data_returns_pas(self):
+        short = self.history.iloc[:3]
+        features = get_features_for_match(short, "TeamA", "TeamB")
+        self.assertFalse(features["sufficient_data"])
+        ui = get_ui_display(features)
+        self.assertEqual(ui["status"], "PAS")
+
+    def test_sufficient_data_produces_probs(self):
+        features = get_features_for_match(self.history, "TeamA", "TeamB")
+        # May or may not be sufficient depending on counts; force for test
+        features["sufficient_data"] = True
+        features["home_form7"] = {"matches": 7, "ht_goals_scored": 0.6, "sh_goals_scored": 0.8}
+        features["away_form7"] = {"matches": 7, "ht_goals_scored": 0.4, "sh_goals_scored": 0.5}
+        features["home_coeff"] = {"home_att_ht": 1.1, "home_def_ht": 0.9, "home_att_sh": 1.0, "home_def_sh": 1.0, "matches_home": 5}
+        features["away_coeff"] = {"away_att_ht": 0.9, "away_def_ht": 1.1, "away_att_sh": 1.0, "away_def_sh": 1.0, "matches_away": 5}
+        result = predict_all_models(features)
+        self.assertEqual(result["status"], "OK")
+        self.assertIn("top_two", result["ui"])
+        self.assertEqual(len(result["ui"]["top_two"]), 2)
+
+
+class TestProbabilities(unittest.TestCase):
+    def test_htft_probs_sum_to_one(self):
+        rates = {"ht_home": 0.6, "ht_away": 0.4, "sh_home": 0.8, "sh_away": 0.5}
+        markets = compute_all_markets(rates)
+        total = sum(markets["ht_ft"].values())
+        self.assertAlmostEqual(total, 1.0, places=3)
+
+    def test_no_probability_inflation(self):
+        features = {
+            "sufficient_data": True,
+            "home_form7": {"matches": 8, "ht_goals_scored": 0.5, "sh_goals_scored": 0.7},
+            "away_form7": {"matches": 8, "ht_goals_scored": 0.45, "sh_goals_scored": 0.6},
+            "home_coeff": {"home_att_ht": 1.0, "home_def_ht": 1.0, "home_att_sh": 1.0, "home_def_sh": 1.0, "matches_home": 4},
+            "away_coeff": {"away_att_ht": 1.0, "away_def_ht": 1.0, "away_att_sh": 1.0, "away_def_sh": 1.0, "matches_away": 4},
+        }
+        ui = get_ui_display(features)
+        for item in ui.get("top_two", []):
+            self.assertLessEqual(item["probability"], 0.5)  # realistic upper bound for a single combo
+            self.assertGreater(item["probability"], 0.01)
+
+    def test_top_two_ordered(self):
+        probs = {"HH": 0.25, "DD": 0.18, "AA": 0.12, "HD": 0.10}
+        top = top_two_htft(probs)
+        self.assertGreaterEqual(top[0]["probability"], top[1]["probability"])
+
+
+class TestMetrics(unittest.TestCase):
+    def test_brier_and_logloss(self):
+        probs = [0.7, 0.3, 0.8]
+        outs = [1, 0, 1]
+        self.assertLess(brier_score(probs, outs), 0.2)
+        self.assertGreater(log_loss(probs, outs), 0.0)
+
+    def test_actual_htft(self):
+        row = pd.Series({"ht_hg": 1, "ht_ag": 0, "ft_hg": 2, "ft_ag": 1})
+        self.assertEqual(actual_htft(row), "HH")
+        row2 = pd.Series({"ht_hg": 0, "ht_ag": 0, "ft_hg": 1, "ft_ag": 1})
+        self.assertEqual(actual_htft(row2), "DD")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+===== scripts/ht_ft_prediction_package/tests/test_prospective_archive.py (blob 1b91b143b71617ceb20124212f69c3857cef854c) =====
+"""Offline regression tests for research archive and settlement arithmetic."""
+from datetime import datetime, timezone, timedelta
+from copy import deepcopy
+import pytest
+from src.prospective_archive import merge, outcomes, evaluate, validate, CODES, MARKETS
+
+NOW=datetime(2026,12,8,10,tzinfo=timezone.utc)
+def record():
+    return dict(league="E1",eventId="123",home="A",away="B",modelVersion="test",
+        generatedAt=NOW.isoformat(),kickoff=(NOW+timedelta(hours=2)).isoformat(),
+        htft={k: (0.4 if k=="DH" else 0.25 if k=="HH" else 0.05) for k in CODES},
+        baselineGoals={k:0.3 for k in MARKETS},challengerGoals={k:0.2 for k in MARKETS})
+def empty():
+    return dict(mode="research_only",productionApproved=False,records={})
+
+def test_archive_preserves_original():
+    r=record()
+    old=merge(empty(),[r],NOW)
+    changed=deepcopy(r);changed["modelVersion"]="changed"
+    assert merge(old,[changed],NOW)["records"]["E1:123"]==r
+
+def test_started_match_rejected():
+    with pytest.raises(ValueError):
+        merge(empty(),[record()],NOW+timedelta(hours=2))
+
+def test_invalid_probability_rejected():
+    r=record();r["htft"]["HH"]=float("nan")
+    with pytest.raises(ValueError):validate(r,NOW)
+
+@pytest.mark.parametrize("ht,ft,expected",[
+    ([1,1],[2,2],(1,1,1,0)),
+    ([1,1],[2,1],(1,0,0,0)),
+    ([1,0],[2,1],(0,1,0,0)),
+    ([1,0],[2,0],(0,0,0,1)),
+])
+def test_half_btts_semantics(ht,ft,expected):
+    _,y=outcomes(ht,ft)
+    assert tuple(y[k] for k in ("ht_btts_yes","sh_btts_yes","both_halves_btts_yes","both_halves_btts_no"))==expected
+
+def test_top_two_not_double_counted():
+    r=record()
+    first=evaluate(r,[0,0],[1,0])
+    second=evaluate(r,[1,0],[2,0])
+    miss=evaluate(r,[0,1],[0,2])
+    assert [(v["top1"],v["secondOnly"],v["top2"]) for v in (first,second,miss)]==[(1,0,1),(0,1,1),(0,0,0)]
+
+def test_impossible_score_rejected():
+    with pytest.raises(ValueError):outcomes([2,0],[1,0])
+
+
+===== scripts/ht_ft_prediction_package/tests/test_prospective_results.py (blob 362006a54d4fdf522eb06f48e8e7fc980af05376) =====
+"""Offline regression tests for the prospective score verification gate."""
+import sys
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+import json
+import pandas as pd
+import pytest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from prospective_archive import MARKETS, CODES, merge, outcomes
+from prospective_results import report, espn_score
+
+K=datetime(2026,12,9,19,45,tzinfo=timezone.utc)
+def fixture():
+    return dict(league="E1",eventId="123",home="Preston",away="Portsmouth",
+        modelVersion="test",kickoff=K.isoformat(),generatedAt=(K-timedelta(hours=4)).isoformat(),
+        htft={k:1/9 for k in CODES},baselineGoals={k:.5 for k in MARKETS},
+        challengerGoals={k:.4 for k in MARKETS})
+def archive():
+    return merge(dict(mode="research_only",productionApproved=False,records={}),[fixture()],K-timedelta(hours=1))
+def history():
+    return pd.DataFrame([dict(league="E1",home="Preston",away="Portsmouth",
+        date=pd.Timestamp("2026-12-09"),ht_hg=1,ht_ag=0,ft_hg=2,ft_ag=1)])
+def payload():
+    def team(side,name,first,second):
+        return dict(homeAway=side,team=dict(displayName=name),score=str(first+second),
+                    linescores=[dict(displayValue=str(first)),dict(displayValue=str(second))])
+    return dict(events=[dict(id="123",competitions=[dict(date=K.isoformat(),
+        status=dict(type=dict(completed=True,name="STATUS_FULL_TIME")),
+        competitors=[team("home","Preston",1,1),team("away","Portsmouth",0,1)])])])
+def run(p,now=None,h=None):
+    return report(archive(),history() if h is None else h,now or K+timedelta(hours=4),
+                  reader=lambda url:json.dumps(p).encode())
+def test_matching_sources_settle():
+    r=run(payload())
+    assert r["settled"]==1 and r["rows"][0]["ht"]==[1,0]
+    assert r["rows"][0]["ft"]==[2,1]
+    assert r["metrics"]["baselineBrier"]["sh_btts_yes"]==.25
+def test_pending_does_not_count():
+    r=run(payload(),K+timedelta(hours=1))
+    assert r["settled"]==0 and r["metrics"] is None and r["counts"]=={"pending":1}
+def test_conflicting_halftime_never_settles():
+    p=payload()
+    p["events"][0]["competitions"][0]["competitors"][0]["linescores"]=[{"displayValue":"0"},{"displayValue":"2"}]
+    r=run(p)
+    assert r["settled"]==0 and r["counts"]=={"conflict":1}
+def test_missing_periods_never_settle():
+    p=payload()
+    del p["events"][0]["competitions"][0]["competitors"][0]["linescores"]
+    assert run(p)["settled"]==0
+def test_rescheduled_match_never_settles():
+    p=payload()
+    p["events"][0]["competitions"][0]["date"]=(K+timedelta(days=1)).isoformat()
+    assert run(p)["settled"]==0
+def test_csv_missing_never_settles():
+    assert run(payload(),h=history().iloc[:0])["settled"]==0
+def test_both_halves_no_is_not_complement():
+    _,y=outcomes([1,1],[2,1])
+    assert y["both_halves_btts_yes"]==0 and y["both_halves_btts_no"]==0
+def test_duplicate_forecast_preserves_first_record():
+    old=archive()
+    new=fixture();new["modelVersion"]="changed"
+    assert merge(old,[new],K-timedelta(minutes=30))==old
+def test_late_capture_rejected():
+    with pytest.raises(ValueError):
+        merge(dict(mode="research_only",productionApproved=False,records={}),[fixture()],K)
+
+@pytest.mark.parametrize("fault",["wrong_event","not_final","wrong_team","invalid_total","extra_period","duplicate_event"])
+def test_reject_invalid_provider_identity_or_score(fault):
+    p=payload();e=p["events"][0];c=e["competitions"][0];t=c["competitors"][0]
+    if fault=="wrong_event":e["id"]="999"
+    elif fault=="not_final":c["status"]["type"]["completed"]=False
+    elif fault=="wrong_team":t["team"]["displayName"]="Unrelated"
+    elif fault=="invalid_total":t["score"]="3"
+    elif fault=="extra_period":t["linescores"].append({"displayValue":"0"})
+    elif fault=="duplicate_event":p["events"].append(e.copy())
+    r=run(p)
+    assert r["settled"]==0 and r["metrics"] is None
+
+def test_conflicting_csv_never_settles():
+    h=history()
+    other=h.copy();other["ht_hg"]=0
+    r=run(payload(),h=pd.concat([h,other],ignore_index=True))
+    assert r["settled"]==0 and r["metrics"] is None
+
+
+===== scripts/ht_ft_prediction_package/requirements.txt (blob b10306cdad04254f766e3fb5f62c87e6331d4d9e) =====
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+requests>=2.31
+pytest>=7.0
