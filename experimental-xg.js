@@ -49,6 +49,18 @@ async function load(){
      for(const [m,name] of models)parts.push(el("p",name+": "+s.models[m][k].toFixed(4)));
    }
   }catch(_){parts.push(el("p","İleriye dönük xG raporu doğrulanamadı; örneklem sayısı bilinmiyor."));}
+  try{
+   const response=await fetch("./pitchapi_research_summary.json?ts="+Date.now(),{cache:"no-store"});
+   if(!response.ok)throw Error("unavailable");
+   const s=await response.json();
+   const t=Date.parse(s.updatedAt);
+   if(s.mode!=="historical_research_only"||s.productionApproved!==false||s.prospectiveValidated!==false||!Number.isSafeInteger(s.tested)||s.tested<100||!Number.isFinite(t)||t>Date.now()||!models.every(([m])=>markets.slice(0,3).every(([k])=>unit(s.models?.[m]?.[k]?.accuracy)&&unit(s.models?.[m]?.[k]?.brier))))throw Error("invalid");
+   parts.push(el("h3","PitchAPI · Güncel sezon xG araştırması"),el("p",s.tested+" geçmiş maç · "+new Date(t).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})),el("p","Araştırma verisi; ana kupon motorunda aktif değil."));
+   for(const [k,label] of markets.slice(0,3)){
+     parts.push(el("h3",label));
+     for(const [m,name] of models){const x=s.models[m][k];parts.push(el("p",name+": "+fmt(x.accuracy)+" · Brier "+x.brier.toFixed(4)));}
+   }
+  }catch(_){parts.push(el("p","PitchAPI araştırma özeti henüz doğrulanamadı."));}
   if(id!==serial)return;
   parts.push(el("p","Geçmiş sınıflandırma doğruluğu; tek maçın kazanma olasılığı veya bahis önerisi değildir. Brier için düşük değer daha iyidir."));
   root.replaceChildren(...parts);
