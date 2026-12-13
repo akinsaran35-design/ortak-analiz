@@ -56,7 +56,10 @@ def audit(key,now,reader=get,reference=read,admitted_history=None):
     from statsbomb_xg_research import replay,evaluate
     out=[]; all_replay=[]; ml_rows=[]
     from lightgbm_xg_ablation import prior_features, evaluate as evaluate_ml
-    for code,name,csv in TARGETS:
+    # Prioritize previously untested top-flight leagues before spending the
+    # request budget on already measured cohorts. Do not retain raw provider rows.
+    priority={"en.1":0,"de.1":1,"it.1":2}
+    for code,name,csv in sorted(TARGETS,key=lambda t:priority.get(t[0],3)):
         item=dict(league=code,status="unavailable",referenceMatches=0,scoreAgreements=0,xgSamples=0)
         out.append(item)
         try:
@@ -198,6 +201,12 @@ def audit(key,now,reader=get,reference=read,admitted_history=None):
                         ml_rows.append(dict(date=dt.isoformat(),observedScore=[hg,ag],features={**base,**f}))
                     for _,mid,h,a,hg,ag,xg in batch:
                         histories[h].append((hg,ag));histories[a].append((ag,hg))
+        except HTTPError as e:
+            item["sampleHttpStatus"]=e.code
+            if e.code in (401,403,429):
+                item["status"]="provider_limit"
+                return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out,stoppedEarly=True)
+            item["errorType"]=type(e).__name__
         except (ValueError,TypeError,KeyError,AttributeError,OSError) as e:item["errorType"]=type(e).__name__
     admitted=[v for v in out if v.get("researchCoveragePassed") is True]
     return dict(mode="research_only",productionApproved=False,xgIndependentlyVerified=False,updatedAt=now.isoformat(),leagues=out,
