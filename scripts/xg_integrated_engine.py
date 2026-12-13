@@ -23,7 +23,7 @@ def build_rows(history, targets, cutoff):
                     recent=past[t][-10:]
                     for j,label in ((1,"gf"),(2,"ga")):
                         f[side+"_"+label]=sum(v[j] for v in recent)/len(recent)
-                row=dict(date=day.isoformat(),features=f,observedScore=[hg,ag])
+                row=dict(date=day.isoformat(),league=league,features=f,observedScore=[hg,ag])
                 if day==cutoff:future.append(dict(row,identity=wanted[h,a]))
                 else:train.append(row)
             if day<cutoff:
@@ -50,7 +50,7 @@ def fit_candidate(rows,future):
         return np.array([[np.nan if r["features"].get(k) is None else r["features"][k] for k in cols] for r in rs],dtype=float)
     def losses(mu,y):return (mu-y*np.log(mu)+gammaln(y+1)).sum(axis=1)
     y=np.array([r["observedScore"] for r in train]);yt=np.array([r["observedScore"] for r in tune]);yv=np.array([r["observedScore"] for r in test])
-    def fit(cols):
+    def fit(cols,local=False):
         models=[]
         for j in range(2):
             m=LGBMRegressor(objective="poisson",n_estimators=100,num_leaves=7,min_child_samples=40,learning_rate=.03,n_jobs=1,random_state=42,verbosity=-1)
@@ -59,8 +59,30 @@ def fit_candidate(rows,future):
         mu=predict(tune)
         opt=minimize(lambda s:float(losses(np.clip(mu*s,.15,4),yt).mean()),[1.,1.],bounds=[(.75,1.3)]*2,method="L-BFGS-B")
         if not opt.success or not np.all(np.isfinite(opt.x)):raise ValueError("calibration failed")
-        return losses(np.clip(predict(test)*opt.x,.15,4),yv),np.clip(predict(future)*opt.x,.15,4),opt.x
+        global_scale=opt.x
+        local_scales={}
+        if local:
+            # Shrink league corrections towards the global calibration.
+            # Only calibration dates are used; untouched test is never fitted.
+            for league in sorted({r.get("league","") for r in tune}):
+                mask=np.array([r.get("league","")==league for r in tune])
+                n=int(mask.sum())
+                if n<15:continue
+                mm=mu[mask];yy=yt[mask]
+                def local_objective(s):
+                    return float(losses(np.clip(mm*s,.15,4),yy).mean()+20/n*np.sum((s-global_scale)**2))
+                candidate=minimize(local_objective,global_scale,bounds=[(.75,1.3)]*2,method="L-BFGS-B")
+                if candidate.success and np.all(np.isfinite(candidate.x)):local_scales[league]=candidate.x
+        def calibrated(rs):
+            scales=np.array([local_scales.get(r.get("league",""),global_scale) for r in rs])
+            return np.clip(predict(rs)*scales,.15,4)
+        return losses(calibrated(test),yv),calibrated(future),global_scale
     old,_,_=fit(base);new,pred,scale=fit(keys)
+    # Evaluate a separate league-calibrated challenger on the same holdout.
+    # Do not replace the established shadow candidate based on this test.
+    local_loss,_,_=fit(keys,local=True)
+    audit["leagueCalibrationChallenger"]={"testMatches":len(test),"globalLogLoss":float(new.mean()),"leagueLogLoss":float(local_loss.mean()),"improvement":float((new-local_loss).mean()),"productionApproved":False,"researchOnly":True}
+
     groups=defaultdict(list)
     for r,d in zip(test,old-new):groups[r["date"]].append(float(d))
     daily=np.array([[sum(v),len(v)] for v in groups.values()])
