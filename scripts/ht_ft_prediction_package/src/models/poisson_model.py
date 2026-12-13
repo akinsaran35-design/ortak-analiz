@@ -56,108 +56,65 @@ def expected_rates(features: Dict, league_avg: Optional[Dict] = None, ht_effect:
         "sh_home": np.clip(sh_home, 0.20, 3.0),
         "sh_away": np.clip(sh_away, 0.15, 2.8),
     }
+    if ht_effect is not None:
+        rates["ht_effect"] = ht_effect
     return rates
 
 
 def compute_all_markets(rates: Dict, max_goals: int = 6) -> Dict:
+    """Evaluate all markets on the same normalized joint score distribution.
+    Extend score support until omitted Poisson mass is negligible.
+    Optional halftime state effects are evaluated only when explicitly supplied.
     """
-    From independent Poisson rates for HT and SH, compute all requested markets.
-    Returns probabilities for HT/FT 9 combos, BTTS halves, O/U, etc.
-    """
-    p_ht_h = poisson_probs(rates["ht_home"], max_goals)
-    p_ht_a = poisson_probs(rates["ht_away"], max_goals)
-    p_sh_h = poisson_probs(rates["sh_home"], max_goals)
-    p_sh_a = poisson_probs(rates["sh_away"], max_goals)
-
-    # Joint HT and SH (independent)
-    # We'll enumerate possible HT and SH scores
-    ht_ft_probs = {combo: 0.0 for combo in [
-        "HH", "HD", "HA", "DH", "DD", "DA", "AH", "AD", "AA"
-    ]}
-    ht_btts_yes = 0.0
-    sh_btts_yes = 0.0
-    both_halves_btts_yes = 0.0
-    both_halves_btts_no = 0.0  # neither half has BTTS
-
-    ht_over = {0.5: 0.0, 1.5: 0.0, 2.5: 0.0}
-    sh_over = {0.5: 0.0, 1.5: 0.0, 2.5: 0.0}
-
-    for ht_h in range(max_goals + 1):
-        for ht_a in range(max_goals + 1):
-            p_ht = p_ht_h[ht_h] * p_ht_a[ht_a]
-            if p_ht < 1e-8:
-                continue
-            ht_total = ht_h + ht_a
-            ht_btts = (ht_h > 0 and ht_a > 0)
-            if ht_btts:
-                ht_btts_yes += p_ht
-
-            for line in [0.5, 1.5, 2.5]:
-                if ht_total > line:
-                    ht_over[line] += p_ht
-
-            # HT result
-            if ht_h > ht_a:
-                ht_res = "H"
-            elif ht_h == ht_a:
-                ht_res = "D"
-            else:
-                ht_res = "A"
-
-            for sh_h in range(max_goals + 1):
-                for sh_a in range(max_goals + 1):
-                    p_sh = p_sh_h[sh_h] * p_sh_a[sh_a]
-                    p = p_ht * p_sh
-                    if p < 1e-10:
-                        continue
-
-                    sh_total = sh_h + sh_a
-                    sh_btts = (sh_h > 0 and sh_a > 0)
-                    if sh_btts:
-                        sh_btts_yes += p
-                    if ht_btts and sh_btts:
-                        both_halves_btts_yes += p
-                    if not ht_btts and not sh_btts:
-                        both_halves_btts_no += p
-
-                    for line in [0.5, 1.5, 2.5]:
-                        if sh_total > line:
-                            sh_over[line] += p
-
-                    # FT result
-                    ft_h = ht_h + sh_h
-                    ft_a = ht_a + sh_a
-                    if ft_h > ft_a:
-                        ft_res = "H"
-                    elif ft_h == ft_a:
-                        ft_res = "D"
-                    else:
-                        ft_res = "A"
-
-                    combo = ht_res + ft_res
-                    ht_ft_probs[combo] += p
-
-    # Normalize HT/FT (should already sum ~1)
-    total_htft = sum(ht_ft_probs.values())
-    if total_htft > 0:
-        ht_ft_probs = {k: v / total_htft for k, v in ht_ft_probs.items()}
-
-    return {
-        "ht_ft": ht_ft_probs,
-        "ht_btts_yes": min(ht_btts_yes, 1.0),
-        "ht_btts_no": max(1.0 - ht_btts_yes, 0.0),
-        "sh_btts_yes": min(sh_btts_yes, 1.0),
-        "sh_btts_no": max(1.0 - sh_btts_yes, 0.0),
-        "both_halves_btts_yes": min(both_halves_btts_yes, 1.0),
-        "both_halves_btts_no": min(both_halves_btts_no, 1.0),
-        "ht_over_05": ht_over[0.5],
-        "ht_over_15": ht_over[1.5],
-        "ht_over_25": ht_over[2.5],
-        "sh_over_05": sh_over[0.5],
-        "sh_over_15": sh_over[1.5],
-        "sh_over_25": sh_over[2.5],
-        "rates": rates,
-    }
+    effects = rates.get("ht_effect") or {}
+    def distribution(lam):
+        lam = float(lam)
+        if not np.isfinite(lam) or lam < 0:
+            raise ValueError("Invalid goal rate")
+        limit = max(max_goals, int(poisson.ppf(1-1e-12, lam)))
+        p = poisson.pmf(np.arange(limit+1), lam)
+        return p / p.sum()
+    half = np.outer(distribution(rates["ht_home"]), distribution(rates["ht_away"]))
+    combos = {k:0.0 for k in ("HH","HD","HA","DH","DD","DA","AH","AD","AA")}
+    keys = ("ht_btts_yes","sh_btts_yes","both_halves_btts_yes","both_halves_btts_no",
+            "ht_over_05","ht_over_15","ht_over_25","sh_over_05","sh_over_15","sh_over_25")
+    result = dict.fromkeys(keys, 0.0)
+    cache = {}
+    for i,j in np.ndindex(half.shape):
+        weight = float(half[i,j])
+        state = (i>j)-(i<j)
+        effect = effects.get((i,j),effects.get(state,(1.,1.)))
+        if isinstance(effect, dict):
+            effect = (effect.get("sh_hg_mult",1.),effect.get("sh_ag_mult",1.))
+        mh,ma = map(float,effect)
+        if not all(np.isfinite(v) and 0 < v <= 5 for v in (mh,ma)):
+            raise ValueError("Invalid halftime effect")
+        pair = (mh,ma)
+        if pair not in cache:
+            p = np.outer(distribution(rates["sh_home"]*mh),distribution(rates["sh_away"]*ma))
+            h,a = np.indices(p.shape)
+            cache[pair] = (p,h-a,float(p[(h>0)&(a>0)].sum()),
+                           [float(p[h+a>n].sum()) for n in (0,1,2)])
+        p,diff,b2,over = cache[pair]
+        ht = "H" if state>0 else "A" if state<0 else "D"
+        final = diff+i-j
+        for label,mask in (("H",final>0),("D",final==0),("A",final<0)):
+            combos[ht+label] += weight*float(p[mask].sum())
+        b1 = i>0 and j>0
+        result["ht_btts_yes"] += weight*b1
+        result["sh_btts_yes"] += weight*b2
+        result["both_halves_btts_yes"] += weight*b1*b2
+        result["both_halves_btts_no"] += weight*(not b1)*(1-b2)
+        for n,suffix in enumerate(("05","15","25")):
+            result["ht_over_"+suffix] += weight*(i+j>n)
+            result["sh_over_"+suffix] += weight*over[n]
+    total = sum(combos.values())
+    if not np.isfinite(total) or abs(total-1)>1e-9:
+        raise ValueError("Invalid joint probability mass")
+    combos = {k:v/total for k,v in combos.items()}
+    result = {k:float(np.clip(v/total,0,1)) for k,v in result.items()}
+    return {"ht_ft":combos,**result,"ht_btts_no":1-result["ht_btts_yes"],
+            "sh_btts_no":1-result["sh_btts_yes"],"rates":rates}
 
 
 def predict_poisson(features: Dict, league_avg: Optional[Dict] = None) -> Dict:
