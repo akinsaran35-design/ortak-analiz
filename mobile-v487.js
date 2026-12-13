@@ -892,8 +892,8 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
  renderRadar(loadedAt);
  const c=by("coupon-summary");c.replaceChildren();
  const status=node("article",undefined,"coupon-status-card"),title=node("div",undefined,"coupon-status-title");
- title.append(node("span","Otomatik kupon durumu"),node("strong","PAS","coupon-status-label"));
- status.append(title,node("p","Onaylanmış otomatik kupon yok."),node("p","Model kalibrasyonu tamamlanmadı.","subtle"));c.append(status);
+ title.append(node("span","Günün kuponu"));
+ status.append(title,node("p","Henüz doğrulanmış otomatik seçim bulunmuyor."),node("p","Maç analizlerini ve kendi kayıtlı seçimlerini inceleyebilirsin.","subtle"));c.append(status);
  const couponHistory=by("coupon-history");couponHistory.replaceChildren();
  const history=shadowHistory(data.shadow_performance,loadedAt);
  if(history){
