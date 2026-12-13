@@ -87,6 +87,14 @@ def evaluate(rows):
 
 def build(now,reader=read,historical=False,alternate=False):
     if historical and alternate:raise ValueError("provider mixing")
+    # xGTables explicitly discontinued current-season CSV distribution.
+    # Do not retry the withdrawn export or scrape its match pages.
+    if not historical and not alternate:
+        return dict(mode="research_only",productionApproved=False,upstreamRightsVerified=False,
+                    xgIndependentlyVerified=False,provider="Sportmonks via xGTables",
+                    updatedAt=now.isoformat(),coverage=[],
+                    comparison=dict(status="source_distribution_withdrawn"),
+                    sourceNotice="https://www.xgtables.io/data/")
     year=now.year-(now.month<7);cutoff=now.date()
     rows=[];coverage=[]
     alt_raw=None
