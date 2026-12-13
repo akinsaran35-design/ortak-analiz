@@ -927,7 +927,7 @@ function render(){loadedAt=Date.now();rows=by("fixture-mode").value==="confirmed
      const side=market.endsWith("Üst")?"over":"under";
      const quotes=point&&ev&&data.odds?.source==="The Odds API"&&data.odds?.region==="uk"&&Array.isArray(data.odds.errors)&&!data.odds.errors.length?arr(ev.bookmakers).flatMap(book=>arr(book.lines).filter(l=>l.point===point&&fresh(l.lastUpdate,loadedAt)&&Date.parse(l.lastUpdate)<=Date.parse(data.odds.updatedAt)&&Number.isFinite(l[side])&&l[side]>1).map(l=>({price:l[side],book:book.name}))):[];
      const quote=quotes.sort((a,b)=>a.price-b.price)[Math.floor(quotes.length/2)];
-     info.append(node("small",market+(quote?" · "+quote.book:" · Oran yok")));
+     info.append(node("small",market+" · Model "+pct(x.probability)+(quote?" · "+quote.book:"")));
      line.append(info,node("strong",quote?quote.price.toFixed(2):"—","simple-ticket-probability"));
      block.append(line);
    }
