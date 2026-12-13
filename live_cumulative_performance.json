@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-13T17:13:11.211Z",
-  "recorded": 437,
+  "updatedAt": "2026-12-13T18:12:24.369Z",
+  "recorded": 441,
   "counts": {
-    "evaluated": 128,
-    "pending": 309,
+    "evaluated": 131,
+    "pending": 310,
     "conflict": 0,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 128,
-      "correct": 103,
-      "incorrect": 25,
+      "tested": 131,
+      "correct": 105,
+      "incorrect": 26,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8046875,
-      "brier": 0.15688843741362793
+      "accuracy": 0.8015267175572519,
+      "brier": 0.15961564284814125
     },
     "over15": {
-      "tested": 97,
-      "correct": 62,
-      "incorrect": 35,
+      "tested": 100,
+      "correct": 63,
+      "incorrect": 37,
       "excludedAlreadyReached": 31,
-      "accuracy": 0.6391752577319587,
-      "brier": 0.22530342181609173
+      "accuracy": 0.63,
+      "brier": 0.23233844781598945
     },
     "over25": {
-      "tested": 114,
-      "correct": 71,
-      "incorrect": 43,
+      "tested": 117,
+      "correct": 72,
+      "incorrect": 45,
       "excludedAlreadyReached": 14,
-      "accuracy": 0.6228070175438597,
-      "brier": 0.2503647712247358
+      "accuracy": 0.6153846153846154,
+      "brier": 0.25665890801263375
     }
   },
   "rows": [
@@ -10317,7 +10317,32 @@
         "over15": 0.7935666703972362,
         "over25": 0.46786075035732
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.7935666703972362
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.7935666703972362
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.46786075035732
+        }
+      }
     },
     {
       "key": "gre.1:401896803",
@@ -11500,7 +11525,32 @@
         "over15": 0.20501862387721048,
         "over25": 0.05307915590780776
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5675339125134647
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.20501862387721048
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.05307915590780776
+        }
+      }
     },
     {
       "key": "esp.2:401882288",
@@ -11780,7 +11830,32 @@
         "over15": 0.6569702393514403,
         "over25": 0.3901184121839052
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261212",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/POR_1_primeira-liga/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8943863315149616
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6569702393514403
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3901184121839052
+        }
+      }
     },
     {
       "key": "nl.1:401875515",
@@ -13188,6 +13263,98 @@
         "atLeastOne": 0.4799421694760051,
         "over15": 0.1399204232538912,
         "over25": 0.02876471987043705
+      },
+      "status": "pending"
+    },
+    {
+      "key": "pt.1:401885367",
+      "league": "pt.1",
+      "eventId": "401885367",
+      "home": "Vitória de Guimaraes",
+      "away": "Alverca",
+      "minute": 11,
+      "observedClock": "11'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 11,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T18:12:24.369Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8117376290996137,
+        "over15": 0.4973547755797817,
+        "over25": 0.23485787268151537
+      },
+      "status": "pending"
+    },
+    {
+      "key": "esp.2:401883092",
+      "league": "esp.2",
+      "eventId": "401883092",
+      "home": "Córdoba",
+      "away": "Castellón",
+      "minute": 39,
+      "observedClock": "39'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 39,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T18:12:24.369Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6617797508514623,
+        "over15": 0.29512939380348246,
+        "over25": 0.09639427273689627
+      },
+      "status": "pending"
+    },
+    {
+      "key": "es.1:401882768",
+      "league": "es.1",
+      "eventId": "401882768",
+      "home": "Real Sociedad",
+      "away": "Getafe",
+      "minute": 38,
+      "observedClock": "38'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 38,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T18:12:24.369Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7410137719262707,
+        "over15": 0.7410137719262707,
+        "over25": 0.39112845595999723
+      },
+      "status": "pending"
+    },
+    {
+      "key": "esp.2:401883088",
+      "league": "esp.2",
+      "eventId": "401883088",
+      "home": "Mallorca",
+      "away": "Burgos",
+      "minute": 40,
+      "observedClock": "40'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 40,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-13T18:12:24.369Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7168857526454637,
+        "over15": 0.7168857526454637,
+        "over25": 0.3596225357456919
       },
       "status": "pending"
     }
