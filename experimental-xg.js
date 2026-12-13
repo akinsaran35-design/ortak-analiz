@@ -30,7 +30,7 @@ async function load(){
   const fmt=v=>"%"+(v*100).toLocaleString("tr-TR",{maximumFractionDigits:2});
   const parts=[el("p",r.replayMatches+" geçmiş maç · "+(r.snapshotSource?"Arşiv raporu (son doğrulanmış test)":age>86400000?"Eski rapor":"Son araştırma raporu")),
     el("p","Güncelleme: "+new Date(r.updatedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ"),
-    el("p","İleriye dönük doğrulama: 0 maç. Üretim modeli kapalı.")];
+    el("p","Üretim modeli kapalı; ileriye dönük doğrulama aşağıda.")];
   for(const [k,label] of markets){
    parts.push(el("h3",label));
    for(const [m,name] of models){
@@ -38,6 +38,18 @@ async function load(){
     parts.push(el("p",name+": "+fmt(x.accuracy)+(k==="top3"?"":" · Brier "+x.brier.toFixed(4))));
    }
   }
+  try{
+   const response=await fetch("./current_xg_prospective_summary.json?ts="+Date.now(),{cache:"no-store"});
+   if(!response.ok)throw Error("unavailable");
+   const s=await response.json();
+   if(s.mode!=="isolated_xg_prospective_research"||s.productionEnabled!==false||!["recorded","settled","pending"].every(k=>Number.isSafeInteger(s[k])&&s[k]>=0)||s.recorded!==s.settled+s.pending||!models.every(([m])=>markets.slice(0,3).every(([k])=>s.settled?unit(s.models?.[m]?.[k]):s.models?.[m]?.[k]===null)))throw Error("invalid");
+   parts.push(el("h3","Maç öncesi kaydedilen xG araştırması"),el("p","Kayıt: "+s.recorded+" · Doğrulanan: "+s.settled+" · Bekleyen: "+s.pending));
+   if(s.settled)for(const [k,label] of markets.slice(0,3)){
+     parts.push(el("h3",label+" · Brier"));
+     for(const [m,name] of models)parts.push(el("p",name+": "+s.models[m][k].toFixed(4)));
+   }
+  }catch(_){parts.push(el("p","İleriye dönük xG raporu doğrulanamadı; örneklem sayısı bilinmiyor."));}
+  if(id!==serial)return;
   parts.push(el("p","Geçmiş sınıflandırma doğruluğu; tek maçın kazanma olasılığı veya bahis önerisi değildir. Brier için düşük değer daha iyidir."));
   root.replaceChildren(...parts);
  }catch(_){if(id===serial)root.replaceChildren(el("p","Doğrulanabilir deneysel rapor bulunamadı. Mevcut tahminler değişmedi."));}
