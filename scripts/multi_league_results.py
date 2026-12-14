@@ -134,7 +134,7 @@ def build_report(archive,now,reader=read):
             conflict=(a is not None and b is not None and a!=b) or (independent and c is not None and ((a is not None and a!=c) or (b is not None and b!=c))) or direct_conflict
             status='conflict' if conflict else 'corroborated' if corroborated else 'incomplete'
             if not k[1] or not k[2] or k[1]==k[2] or ids[k]!=1: status='ambiguous'
-            result=a if a is not None else b if b is not None else c if c is not None else d
+            result=a if a is not None else b if b is not None else d if mirror_superseded else c if c is not None else d
             if status=='corroborated' and r['result'] is not None and r['result']!=result: status='archive_conflict'
             out['rows'].append(dict(date=day,home=r['home'],away=r['away'],csv=a,espn=b,status=status,openMatchday=c,openMatchdayProvider=provider,openMatchdayIndependent=independent,openLigaDB=d,openMatchdayMirrorSuperseded=mirror_superseded))
         if day==now.date().isoformat():
