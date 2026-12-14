@@ -126,6 +126,8 @@ def build_report(archive,now,reader=read):
             independent=bool(third and third['independentOfEspn'])
             d=direct.get(k)
             # Open-Matchday(openligadb) is a mirror, not a separate provider.
+            mirror_superseded=provider=="openligadb" and d is not None
+            independent=independent and not mirror_superseded
             direct_agrees=d is not None and ((a is not None and a==d) or (b is not None and b==d) or (independent and provider!="openligadb" and c==d))
             direct_conflict=d is not None and ((a is not None and a!=d) or (b is not None and b!=d) or (independent and c is not None and c!=d))
             corroborated=(a is not None and b is not None and a==b) or (independent and c is not None and ((a is not None and a==c) or (b is not None and b==c))) or direct_agrees
@@ -134,7 +136,7 @@ def build_report(archive,now,reader=read):
             if not k[1] or not k[2] or k[1]==k[2] or ids[k]!=1: status='ambiguous'
             result=a if a is not None else b if b is not None else c if c is not None else d
             if status=='corroborated' and r['result'] is not None and r['result']!=result: status='archive_conflict'
-            out['rows'].append(dict(date=day,home=r['home'],away=r['away'],csv=a,espn=b,status=status,openMatchday=c,openMatchdayProvider=provider,openMatchdayIndependent=independent,openLigaDB=d))
+            out['rows'].append(dict(date=day,home=r['home'],away=r['away'],csv=a,espn=b,status=status,openMatchday=c,openMatchdayProvider=provider,openMatchdayIndependent=independent,openLigaDB=d,openMatchdayMirrorSuperseded=mirror_superseded))
         if day==now.date().isoformat():
             observations.append(out)
         else:
@@ -159,7 +161,7 @@ def observed_sources(group,row):
     if extra==open_matchday_url(code,day) and row.get("openMatchdayIndependent") is True and provider in ("openligadb","fixturedl","soccerway"):
         # A mirror of the direct OpenLigaDB feed is not a third source.
         if not (provider=="openligadb" and any(u==direct for u,_ in pairs)):add(extra,row.get("openMatchday"))
-        elif row.get("openMatchday")!=row.get("openLigaDB"):return []
+        # Direct provider observation takes precedence over its mirror.
     return pairs
 
 def verified_rows(report,now,include_today=False):
