@@ -7,7 +7,7 @@ from nine_league_results_pilot import result_key
 from league_config import LEAGUES
 
 def boards(now,reader=build):
-    days=[(now.astimezone(TR).date()+timedelta(days=i)).isoformat() for i in range(4)]
+    days=[(now.astimezone(TR).date()+timedelta(days=i)).isoformat() for i in range(7)]
     with ThreadPoolExecutor(max_workers=2) as pool:
         return list(pool.map(lambda d:reader(now,query_date=d),days))
 
