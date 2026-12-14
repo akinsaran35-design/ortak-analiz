@@ -158,4 +158,18 @@ class MultiLeagueTests(unittest.TestCase):
         report["groups"][0]["rows"][0]["espn"]=[9,9]
         self.assertEqual(len(verified_rows(report,now)),1)
 
+    def test_direct_provider_supersedes_stale_mirror(self):
+        from multi_league_results import observed_sources,openligadb_url,open_matchday_url
+        day="2026-12-13"
+        code="de.1"
+        group=dict(league=code,date=day,sources=list(source_urls(code,day)),
+                   openLigaDBSource=openligadb_url(code,day),openMatchdaySource=open_matchday_url(code,day))
+        row=dict(csv=None,espn=[3,1],openLigaDB=[3,1],openMatchday=[1,1],
+                 openMatchdayProvider="openligadb",openMatchdayIndependent=True)
+        pairs=observed_sources(group,row)
+        self.assertEqual(len(pairs),2)
+        self.assertEqual({tuple(score) for _,score in pairs},{(3,1)})
+        row["espn"]=[0,0]
+        self.assertEqual(len({tuple(score) for _,score in observed_sources(group,row)}),2)
+
 if __name__=="__main__": unittest.main()
