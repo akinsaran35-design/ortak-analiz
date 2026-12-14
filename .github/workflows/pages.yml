@@ -52,6 +52,14 @@ jobs:
           test -s _site/mobile-v487.js
           test -s _site/daily.json
           touch _site/.nojekyll
+      - name: Publish independent upcoming fixtures
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          rm -f _site/independent_fixtures.json
+          python scripts/independent_fixtures.py
+          mv independent_fixtures.json _site/independent_fixtures.json
       - name: Generate isolated experimental xG aggregate
         timeout-minutes: 5
         continue-on-error: true
