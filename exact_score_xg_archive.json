@@ -3041,6 +3041,612 @@
       ],
       "archivedAt": "2026-12-13T15:53:09.178200+03:00",
       "model": "elo_shots_poisson_frozen"
+    },
+    "İngiltere Premier Lig|401879205": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-05",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-06",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": {
+        "expectedGoals": [
+          1.2136326562514703,
+          1.0291463149291633
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.13259826632490804
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.12884296858608957
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.10925733222642704
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
+      "date": "2026-12-14",
+      "league": "İngiltere Premier Lig",
+      "match": "Hull City AFC – Tottenham Hotspur FC",
+      "eventId": "401879205",
+      "kickoff": "2026-12-14T20:00:00+00:00",
+      "generatedAt": "2026-12-14T10:23:16.302717+03:00",
+      "historyCutoffExclusive": "2026-12-14",
+      "expectedGoals": [
+        1.2375117109925091,
+        1.2860570681712544
+      ],
+      "researchML": {
+        "xgboost": [
+          1.394667148590088,
+          1.3183684349060059
+        ],
+        "lightgbm": [
+          1.435204549154981,
+          1.2494473380407165
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.2,
+          "lightgbm": 0.8
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.2375117109925091,
+            1.1896027880584104
+          ],
+          [
+            1.3748664855957031,
+            1.0915503442287446
+          ],
+          [
+            1.357895730972583,
+            1.1140510464189162
+          ]
+        ],
+        "expectedGoals": [
+          1.361289881897207,
+          1.109550905980882
+        ],
+        "markets": {
+          "over15": 0.7066658523780506,
+          "over25": 0.4486854603695746,
+          "btts": 0.4984577520342591
+        },
+        "result": [
+          0.4255021594728171,
+          0.2692576125461923,
+          0.3052402279809903
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12764557370352247
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.1150492941972865
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.09377087547245119
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.378728402041907,
+            1.1040381894761464
+          ],
+          "scales": [
+            1.0153418783152097,
+            0.9166862941767039
+          ],
+          "markets": {
+            "over15": 0.7091476753391669,
+            "over25": 0.45175868906006744,
+            "btts": 0.5000836015675257
+          },
+          "result": [
+            0.43143592466474673,
+            0.2680145519082009,
+            0.3005495234270523
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12711915223807768
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.1151401767165267
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09220028545855244
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12759614769633967
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.10310702239254368
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09921499663912947
+        }
+      ],
+      "archivedAt": "2026-12-14T10:23:16.647091+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "İtalya Serie A|401875032": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-06",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 9
+        },
+        "away": {
+          "historyThrough": "2026-12-06",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": {
+        "expectedGoals": [
+          1.630059224194564,
+          1.0212933037482719
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11745894497307807
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11501000206501827
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09573251835876381
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
+      "date": "2026-12-14",
+      "league": "İtalya Serie A",
+      "match": "Atalanta BC – Genoa CFC",
+      "eventId": "401875032",
+      "kickoff": "2026-12-14T17:30:00+00:00",
+      "generatedAt": "2026-12-14T10:23:16.304939+03:00",
+      "historyCutoffExclusive": "2026-12-14",
+      "expectedGoals": [
+        1.6190464437392478,
+        1.3095157478631345
+      ],
+      "researchML": {
+        "xgboost": [
+          1.9267427921295166,
+          1.1586326360702515
+        ],
+        "lightgbm": [
+          1.9385472518909812,
+          1.1709056662643043
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.2,
+          "lightgbm": 0.8
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.6190464437392478,
+            1.2113020667733996
+          ],
+          [
+            1.7965775728225708,
+            1.104909384250641
+          ],
+          [
+            1.7562257969471962,
+            1.093765881579141
+          ]
+        ],
+        "expectedGoals": [
+          1.764296152122271,
+          1.095994582113441
+        ],
+        "markets": {
+          "over15": 0.77896771342727,
+          "over25": 0.54477788192043,
+          "btts": 0.5517243220312369
+        },
+        "result": [
+          0.5302160611358124,
+          0.2344823892803497,
+          0.2353015495838379
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11070362791593974
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10101214740851563
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09765036751465431
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.7831695994179924,
+            1.0839353434396737
+          ],
+          "scales": [
+            1.0153418783152097,
+            0.9166862941767039
+          ],
+          "markets": {
+            "over15": 0.7801036087766825,
+            "over25": 0.5463871337675701,
+            "btts": 0.5504971061273697
+          },
+          "result": [
+            0.5374839185067248,
+            0.2327754358722999,
+            0.22974064562097513
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10990771352462464
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10139692758412351
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.0979920467493262
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11337352054119314
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09177849762320872
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.0865766759400915
+        }
+      ],
+      "archivedAt": "2026-12-14T10:23:16.647091+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "İtalya Serie A|401874783": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-06",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-05",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": {
+        "expectedGoals": [
+          1.5558381106406567,
+          1.0412452295569101
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12067532203460604
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11589519798900594
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09387563251763713
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
+      "date": "2026-12-14",
+      "league": "İtalya Serie A",
+      "match": "Juventus FC – AC Monza",
+      "eventId": "401874783",
+      "kickoff": "2026-12-14T19:45:00+00:00",
+      "generatedAt": "2026-12-14T10:23:16.306944+03:00",
+      "historyCutoffExclusive": "2026-12-14",
+      "expectedGoals": [
+        2.056499041165707,
+        0.9818365791338368
+      ],
+      "researchML": {
+        "xgboost": [
+          2.130692958831787,
+          0.9536646604537964
+        ],
+        "lightgbm": [
+          2.187051212446541,
+          0.9709855660255294
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.2,
+          "lightgbm": 0.8
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            2.056499041165707,
+            0.9081988356987991
+          ],
+          [
+            2.1018929481506348,
+            0.9269087493419648
+          ],
+          [
+            2.1192074143003747,
+            0.9269944983093373
+          ]
+        ],
+        "expectedGoals": [
+          2.1157445210704267,
+          0.9269773485158629
+        ],
+        "markets": {
+          "over15": 0.807140129625508,
+          "over25": 0.5863111074324994,
+          "btts": 0.5314115024987369
+        },
+        "result": [
+          0.6468638286875099,
+          0.19846432981726597,
+          0.1546718414952242
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10677129285132879
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10093145088850583
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09897456849047996
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.151720036575261,
+            0.9186628663539235
+          ],
+          "scales": [
+            1.0153418783152097,
+            0.9166862941767039
+          ],
+          "markets": {
+            "over15": 0.8111204613107323,
+            "over25": 0.5923922857711084,
+            "btts": 0.5310671397670577
+          },
+          "result": [
+            0.6559140946736649,
+            0.19474643337569963,
+            0.14933947195063546
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10742149203465998
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09984708996402254
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.0986841357805759
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.1013198721214976
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09947955664204901
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09853626974128357
+        }
+      ],
+      "archivedAt": "2026-12-14T10:23:16.647091+03:00",
+      "model": "elo_shots_poisson_frozen"
     }
   }
 }
