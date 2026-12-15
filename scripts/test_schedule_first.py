@@ -1,7 +1,12 @@
 import unittest
 from datetime import datetime,date
-from schedule_first import select
+from schedule_first import select, boards
 class ScheduleTests(unittest.TestCase):
+    def test_five_day_window_uses_turkey_date(self):
+        now=datetime.fromisoformat('2026-12-14T22:30:00+00:00')
+        self.assertEqual(boards(now,reader=lambda now,query_date:query_date),
+                         ['2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19'])
+
     def test_actual_dates_and_identity(self):
         now=datetime.fromisoformat("2026-11-29T19:10:00+03:00")
         history=[(date(2026,11,20),"RC Celta de Vigo","Villarreal CF",1,1)]
