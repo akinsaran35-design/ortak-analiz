@@ -21,8 +21,8 @@ def audit(daily,board,coverage):
         check(coverage["version"]=="4.92" and coverage["mode"]=="research_only" and coverage["archivesModified"] is False and coverage["decision"]=="PAS" and coverage["dailyUpdatedAt"]==daily["updatedAt"],"fixture_audit_lock")
         start=datetime.fromisoformat(coverage["updatedAt"]).astimezone(TR).date()
         window=daily.get("fixtureWindowDays",3)
-        check(type(window) is int and window in (3,6),"fixture_window_days")
-        dates=[(start+timedelta(days=i)).isoformat() for i in range(1,1+(window if type(window) is int and window in (3,6) else 3))]
+        check(type(window) is int and window in (3,4,6),"fixture_window_days")
+        dates=[(start+timedelta(days=i)).isoformat() for i in range(1,1+(window if type(window) is int and window in (3,4,6) else 3))]
         check(coverage["dates"]==dates and coverage["sourceGroups"]==len(FIXTURE_CODES)*len(dates) and 0<=coverage["healthyGroups"]<=coverage["sourceGroups"],"fixture_audit_coverage")
         cr=coverage["rows"]
         check(coverage["counts"]==dict(Counter(r["status"] for r in cr)),"fixture_audit_counts")
