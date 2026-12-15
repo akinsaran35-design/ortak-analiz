@@ -40,15 +40,19 @@ const dateTR=t=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year
      await page.reload({waitUntil:"domcontentloaded"});
     }
     await page.waitForFunction(()=>!document.querySelector("#refresh")?.disabled&&Array.from(document.querySelector("#date-filter")?.options||[]).length>=8,{},{timeout:35000});
+    const filters=page.locator("#view-matches .filter-panel");
+    if(!(await filters.evaluate(el=>el.open)))await filters.locator("summary").click();
     await page.locator("#fixture-mode").selectOption("all");
     await page.locator("#date-filter").selectOption(target.date);
     await page.locator("#league-filter").selectOption(target.league);
     const group=page.locator(".match-league-group:not(.extra-league-group)").filter({has:page.locator(".league-name").getByText(target.league,{exact:true})});
     await group.waitFor({state:"visible",timeout:20000});
     const card=group.locator(".match-card").filter({hasText:target.home}).filter({hasText:target.away});
+    await card.waitFor({state:"visible",timeout:20000});
     assert.equal(await card.count(),1,"source match must render exactly once");
     await page.locator("#refresh").click();
     await page.waitForFunction(()=>!document.querySelector("#refresh")?.disabled,{},{timeout:35000});
+    await card.waitFor({state:"visible",timeout:20000});
     assert.equal(await card.count(),1,"fixture must remain visible after refresh");
     console.log("PASS",fallback?"JSON 404 / embedded fallback":"normal service-worker reload",target.date,target.league,target.home,target.away);
    }finally{await context.close();}
