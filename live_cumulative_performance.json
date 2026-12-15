@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-15T03:03:05.687Z",
+  "updatedAt": "2026-12-15T04:38:47.028Z",
   "recorded": 460,
   "counts": {
-    "evaluated": 154,
-    "pending": 305,
+    "evaluated": 159,
+    "pending": 300,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 154,
-      "correct": 125,
-      "incorrect": 29,
+      "tested": 159,
+      "correct": 128,
+      "incorrect": 31,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8116883116883117,
-      "brier": 0.15533360320570347
+      "accuracy": 0.8050314465408805,
+      "brier": 0.15892127765942507
     },
     "over15": {
-      "tested": 112,
-      "correct": 73,
+      "tested": 114,
+      "correct": 75,
       "incorrect": 39,
-      "excludedAlreadyReached": 42,
-      "accuracy": 0.6517857142857143,
-      "brier": 0.22502752376472604
+      "excludedAlreadyReached": 45,
+      "accuracy": 0.6578947368421053,
+      "brier": 0.22186883795762266
     },
     "over25": {
-      "tested": 137,
-      "correct": 83,
+      "tested": 139,
+      "correct": 85,
       "incorrect": 54,
-      "excludedAlreadyReached": 17,
-      "accuracy": 0.6058394160583942,
-      "brier": 0.25850906058670786
+      "excludedAlreadyReached": 20,
+      "accuracy": 0.6115107913669064,
+      "brier": 0.25726412252019565
     }
   },
   "rows": [
@@ -12624,7 +12624,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261213"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6918643558500912
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "ger.2:401885028",
@@ -13479,7 +13500,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/F1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261213"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7358531287400063
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "tr.1:401888223",
@@ -13755,7 +13797,32 @@
         "over15": 0.7410137719262707,
         "over25": 0.39112845595999723
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261213"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7410137719262707
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7410137719262707
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.39112845595999723
+        }
+      }
     },
     {
       "key": "esp.2:401883088",
@@ -13966,7 +14033,32 @@
         "over15": 0.8487022829391881,
         "over25": 0.5629756747427352
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        5,
+        0
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261213"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8487022829391881
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8487022829391881
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5629756747427352
+        }
+      }
     },
     {
       "key": "it.1:401875028",
@@ -14012,7 +14104,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/F1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261213"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.8418393743216566
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "ind.1:401925388",
