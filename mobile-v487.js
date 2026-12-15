@@ -135,7 +135,11 @@ function verifiedFixtureRows(data,now){
  if(validIndependentReport(independent,now)){
  for(const g of arr(independent.rows)){
  if(typeof g.home!=="string"||typeof g.away!=="string"||!g.home.trim()||!g.away.trim()||g.home===g.away||typeof g.league!=="string"||!g.league.trim()||!/^\d+$/.test(g.eventId)||g.state!=="pre"||g.status!=="STATUS_SCHEDULED"||!valid(g.date,g.kickoff))continue;
- add(g.league,g.date,g.home+" – "+g.away,g.kickoff,independent.updatedAt,null);
+ // Preserve existing model rows only for an exact, current ESPN fixture identity.
+ const match=g.home+" – "+g.away;
+ const matches=scheduleBound(data,"daily",now)?originals.filter(r=>r.league===g.league&&r.date===g.date&&r.fixtureSource==="ESPN"&&String(r.fixtureEventId)===String(g.eventId)&&Date.parse(r.fixtureKickoff)===Date.parse(g.kickoff)&&norm(r.match)===norm(match)):[];
+ const original=matches.length===1&&arr(data.daily.upcoming).filter(r=>key(r)===key(matches[0])).length===1&&arr(data.daily.candidates).filter(r=>key(r)===key(matches[0])).length<=1?matches[0]:null;
+ add(g.league,g.date,match,g.kickoff,independent.updatedAt,original);
  }
  }
  const board=data.scoreboard_snapshot;
@@ -1063,7 +1067,7 @@ async function refreshRadar(manual=false){
   if(radarVisible())renderRadar();
  }
 }
-async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(r.ok)next[k]=await r.json();}catch(_){}}));if(!validIndependentReport(next.independent_fixtures,Date.now())){const fallback=await readIndependentFallback(Date.now());if(fallback)next.independent_fixtures=fallback;}if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
+async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(r.ok)next[k]=await r.json();}catch(_){}}));if(!validIndependentReport(next.independent_fixtures,Date.now())){try{const r=await fetch("./independent_fixtures.json",{cache:"no-store",signal:AbortSignal.timeout(5000)});if(r.ok){const plain=await r.json();if(validIndependentReport(plain,Date.now()))next.independent_fixtures=plain;}}catch(_){}if(!validIndependentReport(next.independent_fixtures,Date.now())){const fallback=await readIndependentFallback(Date.now());if(fallback)next.independent_fixtures=fallback;}}if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
 let sport="football";
 function setSport(value){
  sport=value==="basketball"?"basketball":"football";
