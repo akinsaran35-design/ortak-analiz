@@ -113,12 +113,12 @@ report = {
     "leaguesChecked": len(LEAGUES), "leaguesLoaded": 0,
     "fixturesToday": 0, "fixturesNext7Days": 0,
     "leagueDiagnostics": [], "upcoming": [], "candidates": [], "candidateCount": 0,
-    "fixtureWindowDays": 3, "upcomingCount": 0, "upcomingCountsByDate": {},
+    "fixtureWindowDays": 6, "upcomingCount": 0, "upcomingCountsByDate": {},
     "dataQuality": {"verifiedOdds": False, "verifiedKickoffTimes": False,
                     "modelCalibrated": False, "bettingRecommendation": False},
 }
 
-from schedule_first import boards,select
+from schedule_first import boards,select,FIXTURE_WINDOW_DAYS
 from daily_history_integrity import clean_history
 from historical_source_quality import compare_history
 from league_config import ODDS_CODES
@@ -254,14 +254,14 @@ report["upcomingCount"] = len(report["upcoming"])
 for fixture in report["upcoming"]:
     day = fixture["date"]
     report["upcomingCountsByDate"][day] = report["upcomingCountsByDate"].get(day, 0) + 1
-report["fixtureCoverageComplete"] = all(d["status"] == "ok" and d.get("scheduleHealthyDays")==4 for d in report["leagueDiagnostics"])
+report["fixtureCoverageComplete"] = all(d["status"] == "ok" and d.get("scheduleHealthyDays")==FIXTURE_WINDOW_DAYS for d in report["leagueDiagnostics"])
 report["candidateListLimit"] = None
 report["candidates"].sort(key=lambda item: (item["date"], -item["markets"]["1.5 Üst"], item["match"]))
 report["candidateCount"] = len(report["candidates"])
 report["candidateListComplete"] = True
 report["reason"] = (
     f"PAS — {report['leaguesLoaded']}/{report['leaguesChecked']} lig okundu; "
-    f"bugün {report['fixturesToday']}, 4 günlük pencerede {report['fixturesNext7Days']} fikstür; "
+    f"bugün {report['fixturesToday']}, 7 günlük pencerede {report['fixturesNext7Days']} fikstür; "
     f"{report['candidateCount']} istatistiksel aday. "
     "Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından "
     "otomatik bahis seçimi yapılmadı."

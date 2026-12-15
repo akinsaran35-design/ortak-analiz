@@ -20,7 +20,9 @@ def audit(daily,board,coverage):
         check(all(datetime.fromisoformat(r["kickoff"]).astimezone(TR).date().isoformat()==board["date"] and r["state"] in ("pre","in","post") and (r["score"] is None or isinstance(r["score"],list) and len(r["score"])==2 and all(type(x) is int and x>=0 for x in r["score"])) and (r["state"]!="in" or r["score"] is not None) and (r["state"]!="pre" or r["score"] is None) for r in rows),"scoreboard_row")
         check(coverage["version"]=="4.92" and coverage["mode"]=="research_only" and coverage["archivesModified"] is False and coverage["decision"]=="PAS" and coverage["dailyUpdatedAt"]==daily["updatedAt"],"fixture_audit_lock")
         start=datetime.fromisoformat(coverage["updatedAt"]).astimezone(TR).date()
-        dates=[(start+timedelta(days=i)).isoformat() for i in (1,2,3)]
+        window=daily.get("fixtureWindowDays",3)
+        check(type(window) is int and window in (3,4,6),"fixture_window_days")
+        dates=[(start+timedelta(days=i)).isoformat() for i in range(1,1+(window if type(window) is int and window in (3,4,6) else 3))]
         check(coverage["dates"]==dates and coverage["sourceGroups"]==len(FIXTURE_CODES)*len(dates) and 0<=coverage["healthyGroups"]<=coverage["sourceGroups"],"fixture_audit_coverage")
         cr=coverage["rows"]
         check(coverage["counts"]==dict(Counter(r["status"] for r in cr)),"fixture_audit_counts")

@@ -40,4 +40,25 @@ class ProvenanceTests(unittest.TestCase):
         self.assertEqual(r["result"],[1,1])
         feed["groups"][0]["sources"]=["https://invalid.example"]
         self.assertEqual(audit(archives,feed,now)["counts"]["prospective"],{"provenance_missing":1})
+    def test_legacy_mirror_conflict_requires_independent_agreement(self):
+        from multi_league_results import openligadb_url, open_matchday_url
+        now=datetime(2026,12,15,10,tzinfo=TR)
+        code,day="de.1","2026-12-13"
+        row=dict(date=day,home="A",away="B",csv=[3,1],espn=[3,1],
+                 openLigaDB=[3,1],openMatchday=[1,1],
+                 openMatchdayProvider="openligadb",openMatchdayIndependent=True,status="conflict")
+        group=dict(league=code,date=day,sources=list(source_urls(code,day)),
+                   openLigaDBSource=openligadb_url(code,day),
+                   openMatchdaySource=open_matchday_url(code,day),rows=[row])
+        feed=dict(version="4.70",updatedAt=now.isoformat(),groups=[group])
+        self.assertEqual(audit({},feed,now)["feedDisagreements"],0)
+        row["espn"]=[1,1]
+        self.assertEqual(audit({},feed,now)["feedDisagreements"],1)
+        row["espn"]=[3,1]
+        row["openMatchdayProvider"]="soccerway"
+        self.assertEqual(audit({},feed,now)["feedDisagreements"],1)
+        row["openMatchdayProvider"]="openligadb"
+        row["csv"]=None
+        row["espn"]=None
+        self.assertEqual(audit({},feed,now)["feedDisagreements"],1)
 if __name__=="__main__": unittest.main()

@@ -27,11 +27,23 @@ def comparisons(report,now):
                 if r["date"]!=day or not r["home"] or not r["away"] or r["home"]==r["away"]: continue
                 if r["status"] not in ("corroborated","archive_conflict","conflict"): continue
                 ident=(code,day,r["home"],r["away"])
-                if r["status"]=="conflict":
-                    disagreements.add(ident)
-                    continue
                 pairs=observed_sources(g,r)
                 scores={tuple(score) for _,score in pairs}
+                if r["status"]=="conflict":
+                    # Legacy reports may count a stale mirror as independent.
+                    # Only clear that classification with two agreeing independent observations.
+                    from multi_league_results import openligadb_url, open_matchday_url
+                    direct=openligadb_url(code,day)
+                    mirror_only=(r.get("openMatchdayProvider")=="openligadb"
+                        and g.get("openMatchdaySource")==open_matchday_url(code,day)
+                        and g.get("openLigaDBSource")==direct and direct is not None
+                        and valid_score(r.get("openLigaDB")) and valid_score(r.get("openMatchday"))
+                        and r["openMatchday"]!=r["openLigaDB"]
+                        and any(u==direct for u,_ in pairs)
+                        and len(pairs)>=2 and len(scores)==1)
+                    if not mirror_only:
+                        disagreements.add(ident)
+                        continue
                 if len(scores)>1:disagreements.add(ident)
                 elif len(pairs)>=2:agreed[ident].update(scores)
     except (KeyError,ValueError,TypeError,AttributeError):
