@@ -27,7 +27,7 @@ def season_windows(year):
         yield start, stop
         start = stop
 
-def parse(payload, start, stop, cutoff):
+def parse(payload, start, stop, cutoff, season_bounds=None):
     events = payload.get("events")
     if not isinstance(events,list) or len(events)>=LIMIT:
         raise ValueError("missing or potentially truncated events")
@@ -44,9 +44,19 @@ def parse(payload, start, stop, cutoff):
             if t.tzinfo is None:
                 raise ValueError("timezone")
             d=t.astimezone(TR).date()
-            if not start<=d<stop or t>=cutoff:
+            if t>=cutoff:
                 excluded["outside_window"]+=1
                 continue
+            if not start<=d<stop:
+                # Provider month may be based on a different timezone.
+                if season_bounds and start-timedelta(days=1)<=d<stop+timedelta(days=1):
+                    if not season_bounds[0]<=d<season_bounds[1]:
+                        excluded["outside_season_boundary"]+=1
+                        continue
+                    excluded["accepted_month_boundary"]+=1
+                else:
+                    excluded["outside_window"]+=1
+                    continue
             teams={x["homeAway"]:x for x in c["competitors"]}
             if len(c["competitors"])!=2 or set(teams)!={"home","away"}:
                 raise ValueError("teams")
@@ -91,14 +101,14 @@ def load_season(code,year,now,reader=read):
                 # The unbounded/default response may be truncated. Never silently accept it.
                 if not isinstance(data.get("events"),list) or len(data["events"])>=25:
                     raise ValueError("potential default-limit truncation")
-            chunk,excluded=parse(data,start,stop,now)
+            chunk,excluded=parse(data,start,stop,now,season_bounds=(date(year,7,1),date(year+1,7,1)))
             if excluded.get("outside_window",0):
                 raise ValueError("source returned dates outside requested month")
             rows.extend(chunk);exclusions.update(excluded)
             windows.append(dict(start=str(start),endExclusive=str(stop),returned=len(data["events"]),accepted=len(chunk),query=query,attempts=attempts))
             failed_streak=0
         except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
-            errors.append(dict(start=str(start),error=type(exc).__name__,httpStatus=getattr(exc,"code",None),attempts=attempts))
+            errors.append(dict(start=str(start),error=type(exc).__name__,detail=str(exc)[:240],httpStatus=getattr(exc,"code",None),attempts=attempts))
             failed_streak+=1
     rows,conflicts=deduplicate(rows)
     report=dict(season=year,accepted=len(rows),teams=len({t for r in rows for t in r[2:4]}),windows=windows,errors=errors,excluded=dict(exclusions),identityConflicts=conflicts,
