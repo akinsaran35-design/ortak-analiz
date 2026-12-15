@@ -57,11 +57,24 @@ jobs:
       - name: Publish independent upcoming fixtures
         id: independent_fixtures
         timeout-minutes: 5
-        continue-on-error: true
         run: |
           set -euo pipefail
           rm -f _site/independent_fixtures.json
           python scripts/independent_fixtures.py
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          r=json.loads(Path("independent_fixtures.json").read_text())
+          coverage=r["coverage"]
+          start=datetime.fromisoformat(r["updatedAt"]).date()
+          dates={(start+timedelta(days=i)).isoformat() for i in range(7)}
+          codes={x["code"] for x in coverage}
+          pairs=Counter((x["date"],x["code"]) for x in coverage)
+          if len(codes)!=19 or set(pairs)!={(d,c) for d in dates for c in codes} or any(n!=1 for n in pairs.values()) or not all(x["healthy"] is True for x in coverage):
+              raise SystemExit("Incomplete fixture coverage: preserve previous Pages deployment")
+          PY
           mv independent_fixtures.json _site/independent_fixtures.json
           python scripts/fixture_publication.py embed _site
       - name: Generate isolated experimental xG aggregate
