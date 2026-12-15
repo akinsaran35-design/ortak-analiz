@@ -1,8 +1,8 @@
 {
   "version": "4.21",
   "mode": "research_only",
-  "updatedAt": "2026-12-13T19:16:25.088056+00:00",
-  "sourceUpdatedAt": "2026-12-13T22:15:43+03:00",
+  "updatedAt": "2026-12-15T08:39:32.472570+00:00",
+  "sourceUpdatedAt": "2026-12-15T11:38:52+03:00",
   "rho": -0.05,
   "rhoFitted": false,
   "modelCalibrated": false,
@@ -10,621 +10,2605 @@
   "rejected": 0,
   "rows": [
     {
-      "date": "2026-12-13",
-      "league": "İspanya La Liga",
-      "match": "Real Madrid CF – CA Osasuna",
-      "expectedGoals": {
-        "home": 2.86,
-        "away": 1.0
-      },
-      "poisson": {
-        "over15": 0.8976095223180185,
-        "over25": 0.7406571394712642,
-        "btts": 0.5959197980861317
-      },
-      "experimentalDixonColes": {
-        "over15": 0.9006222462498135,
-        "over25": 0.7406571394712642,
-        "btts": 0.5989325220179266
-      },
-      "scoreProbabilities": {
-        "topScores": [
-          {
-            "home": 2,
-            "away": 0,
-            "probability": 0.08616390444933493
-          },
-          {
-            "home": 2,
-            "away": 1,
-            "probability": 0.08616390444933493
-          },
-          {
-            "home": 3,
-            "away": 0,
-            "probability": 0.08214292224169929
-          }
-        ],
-        "topScoresCombined": 0.25447073114036917,
-        "homeWin": 0.7529709643265525,
-        "draw": 0.1468710958934927,
-        "awayWin": 0.10015793977995475,
-        "expectedHome": 2.859999999999976,
-        "expectedAway": 1.0
-      },
-      "simulation": {
-        "trials": 20000,
-        "seed": 42,
-        "markets": {
-          "over15": {
-            "probability": 0.90075,
-            "sampling_se": 0.002114230799841871
-          },
-          "over25": {
-            "probability": 0.74185,
-            "sampling_se": 0.003094418988275505
-          },
-          "btts": {
-            "probability": 0.60325,
-            "sampling_se": 0.0034593311311581607
-          }
-        }
-      }
-    },
-    {
-      "date": "2026-12-13",
-      "league": "Portekiz Primeira Liga",
-      "match": "FC Porto – CF Estrela da Amadora",
-      "expectedGoals": {
-        "home": 2.17,
-        "away": 1.0
-      },
-      "poisson": {
-        "over15": 0.8248449967426321,
-        "over25": 0.613800019256665,
-        "btts": 0.5599465398211667
-      },
-      "experimentalDixonColes": {
-        "over15": 0.8294023871151559,
-        "over25": 0.613800019256665,
-        "btts": 0.5645039301936906
-      },
-      "scoreProbabilities": {
-        "topScores": [
-          {
-            "home": 2,
-            "away": 0,
-            "probability": 0.09889537108376738
-          },
-          {
-            "home": 2,
-            "away": 1,
-            "probability": 0.09889537108376738
-          },
-          {
-            "home": 1,
-            "away": 1,
-            "probability": 0.09570519782300069
-          }
-        ],
-        "topScoresCombined": 0.29349593999053547,
-        "homeWin": 0.6358170961856688,
-        "draw": 0.2054024329155011,
-        "awayWin": 0.1587804708988301,
-        "expectedHome": 2.17,
-        "expectedAway": 1.0
-      },
-      "simulation": {
-        "trials": 20000,
-        "seed": 42,
-        "markets": {
-          "over15": {
-            "probability": 0.829,
-            "sampling_se": 0.002662320416478828
-          },
-          "over25": {
-            "probability": 0.61805,
-            "sampling_se": 0.0034355799910641
-          },
-          "btts": {
-            "probability": 0.56015,
-            "sampling_se": 0.00350985738670391
-          }
-        }
-      }
-    },
-    {
-      "date": "2026-12-13",
-      "league": "Fransa Ligue 1",
-      "match": "Olympique Lyonnais – Olympique de Marseille",
-      "expectedGoals": {
-        "home": 1.58,
-        "away": 1.42
-      },
-      "poisson": {
-        "over15": 0.8008517265285443,
-        "over25": 0.5768099188731566,
-        "btts": 0.6020979532659441
-      },
-      "experimentalDixonColes": {
-        "over15": 0.8064368398580513,
-        "over25": 0.5768099188731566,
-        "btts": 0.607683066595451
-      },
-      "scoreProbabilities": {
-        "topScores": [
-          {
-            "home": 1,
-            "away": 1,
-            "probability": 0.11728737991964652
-          },
-          {
-            "home": 2,
-            "away": 1,
-            "probability": 0.08824479060621025
-          },
-          {
-            "home": 1,
-            "away": 2,
-            "probability": 0.07930860927899909
-          }
-        ],
-        "topScoresCombined": 0.2848407798048559,
-        "homeWin": 0.4084851739024218,
-        "draw": 0.2533318036953226,
-        "awayWin": 0.33818302240225573,
-        "expectedHome": 1.5800000000000003,
-        "expectedAway": 1.4200000000000002
-      },
-      "simulation": {
-        "trials": 20000,
-        "seed": 42,
-        "markets": {
-          "over15": {
-            "probability": 0.81115,
-            "sampling_se": 0.0027675411243556977
-          },
-          "over25": {
-            "probability": 0.5776,
-            "sampling_se": 0.0034926940890951217
-          },
-          "btts": {
-            "probability": 0.6055,
-            "sampling_se": 0.0034559351122380754
-          }
-        }
-      }
-    },
-    {
-      "date": "2026-12-13",
-      "league": "İtalya Serie A",
-      "match": "SSC Napoli – AC Milan",
-      "expectedGoals": {
-        "home": 1.14,
-        "away": 1.29
-      },
-      "poisson": {
-        "over15": 0.6980336642424622,
-        "over25": 0.4381093178846363,
-        "btts": 0.4929470276763164
-      },
-      "experimentalDixonColes": {
-        "over15": 0.7045070125422439,
-        "over25": 0.4381093178846362,
-        "btts": 0.4994203759760981
-      },
-      "scoreProbabilities": {
-        "topScores": [
-          {
-            "home": 1,
-            "away": 1,
-            "probability": 0.13594031429541892
-          },
-          {
-            "home": 0,
-            "away": 1,
-            "probability": 0.10709416573147874
-          },
-          {
-            "home": 0,
-            "away": 0,
-            "probability": 0.09451018088215442
-          }
-        ],
-        "topScoresCombined": 0.3375446609090521,
-        "homeWin": 0.3205545873028705,
-        "draw": 0.2865853050608792,
-        "awayWin": 0.3928601076362502,
-        "expectedHome": 1.1399999999999997,
-        "expectedAway": 1.29
-      },
-      "simulation": {
-        "trials": 20000,
-        "seed": 42,
-        "markets": {
-          "over15": {
-            "probability": 0.703,
-            "sampling_se": 0.0032310292477784846
-          },
-          "over25": {
-            "probability": 0.44315,
-            "sampling_se": 0.0035126064218753573
-          },
-          "btts": {
-            "probability": 0.5025,
-            "sampling_se": 0.0035354897114826963
-          }
-        }
-      }
-    },
-    {
-      "date": "2026-12-14",
-      "league": "İtalya Serie A",
-      "match": "Atalanta BC – Genoa CFC",
-      "expectedGoals": {
-        "home": 1.9,
-        "away": 1.49
-      },
-      "poisson": {
-        "over15": 0.8520189084108772,
-        "over25": 0.6583271655120891,
-        "btts": 0.6587674021374986
-      },
-      "experimentalDixonColes": {
-        "over15": 0.8567903716260117,
-        "over25": 0.6583271655120891,
-        "btts": 0.6635388653526332
-      },
-      "scoreProbabilities": {
-        "topScores": [
-          {
-            "home": 1,
-            "away": 1,
-            "probability": 0.10020072751782397
-          },
-          {
-            "home": 2,
-            "away": 1,
-            "probability": 0.09065780108755501
-          },
-          {
-            "home": 1,
-            "away": 2,
-            "probability": 0.07109480190550367
-          }
-        ],
-        "topScoresCombined": 0.26195333051088265,
-        "homeWin": 0.4689680262099038,
-        "draw": 0.23168625897389375,
-        "awayWin": 0.29934571481620253,
-        "expectedHome": 1.9000000000000001,
-        "expectedAway": 1.49
-      },
-      "simulation": {
-        "trials": 20000,
-        "seed": 42,
-        "markets": {
-          "over15": {
-            "probability": 0.85885,
-            "sampling_se": 0.0024619776349512194
-          },
-          "over25": {
-            "probability": 0.6615,
-            "sampling_se": 0.0033460256275169202
-          },
-          "btts": {
-            "probability": 0.6628,
-            "sampling_se": 0.0033428742124106316
-          }
-        }
-      }
-    },
-    {
-      "date": "2026-12-14",
-      "league": "İtalya Serie A",
-      "match": "Juventus FC – AC Monza",
+      "date": "2026-12-18",
+      "league": "Hollanda Eredivisie",
+      "match": "Telstar 1963 – Willem II Tilburg",
       "expectedGoals": {
         "home": 2.5,
-        "away": 0.86
+        "away": 1.81
       },
       "poisson": {
-        "over15": 0.8485542710009398,
-        "over25": 0.6524806813096796,
-        "btts": 0.5294881780030909
+        "over15": 0.9286678516545573,
+        "over25": 0.8038963713457272,
+        "btts": 0.7676944141676424
       },
       "experimentalDixonColes": {
-        "over15": 0.8522883113374993,
-        "over25": 0.6524806813096796,
-        "btts": 0.5332222183396503
+        "over15": 0.9317071922502553,
+        "over25": 0.8038963713457272,
+        "btts": 0.7707337547633404
       },
       "scoreProbabilities": {
         "topScores": [
           {
             "home": 2,
-            "away": 0,
-            "probability": 0.10854768420230801
+            "away": 1,
+            "probability": 0.07598351489245002
           },
           {
             "home": 2,
-            "away": 1,
-            "probability": 0.09335100841398489
+            "away": 2,
+            "probability": 0.06876508097766727
           },
           {
-            "home": 3,
-            "away": 0,
-            "probability": 0.09045640350192334
+            "home": 1,
+            "away": 1,
+            "probability": 0.06382615250965804
           }
         ],
-        "topScoresCombined": 0.29235509611821625,
-        "homeWin": 0.7274432931760068,
-        "draw": 0.16802058885475343,
-        "awayWin": 0.1045361179692398,
+        "topScoresCombined": 0.20857474837977533,
+        "homeWin": 0.5289947706779456,
+        "draw": 0.19542983223949342,
+        "awayWin": 0.2755753970825609,
         "expectedHome": 2.4999999999999987,
-        "expectedAway": 0.86
+        "expectedAway": 1.81
       },
       "simulation": {
         "trials": 20000,
         "seed": 42,
         "markets": {
           "over15": {
-            "probability": 0.84955,
-            "sampling_se": 0.002527991272730189
+            "probability": 0.93115,
+            "sampling_se": 0.0017903865155323303
           },
           "over25": {
-            "probability": 0.6526,
-            "sampling_se": 0.00336684748689334
+            "probability": 0.7987,
+            "sampling_se": 0.002835298132472139
           },
           "btts": {
-            "probability": 0.5285,
-            "sampling_se": 0.0035297857583711794
+            "probability": 0.7673,
+            "sampling_se": 0.002987898174302464
           }
         }
       }
     },
     {
-      "date": "2026-12-14",
-      "league": "Türkiye Süper Lig",
-      "match": "gaziantep – besiktas",
+      "date": "2026-12-18",
+      "league": "Almanya Bundesliga",
+      "match": "FC Bayern München – SV Werder Bremen",
       "expectedGoals": {
-        "home": 1.2,
-        "away": 1.6
+        "home": 2.83,
+        "away": 1.08
+      },
+      "poisson": {
+        "over15": 0.9016011397871314,
+        "over25": 0.7484105476465656,
+        "btts": 0.621432121747297
+      },
+      "experimentalDixonColes": {
+        "over15": 0.904663729159378,
+        "over25": 0.7484105476465656,
+        "btts": 0.6244947111195436
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08667127923457749
+          },
+          {
+            "home": 3,
+            "away": 1,
+            "probability": 0.0817599067446181
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.08025118447646062
+          }
+        ],
+        "topScoresCombined": 0.24868237045565622,
+        "homeWin": 0.7326117926772796,
+        "draw": 0.15355502728478404,
+        "awayWin": 0.11383318003793637,
+        "expectedHome": 2.8299999999999814,
+        "expectedAway": 1.08
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.9049,
+            "sampling_se": 0.0020743190448916
+          },
+          "over25": {
+            "probability": 0.74935,
+            "sampling_se": 0.003064511196749002
+          },
+          "btts": {
+            "probability": 0.62955,
+            "sampling_se": 0.003414797193831575
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "league": "İtalya Serie A",
+      "match": "US Lecce – FC Internazionale Milano",
+      "expectedGoals": {
+        "home": 1.43,
+        "away": 2.29
+      },
+      "poisson": {
+        "over15": 0.8856156717683379,
+        "over25": 0.7179360014504319,
+        "btts": 0.6836585837480531
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8895836204935521,
+        "over25": 0.7179360014504319,
+        "btts": 0.6876265324732673
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.09086602580740599
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.08332692322949893
+          },
+          {
+            "home": 1,
+            "away": 3,
+            "probability": 0.06936106636631989
+          }
+        ],
+        "topScoresCombined": 0.2435540154032248,
+        "homeWin": 0.2298432910169048,
+        "draw": 0.20567116272849398,
+        "awayWin": 0.5644855462546011,
+        "expectedHome": 1.4299999999999997,
+        "expectedAway": 2.2899999999999996
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.89335,
+            "sampling_se": 0.0021826105642097494
+          },
+          "over25": {
+            "probability": 0.71775,
+            "sampling_se": 0.003182647777401703
+          },
+          "btts": {
+            "probability": 0.6884,
+            "sampling_se": 0.003274946106426791
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "league": "İtalya Serie A",
+      "match": "Frosinone Calcio – SS Lazio",
+      "expectedGoals": {
+        "home": 1.79,
+        "away": 1.84
+      },
+      "poisson": {
+        "over15": 0.87723006618682,
+        "over25": 0.7025295110180411,
+        "btts": 0.7007385886349328
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8815967514352766,
+        "over25": 0.7025295110180411,
+        "btts": 0.7051052738833895
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09170039021759056
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.08034700857160315
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.07816366594737481
+          }
+        ],
+        "topScoresCombined": 0.2502110647365685,
+        "homeWin": 0.3764102715500254,
+        "draw": 0.22701066652132207,
+        "awayWin": 0.39657906192865255,
+        "expectedHome": 1.79,
+        "expectedAway": 1.84
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.88335,
+            "sampling_se": 0.0022698323451303625
+          },
+          "over25": {
+            "probability": 0.70755,
+            "sampling_se": 0.003216543156091645
+          },
+          "btts": {
+            "probability": 0.7021,
+            "sampling_se": 0.003233849022449873
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "league": "Türkiye Süper Lig",
+      "match": "amed – goztepe",
+      "expectedGoals": {
+        "home": 2.0,
+        "away": 1.34
+      },
+      "poisson": {
+        "over15": 0.8462036034882618,
+        "over25": 0.6485433407087291,
+        "btts": 0.6382560059046599
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8509521558229561,
+        "over25": 0.6485433407087291,
+        "btts": 0.6430045582393542
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09971959902857855
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09497104669388433
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.07087391544319727
+          }
+        ],
+        "topScoresCombined": 0.26556456116566013,
+        "homeWin": 0.5231063301896647,
+        "draw": 0.2260242419548356,
+        "awayWin": 0.25086942785549965,
+        "expectedHome": 2.0,
+        "expectedAway": 1.34
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.85125,
+            "sampling_se": 0.0025161820035522076
+          },
+          "over25": {
+            "probability": 0.6522,
+            "sampling_se": 0.0033677526631271486
+          },
+          "btts": {
+            "probability": 0.6414,
+            "sampling_se": 0.003391209518741064
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "league": "Türkiye Süper Lig",
+      "match": "kasimpasa – fenerbahce",
+      "expectedGoals": {
+        "home": 1.3,
+        "away": 1.4
+      },
+      "poisson": {
+        "over15": 0.7513396028629259,
+        "over25": 0.5063755089265379,
+        "btts": 0.5480767557641307
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7574553045222431,
+        "over25": 0.5063755089265379,
+        "btts": 0.5541924574234479
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.1284297348456618
+          },
+          {
+            "home": 0,
+            "away": 1,
+            "probability": 0.08797201617633243
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.08561982323044119
+          }
+        ],
+        "topScoresCombined": 0.3020215742524354,
+        "homeWin": 0.3419474567564664,
+        "draw": 0.27003634352695766,
+        "awayWin": 0.38801619971657597,
+        "expectedHome": 1.3,
+        "expectedAway": 1.4
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.755,
+            "sampling_se": 0.003041175759471984
+          },
+          "over25": {
+            "probability": 0.50635,
+            "sampling_se": 0.003535248771303089
+          },
+          "btts": {
+            "probability": 0.5551,
+            "sampling_se": 0.003514000498007933
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "league": "İngiltere Championship",
+      "match": "West Bromwich Albion FC – Sheffield United FC",
+      "expectedGoals": {
+        "home": 1.5,
+        "away": 1.15
+      },
+      "poisson": {
+        "over15": 0.742123072329432,
+        "over25": 0.4940490004709986,
+        "btts": 0.5308842835329465
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7482167394558941,
+        "over25": 0.4940490004709986,
+        "btts": 0.5369779506594086
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.1279670096557031
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.09988315246418235
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09140500689693078
+          }
+        ],
+        "topScoresCombined": 0.3192551690168162,
+        "homeWin": 0.4466466115652622,
+        "draw": 0.2685080803387534,
+        "awayWin": 0.28484530809598446,
+        "expectedHome": 1.5,
+        "expectedAway": 1.15
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7482,
+            "sampling_se": 0.0030691754593049907
+          },
+          "over25": {
+            "probability": 0.49635,
+            "sampling_se": 0.0035354397003767436
+          },
+          "btts": {
+            "probability": 0.53655,
+            "sampling_se": 0.0035260749956573527
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İspanya La Liga",
+      "match": "FC Barcelona – Real Sociedad de Fútbol",
+      "expectedGoals": {
+        "home": 3.02,
+        "away": 1.61
+      },
+      "poisson": {
+        "over15": 0.9450807062538092,
+        "over25": 0.8405248085533016,
+        "btts": 0.7610659266651852
+      },
+      "experimentalDixonColes": {
+        "over15": 0.9474521857391798,
+        "over25": 0.8405248085533016,
+        "btts": 0.7634374061505559
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 3,
+            "away": 1,
+            "probability": 0.07209613832791312
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.07161868045819185
+          },
+          {
+            "home": 3,
+            "away": 2,
+            "probability": 0.05803739135397007
+          }
+        ],
+        "topScoresCombined": 0.20175221014007505,
+        "homeWin": 0.658959117704639,
+        "draw": 0.16230832130000483,
+        "awayWin": 0.1787325609953562,
+        "expectedHome": 3.0199999999999214,
+        "expectedAway": 1.61
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.94945,
+            "sampling_se": 0.0015491077673938634
+          },
+          "over25": {
+            "probability": 0.8449,
+            "sampling_se": 0.002559726450228618
+          },
+          "btts": {
+            "probability": 0.76835,
+            "sampling_se": 0.0029831885416446613
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Hollanda Eredivisie",
+      "match": "FC Utrecht – SC Heerenveen",
+      "expectedGoals": {
+        "home": 1.59,
+        "away": 2.46
+      },
+      "poisson": {
+        "over15": 0.9120170080705577,
+        "over25": 0.7691317580584116,
+        "btts": 0.7280618119379588
+      },
+      "experimentalDixonColes": {
+        "over15": 0.9154243018788035,
+        "over25": 0.7691317580584116,
+        "btts": 0.7314691057462046
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.08381942768284535
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.07155316997316068
+          },
+          {
+            "home": 1,
+            "away": 3,
+            "probability": 0.06873193069993319
+          }
+        ],
+        "topScoresCombined": 0.22410452835593922,
+        "homeWin": 0.23895132843487368,
+        "draw": 0.1962973942990949,
+        "awayWin": 0.5647512772660315,
+        "expectedHome": 1.59,
+        "expectedAway": 2.459999999999999
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.92035,
+            "sampling_se": 0.0019144957234217058
+          },
+          "over25": {
+            "probability": 0.77455,
+            "sampling_se": 0.0029548459985251348
+          },
+          "btts": {
+            "probability": 0.7282,
+            "sampling_se": 0.0031458286666632054
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Almanya Bundesliga",
+      "match": "SV 07 Elversberg – Hamburger SV",
+      "expectedGoals": {
+        "home": 2.7,
+        "away": 1.35
+      },
+      "poisson": {
+        "over15": 0.9120170080705577,
+        "over25": 0.7691317580584116,
+        "btts": 0.6909766012538523
+      },
+      "experimentalDixonColes": {
+        "over15": 0.9151922358486054,
+        "over25": 0.7691317580584116,
+        "btts": 0.6941518290319
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08573115000728772
+          },
+          {
+            "home": 3,
+            "away": 1,
+            "probability": 0.07715803500655895
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.06667978333900156
+          }
+        ],
+        "topScoresCombined": 0.22956896835284823,
+        "homeWin": 0.657123931795156,
+        "draw": 0.17478533471387253,
+        "awayWin": 0.1680907334909714,
+        "expectedHome": 2.6999999999999935,
+        "expectedAway": 1.35
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.91605,
+            "sampling_se": 0.0019608977217080953
+          },
+          "over25": {
+            "probability": 0.7678,
+            "sampling_se": 0.0029856587212874815
+          },
+          "btts": {
+            "probability": 0.6955,
+            "sampling_se": 0.003254072448486665
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Almanya Bundesliga",
+      "match": "Bayer 04 Leverkusen – Eintracht Frankfurt",
+      "expectedGoals": {
+        "home": 2.63,
+        "away": 1.36
+      },
+      "poisson": {
+        "over15": 0.907686426542102,
+        "over25": 0.7604277771626348,
+        "btts": 0.6897604749274973
+      },
+      "experimentalDixonColes": {
+        "over15": 0.9109949154152904,
+        "over25": 0.7604277771626348,
+        "btts": 0.6930689638006857
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08701325736485686
+          },
+          {
+            "home": 3,
+            "away": 1,
+            "probability": 0.07628162228985785
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.06947826633695797
+          }
+        ],
+        "topScoresCombined": 0.2327731459916727,
+        "homeWin": 0.6429744209858501,
+        "draw": 0.18005996140646485,
+        "awayWin": 0.17696561760768506,
+        "expectedHome": 2.6299999999999963,
+        "expectedAway": 1.36
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.9115,
+            "sampling_se": 0.0020083295297336043
+          },
+          "over25": {
+            "probability": 0.75665,
+            "sampling_se": 0.0030342278877829856
+          },
+          "btts": {
+            "probability": 0.69415,
+            "sampling_se": 0.0032581112434967594
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Birmingham City FC – West Ham United FC",
+      "expectedGoals": {
+        "home": 1.9,
+        "away": 1.75
+      },
+      "poisson": {
+        "over15": 0.8791412511787877,
+        "over25": 0.7060078446013036,
+        "btts": 0.7026485661056752
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8834622763382558,
+        "over25": 0.7060078446013036,
+        "btts": 0.7069695912651432
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.0907415283488296
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08209947802989345
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.07561794029069134
+          }
+        ],
+        "topScoresCombined": 0.2484589466694144,
+        "homeWin": 0.4172804156860377,
+        "draw": 0.2257519551025853,
+        "awayWin": 0.3569676292113771,
+        "expectedHome": 1.9000000000000001,
+        "expectedAway": 1.7500000000000002
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8838,
+            "sampling_se": 0.0022660269195223606
+          },
+          "over25": {
+            "probability": 0.71015,
+            "sampling_se": 0.003208091157526544
+          },
+          "btts": {
+            "probability": 0.70455,
+            "sampling_se": 0.003226137764417385
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Hollanda Eredivisie",
+      "match": "Fortuna Sittard – Sparta Rotterdam",
+      "expectedGoals": {
+        "home": 1.78,
+        "away": 1.81
+      },
+      "poisson": {
+        "over15": 0.8733236633572857,
+        "over25": 0.6954786421933462,
+        "btts": 0.6953060463519497
+      },
+      "experimentalDixonColes": {
+        "over15": 0.877769478405167,
+        "over25": 0.6954786421933462,
+        "btts": 0.6997518613998309
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09336211600550577
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.0804692523666502
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.07913550785228585
+          }
+        ],
+        "topScoresCombined": 0.2529668762244418,
+        "homeWin": 0.37964181091606114,
+        "draw": 0.22855280666628797,
+        "awayWin": 0.39180538241765084,
+        "expectedHome": 1.78,
+        "expectedAway": 1.81
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8808,
+            "sampling_se": 0.002291193575409987
+          },
+          "over25": {
+            "probability": 0.69975,
+            "sampling_se": 0.003241141292045134
+          },
+          "btts": {
+            "probability": 0.69775,
+            "sampling_se": 0.0032472676013842777
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Hollanda Eredivisie",
+      "match": "SBV Excelsior – AZ",
+      "expectedGoals": {
+        "home": 1.05,
+        "away": 2.49
+      },
+      "poisson": {
+        "over15": 0.8682794950468254,
+        "over25": 0.6864877902151951,
+        "btts": 0.5961656113958691
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8720722622296457,
+        "over25": 0.6864877902151951,
+        "btts": 0.5999583785786893
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.09443990285222323
+          },
+          {
+            "home": 0,
+            "away": 2,
+            "probability": 0.08994276462116499
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.07964811083922442
+          }
+        ],
+        "topScoresCombined": 0.2640307783126126,
+        "homeWin": 0.13689966874063336,
+        "draw": 0.17905701100564514,
+        "awayWin": 0.6840433202537216,
+        "expectedHome": 1.05,
+        "expectedAway": 2.4899999999999993
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8733,
+            "sampling_se": 0.0023520959801844824
+          },
+          "over25": {
+            "probability": 0.68465,
+            "sampling_se": 0.0032856078395024566
+          },
+          "btts": {
+            "probability": 0.6015,
+            "sampling_se": 0.0034619196264500424
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İtalya Serie A",
+      "match": "AC Milan – Como 1907",
+      "expectedGoals": {
+        "home": 2.04,
+        "away": 1.38
+      },
+      "poisson": {
+        "over15": 0.8554110375695325,
+        "over25": 0.6641021755591568,
+        "btts": 0.6511051710008374
+      },
+      "experimentalDixonColes": {
+        "over15": 0.860015639911549,
+        "over25": 0.6641021755591568,
+        "btts": 0.6557097733428539
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09669664918234502
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09393388777713516
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.06806803462111244
+          }
+        ],
+        "topScoresCombined": 0.2586985715805926,
+        "homeWin": 0.5231423756034712,
+        "draw": 0.22310420218426422,
+        "awayWin": 0.25375342221226466,
+        "expectedHome": 2.04,
+        "expectedAway": 1.3800000000000001
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8598,
+            "sampling_se": 0.002455035233963048
+          },
+          "over25": {
+            "probability": 0.66875,
+            "sampling_se": 0.0033280883213941304
+          },
+          "btts": {
+            "probability": 0.65325,
+            "sampling_se": 0.0033653709862361387
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Almanya Bundesliga",
+      "match": "RB Leipzig – Borussia Dortmund",
+      "expectedGoals": {
+        "home": 2.33,
+        "away": 1.08
+      },
+      "poisson": {
+        "over15": 0.8542883063423387,
+        "over25": 0.6621851152969132,
+        "btts": 0.5961499276414151
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8584455501736328,
+        "over25": 0.6621851152969132,
+        "btts": 0.6003071714727092
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.0968637812691524
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.0896886863603263
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.087302120457176
+          }
+        ],
+        "topScoresCombined": 0.2738545880866547,
+        "homeWin": 0.6484716150955816,
+        "draw": 0.19398058577076874,
+        "awayWin": 0.1575477991336497,
+        "expectedHome": 2.33,
+        "expectedAway": 1.08
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.85685,
+            "sampling_se": 0.0024764700432268506
+          },
+          "over25": {
+            "probability": 0.6669,
+            "sampling_se": 0.0033327495405445634
+          },
+          "btts": {
+            "probability": 0.5961,
+            "sampling_se": 0.003469616621472753
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İspanya La Liga",
+      "match": "Sevilla FC – Real Racing Club de Santander",
+      "expectedGoals": {
+        "home": 2.19,
+        "away": 1.19
+      },
+      "poisson": {
+        "over15": 0.8508721482624549,
+        "over25": 0.6563862773274766,
+        "btts": 0.6179094420505664
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8553087018516469,
+        "over25": 0.6563862773274766,
+        "btts": 0.6223459956397585
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.0971605236033041
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09316762537303132
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.08164749882630597
+          }
+        ],
+        "topScoresCombined": 0.2719756478026414,
+        "homeWin": 0.5964439710203485,
+        "draw": 0.2092347256558816,
+        "awayWin": 0.19432130332376996,
+        "expectedHome": 2.19,
+        "expectedAway": 1.1900000000000002
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.854,
+            "sampling_se": 0.002496838000351645
+          },
+          "over25": {
+            "probability": 0.66015,
+            "sampling_se": 0.003349268408921566
+          },
+          "btts": {
+            "probability": 0.6191,
+            "sampling_se": 0.0034337675372686487
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Türkiye Süper Lig",
+      "match": "galatasaray – alanyaspor",
+      "expectedGoals": {
+        "home": 2.2,
+        "away": 1.1
+      },
+      "poisson": {
+        "over15": 0.8414023801746681,
+        "over25": 0.6405735336749163,
+        "btts": 0.5932089253408267
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8458652434302181,
+        "over25": 0.6405735336749163,
+        "btts": 0.5976717885963767
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.0981829916221009
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09372012836655085
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.08925726511100081
+          }
+        ],
+        "topScoresCombined": 0.2811603850996526,
+        "homeWin": 0.618764209576316,
+        "draw": 0.20601076811901517,
+        "awayWin": 0.175225022304669,
+        "expectedHome": 2.2,
+        "expectedAway": 1.1
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8447,
+            "sampling_se": 0.0025610731149266317
+          },
+          "over25": {
+            "probability": 0.6447,
+            "sampling_se": 0.003384242234237969
+          },
+          "btts": {
+            "probability": 0.59585,
+            "sampling_se": 0.0034699623737153118
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Türkiye Süper Lig",
+      "match": "basaksehir – erzurumspor",
+      "expectedGoals": {
+        "home": 2.38,
+        "away": 0.91
+      },
+      "poisson": {
+        "over15": 0.8401809860902343,
+        "over25": 0.6385612904654444,
+        "btts": 0.5421790478522366
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8442152054413504,
+        "over25": 0.6385612904654444,
+        "btts": 0.5462132672033528
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.10551035225996241
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.0960144205565658
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.08471860637344042
+          }
+        ],
+        "topScoresCombined": 0.2862433791899686,
+        "homeWin": 0.695915736067974,
+        "draw": 0.18176025923914346,
+        "awayWin": 0.12232400469288265,
+        "expectedHome": 2.38,
+        "expectedAway": 0.9100000000000001
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.84245,
+            "sampling_se": 0.002576121090903919
+          },
+          "over25": {
+            "probability": 0.64075,
+            "sampling_se": 0.0033925612558950206
+          },
+          "btts": {
+            "probability": 0.5411,
+            "sampling_se": 0.003523569142219292
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İtalya Serie A",
+      "match": "AS Roma – Juventus FC",
+      "expectedGoals": {
+        "home": 2.29,
+        "away": 0.93
+      },
+      "poisson": {
+        "over15": 0.8313896541400405,
+        "over25": 0.6242546411051585,
+        "btts": 0.5441348860351694
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8356442685189263,
+        "over25": 0.6242546411051585,
+        "btts": 0.5483895004140551
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.10476416051234759
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09743066927648326
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.08934690195660036
+          }
+        ],
+        "topScoresCombined": 0.2915417317454312,
+        "homeWin": 0.6750937443975975,
+        "draw": 0.19113864533425923,
+        "awayWin": 0.13376761026814327,
+        "expectedHome": 2.29,
+        "expectedAway": 0.93
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.83375,
+            "sampling_se": 0.002632593184485594
+          },
+          "over25": {
+            "probability": 0.63035,
+            "sampling_se": 0.003413274655664264
+          },
+          "btts": {
+            "probability": 0.54485,
+            "sampling_se": 0.00352128156712865
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İtalya Serie A",
+      "match": "US Sassuolo Calcio – Parma Calcio 1913",
+      "expectedGoals": {
+        "home": 1.64,
+        "away": 1.5
+      },
+      "poisson": {
+        "over15": 0.8208092166858612,
+        "over25": 0.6074336795887496,
+        "btts": 0.6261725954626441
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8261330008278029,
+        "over25": 0.6074336795887496,
+        "btts": 0.631496379604586
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11179946698077795
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08731005992784562
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.07985676212912711
+          }
+        ],
+        "topScoresCombined": 0.27896628903775067,
+        "homeWin": 0.4067267474459126,
+        "draw": 0.2468293171433194,
+        "awayWin": 0.34644393541076807,
+        "expectedHome": 1.64,
+        "expectedAway": 1.5
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8319,
+            "sampling_se": 0.0026442616171627195
+          },
+          "over25": {
+            "probability": 0.6104,
+            "sampling_se": 0.0034482737710338487
+          },
+          "btts": {
+            "probability": 0.63205,
+            "sampling_se": 0.003410005846769181
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Southampton FC – Blackburn Rovers FC",
+      "expectedGoals": {
+        "home": 2.15,
+        "away": 0.9
+      },
+      "poisson": {
+        "over15": 0.8081963562158794,
+        "over25": 0.5879181591415851,
+        "btts": 0.5243051068770449
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8127783321507223,
+        "over25": 0.5879181591415851,
+        "btts": 0.5288870828118878
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.10945831399902446
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09851248259912201
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.0972397115061101
+          }
+        ],
+        "topScoresCombined": 0.3052105081042566,
+        "homeWin": 0.6554275304882936,
+        "draw": 0.2032709670361618,
+        "awayWin": 0.14130150247554477,
+        "expectedHome": 2.15,
+        "expectedAway": 0.9000000000000001
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.81335,
+            "sampling_se": 0.0027551023347599994
+          },
+          "over25": {
+            "probability": 0.5897,
+            "sampling_se": 0.003478174161826863
+          },
+          "btts": {
+            "probability": 0.52475,
+            "sampling_se": 0.003531199778403935
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "Manchester City FC – Hull City AFC",
+      "expectedGoals": {
+        "home": 1.63,
+        "away": 1.33
+      },
+      "poisson": {
+        "over15": 0.7947970879960058,
+        "over25": 0.5677887756457284,
+        "btts": 0.5914120817459926
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8004139995229433,
+        "over25": 0.5677887756457284,
+        "btts": 0.5970289932729301
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11795514206568997
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09155565788908315
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.0788479234646055
+          }
+        ],
+        "topScoresCombined": 0.2883587234193786,
+        "homeWin": 0.4395811011659877,
+        "draw": 0.2531114899116702,
+        "awayWin": 0.30730740892234215,
+        "expectedHome": 1.63,
+        "expectedAway": 1.3300000000000003
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.806,
+            "sampling_se": 0.0027961044329566803
+          },
+          "over25": {
+            "probability": 0.5705,
+            "sampling_se": 0.003500212493549499
+          },
+          "btts": {
+            "probability": 0.59725,
+            "sampling_se": 0.003468014111130461
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Millwall FC – Charlton Athletic FC",
+      "expectedGoals": {
+        "home": 1.9,
+        "away": 1.0
+      },
+      "poisson": {
+        "over15": 0.7854094417800118,
+        "over25": 0.5540368014428194,
+        "btts": 0.5375751596623298
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7906366476853705,
+        "over25": 0.5540368014428194,
+        "btts": 0.5428023655676886
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.10977132401253242
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.09931691220181504
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.09931691220181504
+          }
+        ],
+        "topScoresCombined": 0.3084051484161625,
+        "homeWin": 0.5788391660798279,
+        "draw": 0.2315083739600806,
+        "awayWin": 0.1896524599600915,
+        "expectedHome": 1.9,
+        "expectedAway": 1.0
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.79395,
+            "sampling_se": 0.002860012215883002
+          },
+          "over25": {
+            "probability": 0.559,
+            "sampling_se": 0.0035108332344331024
+          },
+          "btts": {
+            "probability": 0.54615,
+            "sampling_se": 0.0035204415738654153
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Norwich City FC – Wolverhampton Wanderers FC",
+      "expectedGoals": {
+        "home": 1.4,
+        "away": 1.45
+      },
+      "poisson": {
+        "over15": 0.7772993646318719,
+        "over25": 0.5423791164789342,
+        "btts": 0.5766770688394344
+      },
+      "experimentalDixonColes": {
+        "over15": 0.783170563200668,
+        "over25": 0.5423791164789342,
+        "btts": 0.5825482674082304
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.12329516994471819
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.08513237924754352
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08219677996314546
+          }
+        ],
+        "topScoresCombined": 0.29062432915540715,
+        "homeWin": 0.35780275831585984,
+        "draw": 0.26189681630471884,
+        "awayWin": 0.3803004253794214,
+        "expectedHome": 1.4,
+        "expectedAway": 1.45
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7819,
+            "sampling_se": 0.0029200375853745443
+          },
+          "over25": {
+            "probability": 0.5412,
+            "sampling_se": 0.0035235107492386057
+          },
+          "btts": {
+            "probability": 0.5818,
+            "sampling_se": 0.003487898794403301
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Türkiye Süper Lig",
+      "match": "konyaspor – eyupspor",
+      "expectedGoals": {
+        "home": 1.75,
+        "away": 1.1
+      },
+      "poisson": {
+        "over15": 0.777299364631872,
+        "over25": 0.5423791164789343,
+        "btts": 0.5511992937263138
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7828668805160752,
+        "over25": 0.5423791164789343,
+        "btts": 0.556766809610517
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11691783356826725
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09743152797355605
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.0956600456467641
+          }
+        ],
+        "topScoresCombined": 0.3100094071885874,
+        "homeWin": 0.5203543585662932,
+        "draw": 0.2468698275760932,
+        "awayWin": 0.23277581385761367,
+        "expectedHome": 1.7500000000000002,
+        "expectedAway": 1.1000000000000003
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7857,
+            "sampling_se": 0.002901512622753863
+          },
+          "over25": {
+            "probability": 0.5433,
+            "sampling_se": 0.0035222514816520413
+          },
+          "btts": {
+            "probability": 0.5581,
+            "sampling_se": 0.0035115836171163576
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Watford FC – Bolton Wanderers FC",
+      "expectedGoals": {
+        "home": 1.35,
+        "away": 1.45
       },
       "poisson": {
         "over15": 0.7689217620241717,
         "over25": 0.5305463165333173,
-        "btts": 0.5577193327183605
+        "btts": 0.5669995138855288
       },
       "experimentalDixonColes": {
-        "over15": 0.7747595280361926,
+        "over15": 0.774873546903615,
         "over25": 0.5305463165333173,
-        "btts": 0.5635570987303814
+        "btts": 0.572951298764972
       },
       "scoreProbabilities": {
         "topScores": [
           {
             "home": 1,
             "away": 1,
-            "probability": 0.12259308625243942
+            "probability": 0.12498748246830736
           },
           {
             "home": 1,
             "away": 2,
-            "probability": 0.0934042561923348
+            "probability": 0.08630088075192652
           },
           {
             "home": 0,
             "away": 1,
-            "probability": 0.09145833418832781
+            "probability": 0.08222280592712283
           }
         ],
-        "topScoresCombined": 0.307455676633102,
-        "homeWin": 0.28048458461829745,
-        "draw": 0.25879020074168374,
-        "awayWin": 0.4607252146400188,
-        "expectedHome": 1.2,
-        "expectedAway": 1.6
+        "topScoresCombined": 0.2935111691473567,
+        "homeWin": 0.34515667211436923,
+        "draw": 0.26435081821582096,
+        "awayWin": 0.39049250966980975,
+        "expectedHome": 1.35,
+        "expectedAway": 1.45
       },
       "simulation": {
         "trials": 20000,
         "seed": 42,
         "markets": {
           "over15": {
-            "probability": 0.7727,
-            "sampling_se": 0.0029633993149759614
+            "probability": 0.7714,
+            "sampling_se": 0.002969360537220093
           },
           "over25": {
-            "probability": 0.53105,
-            "sampling_se": 0.003528710086561377
+            "probability": 0.5287,
+            "sampling_se": 0.003529704732693657
           },
           "btts": {
-            "probability": 0.56695,
-            "sampling_se": 0.003503695887916073
+            "probability": 0.5697,
+            "sampling_se": 0.0035010134961179456
           }
         }
       }
     },
     {
-      "date": "2026-12-14",
-      "league": "Portekiz Primeira Liga",
-      "match": "Sport Lisboa e Benfica – Sporting Clube de Braga",
+      "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "Brentford FC – Newcastle United FC",
       "expectedGoals": {
-        "home": 1.67,
-        "away": 0.83
+        "home": 1.64,
+        "away": 1.1
       },
       "poisson": {
-        "over15": 0.7127025048163542,
-        "over25": 0.45618688411667047,
-        "btts": 0.4577886466636164
+        "over15": 0.7585069026195498,
+        "over25": 0.516122734451974,
+        "btts": 0.537719220904197
       },
       "experimentalDixonColes": {
-        "over15": 0.7183914056459835,
-        "over25": 0.45618688411667047,
-        "btts": 0.4634775474932457
+        "over15": 0.7643311479093137,
+        "over25": 0.516122734451974,
+        "btts": 0.5435434661939609
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.12230915108503976
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.10007112361503251
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09551762275212627
+          }
+        ],
+        "topScoresCombined": 0.31789789745219854,
+        "homeWin": 0.49363547522429635,
+        "draw": 0.25704614364279366,
+        "awayWin": 0.24931838113291005,
+        "expectedHome": 1.64,
+        "expectedAway": 1.1
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7701,
+            "sampling_se": 0.00297528141526142
+          },
+          "over25": {
+            "probability": 0.52025,
+            "sampling_se": 0.0035326331362030786
+          },
+          "btts": {
+            "probability": 0.54485,
+            "sampling_se": 0.00352128156712865
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Swansea City AFC – Preston North End FC",
+      "expectedGoals": {
+        "home": 1.8,
+        "away": 0.9
+      },
+      "poisson": {
+        "over15": 0.7513396028629259,
+        "over25": 0.506375508926538,
+        "btts": 0.49533696477756417
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7567832493948456,
+        "over25": 0.506375508926538,
+        "btts": 0.5007806113094839
       },
       "scoreProbabilities": {
         "topScores": [
           {
             "home": 1,
             "away": 0,
-            "probability": 0.13139304687228168
+            "probability": 0.11552627639962984
           },
           {
             "home": 1,
             "away": 1,
-            "probability": 0.11946691742221542
+            "probability": 0.11431657717031436
           },
           {
             "home": 2,
             "away": 0,
-            "probability": 0.11446342633109569
+            "probability": 0.10887293063839462
           }
         ],
-        "topScoresCombined": 0.36532339062559277,
-        "homeWin": 0.5675041756539771,
-        "draw": 0.2532962911526241,
-        "awayWin": 0.1791995331933987,
-        "expectedHome": 1.67,
-        "expectedAway": 0.83
+        "topScoresCombined": 0.3387157842083388,
+        "homeWin": 0.5806276276982862,
+        "draw": 0.23985421107441948,
+        "awayWin": 0.17951816122729436,
+        "expectedHome": 1.8000000000000003,
+        "expectedAway": 0.9000000000000001
       },
       "simulation": {
         "trials": 20000,
         "seed": 42,
         "markets": {
           "over15": {
-            "probability": 0.7211,
-            "sampling_se": 0.003171078601990181
+            "probability": 0.76115,
+            "sampling_se": 0.0030149683041451694
           },
           "over25": {
-            "probability": 0.45995,
-            "sampling_se": 0.0035241736442746404
+            "probability": 0.50835,
+            "sampling_se": 0.003535040859028365
           },
           "btts": {
-            "probability": 0.46065,
-            "sampling_se": 0.0035245678990480523
+            "probability": 0.5015,
+            "sampling_se": 0.0035355179959943635
           }
         }
       }
     },
     {
-      "date": "2026-12-14",
-      "league": "İngiltere Premier Lig",
-      "match": "Hull City AFC – Tottenham Hotspur FC",
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Bristol City FC – Cardiff City FC",
       "expectedGoals": {
-        "home": 1.13,
-        "away": 0.85
+        "home": 1.35,
+        "away": 1.3
       },
       "poisson": {
-        "over15": 0.5885536728135393,
-        "over25": 0.3179103538367273,
-        "btts": 0.38762104893991317
+        "over15": 0.7421230723294321,
+        "over25": 0.4940490004709987,
+        "btts": 0.5388791593805256
       },
       "experimentalDixonColes": {
-        "over15": 0.595184447935395,
-        "over25": 0.3179103538367273,
-        "btts": 0.3942518240617688
+        "over15": 0.7483227162754847,
+        "over25": 0.4940490004709987,
+        "btts": 0.5450788033265782
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.13019252286710664
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.08917949368552726
+          },
+          {
+            "home": 0,
+            "away": 1,
+            "probability": 0.08564693303250576
+          }
+        ],
+        "topScoresCombined": 0.30501894958513964,
+        "homeWin": 0.37496418870882126,
+        "draw": 0.27330304021539426,
+        "awayWin": 0.3517327710757846,
+        "expectedHome": 1.3500000000000003,
+        "expectedAway": 1.3
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7454,
+            "sampling_se": 0.003080412634696852
+          },
+          "over25": {
+            "probability": 0.4934,
+            "sampling_se": 0.0035352258768005193
+          },
+          "btts": {
+            "probability": 0.5449,
+            "sampling_se": 0.003521249707135238
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Burnley FC – Stoke City FC",
+      "expectedGoals": {
+        "home": 1.3,
+        "away": 1.35
+      },
+      "poisson": {
+        "over15": 0.7421230723294321,
+        "over25": 0.49404900047099864,
+        "btts": 0.5388791593805256
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7483227162754847,
+        "over25": 0.49404900047099864,
+        "btts": 0.5450788033265782
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.13019252286710664
+          },
+          {
+            "home": 0,
+            "away": 1,
+            "probability": 0.08917949368552726
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.08564693303250576
+          }
+        ],
+        "topScoresCombined": 0.30501894958513964,
+        "homeWin": 0.3517327710757846,
+        "draw": 0.27330304021539426,
+        "awayWin": 0.3749641887088212,
+        "expectedHome": 1.3,
+        "expectedAway": 1.35
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.74605,
+            "sampling_se": 0.0030778190127101366
+          },
+          "over25": {
+            "probability": 0.4944,
+            "sampling_se": 0.003535312150291683
+          },
+          "btts": {
+            "probability": 0.5458,
+            "sampling_se": 0.0035206701066700357
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Almanya Bundesliga",
+      "match": "FC Augsburg – SC Paderborn 07",
+      "expectedGoals": {
+        "home": 1.83,
+        "away": 0.74
+      },
+      "poisson": {
+        "over15": 0.726768102836636,
+        "over25": 0.4740132908514394,
+        "btts": 0.4390080621277044
+      },
+      "experimentalDixonColes": {
+        "over15": 0.731950324617289,
+        "over25": 0.4740132908514394,
+        "btts": 0.4441902839083574
       },
       "scoreProbabilities": {
         "topScores": [
           {
             "home": 1,
             "away": 0,
-            "probability": 0.14938746303945327
+            "probability": 0.134877826345105
           },
           {
-            "home": 0,
+            "home": 2,
             "away": 0,
-            "probability": 0.14470001243274844
+            "probability": 0.12815494403506864
           },
           {
             "home": 1,
             "away": 1,
-            "probability": 0.13924627755896818
+            "probability": 0.10882665739371401
           }
         ],
-        "topScoresCombined": 0.4333337530311699,
-        "homeWin": 0.4136472909416131,
-        "draw": 0.3194011491465855,
-        "awayWin": 0.26695155991180136,
-        "expectedHome": 1.13,
-        "expectedAway": 0.85
+        "topScoresCombined": 0.37185942777388764,
+        "homeWin": 0.6283209448582401,
+        "draw": 0.2313849488539639,
+        "awayWin": 0.140294106287796,
+        "expectedHome": 1.83,
+        "expectedAway": 0.74
       },
       "simulation": {
         "trials": 20000,
         "seed": 42,
         "markets": {
           "over15": {
-            "probability": 0.5997,
-            "sampling_se": 0.0034645339513417962
+            "probability": 0.73625,
+            "sampling_se": 0.003115974466358799
           },
           "over25": {
-            "probability": 0.32085,
-            "sampling_se": 0.0033007974604631527
+            "probability": 0.47605,
+            "sampling_se": 0.003531475594563836
           },
           "btts": {
-            "probability": 0.3966,
-            "sampling_se": 0.0034591071102236773
+            "probability": 0.4452,
+            "sampling_se": 0.0035142350518996305
           }
         }
       }
     },
     {
-      "date": "2026-12-14",
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Derby County FC – Lincoln City FC",
+      "expectedGoals": {
+        "home": 1.35,
+        "away": 1.2
+      },
+      "poisson": {
+        "over15": 0.7228100856959063,
+        "over25": 0.46894706910965717,
+        "btts": 0.5176471934430595
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7291347006419998,
+        "over25": 0.46894706910965717,
+        "btts": 0.523971808389153
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.13281691386796152
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.09908563415546334
+          },
+          {
+            "home": 0,
+            "away": 1,
+            "probability": 0.08737338425529038
+          }
+        ],
+        "topScoresCombined": 0.31927593227871526,
+        "homeWin": 0.3960714958128556,
+        "draw": 0.27867083568883794,
+        "awayWin": 0.3252576684983065,
+        "expectedHome": 1.35,
+        "expectedAway": 1.2
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7271,
+            "sampling_se": 0.0031498062638835424
+          },
+          "over25": {
+            "probability": 0.4692,
+            "sampling_se": 0.003528819632681727
+          },
+          "btts": {
+            "probability": 0.52485,
+            "sampling_se": 0.0035311646626856696
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Middlesbrough FC – Portsmouth FC",
+      "expectedGoals": {
+        "home": 1.45,
+        "away": 0.95
+      },
+      "poisson": {
+        "over15": 0.6915589588159975,
+        "over25": 0.43029125334248947,
+        "btts": 0.46940664174111363
+      },
+      "experimentalDixonColes": {
+        "over15": 0.6978071578488058,
+        "over25": 0.43029125334248947,
+        "btts": 0.4756548407739219
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.131212179688974
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.12529283323683985
+          },
+          {
+            "home": 0,
+            "away": 0,
+            "probability": 0.0969661523222208
+          }
+        ],
+        "topScoresCombined": 0.3534711652480347,
+        "homeWin": 0.4807343643883907,
+        "draw": 0.27839901388661664,
+        "awayWin": 0.24086662172499274,
+        "expectedHome": 1.45,
+        "expectedAway": 0.95
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.6984,
+            "sampling_se": 0.003245284579201029
+          },
+          "over25": {
+            "probability": 0.43165,
+            "sampling_se": 0.003502344054344176
+          },
+          "btts": {
+            "probability": 0.47565,
+            "sampling_se": 0.0035313388218917766
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Wrexham AFC – Queens Park Rangers FC",
+      "expectedGoals": {
+        "home": 1.45,
+        "away": 0.95
+      },
+      "poisson": {
+        "over15": 0.6915589588159975,
+        "over25": 0.43029125334248947,
+        "btts": 0.46940664174111363
+      },
+      "experimentalDixonColes": {
+        "over15": 0.6978071578488058,
+        "over25": 0.43029125334248947,
+        "btts": 0.4756548407739219
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.131212179688974
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.12529283323683985
+          },
+          {
+            "home": 0,
+            "away": 0,
+            "probability": 0.0969661523222208
+          }
+        ],
+        "topScoresCombined": 0.3534711652480347,
+        "homeWin": 0.4807343643883907,
+        "draw": 0.27839901388661664,
+        "awayWin": 0.24086662172499274,
+        "expectedHome": 1.45,
+        "expectedAway": 0.95
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.6984,
+            "sampling_se": 0.003245284579201029
+          },
+          "over25": {
+            "probability": 0.43165,
+            "sampling_se": 0.003502344054344176
+          },
+          "btts": {
+            "probability": 0.47565,
+            "sampling_se": 0.0035313388218917766
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
       "league": "İspanya La Liga",
-      "match": "RCD Espanyol de Barcelona – RC Celta de Vigo",
+      "match": "Valencia CF – RCD Espanyol de Barcelona",
       "expectedGoals": {
-        "home": 1.14,
-        "away": 0.71
+        "home": 0.81,
+        "away": 1.56
       },
       "poisson": {
-        "over15": 0.5518740760061612,
-        "over25": 0.28280197515196603,
-        "btts": 0.3457739470363586
+        "over15": 0.684969952442943,
+        "over25": 0.42243400672732967,
+        "btts": 0.43848658885435265
       },
       "experimentalDixonColes": {
-        "over15": 0.5582374641268738,
-        "over25": 0.28280197515196603,
-        "btts": 0.35213733515707113
+        "over15": 0.6908760647291907,
+        "over25": 0.42243400672732967,
+        "btts": 0.4443927011406004
       },
       "scoreProbabilities": {
         "topScores": [
           {
-            "home": 1,
-            "away": 0,
-            "probability": 0.172886981476823
-          },
-          {
             "home": 0,
-            "away": 0,
-            "probability": 0.16360055443434016
+            "away": 1,
+            "probability": 0.13992382070752346
           },
           {
             "home": 1,
             "away": 1,
-            "probability": 0.13363115053496272
+            "probability": 0.12402835801120243
+          },
+          {
+            "home": 0,
+            "away": 2,
+            "probability": 0.11374734773514154
           }
         ],
-        "topScoresCombined": 0.47011868644612587,
-        "homeWin": 0.4524376703987359,
-        "draw": 0.32542139830643163,
-        "awayWin": 0.22214093129483253,
-        "expectedHome": 1.14,
-        "expectedAway": 0.71
+        "topScoresCombined": 0.37769952645386745,
+        "homeWin": 0.18844485003092806,
+        "draw": 0.26640443034340305,
+        "awayWin": 0.5451507196256689,
+        "expectedHome": 0.81,
+        "expectedAway": 1.56
       },
       "simulation": {
         "trials": 20000,
         "seed": 42,
         "markets": {
           "over15": {
-            "probability": 0.56165,
-            "sampling_se": 0.00350855581044395
+            "probability": 0.692,
+            "sampling_se": 0.0032644754555670964
           },
           "over25": {
-            "probability": 0.2859,
-            "sampling_se": 0.003195005399056471
+            "probability": 0.42165,
+            "sampling_se": 0.0034918567947440225
           },
           "btts": {
-            "probability": 0.35445,
-            "sampling_se": 0.003382419234069012
+            "probability": 0.4459,
+            "sampling_se": 0.003514777304467525
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "AFC Bournemouth – Coventry City FC",
+      "expectedGoals": {
+        "home": 1.71,
+        "away": 0.66
+      },
+      "poisson": {
+        "over15": 0.684969952442943,
+        "over25": 0.42243400672732967,
+        "btts": 0.3957635991692372
+      },
+      "experimentalDixonColes": {
+        "over15": 0.6902450698268139,
+        "over25": 0.42243400672732967,
+        "btts": 0.401038716553108
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.15457692455160915
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.1366734958548354
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11077746506128765
+          }
+        ],
+        "topScoresCombined": 0.4020278854677322,
+        "homeWin": 0.6221178465578441,
+        "draw": 0.24330921249006496,
+        "awayWin": 0.13457294095209105,
+        "expectedHome": 1.7100000000000002,
+        "expectedAway": 0.66
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.69005,
+            "sampling_se": 0.003270175817138889
+          },
+          "over25": {
+            "probability": 0.4268,
+            "sampling_se": 0.00349744020677981
+          },
+          "btts": {
+            "probability": 0.39815,
+            "sampling_se": 0.0034614056212758423
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Portekiz Primeira Liga",
+      "match": "FC Alverca – Gil Vicente FC",
+      "expectedGoals": {
+        "home": 1.21,
+        "away": 1.14
+      },
+      "poisson": {
+        "over15": 0.6805133065779088,
+        "over25": 0.4171752074102224,
+        "btts": 0.47735286096935836
+      },
+      "experimentalDixonColes": {
+        "over15": 0.6870909176959152,
+        "over25": 0.4171752074102224,
+        "btts": 0.48393047208736484
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.13812983347813562
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.1088190751628086
+          },
+          {
+            "home": 0,
+            "away": 1,
+            "probability": 0.10214323380772011
+          }
+        ],
+        "topScoresCombined": 0.3490921424486643,
+        "homeWin": 0.3706141652302784,
+        "draw": 0.2930292725910885,
+        "awayWin": 0.3363565621786332,
+        "expectedHome": 1.21,
+        "expectedAway": 1.14
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.68305,
+            "sampling_se": 0.00329008128698973
+          },
+          "over25": {
+            "probability": 0.4199,
+            "sampling_se": 0.003489870986154073
+          },
+          "btts": {
+            "probability": 0.48695,
+            "sampling_se": 0.00353432948025506
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İspanya La Liga",
+      "match": "CA Osasuna – Villarreal CF",
+      "expectedGoals": {
+        "home": 1.25,
+        "away": 1.06
+      },
+      "poisson": {
+        "over15": 0.6714452573375729,
+        "over25": 0.4066112751138603,
+        "btts": 0.46630064436939817
+      },
+      "experimentalDixonColes": {
+        "over15": 0.6780213152533995,
+        "over25": 0.4066112751138603,
+        "btts": 0.47287670228522466
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.13809721623235702
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.11750050653373054
+          },
+          {
+            "home": 0,
+            "away": 0,
+            "probability": 0.10583730947547218
+          }
+        ],
+        "topScoresCombined": 0.3614350322415597,
+        "homeWin": 0.39953034764061546,
+        "draw": 0.2944752195228736,
+        "awayWin": 0.30599443283651107,
+        "expectedHome": 1.25,
+        "expectedAway": 1.06
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.6741,
+            "sampling_se": 0.0033142811437776366
+          },
+          "over25": {
+            "probability": 0.40895,
+            "sampling_se": 0.003476419835836863
+          },
+          "btts": {
+            "probability": 0.47615,
+            "sampling_se": 0.0035315094329478997
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "Leeds United FC – Fulham FC",
+      "expectedGoals": {
+        "home": 1.36,
+        "away": 0.72
+      },
+      "poisson": {
+        "over15": 0.6152149464283662,
+        "over25": 0.3449659114003926,
+        "btts": 0.3815171792850549
+      },
+      "experimentalDixonColes": {
+        "over15": 0.6213315296176087,
+        "over25": 0.3449659114003926,
+        "btts": 0.3876337624742975
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.16378850540082948
+          },
+          {
+            "home": 0,
+            "away": 0,
+            "probability": 0.13104679538782502
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.1284482469740945
+          }
+        ],
+        "topScoresCombined": 0.423283547762749,
+        "homeWin": 0.515248710971148,
+        "draw": 0.2929074740017121,
+        "awayWin": 0.19184381502713993,
+        "expectedHome": 1.36,
+        "expectedAway": 0.72
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.6203,
+            "sampling_se": 0.0034316753197235895
+          },
+          "over25": {
+            "probability": 0.34835,
+            "sampling_se": 0.003368993006077632
+          },
+          "btts": {
+            "probability": 0.3902,
+            "sampling_se": 0.003449231508611737
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Portekiz Primeira Liga",
+      "match": "FC Arouca – Casa Pia AC",
+      "expectedGoals": {
+        "home": 1.25,
+        "away": 0.75
+      },
+      "poisson": {
+        "over15": 0.593994150290162,
+        "over25": 0.32332358381693654,
+        "btts": 0.3764639336354079
+      },
+      "experimentalDixonColes": {
+        "over15": 0.6003379916918781,
+        "over25": 0.3233235838169365,
+        "btts": 0.38280777503712404
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.16282526264404965
+          },
+          {
+            "home": 0,
+            "away": 0,
+            "probability": 0.1416791246383289
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.1332206694360406
+          }
+        ],
+        "topScoresCombined": 0.43772505671841916,
+        "homeWin": 0.47538814656429784,
+        "draw": 0.30792261510245156,
+        "awayWin": 0.2166892383332505,
+        "expectedHome": 1.2499999999999998,
+        "expectedAway": 0.7499999999999999
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.60095,
+            "sampling_se": 0.003462723620937715
+          },
+          "over25": {
+            "probability": 0.3248,
+            "sampling_se": 0.0033113815847769642
+          },
+          "btts": {
+            "probability": 0.3885,
+            "sampling_se": 0.0034465036631345686
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "Liverpool FC – Tottenham Hotspur FC",
+      "expectedGoals": {
+        "home": 1.12,
+        "away": 0.79
+      },
+      "poisson": {
+        "over15": 0.5690860750072043,
+        "over25": 0.298980045837751,
+        "btts": 0.36795579669006717
+      },
+      "experimentalDixonColes": {
+        "over15": 0.5756371513101876,
+        "over25": 0.298980045837751,
+        "btts": 0.37450687299305047
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.15929895668393468
+          },
+          {
+            "home": 0,
+            "away": 0,
+            "probability": 0.1546314628984457
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.13757260236264846
+          }
+        ],
+        "topScoresCombined": 0.45150302194502884,
+        "homeWin": 0.4254844152074798,
+        "draw": 0.3241985551832262,
+        "awayWin": 0.25031702960929403,
+        "expectedHome": 1.12,
+        "expectedAway": 0.79
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.58065,
+            "sampling_se": 0.0034892375778957786
+          },
+          "over25": {
+            "probability": 0.30245,
+            "sampling_se": 0.003247876209925495
+          },
+          "btts": {
+            "probability": 0.37785,
+            "sampling_se": 0.003428406171240508
           }
         }
       }
