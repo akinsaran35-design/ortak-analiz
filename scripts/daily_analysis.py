@@ -113,7 +113,7 @@ report = {
     "leaguesChecked": len(LEAGUES), "leaguesLoaded": 0,
     "fixturesToday": 0, "fixturesNext7Days": 0,
     "leagueDiagnostics": [], "upcoming": [], "candidates": [], "candidateCount": 0,
-    "fixtureWindowDays": 4, "upcomingCount": 0, "upcomingCountsByDate": {},
+    "fixtureWindowDays": 6, "upcomingCount": 0, "upcomingCountsByDate": {},
     "dataQuality": {"verifiedOdds": False, "verifiedKickoffTimes": False,
                     "modelCalibrated": False, "bettingRecommendation": False},
 }
@@ -261,7 +261,7 @@ report["candidateCount"] = len(report["candidates"])
 report["candidateListComplete"] = True
 report["reason"] = (
     f"PAS — {report['leaguesLoaded']}/{report['leaguesChecked']} lig okundu; "
-    f"bugün {report['fixturesToday']}, 5 günlük pencerede {report['fixturesNext7Days']} fikstür; "
+    f"bugün {report['fixturesToday']}, 7 günlük pencerede {report['fixturesNext7Days']} fikstür; "
     f"{report['candidateCount']} istatistiksel aday. "
     "Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından "
     "otomatik bahis seçimi yapılmadı."

@@ -44,7 +44,9 @@ def compare(daily,boards,now):
 def main():
     now=datetime.now(TR)
     daily=json.loads(Path("daily.json").read_text(encoding="utf-8"))
-    boards=[build(now,query_date=(now.date()+timedelta(days=i)).isoformat()) for i in (1,2,3)]
+    window=daily.get("fixtureWindowDays",3)
+    if type(window) is not int or window not in (3,4,6):raise ValueError("invalid fixture horizon")
+    boards=[build(now,query_date=(now.date()+timedelta(days=i)).isoformat()) for i in range(1,window+1)]
     report=compare(daily,boards,now)
     Path("fixture_coverage_audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="rows"},ensure_ascii=False))

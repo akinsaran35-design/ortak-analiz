@@ -4,6 +4,8 @@ on:
   schedule:
     # Avoid the heavily loaded top of the UTC hour; retain two daily runs.
     - cron: '17 5,15 * * *'
+    # Istanbul midnight rollover, fixture refresh with optional odds quota guard.
+    - cron: '5 21 * * *'
     # Extra weekend snapshots at 11:10, 14:10, 16:10, 21:10 Istanbul time.
     # Keep the existing API quota guard; no continuous polling.
     - cron: '10 8,11,13,18 * * 6,0'
@@ -48,7 +50,7 @@ jobs:
         if: github.ref != 'refs/heads/ortak-analiz-v2-8' && github.ref != 'refs/heads/ortak-analiz-v2-9' && github.ref != 'refs/heads/ortak-analiz-v3-0'
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          ODDS_OPTIONAL_REFRESH: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'schedule' && github.event.schedule == '10 8,11,13,18 * * 6,0')) }}
+          ODDS_OPTIONAL_REFRESH: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'schedule' && (github.event.schedule == '10 8,11,13,18 * * 6,0' || github.event.schedule == '5 21 * * *'))) }}
         run: python scripts/fetch_odds.py
 
       - name: V7.05 quota guarded backup routing
@@ -80,6 +82,7 @@ jobs:
       - name: Gunluk analizi calistir
         run: |
           python scripts/test_forecast_history_fallback.py
+          python scripts/test_schedule_first.py
           python scripts/daily_analysis.py
 
       - name: V5.26 H2H history enrichment
