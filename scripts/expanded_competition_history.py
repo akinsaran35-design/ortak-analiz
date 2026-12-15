@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.error import HTTPError
 from independent_fixtures import EXTRA_COMPETITIONS
 from results_source_pilot import read, TR
 
@@ -20,7 +21,7 @@ def season_windows(year):
     start = date(year, 7, 1)
     end = date(year+1, 7, 1)
     while start < end:
-        month = start.month + 2
+        month = start.month + 1
         stop = date(start.year+(month-1)//12, (month-1)%12+1, 1)
         stop = min(stop,end)
         yield start, stop
@@ -70,15 +71,35 @@ def deduplicate(rows):
 
 def load_season(code,year,now,reader=read):
     rows=[]; errors=[]; exclusions=Counter(); windows=[]
+    failed_streak=0
     for start,stop in season_windows(year):
-        url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard?dates={start:%Y%m%d}-{stop-timedelta(days=1):%Y%m%d}&limit={LIMIT}"
+        if failed_streak>=3:
+            errors.append(dict(start=str(start),error="not_attempted_after_consecutive_failures"))
+            continue
+        # Monthly scoreboard query; dash date ranges can be rejected by ESPN.
+        url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard?dates={start:%Y%m}"
+        attempts=[]
         try:
-            data=json.loads(reader(url))
+            try:
+                data=json.loads(reader(url+f"&limit={LIMIT}"))
+                query="month_with_limit"
+            except HTTPError as exc:
+                attempts.append(dict(query="month_with_limit",httpStatus=exc.code))
+                if exc.code not in (400,404): raise
+                data=json.loads(reader(url))
+                query="month_without_limit"
+                # The unbounded/default response may be truncated. Never silently accept it.
+                if not isinstance(data.get("events"),list) or len(data["events"])>=25:
+                    raise ValueError("potential default-limit truncation")
             chunk,excluded=parse(data,start,stop,now)
+            if excluded.get("outside_window",0):
+                raise ValueError("source returned dates outside requested month")
             rows.extend(chunk);exclusions.update(excluded)
-            windows.append(dict(start=str(start),endExclusive=str(stop),returned=len(data["events"]),accepted=len(chunk)))
+            windows.append(dict(start=str(start),endExclusive=str(stop),returned=len(data["events"]),accepted=len(chunk),query=query,attempts=attempts))
+            failed_streak=0
         except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
-            errors.append(dict(start=str(start),error=type(exc).__name__))
+            errors.append(dict(start=str(start),error=type(exc).__name__,httpStatus=getattr(exc,"code",None),attempts=attempts))
+            failed_streak+=1
     rows,conflicts=deduplicate(rows)
     report=dict(season=year,accepted=len(rows),teams=len({t for r in rows for t in r[2:4]}),windows=windows,errors=errors,excluded=dict(exclusions),identityConflicts=conflicts,
                 coverageVerified=False,scoreCorroborationVerified=False)
@@ -139,4 +160,6 @@ def build(now,reader=read):
 if __name__=="__main__":
     report=build(datetime.now(TR))
     Path("expanded_history_preview.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print("EXPANDED_HISTORY",json.dumps(report,ensure_ascii=False))
+    print("EXPANDED_HISTORY",json.dumps(report,ensure_ascii=False),flush=True)
+    if not any(g["evaluation"] and g["evaluation"]["eligible"] for g in report["groups"]):
+        raise SystemExit("No competition has a usable chronological test sample; source intake not verified")

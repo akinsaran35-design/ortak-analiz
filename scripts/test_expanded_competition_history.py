@@ -1,4 +1,6 @@
 import unittest
+import json
+from urllib.error import HTTPError
 from datetime import date,datetime
 from expanded_competition_history import parse, deduplicate, season_windows, replay, load_season
 from results_source_pilot import TR
@@ -6,7 +8,7 @@ from results_source_pilot import TR
 class HistoryTests(unittest.TestCase):
     def test_window(self):
         w=list(season_windows(2024))
-        self.assertEqual(len(w),6)
+        self.assertEqual(len(w),12)
         self.assertEqual(w[0][0],date(2024,7,1))
         self.assertEqual(w[-1][1],date(2025,7,1))
         self.assertTrue(all(a[1]==b[0] for a,b in zip(w,w[1:])))
@@ -37,6 +39,28 @@ class HistoryTests(unittest.TestCase):
         def fail(url):raise OSError("offline")
         rows,report=load_season("eng.fa",2024,datetime(2026,12,15,tzinfo=TR),fail)
         self.assertEqual(rows,[])
-        self.assertEqual(len(report["errors"]),6)
+        self.assertEqual(len(report["errors"]),12)
+        self.assertEqual(sum(x["error"]=="not_attempted_after_consecutive_failures" for x in report["errors"]),9)
+        self.assertFalse(report["coverageVerified"])
+    def test_month_query_fallback_and_status(self):
+        calls=[]
+        def reader(url):
+            calls.append(url)
+            if "&limit=" in url:raise HTTPError(url,400,"unsupported",None,None)
+            events=[self.event(stamp="2024-08-01T19:00:00+03:00")] if "dates=202408" in url else []
+            return json.dumps({"events":events}).encode()
+        rows,report=load_season("eng.fa",2024,datetime(2026,12,15,tzinfo=TR),reader)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(len(calls),24)
+        self.assertEqual(report["errors"],[])
+        self.assertEqual(report["windows"][0]["attempts"][0]["httpStatus"],400)
+        self.assertFalse(report["coverageVerified"])
+    def test_truncation_is_not_a_success(self):
+        def reader(url):
+            if "&limit=" in url:raise HTTPError(url,404,"unsupported",None,None)
+            return json.dumps({"events":[self.event()]*25}).encode()
+        rows,report=load_season("eng.fa",2024,datetime(2026,12,15,tzinfo=TR),reader)
+        self.assertEqual(rows,[])
+        self.assertEqual(len(report["errors"]),12)
         self.assertFalse(report["coverageVerified"])
 if __name__=="__main__":unittest.main()
