@@ -911,7 +911,23 @@ const pairedMl=matchedMlSummary(data.main_ml_matched_pairs,data.main_ml_prospect
  }else panel(root,"Genel tahmin performansı · günlük arşiv",[node("p","Bütünlüğü doğrulanmış performans raporu bekleniyor.","subtle")]);
  const primaryPerformancePanel=root.lastElementChild;
 // Reviewed legacy cohort remains descriptive and separate from official validation.
- const reviewed=data.performance?.reviewedCalendarCohort;
+const cr=calendarOutcomeResearch(data,loadedAt);
+const reviewed=cr&&cr.eligible>0&&cr.conflicts===0&&cr.quarantined===0&&MARKETS.every(m=>cr.markets[m]?.tested===cr.eligible)?{
+ status:"research_only",
+ includedInMainValidation:false,
+ eligible:cr.eligible,
+ metrics:{
+  settled:cr.eligible,
+  markets:Object.fromEntries(MARKETS.map(m=>[m,{
+   classification:{
+    ...cr.markets[m],
+    threshold:0.5,
+    model:"archived_daily",
+    descriptiveOnly:true
+   }
+  }]))
+ }
+}:data.performance?.reviewedCalendarCohort;
  if(dailyArchiveStats&&reviewed?.status==="research_only"&&reviewed.includedInMainValidation===false&&Number.isSafeInteger(reviewed.eligible)&&reviewed.eligible>0&&reviewed.metrics?.settled===reviewed.eligible){
  const n=dailyArchiveStats.settled,m=reviewed.eligible;
  const pairs=MARKETS.map(k=>{const x=dailyArchiveStats.markets[k]?.accuracy,y=reviewed.metrics.markets?.[k]?.classification;return x&&y?.threshold===.5&&y.model==="archived_daily"&&y.descriptiveOnly===true&&x.tested===n&&y.tested===m&&Number.isSafeInteger(x.correct)&&Number.isSafeInteger(y.correct)&&x.correct>=0&&x.correct<=n&&y.correct>=0&&y.correct<=m?{k,correct:x.correct+y.correct}:null;});
