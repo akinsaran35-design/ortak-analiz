@@ -664,7 +664,7 @@ const views={
  for(const m of models){const detail=node("details");detail.append(node("summary",m.name+" · detay"),metrics([["Ev sahibi",displayNumber(m.goals[0])],["Deplasman",displayNumber(m.goals[1])]]),metrics([["MS 1",pct(m.result[0])],["MS X",pct(m.result[1])],["MS 2",pct(m.result[2])]]),node("p","En olası skorlar: "+m.scores,"subtle"));if(m===models[0]&&xv)detail.open=true;compare.append(detail);}
  }else compare.append(node("p","Eşleşen araştırma tahmini yok.","subtle"));
  out.append(compare);
- const more=node("details",undefined,"panel");more.append(node("summary","Mevcut model · ayrıntılı analiz"),probabilities,overviewPanel(r,preview),score);out.append(more);},
+ const more=node("details",undefined,"panel");more.open=true;more.append(node("summary","Mevcut model · ayrıntılı analiz"),probabilities,overviewPanel(r,preview),score);out.append(more);},
 "Skor":()=>{
  const preview=enrichedScorePreview(r,data,Date.now()),xr=preview?.xgResearch;
  const xv=xr?.source==="pitchapi_lightgbm_calibrated"&&xr.productionApproved===false?unifiedResearchDistribution(xr.expectedGoals):null;
