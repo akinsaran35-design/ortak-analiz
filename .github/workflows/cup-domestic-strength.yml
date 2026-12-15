@@ -1,0 +1,28 @@
+name: Cup domestic strength verification
+on:
+  pull_request:
+    paths:
+      - 'scripts/cup_domestic_strength.py'
+      - 'scripts/test_cup_domestic_strength.py'
+      - '.github/workflows/cup-domestic-strength.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_cup_domestic_strength.py
+      - run: python scripts/cup_domestic_strength.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cup-domestic-strength-aggregate
+          path: cup_domestic_strength_preview.json
