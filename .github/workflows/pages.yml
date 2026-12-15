@@ -11,6 +11,7 @@ on:
       - '*.png'
       - '.github/workflows/pages.yml'
       - 'scripts/independent_fixtures.py'
+      - 'scripts/fixture_publication.py'
   schedule:
     - cron: '25 * * * *'
   workflow_dispatch:
@@ -54,6 +55,7 @@ jobs:
           test -s _site/daily.json
           touch _site/.nojekyll
       - name: Publish independent upcoming fixtures
+        id: independent_fixtures
         timeout-minutes: 5
         continue-on-error: true
         run: |
@@ -61,6 +63,7 @@ jobs:
           rm -f _site/independent_fixtures.json
           python scripts/independent_fixtures.py
           mv independent_fixtures.json _site/independent_fixtures.json
+          python scripts/fixture_publication.py embed _site
       - name: Generate isolated experimental xG aggregate
         timeout-minutes: 5
         continue-on-error: true
@@ -146,3 +149,9 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify public fixture delivery after deployment
+        if: steps.independent_fixtures.outcome == 'success'
+        timeout-minutes: 4
+        env:
+          PUBLISHED_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/fixture_publication.py verify _site "$PUBLISHED_URL"
