@@ -200,6 +200,19 @@ for row in rows:
         if stamp.tzinfo is not None and stamp<=now:stamps.append(stamp)
     except (KeyError,ValueError,TypeError):continue
 report["lastVerifiedSettlementAt"]=max(stamps).isoformat() if stamps else None
+try:
+    calendar = json.loads(
+        (root / "archive_calendar_outcome_status.json")
+        .read_text(encoding="utf-8")
+    )
+    if (
+        calendar.get("mode") == "research_only"
+        and calendar.get("includedInMainValidation") is False
+    ):
+        report["verifiedCalendarResearch"] = calendar
+except (OSError, ValueError, TypeError):
+    pass
+
 archive.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
 (root/"performance.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=False))
