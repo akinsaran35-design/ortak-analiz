@@ -152,6 +152,35 @@ def pending_evidence(rows,root,now):
         "details":sorted(details,key=lambda x:(x["date"],x["league"],x["match"]))}
 report["pendingEvidence"]=pending_evidence(rows,root,now)
 
+# Diagnostic only: never settle or delete a legacy row using a nearby date.
+def pending_calendar_duplicates(rows, today):
+    from collections import defaultdict
+    index=defaultdict(list)
+    for row in rows:
+        index[(row["league"],row["match"])].append(row)
+    matches=[]
+    for row in rows:
+        if row["result"] is not None or row["date"]>=today.isoformat():continue
+        try:
+            old=date.fromisoformat(row["date"])
+            nearby=[r for r in index[(row["league"],row["match"])]
+                if r["date"]!=row["date"] and abs((date.fromisoformat(r["date"])-old).days)<=2]
+            if len(nearby)!=1:continue
+            other=nearby[0]
+            ev=other.get("fixtureEvidence")
+            if other["result"] is None or not isinstance(ev,dict) or not ev.get("eventId"):continue
+            kickoff=datetime.fromisoformat(ev["kickoff"])
+            observed=datetime.fromisoformat(ev["observedAt"])
+            recorded=datetime.fromisoformat(other["recordedAt"])
+            if not all(t.tzinfo is not None for t in (kickoff,observed,recorded)):continue
+            if not observed<=recorded<kickoff or kickoff.astimezone(now.tzinfo).date().isoformat()!=other["date"]:continue
+            matches.append(dict(match=row["match"],league=row["league"],archivedDate=row["date"],
+                settledDate=other["date"],eventId=ev["eventId"],score=other["result"]))
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    return dict(descriptiveOnly=True,settlementRulesChanged=False,possibleDuplicateCount=len(matches),rows=matches)
+report["pendingCalendarDuplicates"]=pending_calendar_duplicates(rows,today)
+
+
 # Keep date-corrected legacy observations separate from official settlement.
 # Match exact original archive identity and timestamp; never rewrite a forecast.
 def reviewed_calendar_cohort(records, root, now):
