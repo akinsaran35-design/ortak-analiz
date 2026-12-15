@@ -672,6 +672,7 @@ const views={
  const options=[];
  if(xv)options.push(["xG + LightGBM",xv,topScores(...xv.goals)]);
  if(baseline)options.push(["Elo + Şut",baseline,topScores(...baseline.goals)]);
+ if(!baseline&&c){const h=c.expectedGoals?.home,a=c.expectedGoals?.away;if([h,a].every(v=>Number.isFinite(v)&&v>=0&&v<=10))options.push(["Bağımsız Poisson",null,topScores(h,a)]);}
  const hy=preview?.hybridResearch;
  if(hy?.model==="three_model_calibrated_mixture_v1"&&hy.productionApproved===false&&Array.isArray(hy.topScores)&&hy.topScores.length===3&&hy.topScores.every(s=>Array.isArray(s.score)&&s.score.length===2&&s.score.every(n=>Number.isSafeInteger(n)&&n>=0)&&Number.isFinite(s.probability)&&s.probability>=0&&s.probability<=1))options.push(["Kalibre hibrit",null,hy.topScores.map(s=>({score:s.score.join("–"),p:s.probability*100}))]);
  for(const [k,n] of [["xgboost","XGBoost"],["lightgbm","LightGBM"]]){const v=unifiedResearchDistribution(preview?.researchML?.[k]);if(v)options.push([n,v,topScores(...v.goals)]);}
@@ -684,12 +685,12 @@ const views={
  const render=()=>{content.replaceChildren();buttons.forEach((btn,i)=>{btn.setAttribute("aria-pressed",String(i===selected));btn.style.background=i===selected?"#76dcb4":"#17363a";btn.style.color=i===selected?"#092923":"#e8f4f2";});const choice=options[selected];if(!choice){content.append(node("p","Eşleşen araştırma tahmini yok.","subtle"));return;}
  const [name,v,s]=choice;
  const board=node("div");board.style.cssText="background:linear-gradient(145deg,#183b3e,#10262e);border:1px solid #355b59;border-radius:16px;padding:16px;margin:8px 0 14px;text-align:center";
- board.append(node("p","EN OLASI SKOR","subtle"));
- if(s.length){const hero=node("strong",s[0].score);hero.style.setProperty("font-size","2.8rem","important");hero.style.display="block";hero.style.lineHeight="1.2";const pp=node("strong",pct(s[0].p)+" model olasılığı");pp.style.setProperty("font-size","1.15rem","important");pp.style.color="#76dcb4";board.append(hero,pp);}
+ if(name==="Bağımsız Poisson")content.append(node("p","Bağımsız Poisson modelinin en olası 3 skor senaryosu.","subtle"));board.classList.add("score-scenario");board.append(node("p","EN OLASI SKOR","subtle"));
+ if(s.length){const hero=node("strong",s[0].score,"score-value");hero.style.setProperty("font-size","max(2.8rem,6.5vw)","important");hero.style.display="block";hero.style.lineHeight="1.2";const pp=node("strong",pct(s[0].p)+" model olasılığı");pp.style.setProperty("font-size","1.15rem","important");pp.style.color="#76dcb4";board.append(hero,pp);}
  if(v)board.append(metrics([["Ev sahibi",displayNumber(v.goals[0])],["Deplasman",displayNumber(v.goals[1])]]));
  content.append(board);
  const alternatives=node("div");alternatives.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px";
- for(const [i,y] of s.slice(1).entries()){const tile=node("div");tile.style.cssText="background:#17363a;border:1px solid #294b4b;border-radius:12px;padding:12px;text-align:center";const score=node("strong",y.score),prob=node("strong",pct(y.p));score.style.setProperty("font-size","1.8rem","important");prob.style.setProperty("font-size","1.1rem","important");prob.style.display="block";prob.style.color="#76dcb4";tile.append(node("p","Senaryo "+(i+2),"subtle"),score,prob);alternatives.append(tile);}
+ for(const [i,y] of s.slice(1).entries()){const tile=node("div");tile.style.cssText="background:#17363a;border:1px solid #294b4b;border-radius:12px;padding:12px;text-align:center";tile.classList.add("score-scenario");const score=node("strong",y.score,"score-value"),prob=node("strong",pct(y.p));score.style.setProperty("font-size","1.8rem","important");prob.style.setProperty("font-size","1.1rem","important");prob.style.display="block";prob.style.color="#76dcb4";tile.append(node("p","Senaryo "+(i+2),"subtle"),score,prob);alternatives.append(tile);}
  content.append(alternatives);
  if(v)content.append(node("h3","Maç sonucu"),metrics([["MS 1",pct(v.result[0])],["MS X",pct(v.result[1])],["MS 2",pct(v.result[2])]]),node("h3","Gol olasılıkları"),metrics(Object.entries(v.markets).map(([k,p])=>[k,pct(p)])));
  content.append(node("p",name+" · İlk üç skor toplamı: "+pct(s.reduce((sum,y)=>sum+y.p,0))+". Diğer skorlar da mümkündür.","subtle"));};
