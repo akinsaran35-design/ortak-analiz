@@ -158,4 +158,40 @@ class MultiLeagueTests(unittest.TestCase):
         report["groups"][0]["rows"][0]["espn"]=[9,9]
         self.assertEqual(len(verified_rows(report,now)),1)
 
+    def test_direct_provider_supersedes_stale_mirror(self):
+        from multi_league_results import observed_sources,openligadb_url,open_matchday_url
+        day="2026-12-13"
+        code="de.1"
+        group=dict(league=code,date=day,sources=list(source_urls(code,day)),
+                   openLigaDBSource=openligadb_url(code,day),openMatchdaySource=open_matchday_url(code,day))
+        row=dict(csv=None,espn=[3,1],openLigaDB=[3,1],openMatchday=[1,1],
+                 openMatchdayProvider="openligadb",openMatchdayIndependent=True)
+        pairs=observed_sources(group,row)
+        self.assertEqual(len(pairs),2)
+        self.assertEqual({tuple(score) for _,score in pairs},{(3,1)})
+        row["espn"]=[0,0]
+        self.assertEqual(len({tuple(score) for _,score in observed_sources(group,row)}),2)
+
+    def test_stale_mirror_report_preserves_archive_and_real_conflicts(self):
+        from unittest.mock import patch
+        now=datetime(2026,12,14,17,tzinfo=TR)
+        day="2026-12-13"
+        row=dict(date=day,home="A",away="B",league="de.1",result=[3,1])
+        def reader(u): return b"{}"
+        def scores(score):
+            return lambda raw,day,identify: {identify(day,"A","B"):score}
+        def mirror(raw,day,identify):
+            return {identify(day,"A","B"):dict(score=[1,1],provider="openligadb",independentOfEspn=True)}
+        with patch("multi_league_results.csv_results",return_value={}), patch("multi_league_results.espn_results",side_effect=scores([3,1])), patch("multi_league_results.open_matchday_parse",side_effect=mirror), patch("multi_league_results.openligadb_results",side_effect=scores([3,1])):
+            report=build_report({"a":row},now,reader)
+            observed=report["groups"][0]["rows"][0]
+            self.assertEqual(observed["status"],"corroborated")
+            self.assertTrue(observed["openMatchdayMirrorSuperseded"])
+            self.assertEqual(observed["openMatchday"],[1,1])
+            self.assertEqual(len(verified_rows(report,now)),1)
+        with patch("multi_league_results.csv_results",return_value={}), patch("multi_league_results.espn_results",side_effect=scores([0,0])), patch("multi_league_results.open_matchday_parse",side_effect=mirror), patch("multi_league_results.openligadb_results",side_effect=scores([3,1])):
+            report=build_report({"a":row},now,reader)
+            self.assertEqual(report["groups"][0]["rows"][0]["status"],"conflict")
+            self.assertEqual(verified_rows(report,now),[])
+
 if __name__=="__main__": unittest.main()
