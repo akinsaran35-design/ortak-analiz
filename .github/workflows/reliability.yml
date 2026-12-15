@@ -88,6 +88,10 @@ jobs:
           python scripts/test_score_provenance.py
           python scripts/score_provenance.py
           python scripts/prospective_leagues.py
+          python scripts/test_fixture_coverage_audit.py
+          python scripts/fixture_coverage_audit.py
+          python scripts/test_kickoff_confirmation.py
+          python scripts/kickoff_confirmation.py
           python scripts/test_snapshot_integrity.py
           python scripts/snapshot_integrity.py
       - name: Audit regenerated real snapshot on PR
