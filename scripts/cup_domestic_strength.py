@@ -94,11 +94,20 @@ def build(now,reader=None):
     years=[end-2,end-1]
     def load(code):
         values=[load_season(code,y,now,**({"reader":reader} if reader else {})) for y in years]
+        # Numeric ESPN identifier is a candidate for the same Czech competition.
+        # Never combine partial feeds or substitute an unrelated competition.
+        if code=="cze.1" and all(not rows for rows,_ in values):
+            candidate=[load_season("5347",y,now,**({"reader":reader} if reader else {})) for y in years]
+            aliasProbe=dict(code="5347",accepted=sum(len(rows) for rows,_ in candidate),
+                            errors=sum(len(r["errors"]) for _,r in candidate),
+                            identityVerified=False,usedForEvaluation=False)
+        else:
+            aliasProbe=None
         rows=[r for v,_ in values for r in v]
         reports=[r for _,r in values]
         clean=all(not r["errors"] and not r["identityConflicts"] and not r["excluded"].get("invalid",0) for r in reports)
         clean=clean and len({r[0] for r in rows})==len(rows)
-        return code,values,dict(code=code,accepted=len(rows),usable=clean and bool(rows),errors=sum(len(r["errors"]) for r in reports),errorDetails=[e for r in reports for e in r["errors"]][:4])
+        return code,values,dict(code=code,accepted=len(rows),usable=clean and bool(rows),errors=sum(len(r["errors"]) for r in reports),errorDetails=[e for r in reports for e in r["errors"]][:4],aliasProbe=aliasProbe)
     with ThreadPoolExecutor(max_workers=4) as pool:
         loaded={c:(v,r) for c,v,r in pool.map(load,(*DOMESTIC,*CUPS))}
     domestic={c:[x for rows,_ in loaded[c][0] for x in rows] for c in DOMESTIC if loaded[c][1]["usable"]}
