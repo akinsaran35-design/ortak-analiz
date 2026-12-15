@@ -32,6 +32,10 @@ jobs:
           python-version: '3.12'
       - name: Reliability regression tests
         run: python scripts/test_reliability_audit.py
+      - name: Score provenance regression tests
+        run: |
+          python scripts/test_multi_league_results.py
+          python scripts/test_score_provenance.py
       - name: Audit committed real snapshot on PR
         if: github.event_name == 'pull_request'
         run: python scripts/reliability_audit.py --output reliability-report.json
