@@ -44,7 +44,7 @@ def replay(ledger,archives,now,reader=read):
             if rec["recordedAt"]!=recorded: continue
             if rec["result"] is not None: row["status"]="already_settled";continue
             if d>=now.astimezone(TR).date() or k>=now: row["status"]="awaiting_match";continue
-            if d<now.astimezone(TR).date()-timedelta(days=14): row["status"]="outside_window";continue
+            if d<now.astimezone(TR).date()-timedelta(days=30): row["status"]="outside_window";continue
             q=(code,new,hk,ak)
             query.setdefault(q,dict(league=code,date=new,home=h,away=a,result=None))
             pending[q].append(row);row["status"]="awaiting_sources"
