@@ -1,5 +1,5 @@
 import unittest
-from cup_domestic_strength import evaluate, DomesticHistory
+from cup_domestic_strength import evaluate, DomesticHistory, CUPS
 
 def row(i,day,h="10",a="20",hg=2,ag=1):
     return (str(i),day,h,a,hg,ag)
@@ -32,4 +32,9 @@ class CupTest(unittest.TestCase):
     def test_exclude_unconfigured_leagues(self):
         r=evaluate({"eng.1":self.dom},self.train,[row(90,"2025-07-02")],("esp.1",))
         self.assertEqual(r["tested"],0)
+    def test_expanded_sources_only_for_uefa(self):
+        self.assertIn("bel.1",CUPS["uefa.champions"])
+        self.assertIn("sco.1",CUPS["uefa.europa"])
+        self.assertNotIn("bel.1",CUPS["eng.fa"])
+        self.assertEqual(set(CUPS["por.taca.portugal"]),{"por.1","por.2"})
 if __name__=="__main__":unittest.main()

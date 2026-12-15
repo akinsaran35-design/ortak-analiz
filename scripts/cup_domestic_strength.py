@@ -11,7 +11,8 @@ from results_source_pilot import TR
 from extra_league_score_audit import paired_date_bootstrap
 
 DOMESTIC = ("eng.1","eng.2","eng.3","eng.4","esp.1","esp.2","por.1","por.2",
-            "ger.1","ita.1","fra.1","ned.1","tur.1")
+            "ger.1","ita.1","fra.1","ned.1","tur.1",
+            "bel.1","sco.1","aut.1","sui.1","den.1","nor.1","swe.1","gre.1","pol.1","cze.1")
 CUPS = {c:tuple(d for d in DOMESTIC if d.startswith(c.split(".")[0]+".")) if not c.startswith("uefa.") else DOMESTIC
         for c in EXTRA_COMPETITIONS if c not in ("ksa.1","ind.1","aus.1")}
 MARKETS = ("over15","over25","btts")
@@ -97,7 +98,7 @@ def build(now,reader=None):
         reports=[r for _,r in values]
         clean=all(not r["errors"] and not r["identityConflicts"] and not r["excluded"].get("invalid",0) for r in reports)
         clean=clean and len({r[0] for r in rows})==len(rows)
-        return code,values,dict(code=code,accepted=len(rows),usable=clean and bool(rows),errors=sum(len(r["errors"]) for r in reports))
+        return code,values,dict(code=code,accepted=len(rows),usable=clean and bool(rows),errors=sum(len(r["errors"]) for r in reports),errorDetails=[e for r in reports for e in r["errors"]][:4])
     with ThreadPoolExecutor(max_workers=4) as pool:
         loaded={c:(v,r) for c,v,r in pool.map(load,(*DOMESTIC,*CUPS))}
     domestic={c:[x for rows,_ in loaded[c][0] for x in rows] for c in DOMESTIC if loaded[c][1]["usable"]}
