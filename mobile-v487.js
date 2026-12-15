@@ -99,6 +99,22 @@ function rowsFor(data,now){const candidates=new Map(arr(data.daily?.candidates).
 
 // Only positively observed future kickoff times enter the ordinary match list.
 // Keep original archive identities unchanged; never transplant predictions onto a corrected date.
+function validIndependentReport(r,now){
+ return r?.version==="1"&&r.source==="ESPN"&&r.predictionsEnabled===false&&r.usedForSettlement===false&&Array.isArray(r.rows)&&Number.isFinite(Date.parse(r.updatedAt))&&Date.parse(r.updatedAt)<=now&&now-Date.parse(r.updatedAt)<7200000;
+}
+function selectIndependentReport(primary,fallback,now){
+ const reports=[primary,fallback].filter(r=>validIndependentReport(r,now));
+ return reports.sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))[0]||null;
+}
+async function readIndependentFallback(now){
+ function read(doc){try{return JSON.parse(doc.getElementById("independent-fixtures-fallback")?.textContent||"null");}catch(_){return null;}}
+ const embedded=read(document);
+ try{
+  const response=await fetch("./index.html?fixtureFallback="+now,{cache:"no-store",signal:AbortSignal.timeout(10000)});
+  if(response.ok){const current=read(new DOMParser().parseFromString(await response.text(),"text/html"));return selectIndependentReport(current,embedded,Date.now());}
+ }catch(_){}
+ return selectIndependentReport(null,embedded,Date.now());
+}
 function verifiedFixtureRows(data,now){
  const originals=rowsFor(data,now),out=[],seen=new Set(),covered=new Set();
  const today=dateTR(now);
@@ -116,7 +132,7 @@ function verifiedFixtureRows(data,now){
    out.push({...r,event,lastKnown:null,singleSourceSchedule:{kickoff,source:"ESPN",observedAt},candidate:same?r.candidate:null,verifiedFixture:true});
  }
  const independent=data.independent_fixtures;
- if(independent?.version==="1"&&independent.source==="ESPN"&&independent.predictionsEnabled===false&&independent.usedForSettlement===false&&Number.isFinite(Date.parse(independent.updatedAt))&&Date.parse(independent.updatedAt)<=now&&now-Date.parse(independent.updatedAt)<7200000){
+ if(validIndependentReport(independent,now)){
  for(const g of arr(independent.rows)){
  if(typeof g.home!=="string"||typeof g.away!=="string"||!g.home.trim()||!g.away.trim()||g.home===g.away||typeof g.league!=="string"||!g.league.trim()||!/^\d+$/.test(g.eventId)||g.state!=="pre"||g.status!=="STATUS_SCHEDULED"||!valid(g.date,g.kickoff))continue;
  add(g.league,g.date,g.home+" – "+g.away,g.kickoff,independent.updatedAt,null);
@@ -487,7 +503,7 @@ function observedTotalsFor(row,data,now,point){
  if(pairs.length>=3){result.comparableCount=pairs.length;result.first=median(pairs.map(b=>b.firstObserved));result.current=median(pairs.map(b=>b.current));result.dropPct=median(pairs.map(b=>b.dropPct));}
  return result;
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={fixtureMlComparison,displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,calendarOutcomeResearch,calendarPendingScores,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
+if(typeof module!=="undefined"&&module.exports)module.exports={validIndependentReport,selectIndependentReport,fixtureMlComparison,displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,calendarOutcomeResearch,calendarPendingScores,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
 if(typeof document==="undefined")return;
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let data={},rows=[],loadedAt=0,refreshing=false,opened=null,listScroll=0;
@@ -1047,7 +1063,7 @@ async function refreshRadar(manual=false){
   if(radarVisible())renderRadar();
  }
 }
-async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(r.ok)next[k]=await r.json();}catch(_){}}));if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
+async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(r.ok)next[k]=await r.json();}catch(_){}}));if(!validIndependentReport(next.independent_fixtures,Date.now())){const fallback=await readIndependentFallback(Date.now());if(fallback)next.independent_fixtures=fallback;}if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
 let sport="football";
 function setSport(value){
  sport=value==="basketball"?"basketball":"football";

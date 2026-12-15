@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const {validIndependentReport,selectIndependentReport,verifiedFixtureRows}=require("../mobile-v487.js");
+const now=Date.parse("2026-12-15T10:05:00Z");
+const report={version:"1",source:"ESPN",predictionsEnabled:false,usedForSettlement:false,updatedAt:new Date(now-1000).toISOString(),rows:[{date:"2026-12-15",league:"İspanya Kral Kupası",eventId:"101",home:"Alpha",away:"Beta",kickoff:"2026-12-15T18:00:00Z",state:"pre",status:"STATUS_SCHEDULED"}]};
+assert.equal(selectIndependentReport(null,report,now),report);
+assert.equal(validIndependentReport({...report,predictionsEnabled:true},now),false);
+assert.equal(selectIndependentReport(null,{...report,updatedAt:new Date(now-7200000).toISOString()},now),null);
+const rows=verifiedFixtureRows({independent_fixtures:report},now);
+assert.equal(rows.length,1);
+assert.equal(rows[0].league,"İspanya Kral Kupası");
+assert.equal(rows[0].candidate,null);
+console.log("Independent fixture fallback and schedule-only rows passed");

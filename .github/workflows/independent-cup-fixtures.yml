@@ -6,6 +6,10 @@ on:
       - 'scripts/test_independent_cup_fixtures.py'
       - '.github/workflows/independent-cup-fixtures.yml'
       - '.github/workflows/pages.yml'
+      - 'scripts/fixture_publication.py'
+      - 'scripts/test_fixture_publication.py'
+      - 'scripts/test_independent_fixture_fallback.js'
+      - 'mobile-v487.js'
 permissions:
   contents: read
 jobs:
@@ -20,6 +24,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/test_independent_cup_fixtures.py
+      - run: python scripts/test_fixture_publication.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test_independent_fixture_fallback.js
       - name: Free public fixture source probe
         run: python scripts/independent_fixtures.py
       - uses: actions/upload-artifact@v4
