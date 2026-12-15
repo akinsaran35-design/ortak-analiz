@@ -38,3 +38,12 @@ for(const [key,label,id] of [["besiktas","Beşiktaş","1895"],["galatasaray","Ga
 assert.equal(displayTeamName(league,"besiktas"),"besiktas");
 assert.equal(teamLogo(catalog,league,"besiktas"),null);
 assert.equal(teamLogo({...catalog,leagues:{[tr]:{Besiktas:{id:"1",url:"https://a.espncdn.com/i/teamlogos/soccer/500/1.png"},"Beşiktaş":{id:"2",url:"https://a.espncdn.com/i/teamlogos/soccer/500/2.png"}}}},tr,"besiktas"),null);
+
+const {validIndependentReport,selectIndependentReport,timeLabel}=require("../mobile-v487.js");
+const report={version:"1",source:"ESPN",predictionsEnabled:false,usedForSettlement:false,updatedAt:new Date(now-3*3600000).toISOString(),rows:[{eventId:"999",league:"Cup",date:"2026-11-29",home:"X",away:"Y",kickoff:"2026-11-29T22:00:00+03:00",state:"pre",status:"STATUS_SCHEDULED"}]};
+assert.equal(validIndependentReport(report,now),false);
+assert.equal(selectIndependentReport(null,report,now),report);
+const retained=verifiedFixtureRows({independent_fixtures:report},now);
+assert.equal(retained.length,1);assert.equal(retained[0].fixtureStale,true);assert.equal(retained[0].candidate,null);assert.equal(retained[0].verifiedFixture,false);assert.match(timeLabel(retained[0]),/güncel değil/);
+assert.equal(verifiedFixtureRows({independent_fixtures:{...report,updatedAt:new Date(now-25*3600000).toISOString()}},now).length,0);
+assert.equal(selectIndependentReport(null,{...report,usedForSettlement:true},now),null);

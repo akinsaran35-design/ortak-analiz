@@ -89,7 +89,7 @@ function prematchState(row,data,now){
  return null;
 }
 function scheduleFor(r){return r.event?.kickoff||r.lastKnown?.kickoff||r.singleSourceSchedule?.kickoff||r.archivedPrediction?.fixtureEvidence?.kickoff||r.fixtureKickoff||null;}
-function timeLabel(r){const t=scheduleFor(r);return t?hourTR(t)+" TSİ"+(r.event?"":r.lastKnown?" · Son bilinen":" · ESPN (tek kaynak)"):"Saat belirsiz";}
+function timeLabel(r){const t=scheduleFor(r);return t?hourTR(t)+" TSİ"+(r.fixtureStale?" · Son bilinen fikstür (güncel değil)":r.event?"":r.lastKnown?" · Son bilinen":" · ESPN (tek kaynak)"):"Saat belirsiz";}
 function singleSourceSchedule(row,data,now){
  if(row.league!=="Türkiye Süper Lig"||!scheduleBound(data,"daily",now)||row.fixtureSource!=="ESPN"||typeof row.fixtureKickoff!=="string"||!/(Z|[+-]\d{2}:\d{2})$/.test(row.fixtureKickoff)||!Number.isFinite(Date.parse(row.fixtureKickoff))||Date.parse(row.fixtureKickoff)<=now||dateTR(row.fixtureKickoff)!==row.date)return null;
  return {kickoff:row.fixtureKickoff,source:"ESPN"};
@@ -99,11 +99,11 @@ function rowsFor(data,now){const candidates=new Map(arr(data.daily?.candidates).
 
 // Only positively observed future kickoff times enter the ordinary match list.
 // Keep original archive identities unchanged; never transplant predictions onto a corrected date.
-function validIndependentReport(r,now){
- return r?.version==="1"&&r.source==="ESPN"&&r.predictionsEnabled===false&&r.usedForSettlement===false&&Array.isArray(r.rows)&&Number.isFinite(Date.parse(r.updatedAt))&&Date.parse(r.updatedAt)<=now&&now-Date.parse(r.updatedAt)<7200000;
+function validIndependentReport(r,now,maxAge=7200000){
+ return r?.version==="1"&&r.source==="ESPN"&&r.predictionsEnabled===false&&r.usedForSettlement===false&&Array.isArray(r.rows)&&Number.isFinite(Date.parse(r.updatedAt))&&Date.parse(r.updatedAt)<=now&&now-Date.parse(r.updatedAt)<maxAge;
 }
 function selectIndependentReport(primary,fallback,now){
- const reports=[primary,fallback].filter(r=>validIndependentReport(r,now));
+ const reports=[primary,fallback].filter(r=>validIndependentReport(r,now,86400000));
  return reports.sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))[0]||null;
 }
 async function readIndependentFallback(now){
@@ -132,14 +132,17 @@ function verifiedFixtureRows(data,now){
    out.push({...r,event,lastKnown:null,singleSourceSchedule:{kickoff,source:"ESPN",observedAt},candidate:same?r.candidate:null,verifiedFixture:true});
  }
  const independent=data.independent_fixtures;
- if(validIndependentReport(independent,now)){
+ if(validIndependentReport(independent,now,86400000)){
+ const stale=!validIndependentReport(independent,now);
  for(const g of arr(independent.rows)){
  if(typeof g.home!=="string"||typeof g.away!=="string"||!g.home.trim()||!g.away.trim()||g.home===g.away||typeof g.league!=="string"||!g.league.trim()||!/^\d+$/.test(g.eventId)||g.state!=="pre"||g.status!=="STATUS_SCHEDULED"||!valid(g.date,g.kickoff))continue;
  // Preserve existing model rows only for an exact, current ESPN fixture identity.
  const match=g.home+" – "+g.away;
- const matches=scheduleBound(data,"daily",now)?originals.filter(r=>r.league===g.league&&r.date===g.date&&r.fixtureSource==="ESPN"&&String(r.fixtureEventId)===String(g.eventId)&&Date.parse(r.fixtureKickoff)===Date.parse(g.kickoff)&&norm(r.match)===norm(match)):[];
+ const matches=!stale&&scheduleBound(data,"daily",now)?originals.filter(r=>r.league===g.league&&r.date===g.date&&r.fixtureSource==="ESPN"&&String(r.fixtureEventId)===String(g.eventId)&&Date.parse(r.fixtureKickoff)===Date.parse(g.kickoff)&&norm(r.match)===norm(match)):[];
  const original=matches.length===1&&arr(data.daily.upcoming).filter(r=>key(r)===key(matches[0])).length===1&&arr(data.daily.candidates).filter(r=>key(r)===key(matches[0])).length<=1?matches[0]:null;
+ const before=out.length;
  add(g.league,g.date,match,g.kickoff,independent.updatedAt,original);
+ if(stale&&out.length>before){out[out.length-1].fixtureStale=true;out[out.length-1].verifiedFixture=false;}
  }
  }
  const board=data.scoreboard_snapshot;
@@ -977,7 +980,7 @@ const pairedMl=matchedMlSummary(data.main_ml_matched_pairs,data.main_ml_prospect
  const status=node("article",undefined,"coupon-status-card"),title=node("div",undefined,"coupon-status-title");
  title.append(node("span","Günün kuponu"));
  status.append(title);
- const eligible=verifiedFixtureRows(data,loadedAt).filter(r=>r.date===dateTR(loadedAt)&&!prematchState(r,data,loadedAt)&&Date.parse(scheduleFor(r))>loadedAt);
+ const eligible=verifiedFixtureRows(data,loadedAt).filter(r=>!r.fixtureStale&&r.date===dateTR(loadedAt)&&!prematchState(r,data,loadedAt)&&Date.parse(scheduleFor(r))>loadedAt);
  const previews=[];
  for(const r of eligible){
    const forecast=enrichedScorePreview(r,data,loadedAt);
@@ -1067,7 +1070,7 @@ async function refreshRadar(manual=false){
   if(radarVisible())renderRadar();
  }
 }
-async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(r.ok)next[k]=await r.json();}catch(_){}}));if(!validIndependentReport(next.independent_fixtures,Date.now())){try{const r=await fetch("./independent_fixtures.json",{cache:"no-store",signal:AbortSignal.timeout(5000)});if(r.ok){const plain=await r.json();if(validIndependentReport(plain,Date.now()))next.independent_fixtures=plain;}}catch(_){}if(!validIndependentReport(next.independent_fixtures,Date.now())){const fallback=await readIndependentFallback(Date.now());if(fallback)next.independent_fixtures=fallback;}}if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
+async function refresh(){if(refreshing)return;refreshing=true;by("refresh").disabled=true;by("connection").textContent="Raporlar okunuyor…";const next={};await Promise.all(FILES.map(async k=>{try{const r=await fetch("./"+k+".json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(15000)});if(r.ok)next[k]=await r.json();}catch(_){}}));if(!validIndependentReport(next.independent_fixtures,Date.now())){try{const r=await fetch("./independent_fixtures.json",{cache:"no-store",signal:AbortSignal.timeout(5000)});if(r.ok){const plain=await r.json();if(validIndependentReport(plain,Date.now()))next.independent_fixtures=plain;}}catch(_){}if(!validIndependentReport(next.independent_fixtures,Date.now())){const fallback=await readIndependentFallback(Date.now());next.independent_fixtures=selectIndependentReport(next.independent_fixtures,fallback,Date.now());}}next.independent_fixtures=selectIndependentReport(next.independent_fixtures,data.independent_fixtures,Date.now());if(data.live_analysis_quality)next.live_analysis_quality=data.live_analysis_quality;data=next;try{render();}catch(_){by("connection").textContent="Rapor biçimi doğrulanamadı · PAS";}finally{refreshing=false;by("refresh").disabled=false;}}
 let sport="football";
 function setSport(value){
  sport=value==="basketball"?"basketball":"football";
