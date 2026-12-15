@@ -295,8 +295,18 @@ const {chromium}=require("playwright");
   await perf("xg").click();
   const experimental=page.locator("#experimental-xg-report");
   await experimental.getByText("355 geçmiş maç · Son araştırma raporu",{exact:true}).waitFor();
-  await experimental.getByText("İleriye dönük doğrulama: 0 maç. Üretim modeli kapalı.",{exact:true}).waitFor();
+  await experimental.getByText("Üretim modeli kapalı; ileriye dönük doğrulama aşağıda.",{exact:true}).waitFor();
+  await experimental.getByText("İleriye dönük xG raporu doğrulanamadı; örneklem sayısı bilinmiyor.",{exact:true}).waitFor();
   assert.equal(await experimental.getByRole("heading").count(),4);
+  // An unavailable prospective report is not evidence of zero settled matches.
+  d.current_xg_prospective_summary={mode:"isolated_xg_prospective_research",productionEnabled:false,recorded:2,settled:0,pending:2,models:Object.fromEntries(["goals_only","prior_xg","fixed_blend"].map(m=>[m,{over15:null,over25:null,btts:null}]))};
+  await page.locator("#refresh").click();
+  await experimental.getByText("Kayıt: 2 · Doğrulanan: 0 · Bekleyen: 2",{exact:true}).waitFor();
+  assert.equal(await experimental.getByRole("heading").count(),5);
+  d.current_xg_prospective_summary.pending=1;
+  await page.locator("#refresh").click();
+  await experimental.getByText("İleriye dönük xG raporu doğrulanamadı; örneklem sayısı bilinmiyor.",{exact:true}).waitFor();
+  delete d.current_xg_prospective_summary;
   await page.screenshot({path:"mobile-reference-experimental-xg.png",fullPage:true});
   // An invalid research report must not alter or hide official performance.
   d.current_xg_public_summary.productionEnabled=true;
