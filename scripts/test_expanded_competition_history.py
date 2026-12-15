@@ -1,0 +1,42 @@
+import unittest
+from datetime import date,datetime
+from expanded_competition_history import parse, deduplicate, season_windows, replay, load_season
+from results_source_pilot import TR
+
+class HistoryTests(unittest.TestCase):
+    def test_window(self):
+        w=list(season_windows(2024))
+        self.assertEqual(len(w),6)
+        self.assertEqual(w[0][0],date(2024,7,1))
+        self.assertEqual(w[-1][1],date(2025,7,1))
+        self.assertTrue(all(a[1]==b[0] for a,b in zip(w,w[1:])))
+    def event(self,kind="STATUS_FULL_TIME",stamp="2024-08-01T19:00:00+03:00"):
+        return dict(id="1",date=stamp,competitions=[dict(date=stamp,status={"type":{"completed":True,"name":kind}},competitors=[dict(homeAway="home",team={"id":"10"},score="2"),dict(homeAway="away",team={"id":"20"},score="1")])])
+    def test_only_regulation_and_window(self):
+        now=datetime(2026,12,15,tzinfo=TR)
+        rows,ex=parse({"events":[self.event(),self.event("STATUS_FINAL_PEN"),self.event(stamp="2024-09-01T19:00:00+03:00")]},date(2024,7,1),date(2024,9,1),now)
+        self.assertEqual(rows,[("1","2024-08-01","10","20",2,1)])
+        self.assertEqual(ex["not_regulation_final"],1)
+        self.assertEqual(ex["outside_window"],1)
+        with self.assertRaises(ValueError):parse({"events":[{}]*1000},date(2024,7,1),date(2024,9,1),now)
+    def test_conflicts(self):
+        a=("1","2024-08-01","10","20",2,1)
+        b=(*a[:4],0,0)
+        self.assertEqual(deduplicate([a,a]),([a],0))
+        self.assertEqual(deduplicate([a,b]),([],1))
+    def test_no_same_day_leakage(self):
+        train=[(str(i),"2024-08-01","10","20",2,1) for i in range(30)]
+        # A new team must not become eligible from earlier rows on the same day.
+        test=[(str(i+100),"2025-08-01","30","20",1,1) for i in range(8)]
+        self.assertEqual(replay(train,test)["tested"],0)
+        test.append(("999","2025-08-02","30","20",1,1))
+        self.assertEqual(replay(train,test)["tested"],1)
+        self.assertFalse(replay(train,test)["productionEnabled"])
+        with self.assertRaises(ValueError):replay(train,train)
+    def test_network_failure_not_complete(self):
+        def fail(url):raise OSError("offline")
+        rows,report=load_season("eng.fa",2024,datetime(2026,12,15,tzinfo=TR),fail)
+        self.assertEqual(rows,[])
+        self.assertEqual(len(report["errors"]),6)
+        self.assertFalse(report["coverageVerified"])
+if __name__=="__main__":unittest.main()
