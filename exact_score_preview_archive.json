@@ -2775,6 +2775,519 @@
       ],
       "archivedAt": "2026-12-12T15:38:09.360799+03:00",
       "model": "elo_shots_poisson_frozen"
+    },
+    "İtalya Serie A|401875016": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-11",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-18",
+      "league": "İtalya Serie A",
+      "match": "Frosinone Calcio – SS Lazio",
+      "eventId": "401875016",
+      "kickoff": "2026-12-18T17:30:00+00:00",
+      "generatedAt": "2026-12-15T21:38:15.155717+03:00",
+      "historyCutoffExclusive": "2026-12-15",
+      "expectedGoals": [
+        1.4850287898630603,
+        1.8965341459313652
+      ],
+      "researchML": {
+        "xgboost": [
+          1.71953547000885,
+          1.8011162281036377
+        ],
+        "lightgbm": [
+          1.4402354660475347,
+          2.02168238796462
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.0,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.4850287898630603,
+            1.754294084986513
+          ],
+          [
+            1.101863980293274,
+            1.6810308039188386
+          ],
+          [
+            1.0915214767089687,
+            1.5550777014520603
+          ]
+        ],
+        "expectedGoals": [
+          1.1308722080243778,
+          1.5749993398055055
+        ],
+        "markets": {
+          "over15": 0.7507230232992893,
+          "over25": 0.506708736114442,
+          "btts": 0.5355787512513078
+        },
+        "result": [
+          0.2728000758888169,
+          0.2507622611634206,
+          0.4764376629477626
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11850855616398513
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.10609331631369229
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.09316198624897586
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.052434173497448,
+            1.592307129777073
+          ],
+          "scales": [
+            0.9641900740887186,
+            0.9471450163991683
+          ],
+          "markets": {
+            "over15": 0.7411368960955296,
+            "over25": 0.4927436141686028,
+            "btts": 0.5184810779683825
+          },
+          "result": [
+            0.2508698299985561,
+            0.2502346053760454,
+            0.49889556462539847
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11902144736861853
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.11309158365039268
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09475934962071897
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.09574176212023941
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.09078876052633612
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.0710896365703881
+        }
+      ],
+      "archivedAt": "2026-12-15T21:38:15.438518+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "Türkiye Süper Lig|401888363": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-11",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-18",
+      "league": "Türkiye Süper Lig",
+      "match": "amed – goztepe",
+      "eventId": "401888363",
+      "kickoff": "2026-12-18T17:00:00+00:00",
+      "generatedAt": "2026-12-15T21:38:15.157024+03:00",
+      "historyCutoffExclusive": "2026-12-15",
+      "expectedGoals": [
+        1.5592483525579657,
+        1.401614020910432
+      ],
+      "researchML": {
+        "xgboost": [
+          1.5479074716567993,
+          1.222129225730896
+        ],
+        "lightgbm": [
+          1.5162465262405482,
+          1.1895495516801364
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.0,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.5592483525579657,
+            1.2964929693421496
+          ],
+          [
+            1.4081230163574219,
+            1.0795598477125168
+          ],
+          [
+            1.4227212573719834,
+            1.063197591775489
+          ]
+        ],
+        "expectedGoals": [
+          1.4363739668905817,
+          1.086527129532155
+        ],
+        "markets": {
+          "over15": 0.7166449953547892,
+          "over25": 0.4616854881038243,
+          "btts": 0.5045308973455562
+        },
+        "result": [
+          0.4508580791939859,
+          0.26379645751282493,
+          0.28534546329318916
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1249593634909234
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11556387461605107
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08968484439168055
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3717737145530875,
+            1.0886511356732451
+          ],
+          "scales": [
+            0.9641900740887186,
+            0.9471450163991683
+          ],
+          "markets": {
+            "over15": 0.7044843491596849,
+            "over25": 0.44599581829149226,
+            "btts": 0.4950717056549594
+          },
+          "result": [
+            0.43308647547457346,
+            0.26922943268708677,
+            0.2976840918383398
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12753291052848878
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11714763926610862
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09296934995582559
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.1131507759797695
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.08821508051855548
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.080728912733244
+        }
+      ],
+      "archivedAt": "2026-12-15T21:38:15.438518+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "Türkiye Süper Lig|401888219": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-18",
+      "league": "Türkiye Süper Lig",
+      "match": "kasimpasa – fenerbahce",
+      "eventId": "401888219",
+      "kickoff": "2026-12-18T17:00:00+00:00",
+      "generatedAt": "2026-12-15T21:38:15.158340+03:00",
+      "historyCutoffExclusive": "2026-12-15",
+      "expectedGoals": [
+        1.3054363485341565,
+        1.7036899929313247
+      ],
+      "researchML": {
+        "xgboost": [
+          1.1949042081832886,
+          1.9301774501800537
+        ],
+        "lightgbm": [
+          1.2990543593410562,
+          1.9409170959186124
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.0,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.3054363485341565,
+            1.5759132434614755
+          ],
+          [
+            1.198235273361206,
+            1.8423376560211182
+          ],
+          [
+            1.1576721792838216,
+            1.821083732241288
+          ]
+        ],
+        "expectedGoals": [
+          1.172448596208855,
+          1.796566683363307
+        ],
+        "markets": {
+          "over15": 0.7961320423769241,
+          "over25": 0.5698011043658824,
+          "btts": 0.5751287588484244
+        },
+        "result": [
+          0.24880341880147097,
+          0.2313611422548923,
+          0.5198354389436367
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10802687518771355
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.09694924461688693
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.0921862564042584
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.1162160243141164,
+            1.8646814934464144
+          ],
+          "scales": [
+            0.9641900740887186,
+            0.9471450163991683
+          ],
+          "markets": {
+            "over15": 0.7979803313793876,
+            "over25": 0.5725165679016693,
+            "btts": 0.5682849453496367
+          },
+          "result": [
+            0.22557681594306841,
+            0.22584362103186512,
+            0.5485795630250666
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10562471993169148
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09847823025354287
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09462748933083534
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.10972341298713938
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.09346734034823018
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.08405113976667279
+        }
+      ],
+      "archivedAt": "2026-12-15T21:38:15.438518+03:00",
+      "model": "elo_shots_poisson_frozen"
     }
   }
 }
