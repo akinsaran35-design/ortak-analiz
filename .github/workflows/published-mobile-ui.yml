@@ -28,7 +28,7 @@ jobs:
       - name: Verify deployed interface files against source
         run: |
           python3 - <<'PY'
-          import hashlib, pathlib, time, urllib.request
+          import hashlib, pathlib, re, time, urllib.request
           base = "https://akinsaran35-design.github.io/ortak-analiz/"
           files = ["index.html", "odds-research-status.html", "mobile-v487.css", "mobile-v487.js", "live-validation-status.js", "direct-radar-v727.js", "sw.js"]
           expected = {f: hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files}
@@ -38,7 +38,11 @@ jobs:
                   try:
                       req = urllib.request.Request(base + f + "?verify=" + str(time.time_ns()), headers={"Cache-Control":"no-cache"})
                       with urllib.request.urlopen(req, timeout=10) as response:
-                          actual = hashlib.sha256(response.read()).hexdigest()
+                          payload = response.read()
+                          if f == "index.html":
+                              # Only remove the generated schedule data block, not other UI changes.
+                              payload = re.sub(rb'<script type="application/json" id="independent-fixtures-fallback">[^<]*</script>\n', b'', payload, count=1)
+                          actual = hashlib.sha256(payload).hexdigest()
                       if actual != expected[f]:
                           errors.append(f + ": version mismatch")
                   except Exception as exc:
@@ -53,6 +57,8 @@ jobs:
           PY
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
+      - name: Verify published fixture cards with installed-app service worker
+        run: node scripts/test_fixture_delivery_browser.js https://akinsaran35-design.github.io/ortak-analiz/
       - name: Open published app on mobile viewports
         run: |
           mkdir -p published-preview
