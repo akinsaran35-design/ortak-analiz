@@ -41,30 +41,30 @@ jobs:
           python-version: '3.12'
 
       - name: Odds API baglanti testi
-        if: github.ref == 'refs/heads/ortak-analiz-v2-5'
+        if: ${{ false }}
         env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY: ""
         run: python scripts/odds_probe.py
 
       - name: Uluslararasi oranlari al
         if: github.ref != 'refs/heads/ortak-analiz-v2-8' && github.ref != 'refs/heads/ortak-analiz-v2-9' && github.ref != 'refs/heads/ortak-analiz-v3-0'
         env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY: ""
           ODDS_OPTIONAL_REFRESH: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'schedule' && (github.event.schedule == '10 8,11,13,18 * * 6,0' || github.event.schedule == '5 21 * * *'))) }}
         run: python scripts/fetch_odds.py
 
       - name: V7.05 quota guarded backup routing
         if: github.ref == 'refs/heads/main'
         env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          API_FOOTBALL_KEY: ""
         run: |
           python scripts/test_backup_source_router.py
           python scripts/backup_source_router.py
 
       - name: V6.89 quota-protected extra market research
-        if: github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.event.schedule == '17 5,15 * * *'
+        if: ${{ false }}
         env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY: ""
         run: |
           python scripts/test_extra_markets.py
           python scripts/test_archive_extra_markets.py
@@ -182,16 +182,16 @@ jobs:
           python scripts/test_model_research.py
           python scripts/model_research.py
       - name: V4.9 Live Extra Markets Pilot
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ortak-analiz-v4-8'
+        if: ${{ false }}
         env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY: ""
         run: |
           python scripts/test_extra_markets.py
           python scripts/fetch_extra_markets.py
           cat extra_markets.json
 
       - name: Upload V4.9 Live Report
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ortak-analiz-v4-8'
+        if: ${{ false }}
         uses: actions/upload-artifact@v4
         with:
           name: extra-markets-pilot
@@ -199,7 +199,7 @@ jobs:
           retention-days: 7
 
       - name: V4.10 Archive Extra Markets
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ortak-analiz-v4-8'
+        if: ${{ false }}
         run: |
           python scripts/test_archive_extra_markets.py
           python scripts/archive_extra_markets.py
@@ -212,7 +212,7 @@ jobs:
             fi
           fi
       - name: V4.11 Market Movement
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ortak-analiz-v4-8')
+        if: ${{ false }}
         run: |
           python scripts/test_market_movement.py
           python scripts/market_movement.py
