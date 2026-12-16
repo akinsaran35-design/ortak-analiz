@@ -288,5 +288,7 @@ jobs:
         run: python scripts/test_football_form.py
 
       - name: Expanded league forecast tests
-        run: python scripts/test_expanded_forecasts.py
+        run: |
+          python scripts/test_expanded_forecasts.py
+          python scripts/test_expanded_current_preview.py
 
