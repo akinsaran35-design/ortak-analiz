@@ -3,7 +3,7 @@
   "decision": "PAS",
   "picks": [],
   "version": "1.6",
-  "updatedAt": "2026-12-16T18:52:29+03:00",
+  "updatedAt": "2026-12-16T20:56:45+03:00",
   "source": "https://github.com/openfootball/football.json",
   "fixtureSource": "ESPN",
   "additionalSources": {
@@ -66,11 +66,11 @@
       "fallbackCandidates": 10,
       "fallbackSourceComparison": {
         "primaryRows": 417,
-        "secondaryRows": 150,
-        "matched": 45,
-        "agreed": 45,
-        "primaryOnly": 372,
-        "secondaryOnly": 105,
+        "secondaryRows": 530,
+        "matched": 343,
+        "agreed": 343,
+        "primaryOnly": 74,
+        "secondaryOnly": 187,
         "internalConflicts": 0,
         "invalidRows": 0,
         "eligible": true,
@@ -125,11 +125,11 @@
       "fallbackCandidates": 12,
       "fallbackSourceComparison": {
         "primaryRows": 609,
-        "secondaryRows": 252,
-        "matched": 88,
-        "agreed": 88,
-        "primaryOnly": 521,
-        "secondaryOnly": 164,
+        "secondaryRows": 804,
+        "matched": 376,
+        "agreed": 376,
+        "primaryOnly": 233,
+        "secondaryOnly": 428,
         "internalConflicts": 0,
         "invalidRows": 0,
         "eligible": true,
@@ -185,11 +185,11 @@
       "fallbackCandidates": 8,
       "fallbackSourceComparison": {
         "primaryRows": 327,
-        "secondaryRows": 117,
-        "matched": 33,
-        "agreed": 33,
-        "primaryOnly": 294,
-        "secondaryOnly": 84,
+        "secondaryRows": 423,
+        "matched": 235,
+        "agreed": 235,
+        "primaryOnly": 92,
+        "secondaryOnly": 188,
         "internalConflicts": 0,
         "invalidRows": 0,
         "eligible": true,
@@ -245,11 +245,11 @@
       "fallbackCandidates": 9,
       "fallbackSourceComparison": {
         "primaryRows": 429,
-        "secondaryRows": 162,
-        "matched": 64,
-        "agreed": 64,
-        "primaryOnly": 365,
-        "secondaryOnly": 98,
+        "secondaryRows": 542,
+        "matched": 360,
+        "agreed": 360,
+        "primaryOnly": 69,
+        "secondaryOnly": 182,
         "internalConflicts": 0,
         "invalidRows": 0,
         "eligible": true,
@@ -304,11 +304,11 @@
       "fallbackCandidates": 10,
       "fallbackSourceComparison": {
         "primaryRows": 394,
-        "secondaryRows": 150,
-        "matched": 50,
-        "agreed": 50,
-        "primaryOnly": 344,
-        "secondaryOnly": 100,
+        "secondaryRows": 530,
+        "matched": 298,
+        "agreed": 298,
+        "primaryOnly": 96,
+        "secondaryOnly": 232,
         "internalConflicts": 0,
         "invalidRows": 0,
         "eligible": true,
@@ -410,11 +410,11 @@
       "fallbackCandidates": 9,
       "fallbackSourceComparison": {
         "primaryRows": 357,
-        "secondaryRows": 142,
-        "matched": 62,
-        "agreed": 62,
-        "primaryOnly": 295,
-        "secondaryOnly": 80,
+        "secondaryRows": 448,
+        "matched": 324,
+        "agreed": 324,
+        "primaryOnly": 33,
+        "secondaryOnly": 124,
         "internalConflicts": 0,
         "invalidRows": 0,
         "eligible": true,
@@ -427,10 +427,11 @@
       "today": 0,
       "next7": 9,
       "completedMatches": 345,
-      "candidates": 9,
+      "candidates": 0,
       "excluded": {
         "alreadyScored": 0,
-        "insufficientHistory": 0
+        "insufficientHistory": 0,
+        "staleHistory": 9
       },
       "seasonsLoaded": [
         "2026-27",
@@ -466,19 +467,20 @@
         "removedRows": 0
       },
       "scheduleHealthyDays": 7,
-      "fallbackCandidates": 9,
+      "fallbackCandidates": 0,
       "fallbackSourceComparison": {
         "primaryRows": 345,
-        "secondaryRows": 125,
-        "matched": 58,
-        "agreed": 58,
-        "primaryOnly": 287,
-        "secondaryOnly": 67,
+        "secondaryRows": 431,
+        "matched": 314,
+        "agreed": 312,
+        "primaryOnly": 31,
+        "secondaryOnly": 117,
         "internalConflicts": 0,
         "invalidRows": 0,
-        "eligible": true,
-        "scoreConflicts": 0
-      }
+        "eligible": false,
+        "scoreConflicts": 2
+      },
+      "fallbackError": "historical_source_agreement_not_established"
     },
     {
       "league": "Türkiye Süper Lig",
@@ -526,9 +528,9 @@
       },
       "scheduleHealthyDays": 7,
       "fixtureSources": [
-        "The Odds API"
+        "ESPN"
       ],
-      "fixtureScope": "fresh_odds_events_only",
+      "fixtureScope": "independent_espn_fallback",
       "fallbackCandidates": 0
     }
   ],
@@ -27597,14 +27599,14 @@
       "league": "Hollanda Eredivisie",
       "match": "Telstar 1963 – Willem II Tilburg",
       "markets": {
-        "1.5 Üst": 92.9,
-        "2.5 Üst": 80.4,
-        "KG Var": 76.8
+        "1.5 Üst": 92.7,
+        "2.5 Üst": 79.9,
+        "KG Var": 74.3
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
       "sample": {
-        "home": 8,
+        "home": 10,
         "away": 8
       },
       "sampleMode": {
@@ -27612,8 +27614,8 @@
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.5,
-        "away": 1.81
+        "home": 2.67,
+        "away": 1.6
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -27633,23 +27635,23 @@
       "league": "Almanya Bundesliga",
       "match": "FC Bayern München – SV Werder Bremen",
       "markets": {
-        "1.5 Üst": 90.2,
-        "2.5 Üst": 74.9,
-        "KG Var": 62.3
+        "1.5 Üst": 89.7,
+        "2.5 Üst": 73.9,
+        "KG Var": 62.4
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
       "sample": {
-        "home": 6,
-        "away": 6
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.83,
-        "away": 1.08
+        "home": 2.75,
+        "away": 1.1
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -27667,25 +27669,25 @@
     {
       "date": "2026-12-18",
       "league": "İtalya Serie A",
-      "match": "US Lecce – FC Internazionale Milano",
+      "match": "Frosinone Calcio – SS Lazio",
       "markets": {
-        "1.5 Üst": 88.5,
-        "2.5 Üst": 71.7,
+        "1.5 Üst": 86.5,
+        "2.5 Üst": 68.1,
         "KG Var": 68.3
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
-        "home": 7,
-        "away": 7
+        "home": 8,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.43,
-        "away": 2.29
+        "home": 1.84,
+        "away": 1.68
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -27703,25 +27705,25 @@
     {
       "date": "2026-12-18",
       "league": "İtalya Serie A",
-      "match": "Frosinone Calcio – SS Lazio",
+      "match": "US Lecce – FC Internazionale Milano",
       "markets": {
-        "1.5 Üst": 87.8,
-        "2.5 Üst": 70.3,
-        "KG Var": 70.1
+        "1.5 Üst": 85.9,
+        "2.5 Üst": 67.0,
+        "KG Var": 65.0
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
-        "home": 8,
-        "away": 7
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.79,
-        "away": 1.84
+        "home": 1.35,
+        "away": 2.1
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -27818,7 +27820,7 @@
         "KG Var": 53.1
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -27849,23 +27851,23 @@
       "league": "İspanya La Liga",
       "match": "FC Barcelona – Real Sociedad de Fútbol",
       "markets": {
-        "1.5 Üst": 94.5,
-        "2.5 Üst": 84.1,
-        "KG Var": 76.1
+        "1.5 Üst": 93.1,
+        "2.5 Üst": 80.9,
+        "KG Var": 73.2
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
       "sample": {
-        "home": 9,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 3.02,
-        "away": 1.61
+        "home": 2.85,
+        "away": 1.5
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -27882,62 +27884,26 @@
     },
     {
       "date": "2026-12-19",
-      "league": "Hollanda Eredivisie",
-      "match": "FC Utrecht – SC Heerenveen",
-      "markets": {
-        "1.5 Üst": 91.2,
-        "2.5 Üst": 76.8,
-        "KG Var": 72.8
-      },
-      "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
-      "sample": {
-        "home": 8,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.59,
-        "away": 2.46
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 357,
-        "acceptedRows": 357,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
       "league": "Almanya Bundesliga",
-      "match": "SV 07 Elversberg – Hamburger SV",
+      "match": "Bayer 04 Leverkusen – Eintracht Frankfurt",
       "markets": {
         "1.5 Üst": 91.2,
         "2.5 Üst": 76.9,
-        "KG Var": 69.0
+        "KG Var": 71.6
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
       "sample": {
-        "home": 6,
-        "away": 7
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.7,
-        "away": 1.35
+        "home": 2.55,
+        "away": 1.5
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -27955,25 +27921,25 @@
     {
       "date": "2026-12-19",
       "league": "Almanya Bundesliga",
-      "match": "Bayer 04 Leverkusen – Eintracht Frankfurt",
+      "match": "SV 07 Elversberg – Hamburger SV",
       "markets": {
-        "1.5 Üst": 90.8,
-        "2.5 Üst": 76.0,
-        "KG Var": 68.9
+        "1.5 Üst": 90.7,
+        "2.5 Üst": 75.9,
+        "KG Var": 69.9
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
       "sample": {
         "home": 6,
-        "away": 7
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.63,
-        "away": 1.36
+        "home": 2.57,
+        "away": 1.42
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -27998,7 +27964,7 @@
         "KG Var": 70.3
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28027,25 +27993,25 @@
     {
       "date": "2026-12-19",
       "league": "Hollanda Eredivisie",
-      "match": "Fortuna Sittard – Sparta Rotterdam",
+      "match": "FC Utrecht – SC Heerenveen",
       "markets": {
-        "1.5 Üst": 87.3,
-        "2.5 Üst": 69.5,
-        "KG Var": 69.5
+        "1.5 Üst": 87.4,
+        "2.5 Üst": 69.7,
+        "KG Var": 69.3
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
       "sample": {
-        "home": 8,
-        "away": 7
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.78,
-        "away": 1.81
+        "home": 1.65,
+        "away": 1.95
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -28063,139 +28029,31 @@
     {
       "date": "2026-12-19",
       "league": "Hollanda Eredivisie",
-      "match": "SBV Excelsior – AZ",
+      "match": "Fortuna Sittard – Sparta Rotterdam",
       "markets": {
-        "1.5 Üst": 86.9,
-        "2.5 Üst": 68.7,
-        "KG Var": 59.7
+        "1.5 Üst": 86.4,
+        "2.5 Üst": 67.9,
+        "KG Var": 67.9
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
       "sample": {
-        "home": 7,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.05,
-        "away": 2.49
+        "home": 1.9,
+        "away": 1.6
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
         "inputRows": 357,
         "acceptedRows": 357,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
-      "league": "İtalya Serie A",
-      "match": "AC Milan – Como 1907",
-      "markets": {
-        "1.5 Üst": 85.6,
-        "2.5 Üst": 66.6,
-        "KG Var": 65.2
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
-      "sample": {
-        "home": 7,
-        "away": 8
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 2.04,
-        "away": 1.38
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 394,
-        "acceptedRows": 394,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
-      "league": "Almanya Bundesliga",
-      "match": "RB Leipzig – Borussia Dortmund",
-      "markets": {
-        "1.5 Üst": 85.5,
-        "2.5 Üst": 66.3,
-        "KG Var": 59.7
-      },
-      "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
-      "sample": {
-        "home": 6,
-        "away": 6
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 2.33,
-        "away": 1.08
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 327,
-        "acceptedRows": 327,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
-      "league": "İspanya La Liga",
-      "match": "Sevilla FC – Real Racing Club de Santander",
-      "markets": {
-        "1.5 Üst": 85.0,
-        "2.5 Üst": 65.5,
-        "KG Var": 61.7
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
-      "sample": {
-        "home": 8,
-        "away": 8
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 2.19,
-        "away": 1.19
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 429,
-        "acceptedRows": 429,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -28232,6 +28090,42 @@
         "invalid": 0,
         "inputRows": 441,
         "acceptedRows": 441,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İspanya La Liga",
+      "match": "Sevilla FC – Real Racing Club de Santander",
+      "markets": {
+        "1.5 Üst": 84.0,
+        "2.5 Üst": 63.8,
+        "KG Var": 60.8
+      },
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "sample": {
+        "home": 10,
+        "away": 8
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 2.11,
+        "away": 1.18
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 429,
+        "acceptedRows": 429,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -28279,25 +28173,25 @@
     {
       "date": "2026-12-19",
       "league": "İtalya Serie A",
-      "match": "AS Roma – Juventus FC",
+      "match": "AC Milan – Como 1907",
       "markets": {
-        "1.5 Üst": 83.1,
-        "2.5 Üst": 62.3,
-        "KG Var": 54.3
+        "1.5 Üst": 83.5,
+        "2.5 Üst": 63.0,
+        "KG Var": 64.4
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
-        "home": 7,
-        "away": 7
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.29,
-        "away": 0.93
+        "home": 1.7,
+        "away": 1.55
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -28314,32 +28208,68 @@
     },
     {
       "date": "2026-12-19",
-      "league": "İtalya Serie A",
-      "match": "US Sassuolo Calcio – Parma Calcio 1913",
+      "league": "Hollanda Eredivisie",
+      "match": "SBV Excelsior – AZ",
       "markets": {
-        "1.5 Üst": 82.1,
-        "2.5 Üst": 60.8,
-        "KG Var": 62.7
+        "1.5 Üst": 82.9,
+        "2.5 Üst": 62.0,
+        "KG Var": 59.5
       },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "historyThrough": "2026-12-13",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
       "sample": {
-        "home": 7,
-        "away": 7
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.64,
-        "away": 1.5
+        "home": 1.15,
+        "away": 2.05
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
-        "inputRows": 394,
-        "acceptedRows": 394,
+        "inputRows": 357,
+        "acceptedRows": 357,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-19",
+      "league": "Almanya Bundesliga",
+      "match": "RB Leipzig – Borussia Dortmund",
+      "markets": {
+        "1.5 Üst": 81.5,
+        "2.5 Üst": 59.9,
+        "KG Var": 55.5
+      },
+      "historyThrough": "2026-12-13",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 2.1,
+        "away": 1.0
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 327,
+        "acceptedRows": 327,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -28358,7 +28288,7 @@
         "KG Var": 52.4
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28389,14 +28319,14 @@
       "league": "İngiltere Premier Lig",
       "match": "Manchester City FC – Hull City AFC",
       "markets": {
-        "1.5 Üst": 79.5,
-        "2.5 Üst": 56.9,
-        "KG Var": 59.2
+        "1.5 Üst": 78.8,
+        "2.5 Üst": 55.7,
+        "KG Var": 58.2
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 8,
+        "home": 10,
         "away": 7
       },
       "sampleMode": {
@@ -28404,14 +28334,50 @@
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.63,
-        "away": 1.33
+        "home": 1.62,
+        "away": 1.29
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
         "inputRows": 417,
         "acceptedRows": 417,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İtalya Serie A",
+      "match": "AS Roma – Juventus FC",
+      "markets": {
+        "1.5 Üst": 78.5,
+        "2.5 Üst": 55.4,
+        "KG Var": 49.9
+      },
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 2.05,
+        "away": 0.85
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 394,
+        "acceptedRows": 394,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -28430,7 +28396,7 @@
         "KG Var": 53.8
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28458,6 +28424,42 @@
     },
     {
       "date": "2026-12-19",
+      "league": "İtalya Serie A",
+      "match": "US Sassuolo Calcio – Parma Calcio 1913",
+      "markets": {
+        "1.5 Üst": 78.5,
+        "2.5 Üst": 55.4,
+        "KG Var": 58.1
+      },
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.6,
+        "away": 1.3
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 394,
+        "acceptedRows": 394,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-19",
       "league": "İngiltere Championship",
       "match": "Norwich City FC – Wolverhampton Wanderers FC",
       "markets": {
@@ -28466,7 +28468,7 @@
         "KG Var": 57.7
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28538,7 +28540,7 @@
         "KG Var": 56.7
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28566,42 +28568,6 @@
     },
     {
       "date": "2026-12-19",
-      "league": "İngiltere Premier Lig",
-      "match": "Brentford FC – Newcastle United FC",
-      "markets": {
-        "1.5 Üst": 75.9,
-        "2.5 Üst": 51.6,
-        "KG Var": 53.8
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
-      "sample": {
-        "home": 8,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.64,
-        "away": 1.1
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 417,
-        "acceptedRows": 417,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
       "league": "İngiltere Championship",
       "match": "Swansea City AFC – Preston North End FC",
       "markets": {
@@ -28610,7 +28576,7 @@
         "KG Var": 49.5
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28638,6 +28604,42 @@
     },
     {
       "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "Brentford FC – Newcastle United FC",
+      "markets": {
+        "1.5 Üst": 74.2,
+        "2.5 Üst": 49.4,
+        "KG Var": 50.1
+      },
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.7,
+        "away": 0.95
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 417,
+        "acceptedRows": 417,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-19",
       "league": "İngiltere Championship",
       "match": "Bristol City FC – Cardiff City FC",
       "markets": {
@@ -28646,7 +28648,7 @@
         "KG Var": 53.9
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28682,7 +28684,7 @@
         "KG Var": 53.9
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28713,14 +28715,14 @@
       "league": "Almanya Bundesliga",
       "match": "FC Augsburg – SC Paderborn 07",
       "markets": {
-        "1.5 Üst": 72.7,
-        "2.5 Üst": 47.4,
-        "KG Var": 43.9
+        "1.5 Üst": 73.3,
+        "2.5 Üst": 48.2,
+        "KG Var": 45.0
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
       "sample": {
-        "home": 7,
+        "home": 10,
         "away": 6
       },
       "sampleMode": {
@@ -28729,7 +28731,7 @@
       },
       "expectedGoals": {
         "home": 1.83,
-        "away": 0.74
+        "away": 0.77
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -28754,7 +28756,7 @@
         "KG Var": 51.8
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28782,6 +28784,78 @@
     },
     {
       "date": "2026-12-19",
+      "league": "İspanya La Liga",
+      "match": "Valencia CF – RCD Espanyol de Barcelona",
+      "markets": {
+        "1.5 Üst": 71.3,
+        "2.5 Üst": 45.6,
+        "KG Var": 49.1
+      },
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.0,
+        "away": 1.5
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 429,
+        "acceptedRows": 429,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "AFC Bournemouth – Coventry City FC",
+      "markets": {
+        "1.5 Üst": 69.8,
+        "2.5 Üst": 43.8,
+        "KG Var": 39.2
+      },
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "sample": {
+        "home": 10,
+        "away": 7
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.79,
+        "away": 0.64
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 417,
+        "acceptedRows": 417,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-19",
       "league": "İngiltere Championship",
       "match": "Middlesbrough FC – Portsmouth FC",
       "markets": {
@@ -28790,7 +28864,7 @@
         "KG Var": 46.9
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28826,7 +28900,7 @@
         "KG Var": 46.9
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E1.csv | https://football-data.co.uk/mmz4281/2627/E1.csv",
       "sample": {
         "home": 10,
         "away": 10
@@ -28855,125 +28929,17 @@
     {
       "date": "2026-12-19",
       "league": "İspanya La Liga",
-      "match": "Valencia CF – RCD Espanyol de Barcelona",
-      "markets": {
-        "1.5 Üst": 68.6,
-        "2.5 Üst": 42.4,
-        "KG Var": 44.0
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
-      "sample": {
-        "home": 8,
-        "away": 8
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 0.81,
-        "away": 1.56
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 429,
-        "acceptedRows": 429,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
-      "league": "İngiltere Premier Lig",
-      "match": "AFC Bournemouth – Coventry City FC",
-      "markets": {
-        "1.5 Üst": 68.4,
-        "2.5 Üst": 42.1,
-        "KG Var": 39.6
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
-      "sample": {
-        "home": 8,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.71,
-        "away": 0.66
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 417,
-        "acceptedRows": 417,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
-      "league": "Portekiz Primeira Liga",
-      "match": "FC Alverca – Gil Vicente FC",
-      "markets": {
-        "1.5 Üst": 68.2,
-        "2.5 Üst": 41.9,
-        "KG Var": 47.9
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 7,
-        "away": 6
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.21,
-        "away": 1.14
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
-      "league": "İspanya La Liga",
       "match": "CA Osasuna – Villarreal CF",
       "markets": {
-        "1.5 Üst": 67.2,
-        "2.5 Üst": 40.7,
-        "KG Var": 46.7
+        "1.5 Üst": 68.1,
+        "2.5 Üst": 41.7,
+        "KG Var": 47.6
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
       "sample": {
-        "home": 8,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
@@ -28981,7 +28947,7 @@
       },
       "expectedGoals": {
         "home": 1.25,
-        "away": 1.06
+        "away": 1.1
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29001,23 +28967,23 @@
       "league": "İngiltere Premier Lig",
       "match": "Leeds United FC – Fulham FC",
       "markets": {
-        "1.5 Üst": 61.5,
-        "2.5 Üst": 34.5,
-        "KG Var": 38.2
+        "1.5 Üst": 64.5,
+        "2.5 Üst": 37.7,
+        "KG Var": 37.7
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 7,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.36,
-        "away": 0.72
+        "home": 1.55,
+        "away": 0.65
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29034,62 +29000,26 @@
     },
     {
       "date": "2026-12-19",
-      "league": "Portekiz Primeira Liga",
-      "match": "FC Arouca – Casa Pia AC",
-      "markets": {
-        "1.5 Üst": 59.4,
-        "2.5 Üst": 32.3,
-        "KG Var": 37.6
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 6,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.25,
-        "away": 0.75
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-19",
       "league": "İngiltere Premier Lig",
       "match": "Liverpool FC – Tottenham Hotspur FC",
       "markets": {
-        "1.5 Üst": 57.2,
-        "2.5 Üst": 30.2,
-        "KG Var": 37.0
+        "1.5 Üst": 59.4,
+        "2.5 Üst": 32.3,
+        "KG Var": 39.6
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 8,
-        "away": 7
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.12,
-        "away": 0.79
+        "home": 1.1,
+        "away": 0.9
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29109,131 +29039,23 @@
       "league": "Hollanda Eredivisie",
       "match": "SC Cambuur-Leeuwarden – FC Groningen",
       "markets": {
-        "1.5 Üst": 94.6,
-        "2.5 Üst": 84.4,
-        "KG Var": 80.8
+        "1.5 Üst": 93.5,
+        "2.5 Üst": 81.8,
+        "KG Var": 78.6
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
       "sample": {
         "home": 8,
-        "away": 7
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.07,
-        "away": 2.59
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 357,
-        "acceptedRows": 357,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
-      "league": "Hollanda Eredivisie",
-      "match": "Go Ahead Eagles – AFC Ajax",
-      "markets": {
-        "1.5 Üst": 90.8,
-        "2.5 Üst": 76.2,
-        "KG Var": 73.7
-      },
-      "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
-      "sample": {
-        "home": 7,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.71,
-        "away": 2.29
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 357,
-        "acceptedRows": 357,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
-      "league": "Almanya Bundesliga",
-      "match": "SC Freiburg – VfB Stuttgart",
-      "markets": {
-        "1.5 Üst": 87.1,
-        "2.5 Üst": 69.2,
-        "KG Var": 65.0
-      },
-      "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
-      "sample": {
-        "home": 7,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 2.29,
-        "away": 1.29
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 327,
-        "acceptedRows": 327,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
-      "league": "Hollanda Eredivisie",
-      "match": "Feyenoord Rotterdam – FC Twente '65",
-      "markets": {
-        "1.5 Üst": 86.7,
-        "2.5 Üst": 68.4,
-        "KG Var": 68.0
-      },
-      "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
-      "sample": {
-        "home": 7,
-        "away": 8
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.57,
-        "away": 1.96
+        "home": 1.95,
+        "away": 2.48
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29253,23 +29075,131 @@
       "league": "Hollanda Eredivisie",
       "match": "PSV – PEC Zwolle",
       "markets": {
-        "1.5 Üst": 86.4,
-        "2.5 Üst": 67.9,
-        "KG Var": 58.0
+        "1.5 Üst": 91.2,
+        "2.5 Üst": 76.9,
+        "KG Var": 61.8
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
       "sample": {
-        "home": 8,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.5,
-        "away": 1.0
+        "home": 3.0,
+        "away": 1.05
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 357,
+        "acceptedRows": 357,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-20",
+      "league": "Almanya Bundesliga",
+      "match": "SC Freiburg – VfB Stuttgart",
+      "markets": {
+        "1.5 Üst": 89.3,
+        "2.5 Üst": 73.1,
+        "KG Var": 68.5
+      },
+      "historyThrough": "2026-12-13",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 2.4,
+        "away": 1.4
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 327,
+        "acceptedRows": 327,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-20",
+      "league": "Hollanda Eredivisie",
+      "match": "Feyenoord Rotterdam – FC Twente '65",
+      "markets": {
+        "1.5 Üst": 86.9,
+        "2.5 Üst": 68.8,
+        "KG Var": 69.0
+      },
+      "historyThrough": "2026-12-13",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.75,
+        "away": 1.8
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 357,
+        "acceptedRows": 357,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-20",
+      "league": "Hollanda Eredivisie",
+      "match": "Go Ahead Eagles – AFC Ajax",
+      "markets": {
+        "1.5 Üst": 86.9,
+        "2.5 Üst": 68.8,
+        "KG Var": 67.7
+      },
+      "historyThrough": "2026-12-13",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "sample": {
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.5,
+        "away": 2.05
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29322,68 +29252,32 @@
     },
     {
       "date": "2026-12-20",
-      "league": "Portekiz Primeira Liga",
-      "match": "CF Estrela da Amadora – CS Marítimo",
+      "league": "Almanya Bundesliga",
+      "match": "1. FC Union Berlin – TSG 1899 Hoffenheim",
       "markets": {
-        "1.5 Üst": 84.5,
-        "2.5 Üst": 64.7,
-        "KG Var": 64.8
+        "1.5 Üst": 84.1,
+        "2.5 Üst": 64.1,
+        "KG Var": 64.1
       },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
+      "historyThrough": "2026-12-13",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
       "sample": {
-        "home": 7,
-        "away": 6
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.89,
-        "away": 1.44
+        "home": 1.9,
+        "away": 1.4
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
-      "league": "İtalya Serie A",
-      "match": "Atalanta BC – SSC Napoli",
-      "markets": {
-        "1.5 Üst": 83.9,
-        "2.5 Üst": 63.6,
-        "KG Var": 64.9
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
-      "sample": {
-        "home": 8,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.7,
-        "away": 1.58
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 394,
-        "acceptedRows": 394,
+        "inputRows": 327,
+        "acceptedRows": 327,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -29397,14 +29291,14 @@
       "league": "İngiltere Premier Lig",
       "match": "Brighton & Hove Albion FC – Ipswich Town FC",
       "markets": {
-        "1.5 Üst": 83.4,
-        "2.5 Üst": 62.9,
-        "KG Var": 51.7
+        "1.5 Üst": 83.7,
+        "2.5 Üst": 63.3,
+        "KG Var": 54.5
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 7,
+        "home": 10,
         "away": 8
       },
       "sampleMode": {
@@ -29412,50 +29306,14 @@
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.4,
-        "away": 0.84
+        "home": 2.34,
+        "away": 0.93
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
         "inputRows": 417,
         "acceptedRows": 417,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
-      "league": "İtalya Serie A",
-      "match": "Genoa CFC – Udinese Calcio",
-      "markets": {
-        "1.5 Üst": 82.4,
-        "2.5 Üst": 61.2,
-        "KG Var": 62.3
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
-      "sample": {
-        "home": 8,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.77,
-        "away": 1.39
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 394,
-        "acceptedRows": 394,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -29474,7 +29332,7 @@
         "KG Var": 61.7
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
         "home": 8,
         "away": 8
@@ -29539,25 +29397,25 @@
     {
       "date": "2026-12-20",
       "league": "İtalya Serie A",
-      "match": "Torino FC – Cagliari Calcio",
+      "match": "Genoa CFC – Udinese Calcio",
       "markets": {
-        "1.5 Üst": 81.1,
-        "2.5 Üst": 59.3,
-        "KG Var": 61.3
+        "1.5 Üst": 80.8,
+        "2.5 Üst": 58.8,
+        "KG Var": 61.2
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
-        "home": 7,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.64,
-        "away": 1.43
+        "home": 1.55,
+        "away": 1.5
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29574,68 +29432,32 @@
     },
     {
       "date": "2026-12-20",
-      "league": "Portekiz Primeira Liga",
-      "match": "CD Nacional – Moreirense FC",
+      "league": "İtalya Serie A",
+      "match": "Torino FC – Cagliari Calcio",
       "markets": {
         "1.5 Üst": 80.1,
         "2.5 Üst": 57.7,
-        "KG Var": 60.2
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 7,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.43,
-        "away": 1.57
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
-      "league": "Almanya Bundesliga",
-      "match": "1. FC Union Berlin – TSG 1899 Hoffenheim",
-      "markets": {
-        "1.5 Üst": 79.9,
-        "2.5 Üst": 57.4,
         "KG Var": 60.1
       },
-      "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
-        "home": 7,
-        "away": 6
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.49,
-        "away": 1.5
+        "home": 1.6,
+        "away": 1.4
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
-        "inputRows": 327,
-        "acceptedRows": 327,
+        "inputRows": 394,
+        "acceptedRows": 394,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -29685,14 +29507,14 @@
       "league": "Hollanda Eredivisie",
       "match": "NEC – ADO Den Haag",
       "markets": {
-        "1.5 Üst": 79.1,
-        "2.5 Üst": 56.3,
-        "KG Var": 59.1
+        "1.5 Üst": 77.7,
+        "2.5 Üst": 54.2,
+        "KG Var": 57.0
       },
       "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/N1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/N1.csv | https://football-data.co.uk/mmz4281/2627/N1.csv",
       "sample": {
-        "home": 8,
+        "home": 10,
         "away": 8
       },
       "sampleMode": {
@@ -29700,8 +29522,8 @@
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.56,
-        "away": 1.38
+        "home": 1.59,
+        "away": 1.26
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29719,16 +29541,52 @@
     {
       "date": "2026-12-20",
       "league": "İspanya La Liga",
-      "match": "Rayo Vallecano de Madrid – Málaga CF",
+      "match": "RC Celta de Vigo – Club Atlético de Madrid",
       "markets": {
-        "1.5 Üst": 79.1,
-        "2.5 Üst": 56.3,
-        "KG Var": 56.5
+        "1.5 Üst": 77.7,
+        "2.5 Üst": 54.2,
+        "KG Var": 57.5
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
       "sample": {
-        "home": 8,
+        "home": 10,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.35,
+        "away": 1.5
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 429,
+        "acceptedRows": 429,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-20",
+      "league": "İspanya La Liga",
+      "match": "Rayo Vallecano de Madrid – Málaga CF",
+      "markets": {
+        "1.5 Üst": 77.3,
+        "2.5 Üst": 53.6,
+        "KG Var": 53.0
+      },
+      "historyThrough": "2026-12-14",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "sample": {
+        "home": 10,
         "away": 8
       },
       "sampleMode": {
@@ -29736,8 +29594,8 @@
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.81,
-        "away": 1.12
+        "home": 1.82,
+        "away": 1.0
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29755,25 +29613,25 @@
     {
       "date": "2026-12-20",
       "league": "İtalya Serie A",
-      "match": "ACF Fiorentina – Bologna FC 1909",
+      "match": "Atalanta BC – SSC Napoli",
       "markets": {
-        "1.5 Üst": 78.6,
-        "2.5 Üst": 55.4,
-        "KG Var": 57.3
+        "1.5 Üst": 76.9,
+        "2.5 Üst": 53.1,
+        "KG Var": 56.7
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/I1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
-        "home": 7,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.21,
-        "away": 1.69
+        "home": 1.35,
+        "away": 1.45
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29791,25 +29649,25 @@
     {
       "date": "2026-12-20",
       "league": "İngiltere Premier Lig",
-      "match": "Arsenal FC – Manchester United FC",
+      "match": "Sunderland AFC – Crystal Palace FC",
       "markets": {
-        "1.5 Üst": 78.1,
-        "2.5 Üst": 54.8,
-        "KG Var": 45.8
+        "1.5 Üst": 76.0,
+        "2.5 Üst": 51.9,
+        "KG Var": 55.4
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 7,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.14,
-        "away": 0.73
+        "home": 1.5,
+        "away": 1.25
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29829,23 +29687,23 @@
       "league": "İspanya La Liga",
       "match": "Deportivo Alavés – Elche CF",
       "markets": {
-        "1.5 Üst": 77.1,
-        "2.5 Üst": 53.4,
-        "KG Var": 56.4
+        "1.5 Üst": 75.1,
+        "2.5 Üst": 50.6,
+        "KG Var": 54.3
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
       "sample": {
-        "home": 8,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.56,
-        "away": 1.25
+        "home": 1.5,
+        "away": 1.2
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29862,32 +29720,32 @@
     },
     {
       "date": "2026-12-20",
-      "league": "İspanya La Liga",
-      "match": "RC Celta de Vigo – Club Atlético de Madrid",
+      "league": "İtalya Serie A",
+      "match": "ACF Fiorentina – Bologna FC 1909",
       "markets": {
-        "1.5 Üst": 73.7,
-        "2.5 Üst": 48.8,
-        "KG Var": 52.5
+        "1.5 Üst": 72.3,
+        "2.5 Üst": 46.9,
+        "KG Var": 50.5
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/I1.csv | https://football-data.co.uk/mmz4281/2627/I1.csv",
       "sample": {
-        "home": 8,
-        "away": 9
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.12,
+        "home": 1.05,
         "away": 1.5
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
-        "inputRows": 429,
-        "acceptedRows": 429,
+        "inputRows": 394,
+        "acceptedRows": 394,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -29899,25 +29757,25 @@
     {
       "date": "2026-12-20",
       "league": "İngiltere Premier Lig",
-      "match": "Sunderland AFC – Crystal Palace FC",
+      "match": "Arsenal FC – Manchester United FC",
       "markets": {
-        "1.5 Üst": 73.4,
-        "2.5 Üst": 48.3,
-        "KG Var": 52.3
+        "1.5 Üst": 72.3,
+        "2.5 Üst": 46.9,
+        "KG Var": 42.4
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 7,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.47,
-        "away": 1.13
+        "home": 1.85,
+        "away": 0.7
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -29934,98 +29792,26 @@
     },
     {
       "date": "2026-12-20",
-      "league": "Almanya Bundesliga",
-      "match": "FC Schalke 04 – Borussia Mönchengladbach",
-      "markets": {
-        "1.5 Üst": 70.8,
-        "2.5 Üst": 45.0,
-        "KG Var": 48.4
-      },
-      "historyThrough": "2026-12-13",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/D1.csv",
-      "sample": {
-        "home": 6,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.5,
-        "away": 0.98
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 327,
-        "acceptedRows": 327,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
-      "league": "Portekiz Primeira Liga",
-      "match": "CD Santa Clara – Vitória Guimarães",
-      "markets": {
-        "1.5 Üst": 66.3,
-        "2.5 Üst": 39.7,
-        "KG Var": 42.9
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 7,
-        "away": 6
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.45,
-        "away": 0.82
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-20",
       "league": "İspanya La Liga",
       "match": "Getafe CF – Levante UD",
       "markets": {
-        "1.5 Üst": 61.1,
-        "2.5 Üst": 34.0,
-        "KG Var": 40.5
+        "1.5 Üst": 66.9,
+        "2.5 Üst": 40.4,
+        "KG Var": 45.4
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
       "sample": {
-        "home": 8,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.19,
-        "away": 0.88
+        "home": 1.35,
+        "away": 0.95
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -30045,29 +29831,65 @@
       "league": "İngiltere Premier Lig",
       "match": "Nottingham Forest FC – Everton FC",
       "markets": {
-        "1.5 Üst": 60.6,
-        "2.5 Üst": 33.5,
-        "KG Var": 39.3
+        "1.5 Üst": 65.7,
+        "2.5 Üst": 39.1,
+        "KG Var": 43.1
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 7,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.24,
-        "away": 0.8
+        "home": 1.4,
+        "away": 0.85
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
         "inputRows": 417,
         "acceptedRows": 417,
+        "removedRows": 0
+      },
+      "historyCacheUsed": false,
+      "historyCachedSeasons": {},
+      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
+      "odds": null,
+      "edge": null
+    },
+    {
+      "date": "2026-12-20",
+      "league": "Almanya Bundesliga",
+      "match": "FC Schalke 04 – Borussia Mönchengladbach",
+      "markets": {
+        "1.5 Üst": 61.6,
+        "2.5 Üst": 34.6,
+        "KG Var": 40.3
+      },
+      "historyThrough": "2026-12-13",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/D1.csv | https://football-data.co.uk/mmz4281/2627/D1.csv",
+      "sample": {
+        "home": 6,
+        "away": 10
+      },
+      "sampleMode": {
+        "home": "venue_specific",
+        "away": "venue_specific"
+      },
+      "expectedGoals": {
+        "home": 1.25,
+        "away": 0.83
+      },
+      "historyIntegrity": {
+        "conflicts": 0,
+        "invalid": 0,
+        "inputRows": 327,
+        "acceptedRows": 327,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -30081,23 +29903,23 @@
       "league": "İngiltere Premier Lig",
       "match": "Chelsea FC – Aston Villa FC",
       "markets": {
-        "1.5 Üst": 90.8,
-        "2.5 Üst": 76.2,
-        "KG Var": 74.7
+        "1.5 Üst": 88.8,
+        "2.5 Üst": 72.3,
+        "KG Var": 71.7
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/E0.csv | https://football-data.co.uk/mmz4281/2627/E0.csv",
       "sample": {
-        "home": 8,
-        "away": 7
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 2.04,
-        "away": 1.96
+        "home": 1.9,
+        "away": 1.85
       },
       "historyIntegrity": {
         "conflicts": 0,
@@ -30114,104 +29936,32 @@
     },
     {
       "date": "2026-12-21",
-      "league": "Portekiz Primeira Liga",
-      "match": "Rio Ave FC – Sport Lisboa e Benfica",
-      "markets": {
-        "1.5 Üst": 90.8,
-        "2.5 Üst": 76.2,
-        "KG Var": 60.1
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 7,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.0,
-        "away": 3.0
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-21",
       "league": "İspanya La Liga",
       "match": "Athletic Club – Real Betis Balompié",
       "markets": {
-        "1.5 Üst": 79.1,
-        "2.5 Üst": 56.3,
-        "KG Var": 59.1
+        "1.5 Üst": 78.5,
+        "2.5 Üst": 55.4,
+        "KG Var": 58.4
       },
       "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/SP1.csv",
+      "historySource": "https://football-data.co.uk/mmz4281/2526/SP1.csv | https://football-data.co.uk/mmz4281/2627/SP1.csv",
       "sample": {
-        "home": 8,
-        "away": 8
+        "home": 10,
+        "away": 10
       },
       "sampleMode": {
         "home": "venue_specific",
         "away": "venue_specific"
       },
       "expectedGoals": {
-        "home": 1.56,
-        "away": 1.38
+        "home": 1.55,
+        "away": 1.35
       },
       "historyIntegrity": {
         "conflicts": 0,
         "invalid": 0,
         "inputRows": 429,
         "acceptedRows": 429,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-21",
-      "league": "Portekiz Primeira Liga",
-      "match": "FC Famalicão – FC Porto",
-      "markets": {
-        "1.5 Üst": 76.0,
-        "2.5 Üst": 51.9,
-        "KG Var": 51.0
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 6,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 0.94,
-        "away": 1.81
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
         "removedRows": 0
       },
       "historyCacheUsed": false,
@@ -30255,81 +30005,9 @@
       "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
       "odds": null,
       "edge": null
-    },
-    {
-      "date": "2026-12-22",
-      "league": "Portekiz Primeira Liga",
-      "match": "Sporting Clube de Portugal – GD Estoril Praia",
-      "markets": {
-        "1.5 Üst": 83.1,
-        "2.5 Üst": 62.3,
-        "KG Var": 53.3
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 7,
-        "away": 6
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 2.32,
-        "away": 0.89
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
-    },
-    {
-      "date": "2026-12-22",
-      "league": "Portekiz Primeira Liga",
-      "match": "Sporting Clube de Braga – Académico de Viseu FC",
-      "markets": {
-        "1.5 Üst": 76.4,
-        "2.5 Üst": 52.4,
-        "KG Var": 56.1
-      },
-      "historyThrough": "2026-12-14",
-      "historySource": "https://football-data.co.uk/mmz4281/2627/P1.csv",
-      "sample": {
-        "home": 6,
-        "away": 7
-      },
-      "sampleMode": {
-        "home": "venue_specific",
-        "away": "venue_specific"
-      },
-      "expectedGoals": {
-        "home": 1.48,
-        "away": 1.3
-      },
-      "historyIntegrity": {
-        "conflicts": 0,
-        "invalid": 0,
-        "inputRows": 345,
-        "acceptedRows": 345,
-        "removedRows": 0
-      },
-      "historyCacheUsed": false,
-      "historyCachedSeasons": {},
-      "status": "Kalibre edilmemiş istatistiksel aday; bahis önerisi değil",
-      "odds": null,
-      "edge": null
     }
   ],
-  "candidateCount": 76,
+  "candidateCount": 67,
   "fixtureWindowDays": 6,
   "upcomingCount": 78,
   "upcomingCountsByDate": {
@@ -30348,8 +30026,8 @@
   "fixtureCoverageComplete": false,
   "candidateListLimit": null,
   "candidateListComplete": true,
-  "reason": "PAS — 9/9 lig okundu; bugün 0, 7 günlük pencerede 78 fikstür; 76 istatistiksel aday. Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından otomatik bahis seçimi yapılmadı.",
+  "reason": "PAS — 9/9 lig okundu; bugün 0, 7 günlük pencerede 78 fikstür; 67 istatistiksel aday. Güncel oranlar, maç başlama saatleri ve model kalibrasyonu doğrulanmadığından otomatik bahis seçimi yapılmadı.",
   "forecastTimingVersion": "6.82",
   "historyCutoffExclusive": "2026-12-16",
-  "generationCompletedAt": "2026-12-16T18:52:36.841947+03:00"
+  "generationCompletedAt": "2026-12-16T20:57:02.163734+03:00"
 }
