@@ -38,7 +38,12 @@ def build_report(now, snapshots):
                 if x["state"]!="pre" or x["status"]!="STATUS_SCHEDULED": continue
                 kickoff=datetime.fromisoformat(x["kickoff"])
                 if kickoff.tzinfo is None or kickoff<=now or kickoff.astimezone(TR).date().isoformat()!=board["date"]: continue
-                rows.append(dict(date=board["date"],league=league,eventId=x["eventId"],home=x["home"],away=x["away"],kickoff=x["kickoff"],state=x["state"],status=x["status"]))
+                row=dict(date=board["date"],league=league,eventId=x["eventId"],home=x["home"],away=x["away"],kickoff=x["kickoff"],state=x["state"],status=x["status"])
+                if group["league"] in EXTRA_COMPETITIONS:
+                    home_id,away_id=x.get("homeId"),x.get("awayId")
+                    if all(isinstance(v,str) and v.isascii() and v.isdigit() for v in (home_id,away_id)) and home_id!=away_id:
+                        row.update(code=group["league"],homeId=home_id,awayId=away_id)
+                rows.append(row)
     counts=Counter(x["eventId"] for x in rows)
     identities=Counter((x["date"],x["league"],x["home"],x["away"]) for x in rows)
     rows=[x for x in rows if counts[x["eventId"]]==1 and identities[(x["date"],x["league"],x["home"],x["away"])]==1]
