@@ -33,6 +33,11 @@ def parse(payload,day):
                 if not all(x.isascii() and x.isdigit() for x in values): raise ValueError("score")
                 score=[int(x) for x in values]
             row=dict(eventId=ident,home=names[0],away=names[1],kickoff=kickoff.isoformat(),state=state,status=str(kind.get("name","")),clock=str(status.get("displayClock") or ""),score=score)
+            home_id = str(h["team"].get("id", ""))
+            away_id = str(a["team"].get("id", ""))
+            if all(x.isascii() and x.isdigit() for x in (home_id, away_id)) and home_id != away_id:
+                row["homeId"] = home_id
+                row["awayId"] = away_id
             if ident in rows and rows[ident]!=row: blocked.add(ident)
             rows[ident]=row
         except (KeyError,ValueError,TypeError,AttributeError): invalid+=1
