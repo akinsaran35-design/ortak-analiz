@@ -796,8 +796,12 @@ function renderExtraFixturePanel(box){
    const group=node("details",undefined,"match-league-group extra-league-group"),head=node("summary",undefined,"match-league-header"),body=node("div",undefined,"match-league-body stack");
    head.append(node("span",LEAGUE_FLAGS[league]||"⚽","league-flag"),node("strong",league,"league-name"),node("span",matches.length+" maç","league-match-count"),node("span","⌄","league-chevron"));group.append(head,body);group.open=Boolean(by("search").value.trim())||by("league-filter").value===league||leagueOpenState.get(league)===true;head.onclick=()=>leagueOpenState.set(league,!group.open);
  for(const r of matches){
+   const wrapper=node("article",undefined,"match-card");
+   const summary=node("div",undefined,"match-open");
+   summary.append(node("span","⚽ "+r.league,"match-meta"),teamTitle(r.match,r.league),node("span",r.date+" · "+hourTR(r.kickoff)+" TSİ · ESPN","match-time"),node("span","Tahmin verisi yok","match-summary-label"),node("span","Model yüzdesi yok","quick-markets"),node("span","2.5 Üst oran aralığı: —","odds-summary"));
+   wrapper.append(summary);
    const card=node("details",undefined,"panel extra-fixture-card");
-   card.append(node("summary",r.match),node("p",r.league+" · "+r.date+" · "+hourTR(r.kickoff)+" TSİ","subtle"));
+   card.append(node("summary","Maç istatistikleri"),node("p",r.league+" · "+r.date+" · "+hourTR(r.kickoff)+" TSİ","subtle"));
    if(r.status!=="matched"){card.append(node("p","Takım eşleşmesi veya geçmiş verisi eksik.","subtle"));}
    else for(const [team,stat,venue] of [[r.home,r.homeStatistics,"home"],[r.away,r.awayStatistics,"away"]]){
      card.append(node("h3",team));
@@ -811,7 +815,7 @@ function renderExtraFixturePanel(box){
        }
      }
    }
-   body.append(card);
+   wrapper.append(card);body.append(wrapper);
  }group.append(body);panel.append(group);
  }
  if(!filtered.length)panel.append(node("p","Bu filtreye uygun ek lig maçı yok.","subtle"));
