@@ -116,7 +116,7 @@ def generate(daily, matches, now, clock, preview=None):
     for f in daily.get("upcoming",[]):
         try:
             kickoff=timestamp(f["fixtureKickoff"])
-            if not now<kickoff<=now+timedelta(hours=48):continue
+            if not now<kickoff<=now+timedelta(days=7):continue
             if f.get("fixtureSource")!="ESPN" or not str(f["fixtureEventId"]).isdigit():raise ValueError("fixture")
             league=LEAGUES[f["league"]]
             event=str(f["fixtureEventId"])
