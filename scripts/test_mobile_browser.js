@@ -420,7 +420,7 @@ const {chromium}=require("playwright");
   await page.getByText(/Son eşleşme/).waitFor();
   await page.locator("#fixture-mode").selectOption("all");
   await page.getByText("21:00 TSİ · ESPN (tek kaynak)",{exact:false}).waitFor();
-  await page.getByText("2.5 Üst oran aralığı: —",{exact:true}).waitFor();
+  await page.locator("button.match-open").getByText("2.5 Üst oran aralığı: —",{exact:true}).waitFor();
   // Real archived aggregates must remain available when both JSON endpoints return 404.
   delete d.current_xg_public_summary;
   delete d.corner_card_public_summary;
