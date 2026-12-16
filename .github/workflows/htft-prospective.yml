@@ -46,7 +46,6 @@ jobs:
           assert all(0<=v<=1 for v in [*p.values(),*m.values()])
           PY
       - name: Capture future fixtures
-        if: github.event_name != 'schedule' || github.event.schedule == '45 2,7,11,15,21 * * *'
         run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
       - name: Remove cached current-season CSV before verification
         run: mkdir -p scripts/ht_ft_prediction_package/data && find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
@@ -68,9 +67,7 @@ jobs:
             fi
             git rebase --abort
             git reset --hard origin/main
-            if [ "${{ github.event_name }}" != "schedule" ] || [ "${{ github.event.schedule }}" = "45 2,7,11,15,21 * * *" ]; then
-              python scripts/ht_ft_prediction_package/src/prospective_capture.py
-            fi
+            python scripts/ht_ft_prediction_package/src/prospective_capture.py
             mkdir -p scripts/ht_ft_prediction_package/data && find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
             python scripts/ht_ft_prediction_package/src/prospective_results.py
             git add htft_prospective_archive.json htft_prospective_performance.json htft_v2_archive.json htft_v2_performance.json
