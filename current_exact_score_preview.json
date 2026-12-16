@@ -2,33 +2,33 @@
   "mode": "research_only",
   "productionApproved": false,
   "model": "elo_shots_poisson_frozen",
-  "updatedAt": "2026-12-16T13:10:43.384385+03:00",
+  "updatedAt": "2026-12-16T17:13:08.719967+03:00",
   "sourceUpdatedAt": "2026-12-16T08:53:15+03:00",
   "errors": [],
   "mlError": null,
   "hybridAudit": {
     "status": "historical_holdout_only",
     "productionApproved": false,
-    "trainMatches": 4247,
-    "tuneMatches": 851,
-    "testMatches": 926,
-    "tuneStart": "2025-12-19",
-    "testStart": "2026-04-22",
+    "trainMatches": 5940,
+    "tuneMatches": 1253,
+    "testMatches": 1248,
+    "tuneStart": "2025-12-20",
+    "testStart": "2026-05-02",
     "weights": {
-      "elo": 0.3,
-      "xgboost": 0.7,
+      "elo": 0.2,
+      "xgboost": 0.8,
       "lightgbm": 0.0
     },
     "goalScales": [
       1.0,
-      1.0
+      0.925
     ],
-    "tuneLogLoss": 2.859891294245304,
-    "testLogLoss": 3.0802518086916733,
+    "tuneLogLoss": 2.862088374310442,
+    "testLogLoss": 3.0626165146390316,
     "baselineTestLogLoss": {
-      "elo": 3.097954436230953,
-      "xgboost": 3.0800953187947435,
-      "lightgbm": 3.078912148155952
+      "elo": 3.0722560308397306,
+      "xgboost": 3.0554552973665174,
+      "lightgbm": 3.055157401310834
     },
     "beatsBestBaseline": false,
     "prospectiveValidated": false,
@@ -39,67 +39,67 @@
       "model": "lightgbm_rate_calibration_v1",
       "productionApproved": false,
       "scales": [
-        0.9582777249724249,
-        0.9768567635942812
+        0.9822886491505384,
+        0.9569018666019723
       ],
       "optimizationSucceeded": true,
-      "testMatches": 926,
-      "rawLogLoss": 3.078912148155952,
-      "calibratedLogLoss": 3.0867434367349253,
+      "testMatches": 1248,
+      "rawLogLoss": 3.055157401310834,
+      "calibratedLogLoss": 3.060378837530512,
       "rawMarkets": {
         "over15": {
-          "brier": 0.15355062909040654,
-          "accuracy": 0.806695464362851,
-          "meanProbability": 0.7894386018909446,
-          "observedRate": 0.806695464362851
+          "brier": 0.15531659031888229,
+          "accuracy": 0.8028846153846154,
+          "meanProbability": 0.7859565486263472,
+          "observedRate": 0.8028846153846154
         },
         "over25": {
-          "brier": 0.2350489423320009,
-          "accuracy": 0.6187904967602592,
-          "meanProbability": 0.5630556996474588,
-          "observedRate": 0.6123110151187905
+          "brier": 0.23621319149148712,
+          "accuracy": 0.5977564102564102,
+          "meanProbability": 0.5576561955707894,
+          "observedRate": 0.5905448717948718
         },
         "btts": {
-          "brier": 0.2408849081468918,
-          "accuracy": 0.5874730021598272,
-          "meanProbability": 0.5674774710927224,
-          "observedRate": 0.5831533477321814
+          "brier": 0.24082843661034908,
+          "accuracy": 0.5793269230769231,
+          "meanProbability": 0.5647261517635834,
+          "observedRate": 0.5769230769230769
         }
       },
       "calibratedMarkets": {
         "over15": {
-          "brier": 0.15436282365924425,
-          "accuracy": 0.806695464362851,
-          "meanProbability": 0.7738787311627264,
-          "observedRate": 0.806695464362851
+          "brier": 0.15589923823331073,
+          "accuracy": 0.8028846153846154,
+          "meanProbability": 0.7721791796816067,
+          "observedRate": 0.8028846153846154
         },
         "over25": {
-          "brier": 0.2377861807864887,
-          "accuracy": 0.5885529157667386,
-          "meanProbability": 0.5406683777400446,
-          "observedRate": 0.6123110151187905
+          "brier": 0.2378875863698478,
+          "accuracy": 0.5897435897435898,
+          "meanProbability": 0.5379494759797845,
+          "observedRate": 0.5905448717948718
         },
         "btts": {
-          "brier": 0.24163348987987926,
-          "accuracy": 0.5809935205183585,
-          "meanProbability": 0.5511953447420154,
-          "observedRate": 0.5831533477321814
+          "brier": 0.24151671635279093,
+          "accuracy": 0.5873397435897436,
+          "meanProbability": 0.548610308026225,
+          "observedRate": 0.5769230769230769
         }
       },
       "beatsRaw": false,
       "prospectiveValidated": false,
       "marketReview": {
         "over15": {
-          "brierDelta": 0.0008121945688377152,
+          "brierDelta": 0.0005826479144284413,
           "accuracyDelta": 0.0
         },
         "over25": {
-          "brierDelta": 0.0027372384544877837,
-          "accuracyDelta": -0.030237580993520585
+          "brierDelta": 0.0016743948783606855,
+          "accuracyDelta": -0.008012820512820484
         },
         "btts": {
-          "brierDelta": 0.0007485817329874467,
-          "accuracyDelta": -0.006479481641468721
+          "brierDelta": 0.0006882797424418441,
+          "accuracyDelta": 0.008012820512820484
         }
       },
       "reviewDecision": "reject_promotion",
@@ -107,65 +107,65 @@
       "minimumProspectiveReview": 100
     },
     "lightgbmFeatureAblation": {
-      "testMatches": 926,
+      "testMatches": 1248,
       "oldFeatureCount": 160,
       "newFeatureCount": 176,
-      "oldLogLoss": 3.07914663279062,
-      "newLogLoss": 3.078912148155952,
-      "improvement": 0.0002344846346679563,
+      "oldLogLoss": 3.054940992579944,
+      "newLogLoss": 3.055157401310834,
+      "improvement": -0.0002164087308904787,
       "dateBootstrap80": [
-        -0.0007684313625141765,
-        0.0011537634442328679
+        -0.0006578460847958756,
+        0.00019391131530930675
       ],
       "dateBootstrap90": [
-        -0.0010217644412176576,
-        0.0013919582040451447
+        -0.0007806651083885394,
+        0.0003008822696256453
       ],
       "dateBootstrap95": [
-        -0.0012787389642883585,
-        0.0015838157342947681
+        -0.0008814459734026222,
+        0.0003846555488418107
       ],
       "exploratorySignal": false,
       "candidateSignal": false,
       "promotionEvidence": false,
       "oldMarkets": {
         "over15": {
-          "brier": 0.15348701619019162,
-          "accuracy": 0.806695464362851,
-          "meanProbability": 0.7890056432396895,
-          "observedRate": 0.806695464362851
+          "brier": 0.15528962820129322,
+          "accuracy": 0.8028846153846154,
+          "meanProbability": 0.7858201074200222,
+          "observedRate": 0.8028846153846154
         },
         "over25": {
-          "brier": 0.2351123857096591,
-          "accuracy": 0.6112311015118791,
-          "meanProbability": 0.5623821641129428,
-          "observedRate": 0.6123110151187905
+          "brier": 0.23623338756883752,
+          "accuracy": 0.5993589743589743,
+          "meanProbability": 0.5574466201841065,
+          "observedRate": 0.5905448717948718
         },
         "btts": {
-          "brier": 0.24084721802595882,
-          "accuracy": 0.5842332613390929,
-          "meanProbability": 0.5669440113404483,
-          "observedRate": 0.5831533477321814
+          "brier": 0.2408190715211935,
+          "accuracy": 0.5817307692307693,
+          "meanProbability": 0.5645105255571954,
+          "observedRate": 0.5769230769230769
         }
       },
       "newMarkets": {
         "over15": {
-          "brier": 0.15355062909040654,
-          "accuracy": 0.806695464362851,
-          "meanProbability": 0.7894386018909446,
-          "observedRate": 0.806695464362851
+          "brier": 0.15531659031888229,
+          "accuracy": 0.8028846153846154,
+          "meanProbability": 0.7859565486263472,
+          "observedRate": 0.8028846153846154
         },
         "over25": {
-          "brier": 0.2350489423320009,
-          "accuracy": 0.6187904967602592,
-          "meanProbability": 0.5630556996474588,
-          "observedRate": 0.6123110151187905
+          "brier": 0.23621319149148712,
+          "accuracy": 0.5977564102564102,
+          "meanProbability": 0.5576561955707894,
+          "observedRate": 0.5905448717948718
         },
         "btts": {
-          "brier": 0.2408849081468918,
-          "accuracy": 0.5874730021598272,
-          "meanProbability": 0.5674774710927224,
-          "observedRate": 0.5831533477321814
+          "brier": 0.24082843661034908,
+          "accuracy": 0.5793269230769231,
+          "meanProbability": 0.5647261517635834,
+          "observedRate": 0.5769230769230769
         }
       },
       "clearImprovement": false,
@@ -223,7 +223,7 @@
       "match": "FC Bayern München – SV Werder Bremen",
       "eventId": "401884700",
       "kickoff": "2026-12-18T19:30:00+00:00",
-      "generatedAt": "2026-12-16T13:10:43.371822+03:00",
+      "generatedAt": "2026-12-16T17:13:08.697275+03:00",
       "historyCutoffExclusive": "2026-12-16",
       "expectedGoals": [
         2.3621992747061498,
@@ -231,53 +231,53 @@
       ],
       "researchML": {
         "xgboost": [
-          2.725778102874756,
-          1.0360320806503296
+          2.618999719619751,
+          1.1988030672073364
         ],
         "lightgbm": [
-          2.691932938069961,
-          1.0148653199292015
+          2.588354235990443,
+          1.1051566613891348
         ]
       },
       "hybridResearch": {
         "model": "three_model_calibrated_mixture_v1",
         "productionApproved": false,
         "weights": {
-          "elo": 0.3,
-          "xgboost": 0.7,
+          "elo": 0.2,
+          "xgboost": 0.8,
           "lightgbm": 0.0
         },
         "goalScales": [
           1.0,
-          1.0
+          0.925
         ],
         "componentRates": [
           [
             2.3621992747061498,
-            1.2333364021394209
+            1.1408361719789644
           ],
           [
-            2.563133955001831,
-            1.1383506059646606
+            2.491703987121582,
+            1.1300212919712067
           ],
           [
-            2.533862107052859,
-            1.0552202303735656
+            2.498882640825694,
+            1.048401422974269
           ]
         ],
         "expectedGoals": [
-          2.5028535509131267,
-          1.1668463448170887
+          2.4658030446384958,
+          1.1321842679727583
         ],
         "markets": {
-          "over15": 0.880915918681296,
-          "over25": 0.7093112045033907,
-          "btts": 0.6316681801093903
+          "over15": 0.8740314105372946,
+          "over25": 0.6968077547746825,
+          "btts": 0.6200213276387525
         },
         "result": [
-          0.6643114812983388,
-          0.17536377636439088,
-          0.16032474233727045
+          0.6656100690382241,
+          0.1769580832081966,
+          0.15743184775357932
         ],
         "topScores": [
           {
@@ -285,21 +285,21 @@
               2,
               1
             ],
-            "probability": 0.09295030948367564
+            "probability": 0.09419653653898787
           },
           {
             "score": [
               2,
               0
             ],
-            "probability": 0.07973665946170304
+            "probability": 0.08319742093160908
           },
           {
             "score": [
               3,
               1
             ],
-            "probability": 0.07751703894829508
+            "probability": 0.07740931203087396
           }
         ],
         "historicalHoldoutPassed": false,
@@ -307,22 +307,22 @@
           "model": "lightgbm_rate_calibration_v1",
           "productionApproved": false,
           "expectedGoals": [
-            2.4281436153404488,
-            1.0307990191219332
+            2.4546240536424007,
+            1.084559220099721
           ],
           "scales": [
-            0.9582777249724249,
-            0.9768567635942812
+            0.9822886491505384,
+            0.9569018666019723
           ],
           "markets": {
-            "over15": 0.8597082328625099,
-            "over25": 0.6714920229526099,
-            "btts": 0.5865407786320115
+            "over15": 0.8681955868152896,
+            "over25": 0.686339289779564,
+            "btts": 0.6050907922021921
           },
           "result": [
-            0.6813222178921059,
-            0.17556678485120963,
-            0.14311099725668447
+            0.6741403048062828,
+            0.17582808187468127,
+            0.1500316133190358
           ],
           "topScores": [
             {
@@ -330,21 +330,21 @@
                 2,
                 1
               ],
-              "probability": 0.09560773763375255
+              "probability": 0.09487362183246446
             },
             {
               "score": [
                 2,
                 0
               ],
-              "probability": 0.09275109488869537
+              "probability": 0.0874766633985567
             },
             {
               "score": [
-                1,
+                3,
                 1
               ],
-              "probability": 0.0787496563462927
+              "probability": 0.07762635806871336
             }
           ]
         }
@@ -370,6 +370,1020 @@
             0
           ],
           "probability": 0.07657407583457906
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İngiltere Premier Lig",
+      "match": "Brentford FC – Newcastle United FC",
+      "eventId": "401879203",
+      "kickoff": "2026-12-19T12:30:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.699028+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.4708737241171796,
+        1.14146509947033
+      ],
+      "researchML": {
+        "xgboost": [
+          1.6790469884872437,
+          1.1398955583572388
+        ],
+        "lightgbm": [
+          1.6677667641467924,
+          1.140064621903774
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.4708737241171796,
+            1.0558552170100552
+          ],
+          [
+            1.7797077894210815,
+            1.0400303214788438
+          ],
+          [
+            1.803033506152751,
+            1.0131877152057855
+          ]
+        ],
+        "expectedGoals": [
+          1.7179409763603013,
+          1.043195300585086
+        ],
+        "markets": {
+          "over15": 0.7614377727469147,
+          "over25": 0.5207954069054979,
+          "btts": 0.5304522382354346
+        },
+        "result": [
+          0.5311107502200204,
+          0.23856557415448573,
+          0.23032367562549372
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11310884840341573
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10839760692917412
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.0968171577313061
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.7710993471319447,
+            1.0481310442147067
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7721759041580639,
+            "over25": 0.5351177278322061,
+            "btts": 0.538913618142558
+          },
+          "result": [
+            0.5431858451384546,
+            0.23370222176747235,
+            0.22311193309407318
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11073433583477503
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10564932357073797
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09806075495102978
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12317248153856872
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.10790735660312702
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09058558331469461
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Birmingham City FC – West Ham United FC",
+      "eventId": "401880088",
+      "kickoff": "2026-12-19T12:30:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.700330+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.5909179015483277,
+        1.3865322829386053
+      ],
+      "researchML": {
+        "xgboost": [
+          1.5171416997909546,
+          1.3731372356414795
+        ],
+        "lightgbm": [
+          1.5284649770635643,
+          1.3803728415337575
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.5909179015483277,
+            1.28254236171821
+          ],
+          [
+            1.491295337677002,
+            1.3079847663640976
+          ],
+          [
+            1.5127162527843632,
+            1.2763521117301098
+          ]
+        ],
+        "expectedGoals": [
+          1.511219850451267,
+          1.3028962854349202
+        ],
+        "markets": {
+          "over15": 0.7712668454780934,
+          "over25": 0.5338739642709533,
+          "btts": 0.5674135178054902
+        },
+        "result": [
+          0.4217535275634796,
+          0.250468725505063,
+          0.3277777469314575
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11801880971551994
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.0905792064362979
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08914899864895884
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4859240044956163,
+            1.3203715871955797
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7699915338007025,
+            "over25": 0.5320456795956193,
+            "btts": 0.567099225356513
+          },
+          "result": [
+            0.4117134860590743,
+            0.2515000357134883,
+            0.33678647822743746
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1185588775005491
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.08979205448699767
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08808474101206058
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11232788177273266
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.0893522189776223
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.08101353510115601
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Bristol City FC – Cardiff City FC",
+      "eventId": "401880087",
+      "kickoff": "2026-12-19T12:30:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.701612+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.3659001796641412,
+        1.4674152193727075
+      ],
+      "researchML": {
+        "xgboost": [
+          1.4613767862319946,
+          1.438341736793518
+        ],
+        "lightgbm": [
+          1.4579667896312063,
+          1.4335172493567785
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.3659001796641412,
+            1.3573590779197544
+          ],
+          [
+            1.4380757808685303,
+            1.3348714470863343
+          ],
+          [
+            1.4260715500990433,
+            1.3354253476008557
+          ]
+        ],
+        "expectedGoals": [
+          1.4236406606276526,
+          1.3393689732530185
+        ],
+        "markets": {
+          "over15": 0.762526118357967,
+          "over25": 0.5216694344679713,
+          "btts": 0.5601551964717297
+        },
+        "result": [
+          0.3919619949205913,
+          0.2544511250147878,
+          0.3535868800646209
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12029501098851875
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08981512648698203
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08561803763736617
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4008138965388035,
+            1.381482170623618
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.765890147057033,
+            "over25": 0.5263154988630033,
+            "btts": 0.5642939381034724
+          },
+          "result": [
+            0.3775366575032342,
+            0.2537189542342967,
+            0.3687443882624693
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11978154120027089
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.08670509380964361
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.08550853292948672
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11789048053317198
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.08649714267676928
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.0863097335283753
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Millwall FC – Charlton Athletic FC",
+      "eventId": "401880083",
+      "kickoff": "2026-12-19T12:30:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.702900+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.5127395957763352,
+        1.1029972948588287
+      ],
+      "researchML": {
+        "xgboost": [
+          1.7548922300338745,
+          1.0701364278793335
+        ],
+        "lightgbm": [
+          1.742578329835708,
+          1.0552016889296643
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.5127395957763352,
+            1.0202724977444166
+          ],
+          [
+            1.6111698150634766,
+            1.0014842808246613
+          ],
+          [
+            1.6131976924057367,
+            1.0093384385552255
+          ]
+        ],
+        "expectedGoals": [
+          1.5914837712060483,
+          1.0052419242086124
+        ],
+        "markets": {
+          "over15": 0.7319214453488134,
+          "over25": 0.4807193314631984,
+          "btts": 0.5048049538850348
+        },
+        "result": [
+          0.5099632457540876,
+          0.2507622342063784,
+          0.2392745200395339
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11918569179566516
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11855827124550086
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09480767142861907
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.5846257820859968,
+            1.044149011769314
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7381228360132405,
+            "over25": 0.48876996045162835,
+            "btts": 0.5151510923731445
+          },
+          "result": [
+            0.4989475799628611,
+            0.25104941082261634,
+            0.25000300921452256
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11940618207670207
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11435741520682753
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09460705732959848
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.1219940148462676
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.11060227927565447
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09227258835283751
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Swansea City AFC – Preston North End FC",
+      "eventId": "401880080",
+      "kickoff": "2026-12-19T12:30:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.704181+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.6595596046727397,
+        1.0854840233588865
+      ],
+      "researchML": {
+        "xgboost": [
+          1.9317234754562378,
+          0.9970030188560486
+        ],
+        "lightgbm": [
+          1.8975844859698847,
+          1.0062058839013648
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.6595596046727397,
+            1.00407272160697
+          ],
+          [
+            1.806148648262024,
+            0.9350813060998917
+          ],
+          [
+            1.863352197612882,
+            0.9400266763866721
+          ]
+        ],
+        "expectedGoals": [
+          1.7768308395441672,
+          0.9488795892013074
+        ],
+        "markets": {
+          "over15": 0.7559124559809982,
+          "over25": 0.512621675057625,
+          "btts": 0.5087386416518838
+        },
+        "result": [
+          0.5684551996341961,
+          0.23203471234449627,
+          0.19951008802130757
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11631670411526375
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11036151753586121
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10334714554135384
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.830349713084845,
+            0.9724467905838429
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7693974897736465,
+            "over25": 0.5312126678765002,
+            "btts": 0.5221261306468704
+          },
+          "result": [
+            0.5751331030473006,
+            0.22723791242574148,
+            0.1976289845269578
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11099285434344244
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10793464498402054
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10157786955099393
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11573347425133934
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.10661923322760425
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09603329938797776
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-11",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İngiltere Championship",
+      "match": "Watford FC – Bolton Wanderers FC",
+      "eventId": "401880079",
+      "kickoff": "2026-12-19T12:30:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.705461+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.2174104111626836,
+        1.4024275925160878
+      ],
+      "researchML": {
+        "xgboost": [
+          1.2348538637161255,
+          1.5732827186584473
+        ],
+        "lightgbm": [
+          1.2312738224670772,
+          1.5338056056814222
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.2174104111626836,
+            1.2972455230773814
+          ],
+          [
+            1.2638589143753052,
+            1.5650746673345566
+          ],
+          [
+            1.253320774468827,
+            1.5279230326270927
+          ]
+        ],
+        "expectedGoals": [
+          1.2545692137327809,
+          1.5115088384831217
+        ],
+        "markets": {
+          "over15": 0.7621814650219025,
+          "over25": 0.5219199222284674,
+          "btts": 0.5562758122678597
+        },
+        "result": [
+          0.31587462325728366,
+          0.25226521093505894,
+          0.43186016580765746
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11903299214457755
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.09495348484135914
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08972626592196595
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.2311227705052907,
+            1.5806188129135255
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7709134479335825,
+            "over25": 0.5333405158296095,
+            "btts": 0.5622879696833064
+          },
+          "result": [
+            0.2973485489079535,
+            0.24786696614992496,
+            0.4547844849421216
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1169511930368406
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09499555677037817
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09242762795335578
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12431864583101561
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.10211728492800184
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.08864532222157452
         }
       ]
     },
@@ -423,7 +1437,7 @@
       "match": "West Bromwich Albion FC – Sheffield United FC",
       "eventId": "401880078",
       "kickoff": "2026-12-18T20:00:00+00:00",
-      "generatedAt": "2026-12-16T13:10:43.374044+03:00",
+      "generatedAt": "2026-12-16T17:13:08.706740+03:00",
       "historyCutoffExclusive": "2026-12-16",
       "expectedGoals": [
         1.3729927806741493,
@@ -431,53 +1445,53 @@
       ],
       "researchML": {
         "xgboost": [
-          1.4549058675765991,
-          1.2500431537628174
+          1.4883235692977905,
+          1.1251612901687622
         ],
         "lightgbm": [
-          1.4626887711357908,
-          1.248463712987249
+          1.5193093674367506,
+          1.151647304645017
         ]
       },
       "hybridResearch": {
         "model": "three_model_calibrated_mixture_v1",
         "productionApproved": false,
         "weights": {
-          "elo": 0.3,
-          "xgboost": 0.7,
+          "elo": 0.2,
+          "xgboost": 0.8,
           "lightgbm": 0.0
         },
         "goalScales": [
           1.0,
-          1.0
+          0.925
         ],
         "componentRates": [
           [
             1.3729927806741493,
-            1.1736426541926266
+            1.0856194551281797
           ],
           [
-            1.4389795064926147,
-            1.1893073320388794
+            1.4372435808181763,
+            1.0514370560646058
           ],
           [
-            1.403790422950664,
-            1.1838655059990895
+            1.4047059597967466,
+            1.059192591513203
           ]
         ],
         "expectedGoals": [
-          1.4191834887470751,
-          1.1846079286850035
+          1.424393420789371,
+          1.0582735358773205
         ],
         "markets": {
-          "over15": 0.7332630226125169,
-          "over25": 0.48248158248937306,
-          "btts": 0.5261478576322784
+          "over15": 0.7091180423260814,
+          "over25": 0.451729456906076,
+          "btts": 0.49570466239513206
         },
         "result": [
-          0.4239855462600566,
-          0.26154816896650995,
-          0.3144662847734335
+          0.4541928156182778,
+          0.2655525716393441,
+          0.28025461274237806
         ],
         "topScores": [
           {
@@ -485,21 +1499,21 @@
               1,
               1
             ],
-            "probability": 0.12436957036441915
+            "probability": 0.12586959411389792
           },
           {
             "score": [
               1,
               0
             ],
-            "probability": 0.10499815070181831
+            "probability": 0.11894820513413645
           },
           {
             "score": [
               2,
               1
             ],
-            "probability": 0.08823305668625678
+            "probability": 0.08963329585895498
           }
         ],
         "historicalHoldoutPassed": false,
@@ -507,22 +1521,22 @@
           "model": "lightgbm_rate_calibration_v1",
           "productionApproved": false,
           "expectedGoals": [
-            1.3452210928432404,
-            1.1564670267211765
+            1.3798267197024567,
+            1.0957225599026639
           ],
           "scales": [
-            0.9582777249724249,
-            0.9768567635942812
+            0.9822886491505384,
+            0.9569018666019723
           ],
           "markets": {
-            "over15": 0.7130487526384308,
-            "over25": 0.45661983999652356,
-            "btts": 0.5068687575235599
+            "over15": 0.7076480069396526,
+            "over25": 0.4498997335953644,
+            "btts": 0.4981966541416923
           },
           "result": [
-            0.4106645837437478,
-            0.2684712086824105,
-            0.32086420757384165
+            0.4336304293102155,
+            0.26824985570328547,
+            0.29811971498649914
           ],
           "topScores": [
             {
@@ -530,21 +1544,21 @@
                 1,
                 1
               ],
-              "probability": 0.12748455643672357
+              "probability": 0.12717676166906264
             },
             {
               "score": [
                 1,
                 0
               ],
-              "probability": 0.1102362224698863
+              "probability": 0.11606657225380128
             },
             {
               "score": [
                 0,
                 1
               ],
-              "probability": 0.09476847866492637
+              "probability": 0.09216864686928718
             }
           ]
         }
@@ -623,7 +1637,7 @@
       "match": "Frosinone Calcio – SS Lazio",
       "eventId": "401875016",
       "kickoff": "2026-12-18T17:30:00+00:00",
-      "generatedAt": "2026-12-16T13:10:43.376059+03:00",
+      "generatedAt": "2026-12-16T17:13:08.708341+03:00",
       "historyCutoffExclusive": "2026-12-16",
       "expectedGoals": [
         1.4850287898630603,
@@ -631,53 +1645,53 @@
       ],
       "researchML": {
         "xgboost": [
-          1.5277869701385498,
-          1.7077652215957642
+          1.6521098613739014,
+          1.8743926286697388
         ],
         "lightgbm": [
-          1.5673992651339268,
-          1.7274871573637363
+          1.6160991404914293,
+          1.7061289361751
         ]
       },
       "hybridResearch": {
         "model": "three_model_calibrated_mixture_v1",
         "productionApproved": false,
         "weights": {
-          "elo": 0.3,
-          "xgboost": 0.7,
+          "elo": 0.2,
+          "xgboost": 0.8,
           "lightgbm": 0.0
         },
         "goalScales": [
           1.0,
-          1.0
+          0.925
         ],
         "componentRates": [
           [
             1.4850287898630603,
-            1.8965341459313652
+            1.754294084986513
           ],
           [
-            1.2946566343307495,
-            1.8557852506637573
+            1.5569076538085938,
+            1.6936986804008485
           ],
           [
-            1.4175727854715292,
-            1.7759684473022666
+            1.4996221333898747,
+            1.5838057711683402
           ]
         ],
         "expectedGoals": [
-          1.3517682809904428,
-          1.8680099192440398
+          1.5425318810194872,
+          1.7058177613179815
         ],
         "markets": {
-          "over15": 0.8308718921774025,
-          "over25": 0.6237672921949098,
-          "btts": 0.6259809604072112
+          "over15": 0.83500063559165,
+          "over25": 0.6300944683874096,
+          "btts": 0.6432334588367264
         },
         "result": [
-          0.2781913931862545,
-          0.22547771912133338,
-          0.49633088769241224
+          0.3496797573865068,
+          0.2314277543702321,
+          0.4188924882432612
         ],
         "topScores": [
           {
@@ -685,21 +1699,21 @@
               1,
               1
             ],
-            "probability": 0.10076039374128745
+            "probability": 0.10216599190330841
           },
           {
             "score": [
               1,
               2
             ],
-            "probability": 0.09408003193368308
+            "probability": 0.08713786977877637
           },
           {
             "score": [
-              0,
+              2,
               1
             ],
-            "probability": 0.07498384365479283
+            "probability": 0.0787976385718967
           }
         ],
         "historicalHoldoutPassed": false,
@@ -707,22 +1721,22 @@
           "model": "lightgbm_rate_calibration_v1",
           "productionApproved": false,
           "expectedGoals": [
-            1.3584284238444804,
-            1.734866789677253
+            1.4730617996437885,
+            1.6384288635307684
           ],
           "scales": [
-            0.9582777249724249,
-            0.9768567635942812
+            0.9822886491505384,
+            0.9569018666019723
           ],
           "markets": {
-            "over15": 0.8143598009126152,
-            "over25": 0.5973837995601838,
-            "btts": 0.6118641063050897
+            "over15": 0.8168967373763988,
+            "over25": 0.6013190627294538,
+            "btts": 0.6210268928646681
           },
           "result": [
-            0.30160206291147473,
-            0.23436807876484586,
-            0.46402985832367916
+            0.3456820640735294,
+            0.2371586204112413,
+            0.4171593155152293
           ],
           "topScores": [
             {
@@ -730,21 +1744,21 @@
                 1,
                 1
               ],
-              "probability": 0.10688133052512643
+              "probability": 0.10748437411887338
             },
             {
               "score": [
                 1,
                 2
               ],
-              "probability": 0.09271243538227973
+              "probability": 0.08805275046745083
             },
             {
               "score": [
-                0,
+                2,
                 1
               ],
-              "probability": 0.07868013407923413
+              "probability": 0.07916556278656693
             }
           ]
         }
@@ -823,7 +1837,7 @@
       "match": "US Lecce – FC Internazionale Milano",
       "eventId": "401874996",
       "kickoff": "2026-12-18T19:45:00+00:00",
-      "generatedAt": "2026-12-16T13:10:43.378065+03:00",
+      "generatedAt": "2026-12-16T17:13:08.709856+03:00",
       "historyCutoffExclusive": "2026-12-16",
       "expectedGoals": [
         1.1315766331430233,
@@ -831,75 +1845,75 @@
       ],
       "researchML": {
         "xgboost": [
-          1.2848559617996216,
-          1.9792739152908325
+          1.2822036743164062,
+          2.0382492542266846
         ],
         "lightgbm": [
-          1.2643717635490117,
-          2.0360964689894203
+          1.2602451788948048,
+          1.9787993678513847
         ]
       },
       "hybridResearch": {
         "model": "three_model_calibrated_mixture_v1",
         "productionApproved": false,
         "weights": {
-          "elo": 0.3,
-          "xgboost": 0.7,
+          "elo": 0.2,
+          "xgboost": 0.8,
           "lightgbm": 0.0
         },
         "goalScales": [
           1.0,
-          1.0
+          0.925
         ],
         "componentRates": [
           [
             1.1315766331430233,
-            2.136291473741119
+            1.9760696132105353
           ],
           [
-            1.241960048675537,
-            1.9978876113891602
+            1.170058250427246,
+            1.8649579346179963
           ],
           [
-            1.1753957144258511,
-            2.0394125373423853
+            1.1050270898803478,
+            1.8294327754740602
           ]
         ],
         "expectedGoals": [
-          1.2088450240157829,
-          2.039408770094748
+          1.1623619269704015,
+          1.8871802703365042
         ],
         "markets": {
-          "over15": 0.8349822491577047,
-          "over25": 0.6300691356710494,
-          "btts": 0.60955294272664
+          "over15": 0.8080895426334438,
+          "over25": 0.5877851851530406,
+          "btts": 0.5829715840171478
         },
         "result": [
-          0.22234276332982233,
-          0.21226076074435063,
-          0.5653964759258268
+          0.23292423625276823,
+          0.22423017233952738,
+          0.5428455914077042
         ],
         "topScores": [
           {
             "score": [
               1,
-              2
+              1
             ],
-            "probability": 0.0974664553657319
+            "probability": 0.10391519427684773
           },
           {
             "score": [
               1,
-              1
+              2
             ],
-            "probability": 0.09565601946317684
+            "probability": 0.09800947276780339
           },
           {
             "score": [
               0,
-              2
+              1
             ],
-            "probability": 0.08079527999463004
+            "probability": 0.08939307511517007
           }
         ],
         "historicalHoldoutPassed": false,
@@ -907,22 +1921,22 @@
           "model": "lightgbm_rate_calibration_v1",
           "productionApproved": false,
           "expectedGoals": [
-            1.1263555311623425,
-            1.9922139308618836
+            1.0854555673933175,
+            1.892527175863735
           ],
           "scales": [
-            0.9582777249724249,
-            0.9768567635942812
+            0.9822886491505384,
+            0.9569018666019723
           ],
           "markets": {
-            "over15": 0.8178752845601496,
-            "over25": 0.6028431632897671,
-            "btts": 0.5836145671911449
+            "over15": 0.7975389792079013,
+            "over25": 0.571859076819761,
+            "btts": 0.5624570097291481
           },
           "result": [
-            0.21054040815404437,
-            0.2151251893103748,
-            0.5743344025355808
+            0.2148411644685843,
+            0.22310785283898818,
+            0.5620509826924275
           ],
           "topScores": [
             {
@@ -930,21 +1944,21 @@
                 1,
                 1
               ],
-              "probability": 0.09922793646954774
+              "probability": 0.1045520860543261
             },
             {
               "score": [
                 1,
                 2
               ],
-              "probability": 0.09884163868265547
+              "probability": 0.09893383207552799
             },
             {
               "score": [
                 0,
                 1
               ],
-              "probability": 0.08809646130751404
+              "probability": 0.09632092661830845
             }
           ]
         }
@@ -970,6 +1984,175 @@
             2
           ],
           "probability": 0.08691083696067026
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İtalya Serie A",
+      "match": "US Sassuolo Calcio – Parma Calcio 1913",
+      "eventId": "401874973",
+      "kickoff": "2026-12-19T14:00:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.711469+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.3831671343868528,
+        1.3498289898431888
+      ],
+      "researchML": {
+        "xgboost": [
+          1.5018213987350464,
+          1.2451157569885254
+        ],
+        "lightgbm": [
+          1.5118193093440162,
+          1.1924638688061302
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.3831671343868528,
+            1.2485918156049496
+          ],
+          [
+            1.490759253501892,
+            1.175195136666298
+          ],
+          [
+            1.506400834240899,
+            1.2262497693741115
+          ]
+        ],
+        "expectedGoals": [
+          1.4692408296788844,
+          1.1898744724540284
+        ],
+        "markets": {
+          "over15": 0.7438139588151189,
+          "over25": 0.49630203195812395,
+          "btts": 0.5353101505365409
+        },
+        "result": [
+          0.43586461100184404,
+          0.25731857662250346,
+          0.30681681237565267
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12230598088745423
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10282979375870767
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08982743006929977
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4797204405457367,
+            1.2685412899830544
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7599647608289736,
+            "over25": 0.5181230086715652,
+            "btts": 0.5550961735407312
+          },
+          "result": [
+            0.4212420403036367,
+            0.2539102623111556,
+            0.32484769738520763
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12020689421259137
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09475993817607399
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08893629923044523
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12140268065120395
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.08993930458206226
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.08777151917003927
         }
       ]
     },
@@ -1023,7 +2206,7 @@
       "match": "Telstar 1963 – Willem II Tilburg",
       "eventId": "401875503",
       "kickoff": "2026-12-18T19:00:00+00:00",
-      "generatedAt": "2026-12-16T13:10:43.380060+03:00",
+      "generatedAt": "2026-12-16T17:13:08.712765+03:00",
       "historyCutoffExclusive": "2026-12-16",
       "expectedGoals": [
         2.0553356129073515,
@@ -1031,75 +2214,75 @@
       ],
       "researchML": {
         "xgboost": [
-          1.9123477935791016,
-          0.9964907765388489
+          1.9617013931274414,
+          1.05955171585083
         ],
         "lightgbm": [
-          1.9212922751996695,
-          0.9967263335343596
+          1.9562960802544442,
+          1.0581375773891704
         ]
       },
       "hybridResearch": {
         "model": "three_model_calibrated_mixture_v1",
         "productionApproved": false,
         "weights": {
-          "elo": 0.3,
-          "xgboost": 0.7,
+          "elo": 0.2,
+          "xgboost": 0.8,
           "lightgbm": 0.0
         },
         "goalScales": [
           1.0,
-          1.0
+          0.925
         ],
         "componentRates": [
           [
             2.0553356129073515,
-            1.405293521103965
+            1.2998965070211677
           ],
           [
-            1.8369534015655518,
-            1.0849350690841675
+            2.1049816608428955,
+            1.0450924217700959
           ],
           [
-            1.8791783631642236,
-            1.0833360868244504
+            2.061874117671807,
+            1.0316285108727146
           ]
         ],
         "expectedGoals": [
-          1.9024680649680916,
-          1.1810426046901068
+          2.095052451255787,
+          1.0960532388203104
         ],
         "markets": {
-          "over15": 0.8101815174542618,
-          "over25": 0.592901556957254,
-          "btts": 0.587043859735029
+          "over15": 0.8273383139579225,
+          "over25": 0.6179724318591306,
+          "btts": 0.582331664347238
         },
         "result": [
-          0.5424145677618185,
-          0.22348693868498362,
-          0.2340984935531979
+          0.6031977171083085,
+          0.20529837202736814,
+          0.1915039108643235
         ],
         "topScores": [
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.10231690720755526
-          },
           {
             "score": [
               2,
               1
             ],
-            "probability": 0.09694754049222243
+            "probability": 0.09853440738522558
           },
           {
             "score": [
               1,
+              1
+            ],
+            "probability": 0.0940600495001798
+          },
+          {
+            "score": [
+              2,
               0
             ],
-            "probability": 0.08858814864138212
+            "probability": 0.09068829566391624
           }
         ],
         "historicalHoldoutPassed": false,
@@ -1107,44 +2290,44 @@
           "model": "lightgbm_rate_calibration_v1",
           "productionApproved": false,
           "expectedGoals": [
-            1.8007747666704175,
-            1.0582641836602258
+            2.0253555417662974,
+            1.0672078353447714
           ],
           "scales": [
-            0.9582777249724249,
-            0.9768567635942812
+            0.9822886491505384,
+            0.9569018666019723
           ],
           "markets": {
-            "over15": 0.7787851271441298,
-            "over25": 0.5444996822062557,
-            "btts": 0.5450952388587245
+            "over15": 0.8142571076663782,
+            "over25": 0.5972249880868761,
+            "btts": 0.5694709508961536
           },
           "result": [
-            0.5476622586741906,
-            0.23104939302918087,
-            0.2212883482966286
+            0.5951794392284611,
+            0.21110395139979587,
+            0.19371660937174304
           ],
           "topScores": [
-            {
-              "score": [
-                1,
-                1
-              ],
-              "probability": 0.10924175151768409
-            },
-            {
-              "score": [
-                1,
-                0
-              ],
-              "probability": 0.10322729730855
-            },
             {
               "score": [
                 2,
                 1
               ],
-              "probability": 0.09835989479996265
+              "probability": 0.09934324572966796
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09809956195940932
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09308706555511206
             }
           ]
         }
@@ -1170,6 +2353,175 @@
             0
           ],
           "probability": 0.06634426120056777
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-11",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "İspanya La Liga",
+      "match": "Sevilla FC – Real Racing Club de Santander",
+      "eventId": "401882758",
+      "kickoff": "2026-12-19T13:00:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.714351+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.7533361882987177,
+        1.3163042548023975
+      ],
+      "researchML": {
+        "xgboost": [
+          1.6621243953704834,
+          1.122870922088623
+        ],
+        "lightgbm": [
+          1.6770494063008794,
+          1.140034956471175
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.7533361882987177,
+            1.2175814356922179
+          ],
+          [
+            1.6114256381988525,
+            1.078026893734932
+          ],
+          [
+            1.6144251637972904,
+            1.090682511858934
+          ]
+        ],
+        "expectedGoals": [
+          1.6398077482188256,
+          1.1059378021263893
+        ],
+        "markets": {
+          "over15": 0.7588286061182101,
+          "over25": 0.5170831428612965,
+          "btts": 0.5388624185920282
+        },
+        "result": [
+          0.49797579861704067,
+          0.24553733861986057,
+          0.2564868627630987
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11627238565153102
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10552987910383603
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09523498468328365
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.585831513301077,
+            1.128298520505883
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7538921832745203,
+            "over25": 0.509830496103326,
+            "btts": 0.5379017682603296
+          },
+          "result": [
+            0.47944661171546216,
+            0.24967357120926284,
+            0.27087981707527503
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11856305075009234
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10508127822141741
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09401051109630566
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.10717502064448677
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09395692108882044
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.08142116099182237
         }
       ]
     },
@@ -1223,7 +2575,7 @@
       "match": "amed – goztepe",
       "eventId": "401888363",
       "kickoff": "2026-12-18T17:00:00+00:00",
-      "generatedAt": "2026-12-16T13:10:43.382052+03:00",
+      "generatedAt": "2026-12-16T17:13:08.715644+03:00",
       "historyCutoffExclusive": "2026-12-16",
       "expectedGoals": [
         1.5592483525579657,
@@ -1231,53 +2583,53 @@
       ],
       "researchML": {
         "xgboost": [
-          1.6397842168807983,
-          1.4618356227874756
+          1.6265567541122437,
+          1.4467860460281372
         ],
         "lightgbm": [
-          1.6709244392082157,
-          1.4502066504941824
+          1.675724067545646,
+          1.4610173926138779
         ]
       },
       "hybridResearch": {
         "model": "three_model_calibrated_mixture_v1",
         "productionApproved": false,
         "weights": {
-          "elo": 0.3,
-          "xgboost": 0.7,
+          "elo": 0.2,
+          "xgboost": 0.8,
           "lightgbm": 0.0
         },
         "goalScales": [
           1.0,
-          1.0
+          0.925
         ],
         "componentRates": [
           [
             1.5592483525579657,
-            1.401614020910432
+            1.2964929693421496
           ],
           [
-            1.5854524374008179,
-            1.4385133981704712
+            1.7443703413009644,
+            1.2832653045654296
           ],
           [
-            1.606870306664229,
-            1.4361596344061147
+            1.7338323061675736,
+            1.2871750544772822
           ]
         ],
         "expectedGoals": [
-          1.577591211947962,
-          1.4274435849924594
+          1.7073459435523648,
+          1.2859108375207737
         ],
         "markets": {
-          "over15": 0.8015607651013735,
-          "over25": 0.5779057898229797,
-          "btts": 0.6031151860970644
+          "over15": 0.7996020760921237,
+          "over25": 0.5751236269047724,
+          "btts": 0.591981259365215
         },
         "result": [
-          0.411950812431004,
-          0.24204078639930682,
-          0.3460084011696893
+          0.473189685024323,
+          0.2374381756556664,
+          0.28937213932001077
         ],
         "topScores": [
           {
@@ -1285,21 +2637,21 @@
               1,
               1
             ],
-            "probability": 0.11154733627106243
+            "probability": 0.10998127110037094
           },
           {
             "score": [
               2,
               1
             ],
-            "probability": 0.08798174620819103
+            "probability": 0.09377169423649391
           },
           {
             "score": [
               1,
-              2
+              0
             ],
-            "probability": 0.07960488990255359
+            "probability": 0.08551935941705509
           }
         ],
         "historicalHoldoutPassed": false,
@@ -1307,22 +2659,22 @@
           "model": "lightgbm_rate_calibration_v1",
           "productionApproved": false,
           "expectedGoals": [
-            1.5398280217959401,
-            1.4029222524707032
+            1.7031237938789086,
+            1.3315677970516828
           ],
           "scales": [
-            0.9582777249724249,
-            0.9768567635942812
+            0.9822886491505384,
+            0.9569018666019723
           ],
           "markets": {
-            "over15": 0.7921361031074947,
-            "over25": 0.5638620151383421,
-            "btts": 0.5924251625216628
+            "over15": 0.8059737317247411,
+            "over25": 0.5845371775729807,
+            "btts": 0.6019128035516584
           },
           "result": [
-            0.40781602354811647,
-            0.24505859057015586,
-            0.3471253858817277
+            0.46236695221200896,
+            0.23698165246466313,
+            0.30065139532332785
           ],
           "topScores": [
             {
@@ -1330,21 +2682,21 @@
                 1,
                 1
               ],
-              "probability": 0.11389000624601
+              "probability": 0.10905854209762562
             },
             {
               "score": [
                 2,
                 1
               ],
-              "probability": 0.08768551151006043
+              "probability": 0.09287009898610539
             },
             {
               "score": [
                 1,
                 0
               ],
-              "probability": 0.08118055440737143
+              "probability": 0.0819023577613545
             }
           ]
         }
@@ -1370,6 +2722,175 @@
             0
           ],
           "probability": 0.080728912733244
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "Türkiye Süper Lig",
+      "match": "basaksehir – erzurumspor",
+      "eventId": "401888218",
+      "kickoff": "2026-12-19T13:00:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.717176+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.9771366609808751,
+        1.0537614480135904
+      ],
+      "researchML": {
+        "xgboost": [
+          1.985019564628601,
+          1.0095150470733643
+        ],
+        "lightgbm": [
+          2.004120833870183,
+          1.0191242016114506
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.9771366609808751,
+            0.9747293394125711
+          ],
+          [
+            2.068915367126465,
+            0.9595844209194184
+          ],
+          [
+            2.076643948475108,
+            0.9612467720506966
+          ]
+        ],
+        "expectedGoals": [
+          2.050559625897347,
+          0.962613404618049
+        ],
+        "markets": {
+          "over15": 0.8027638135396763,
+          "over25": 0.5797196831721596,
+          "btts": 0.5385072369084197
+        },
+        "result": [
+          0.6251160328256159,
+          0.2058854547414189,
+          0.16899851243296513
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10327032024939445
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10074679962767615
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09940587712508389
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.039863778914254,
+            0.9943987356112779
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.8059111046895169,
+            "over25": 0.5844421574226686,
+            "btts": 0.5481178926515017
+          },
+          "result": [
+            0.6153997360002407,
+            0.20787577313209776,
+            0.17672449086766162
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10009419023893557
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09953353621563224
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.0981381122343494
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.10057190371844726
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09942219895319049
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09544086463594954
         }
       ]
     },
@@ -1423,7 +2944,7 @@
       "match": "kasimpasa – fenerbahce",
       "eventId": "401888219",
       "kickoff": "2026-12-18T17:00:00+00:00",
-      "generatedAt": "2026-12-16T13:10:43.384043+03:00",
+      "generatedAt": "2026-12-16T17:13:08.718446+03:00",
       "historyCutoffExclusive": "2026-12-16",
       "expectedGoals": [
         1.3054363485341565,
@@ -1431,53 +2952,53 @@
       ],
       "researchML": {
         "xgboost": [
-          1.2331780195236206,
-          2.0114011764526367
+          1.454176902770996,
+          1.893311619758606
         ],
         "lightgbm": [
-          1.3359088748808252,
-          1.9122088214342527
+          1.306348864590823,
+          1.8807934468278462
         ]
       },
       "hybridResearch": {
         "model": "three_model_calibrated_mixture_v1",
         "productionApproved": false,
         "weights": {
-          "elo": 0.3,
-          "xgboost": 0.7,
+          "elo": 0.2,
+          "xgboost": 0.8,
           "lightgbm": 0.0
         },
         "goalScales": [
           1.0,
-          1.0
+          0.925
         ],
         "componentRates": [
           [
             1.3054363485341565,
-            1.7036899929313247
+            1.5759132434614755
           ],
           [
-            1.1954094171524048,
-            1.7677655220031738
+            1.1817076206207275,
+            1.7376500874757768
           ],
           [
-            1.181210609037147,
-            1.867458242556081
+            1.164495538425747,
+            1.6755660626750188
           ]
         ],
         "expectedGoals": [
-          1.2284174965669301,
-          1.748542863281619
+          1.2064533662034134,
+          1.7053027186729166
         ],
         "markets": {
-          "over15": 0.7973617050761366,
-          "over25": 0.5716118457115666,
-          "btts": 0.5837333707512103
+          "over15": 0.7872660597840725,
+          "over25": 0.5567435532861105,
+          "btts": 0.5726616662611497
         },
         "result": [
-          0.2689527769830428,
-          0.2350086574738574,
-          0.4960385655430999
+          0.27092040236232084,
+          0.23840309913079621,
+          0.4906764985068829
         ],
         "topScores": [
           {
@@ -1485,21 +3006,21 @@
               1,
               1
             ],
-            "probability": 0.10932678592134996
+            "probability": 0.11172017471405613
           },
           {
             "score": [
               1,
               2
             ],
-            "probability": 0.09557747353078423
+            "probability": 0.09520001122811667
           },
           {
             "score": [
               0,
               1
             ],
-            "probability": 0.08913466607856387
+            "probability": 0.09269131342770753
           }
         ],
         "historicalHoldoutPassed": false,
@@ -1507,22 +3028,22 @@
           "model": "lightgbm_rate_calibration_v1",
           "productionApproved": false,
           "expectedGoals": [
-            1.1319278151414096,
-            1.8242392149707976
+            1.143870749382056,
+            1.7333538302579923
           ],
           "scales": [
-            0.9582777249724249,
-            0.9768567635942812
+            0.9822886491505384,
+            0.9569018666019723
           ],
           "markets": {
-            "over15": 0.7942084252159761,
-            "over25": 0.5669181190514943,
-            "btts": 0.5682664679882952
+            "over15": 0.7817480165846841,
+            "over25": 0.5487486342735598,
+            "btts": 0.5610164773755522
           },
           "result": [
-            0.23490755773172337,
-            0.22938660260267116,
-            0.5357058396656056
+            0.25122184489908445,
+            0.23704816806124435,
+            0.5117299870396711
           ],
           "topScores": [
             {
@@ -1530,21 +3051,21 @@
                 1,
                 1
               ],
-              "probability": 0.10741217003434336
-            },
-            {
-              "score": [
-                1,
-                2
-              ],
-              "probability": 0.09797274637088019
+              "probability": 0.11160956638907338
             },
             {
               "score": [
                 0,
                 1
               ],
-              "probability": 0.09489312710362592
+              "probability": 0.0975718335741755
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.096729434696967
             }
           ]
         }
@@ -1570,6 +3091,175 @@
             1
           ],
           "probability": 0.08405113976667279
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-19",
+      "league": "Türkiye Süper Lig",
+      "match": "konyaspor – eyupspor",
+      "eventId": "401888217",
+      "kickoff": "2026-12-19T10:30:00+00:00",
+      "generatedAt": "2026-12-16T17:13:08.719951+03:00",
+      "historyCutoffExclusive": "2026-12-16",
+      "expectedGoals": [
+        1.7406007398224215,
+        0.9578496997074514
+      ],
+      "researchML": {
+        "xgboost": [
+          1.7336961030960083,
+          1.0432088375091553
+        ],
+        "lightgbm": [
+          1.7712140595852135,
+          1.0283607617439485
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.2,
+          "xgboost": 0.8,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.7406007398224215,
+            0.8860109722293925
+          ],
+          [
+            1.8222723007202148,
+            0.9435563296079637
+          ],
+          [
+            1.8085417698321218,
+            0.9474865263726232
+          ]
+        ],
+        "expectedGoals": [
+          1.8059379885406563,
+          0.9320472581322494
+        ],
+        "markets": {
+          "over15": 0.757973829433168,
+          "over25": 0.5155350639630107,
+          "btts": 0.506542063897869
+        },
+        "result": [
+          0.5794556487062846,
+          0.22902293334142673,
+          0.19152141795228847
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11690876597955265
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10886117930165196
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.1054916753091128
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.7765100520207189,
+            0.9801639196391156
+          ],
+          "scales": [
+            0.9822886491505384,
+            0.9569018666019723
+          ],
+          "markets": {
+            "over15": 0.7614413263353366,
+            "over25": 0.5201551054427205,
+            "btts": 0.5190253322015745
+          },
+          "result": [
+            0.5608711119518834,
+            0.23261393778959819,
+            0.20651495025851857
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11281305882787435
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11057528992720746
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10020676650346173
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.11715937013836217
+        },
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11222106750494433
+        },
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.1019638431699811
         }
       ]
     }
