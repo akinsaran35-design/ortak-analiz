@@ -66,14 +66,16 @@ def audit_report(r):
     try:
         stamp=datetime.fromisoformat(r["updatedAt"])
         if stamp.tzinfo is None:return False
-        days=[(stamp.astimezone(TR).date()+timedelta(days=i)).isoformat() for i in range(WINDOW_DAYS)]
+        window=len(r["dates"])
+        if window not in (4,WINDOW_DAYS):return False
+        days=[(stamp.astimezone(TR).date()+timedelta(days=i)).isoformat() for i in range(window)]
         if r["dates"]!=days or r["version"]!="5.08" or r["source"]!="ESPN" or r["mode"]!="fixture_discovery_only" or r["coverageComplete"] is not False or r["predictionsEnabled"] is not False or r["realBettingEnabled"] is not False or r["decision"]!="PAS":return False
         groups=r["groups"]
         if len(groups)!=len(COMPETITIONS) or {(g["leagueName"],g["league"]) for g in groups}!=set(COMPETITIONS):return False
         for g in groups:
             if g["sources"]!=[BASE+g["league"]+"/scoreboard?dates="+d.replace("-","") for d in days]:return False
-            if not 0<=g["respondedDays"]<=WINDOW_DAYS or len(g["errors"])!=WINDOW_DAYS-g["respondedDays"]:return False
-            if (g["error"] is None)!=(g["respondedDays"]==WINDOW_DAYS):return False
+            if not 0<=g["respondedDays"]<=window or len(g["errors"])!=window-g["respondedDays"]:return False
+            if (g["error"] is None)!=(g["respondedDays"]==window):return False
             ids=set()
             for row in g["rows"]:
                 t=datetime.fromisoformat(row["kickoff"])
