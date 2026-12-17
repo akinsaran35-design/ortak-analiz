@@ -777,7 +777,8 @@ function extraFixtureRows(data,now){
  if(!Object.hasOwn(allowed,g.league)||allowed[g.league]!==g.leagueName||!Array.isArray(g.rows))continue;
  for(const x of g.rows){
  if(typeof x.eventId!=="string"||!/^\d+$/.test(x.eventId)||out.has(x.eventId)||x.state!=="pre"||x.status!=="STATUS_SCHEDULED"||typeof x.home!=="string"||typeof x.away!=="string"||!x.home.trim()||!x.away.trim()||x.home===x.away||!Number.isFinite(Date.parse(x.kickoff))||dateTR(x.kickoff)!==x.date||x.date<dateTR(now))continue;
- out.set(x.eventId,{eventId:x.eventId,home:x.home,away:x.away,kickoff:x.kickoff,league:g.leagueName,date:x.date,match:x.home+" – "+x.away,lastKnown:{kickoff:x.kickoff},status:"schedule_only",homeStatistics:null,awayStatistics:null});
+ if(x.retainedOnSourceError===true&&(!Number.isFinite(Date.parse(x.lastVerifiedAt))||Date.parse(x.lastVerifiedAt)>now||now-Date.parse(x.lastVerifiedAt)>172800000))continue;
+ out.set(x.eventId,{eventId:x.eventId,home:x.home,away:x.away,kickoff:x.kickoff,league:g.leagueName,date:x.date,match:x.home+" – "+x.away,lastKnown:{kickoff:x.kickoff},retainedOnSourceError:x.retainedOnSourceError===true,lastVerifiedAt:x.lastVerifiedAt||report.updatedAt,status:"schedule_only",homeStatistics:null,awayStatistics:null});
  }
  }
  return [...out.values()].sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));
@@ -814,6 +815,7 @@ function renderExtraFixturePanel(box){
    const wrapper=node("article",undefined,"match-card");
    const summary=node("div",undefined,"match-open");
    summary.append(node("span","⚽ "+r.league,"match-meta"),teamTitle(r.match,r.league),node("span",r.date+" · "+hourTR(r.kickoff)+" TSİ · ESPN","match-time"),node("span","Tahmin verisi yok","match-summary-label"),node("span","Model yüzdesi yok","quick-markets"),node("span","2.5 Üst oran aralığı: —","odds-summary"));
+   if(r.retainedOnSourceError)summary.append(node("span","Kaynak kesintisi · Son doğrulanan fikstür","subtle"));
    wrapper.append(summary);
    const card=node("details",undefined,"panel extra-fixture-card");
    card.append(node("summary","Maç istatistikleri"),node("p",r.league+" · "+r.date+" · "+hourTR(r.kickoff)+" TSİ","subtle"));
