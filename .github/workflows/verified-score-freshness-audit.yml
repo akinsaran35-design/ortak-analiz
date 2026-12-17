@@ -1,0 +1,19 @@
+name: Verified score freshness audit
+on:
+  push:
+    branches: [research/verified-score-freshness-audit]
+  pull_request:
+    paths:
+      - scripts/diagnose_verified_score_freshness.py
+      - .github/workflows/verified-score-freshness-audit.yml
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/diagnose_verified_score_freshness.py
