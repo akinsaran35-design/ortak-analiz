@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const FILES=["independent_fixtures","exact_score_preview_performance","daily_virtual_coupon_archive","daily_virtual_coupon_performance","current_exact_score_preview","prediction_archive","extra_historical_metric_coverage","extra_fixture_context","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","archive_calendar_outcome_status","archive_calendar_result_replay","calendar_manual_score_evidence","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
+const FILES=["independent_fixtures","exact_score_preview_performance","daily_virtual_coupon_archive","daily_virtual_coupon_performance","current_exact_score_preview","prediction_archive","extra_historical_metric_coverage","extra_fixture_context","football_coverage_pilot","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","archive_calendar_outcome_status","archive_calendar_result_replay","calendar_manual_score_evidence","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
 const MARKETS=["1.5 Üst","2.5 Üst","KG Var"];
 const LEAGUES={"İngiltere Premier Lig":"soccer_epl","İngiltere Championship":"soccer_efl_champ","Almanya Bundesliga":"soccer_germany_bundesliga","İspanya La Liga":"soccer_spain_la_liga","İtalya Serie A":"soccer_italy_serie_a","Fransa Ligue 1":"soccer_france_ligue_one","Hollanda Eredivisie":"soccer_netherlands_eredivisie","Portekiz Primeira Liga":"soccer_portugal_primeira_liga","Türkiye Süper Lig":"soccer_turkey_super_league"};
 const arr=x=>Array.isArray(x)?x:[],num=x=>Number.isInteger(x)&&x>=0?String(x):"—";
@@ -768,6 +768,21 @@ function validatedExtraFixtureContext(data,now){
  return out.sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));
 }
 function extraFixtureRows(data,now){
+ const context=extraContextRows(data,now);
+ const report=data.football_coverage_pilot;
+ const allowed={"uefa.champions":"UEFA Şampiyonlar Ligi","uefa.europa":"UEFA Avrupa Ligi","uefa.europa.conf":"UEFA Konferans Ligi","sco.1":"İskoçya Premiership","bel.1":"Belçika Pro League","aut.1":"Avusturya Bundesliga","sui.1":"İsviçre Süper Lig","den.1":"Danimarka Superliga","nor.1":"Norveç Eliteserien","swe.1":"İsveç Allsvenskan","bra.1":"Brezilya Serie A","arg.1":"Arjantin Primera División","usa.1":"ABD MLS","mex.1":"Meksika Liga MX","ksa.1":"Suudi Arabistan Pro League","jpn.1":"Japonya J1 League","kor.1":"Güney Kore K League 1","aus.1":"Avustralya A-League"};
+ if(report?.version!=="5.08"||report.source!=="ESPN"||report.mode!=="fixture_discovery_only"||report.predictionsEnabled!==false||!Number.isFinite(Date.parse(report.updatedAt))||Date.parse(report.updatedAt)>now||now-Date.parse(report.updatedAt)>86400000||!Array.isArray(report.groups))return context;
+ const out=new Map((context||[]).map(r=>[r.eventId,r]));
+ for(const g of report.groups){
+ if(!Object.hasOwn(allowed,g.league)||allowed[g.league]!==g.leagueName||!Array.isArray(g.rows))continue;
+ for(const x of g.rows){
+ if(typeof x.eventId!=="string"||!/^\d+$/.test(x.eventId)||out.has(x.eventId)||x.state!=="pre"||x.status!=="STATUS_SCHEDULED"||typeof x.home!=="string"||typeof x.away!=="string"||!x.home.trim()||!x.away.trim()||x.home===x.away||!Number.isFinite(Date.parse(x.kickoff))||dateTR(x.kickoff)!==x.date||x.date<dateTR(now))continue;
+ out.set(x.eventId,{eventId:x.eventId,home:x.home,away:x.away,kickoff:x.kickoff,league:g.leagueName,date:x.date,match:x.home+" – "+x.away,lastKnown:{kickoff:x.kickoff},status:"schedule_only",homeStatistics:null,awayStatistics:null});
+ }
+ }
+ return [...out.values()].sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));
+}
+function extraContextRows(data,now){
  const validated=validatedExtraFixtureContext(data,now);
  if(validated!==null)return validated;
  const r=data.extra_fixture_context;
