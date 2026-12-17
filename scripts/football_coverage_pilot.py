@@ -83,8 +83,34 @@ def audit_report(r):
                 ids.add(row["eventId"])
         return r["configuredCompetitions"]==len(groups) and r["respondingCompetitions"]==sum(g["error"] is None for g in groups) and r["eventCount"]==sum(len(g["rows"]) for g in groups)
     except (KeyError,TypeError,ValueError,AttributeError):return False
+def retain_failed_days(current,previous):
+    if not audit_report(previous):
+        return current
+    old_stamp=datetime.fromisoformat(previous["updatedAt"])
+    new_stamp=datetime.fromisoformat(current["updatedAt"])
+    if not timedelta(0)<=new_stamp-old_stamp<=timedelta(hours=48):
+        return current
+    old_groups={g["league"]:g for g in previous["groups"]}
+    for group in current["groups"]:
+        failed={e["date"] for e in group["errors"]}
+        ids={row["eventId"] for row in group["rows"]}
+        for row in old_groups[group["league"]]["rows"]:
+            if row["date"] not in failed or row["eventId"] in ids:
+                continue
+            stamp=row.get("lastVerifiedAt",previous["updatedAt"])
+            if not timedelta(0)<=new_stamp-datetime.fromisoformat(stamp)<=timedelta(hours=48):
+                continue
+            group["rows"].append(dict(row,lastVerifiedAt=stamp,retainedOnSourceError=True))
+            ids.add(row["eventId"])
+    current["eventCount"]=sum(len(g["rows"]) for g in current["groups"])
+    return current
+
 def main():
     r=build(datetime.now(TR))
+    target=Path("football_coverage_pilot.json")
+    if target.exists():
+        try: r=retain_failed_days(r,json.loads(target.read_text(encoding="utf-8")))
+        except (ValueError,TypeError,KeyError,OSError): pass
     if not audit_report(r):raise SystemExit("Invalid discovery snapshot")
     if not r["respondingCompetitions"]:raise SystemExit("No complete source response; previous snapshot retained")
     target=Path("football_coverage_pilot.json")
