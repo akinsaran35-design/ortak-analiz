@@ -914,6 +914,13 @@ const pairedMl=matchedMlSummary(data.main_ml_matched_pairs,data.main_ml_prospect
  }
  body.push(detail);
  }}
+ const dup=data.performance?.pendingCalendarDuplicates;
+ if(dates&&dup?.descriptiveOnly===true&&dup.settlementRulesChanged===false&&Array.isArray(dup.rows)&&dup.rows.length===dup.possibleDuplicateCount&&dup.rows.length<=dates.past&&dup.rows.every(x=>x&&typeof x.match==="string"&&typeof x.league==="string"&&typeof x.eventId==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.archivedDate)&&/^\d{4}-\d{2}-\d{2}$/.test(x.settledDate)&&Array.isArray(x.score)&&x.score.length===2&&x.score.every(n=>Number.isSafeInteger(n)&&n>=0))){
+ const detail=node("details",undefined,"panel");
+ detail.append(node("summary","Olası mükerrer kayıtlar · "+num(dup.rows.length)),node("p","Farklı tarihte sonuçlanmış eşleşmeler. Kesin mükerrer kararı değildir; başarıya tekrar eklenmez ve arşivden silinmez.","subtle"));
+ for(const x of dup.rows)detail.append(node("p",x.league+" · "+x.match+" · "+x.score.join(" – ")+" · "+x.archivedDate+" → "+x.settledDate,"subtle"));
+ body.push(detail);
+ }
  const calendarResearch=calendarOutcomeResearch(data,loadedAt);
  if(calendarResearch){const detail=node("details",undefined,"panel");detail.append(node("summary","Tarih uyuşmazlığı · ayrı sonuç araştırması"),metrics([["Benzersiz maç",num(calendarResearch.eligible)],["Karantina kaydı",num(calendarResearch.quarantined)],["Çakışan gözlem",num(calendarResearch.conflicts)]]),node("p","Skor kanıtı bulunan düzeltilmiş fikstürler, ayrı araştırma arşividir. Bu sayılar ana performansa eklenmez ve bekleyen kayıtlardan otomatik düşülmez. Son rapor: "+dateTR(calendarResearch.updatedAt)+" "+hourTR(calendarResearch.updatedAt)+" TSİ.","subtle"));for(const m of MARKETS){const a=calendarResearch.markets[m];if(a?.tested)detail.append(node("p",m+" · "+pct(a.rate)+" · "+num(a.correct)+"/"+num(a.tested)+" · ayrı araştırma","subtle"));}
  if(Object.keys(calendarResearch.markets).length)detail.append(node("p","%50 karar eşiği; otomatik çift kaynaklı araştırma. Elle doğrulanan skorlar bu yüzdelere dahil değildir.","subtle"));body.push(detail);}
