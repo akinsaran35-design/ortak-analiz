@@ -13658,6 +13658,954 @@
       ],
       "archivedAt": "2026-12-17T20:54:14.995693+03:00",
       "model": "elo_shots_poisson_frozen"
+    },
+    "Almanya Bundesliga|401884693": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-11",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": {
+        "expectedGoals": [
+          1.6058645371393032,
+          1.4619081246836365
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1092225341036219
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08769829708674727
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.07983665500231021
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
+      "date": "2026-12-20",
+      "league": "Almanya Bundesliga",
+      "match": "FC Schalke 04 – Borussia Mönchengladbach",
+      "eventId": "401884693",
+      "kickoff": "2026-12-20T18:30:00+00:00",
+      "generatedAt": "2026-12-18T08:59:20.989258+03:00",
+      "historyCutoffExclusive": "2026-12-18",
+      "expectedGoals": [
+        1.4389300206244984,
+        1.3439587464535132
+      ],
+      "researchML": {
+        "xgboost": [
+          1.6847312450408936,
+          1.3203092813491821
+        ],
+        "lightgbm": [
+          1.6959980242147998,
+          1.2712987556744084
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.9,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.4389300206244984,
+            1.2431618404694997
+          ],
+          [
+            1.6418938636779785,
+            1.154350072145462
+          ],
+          [
+            1.6611629891828632,
+            1.2028389404020434
+          ]
+        ],
+        "expectedGoals": [
+          1.6215974793726304,
+          1.1632312489778658
+        ],
+        "markets": {
+          "over15": 0.7662604780217026,
+          "over25": 0.5268832870133595,
+          "btts": 0.5512239411758748
+        },
+        "result": [
+          0.4801826482597662,
+          0.24588114080258697,
+          0.27393621093764664
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11635854194227295
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10004259563122674
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09428214014098792
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6659058882157631,
+            1.2514773886157011
+          ],
+          "scales": [
+            1.0028551677732918,
+            0.9624036482245873
+          ],
+          "markets": {
+            "over15": 0.7881674928843669,
+            "over25": 0.55804793874842,
+            "btts": 0.5789738211852824
+          },
+          "result": [
+            0.4710982808241691,
+            0.2411154198037603,
+            0.28778629937207045
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11273791841940511
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09390538106003767
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09008386363584892
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.1196278716709679
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.08901156526317956
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.08606806792538539
+        }
+      ],
+      "archivedAt": "2026-12-18T08:59:21.398342+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "İtalya Serie A|401874777": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-14",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 9
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": {
+        "expectedGoals": [
+          1.534265366708166,
+          1.320229797348257
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.116642955115046
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.0894806231517551
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08835049424678097
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
+      "date": "2026-12-20",
+      "league": "İtalya Serie A",
+      "match": "Atalanta BC – SSC Napoli",
+      "eventId": "401874777",
+      "kickoff": "2026-12-20T19:45:00+00:00",
+      "generatedAt": "2026-12-18T08:59:21.026920+03:00",
+      "historyCutoffExclusive": "2026-12-18",
+      "expectedGoals": [
+        1.4760484315308162,
+        1.5489576489116137
+      ],
+      "researchML": {
+        "xgboost": [
+          1.6447911262512207,
+          1.5050817728042603
+        ],
+        "lightgbm": [
+          1.6585162479218443,
+          1.5191256060960563
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.9,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.4760484315308162,
+            1.4327858252432428
+          ],
+          [
+            1.6486129760742188,
+            1.4006350845098496
+          ],
+          [
+            1.6278479498656144,
+            1.4082643511604132
+          ]
+        ],
+        "expectedGoals": [
+          1.6313565216198784,
+          1.403850158583189
+        ],
+        "markets": {
+          "over15": 0.8059604462573278,
+          "over25": 0.5845850517637694,
+          "btts": 0.6065096164877487
+        },
+        "result": [
+          0.4297546312172729,
+          0.23963612052265146,
+          0.33060924826007565
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11002939748881939
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08970274067020179
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.07837200200137773
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6324957288718898,
+            1.4652094586177438
+          ],
+          "scales": [
+            1.0028551677732918,
+            0.9624036482245873
+          ],
+          "markets": {
+            "over15": 0.8149775446212368,
+            "over25": 0.5983399121082696,
+            "btts": 0.6186819085923084
+          },
+          "result": [
+            0.4173579800883456,
+            0.2377334051085343,
+            0.34490861480312013
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10800292010425218
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08815715288794182
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.07912345004754338
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11101884448173546
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.08598174416665658
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.0819345956338147
+        }
+      ],
+      "archivedAt": "2026-12-18T08:59:21.398342+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "Hollanda Eredivisie|401875505": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": {
+        "expectedGoals": [
+          1.9673727244679384,
+          0.9353999683715184
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10795145079699536
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10619036993237568
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10097778366116898
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
+      "date": "2026-12-20",
+      "league": "Hollanda Eredivisie",
+      "match": "PSV – PEC Zwolle",
+      "eventId": "401875505",
+      "kickoff": "2026-12-20T19:00:00+00:00",
+      "generatedAt": "2026-12-18T08:59:21.049604+03:00",
+      "historyCutoffExclusive": "2026-12-18",
+      "expectedGoals": [
+        2.418973888684505,
+        1.0800823790039527
+      ],
+      "researchML": {
+        "xgboost": [
+          2.4165475368499756,
+          1.0086332559585571
+        ],
+        "lightgbm": [
+          2.3774195123850204,
+          0.9964590299550256
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.9,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            2.418973888684505,
+            0.9990762005786562
+          ],
+          [
+            2.242995262145996,
+            0.9694746315479279
+          ],
+          [
+            2.184657481800498,
+            0.970367210100151
+          ]
+        ],
+        "expectedGoals": [
+          2.260593124799847,
+          0.9724347884510007
+        ],
+        "markets": {
+          "over15": 0.8328957869009387,
+          "over25": 0.6267963002915417,
+          "btts": 0.5569056237004915
+        },
+        "result": [
+          0.6640350380853365,
+          0.1872169792211812,
+          0.1487479826934824
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10072988708091267
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09793893186669304
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08919525219522685
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.1908950454382152,
+            1.0096053439112433
+          ],
+          "scales": [
+            1.0028551677732918,
+            0.9624036482245873
+          ],
+          "markets": {
+            "over15": 0.8288640023775526,
+            "over25": 0.6202006816236019,
+            "btts": 0.5645624400733811
+          },
+          "result": [
+            0.6422274520676313,
+            0.19479478624948413,
+            0.16297776168288466
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09871999689700087
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09778077888787359
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09011841722181195
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.0955143043877662
+        },
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.08843242538207972
+        },
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.07897092633745549
+        }
+      ],
+      "archivedAt": "2026-12-18T08:59:21.398342+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "Portekiz Primeira Liga|401885365": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-20",
+      "league": "Portekiz Primeira Liga",
+      "match": "CF Estrela da Amadora – CS Marítimo",
+      "eventId": "401885365",
+      "kickoff": "2026-12-20T18:00:00+00:00",
+      "generatedAt": "2026-12-18T08:59:21.056680+03:00",
+      "historyCutoffExclusive": "2026-12-18",
+      "expectedGoals": [
+        1.5173644345618567,
+        1.2484875387778043
+      ],
+      "researchML": {
+        "xgboost": [
+          1.3567390441894531,
+          1.2456380128860474
+        ],
+        "lightgbm": [
+          1.3659455948404742,
+          1.228591385862541
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.9,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.5173644345618567,
+            1.154850973369469
+          ],
+          [
+            1.344276785850525,
+            1.1283153265714645
+          ],
+          [
+            1.3669287502568137,
+            1.1138470335839017
+          ]
+        ],
+        "expectedGoals": [
+          1.361585550721658,
+          1.130968891251265
+        ],
+        "markets": {
+          "over15": 0.7109538785358571,
+          "over25": 0.4541780765511088,
+          "btts": 0.5035243305440317
+        },
+        "result": [
+          0.4206198518475506,
+          0.26834558238624784,
+          0.31103456576620137
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12727555986792563
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11255482848350627
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.09365209514900805
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.370831561172933,
+            1.1588869715516557
+          ],
+          "scales": [
+            1.0028551677732918,
+            0.9624036482245873
+          ],
+          "markets": {
+            "over15": 0.7187469274020637,
+            "over25": 0.4637871862081441,
+            "btts": 0.5119504087746488
+          },
+          "result": [
+            0.41697639997128033,
+            0.26635484518533087,
+            0.31666875484338886
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1265850378304522
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10922983943892739
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09234178830996673
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11920099007749749
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09547631544179305
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09043567145407778
+        }
+      ],
+      "archivedAt": "2026-12-18T08:59:21.398342+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "Portekiz Primeira Liga|401885359": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-20",
+      "league": "Portekiz Primeira Liga",
+      "match": "CD Santa Clara – Vitória Guimarães",
+      "eventId": "401885359",
+      "kickoff": "2026-12-20T20:30:00+00:00",
+      "generatedAt": "2026-12-18T08:59:21.059238+03:00",
+      "historyCutoffExclusive": "2026-12-18",
+      "expectedGoals": [
+        1.3153412649324634,
+        1.0193065825637748
+      ],
+      "researchML": {
+        "xgboost": [
+          1.5492781400680542,
+          1.1515990495681763
+        ],
+        "lightgbm": [
+          1.5533527068725994,
+          1.1404189140266245
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.9,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.3153412649324634,
+            0.9428585888714918
+          ],
+          [
+            1.4942899942398071,
+            1.015559184551239
+          ],
+          [
+            1.5293490752600063,
+            1.0331961261969227
+          ]
+        ],
+        "expectedGoals": [
+          1.4763951213090727,
+          1.0082891249832644
+        ],
+        "markets": {
+          "over15": 0.7091852099162576,
+          "over25": 0.45212450538524535,
+          "btts": 0.4898698029464773
+        },
+        "result": [
+          0.47963674885572805,
+          0.26213523686295603,
+          0.25822801428131587
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12397642395832836
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.1230613505321986
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09146835983289192
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.5337156234538023,
+            1.0749748337118157
+          ],
+          "scales": [
+            1.0028551677732918,
+            0.9624036482245873
+          ],
+          "markets": {
+            "over15": 0.7342888612674047,
+            "over25": 0.4837499229076679,
+            "btts": 0.5165919636783217
+          },
+          "result": [
+            0.47874523217821496,
+            0.25523894517799056,
+            0.2660158226437946
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12139569005987531
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.11292886703282548
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.0930932332323931
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12984301652942232
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.12738367312692053
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.09871431847467291
+        }
+      ],
+      "archivedAt": "2026-12-18T08:59:21.398342+03:00",
+      "model": "elo_shots_poisson_frozen"
     }
   }
 }
