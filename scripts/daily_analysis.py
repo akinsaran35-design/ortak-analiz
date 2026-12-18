@@ -120,7 +120,7 @@ report = {
 
 from schedule_first import boards,select,FIXTURE_WINDOW_DAYS
 from daily_history_integrity import clean_history
-from historical_source_quality import compare_history
+from historical_source_quality import corroborated_history
 from league_config import ODDS_CODES
 schedule_boards=boards(now)
 history_archive=history_cache.read()
@@ -202,10 +202,10 @@ for league, code in LEAGUES.items():
             if fallback_history is None:
                 try:
                     fallback_history,fallback_source=history_fallback(league,code,today)
-                    comparison=compare_history(canonical_rows,fallback_history,today)
+                    fallback_history,comparison=corroborated_history(canonical_rows,fallback_history,today)
                     diagnostic["fallbackSourceComparison"]={k:v for k,v in comparison.items() if k!="conflicts"}
                     diagnostic["fallbackSourceComparison"]["scoreConflicts"]=len(comparison["conflicts"])
-                    if not comparison["eligible"] or diagnostic["historyIntegrity"]["conflicts"] or diagnostic["historyIntegrity"]["invalid"]:
+                    if not comparison["predictionEligible"] or diagnostic["historyIntegrity"]["conflicts"] or diagnostic["historyIntegrity"]["invalid"]:
                         fallback_history=[]
                         diagnostic["fallbackError"]="historical_source_agreement_not_established"
                 except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:
