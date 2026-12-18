@@ -14884,6 +14884,177 @@
       ],
       "archivedAt": "2026-12-18T08:59:21.398342+03:00",
       "model": "elo_shots_poisson_frozen"
+    },
+    "Türkiye Süper Lig|401888220": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-21",
+      "league": "Türkiye Süper Lig",
+      "match": "trabzonspor – kocaelispor",
+      "eventId": "401888220",
+      "kickoff": "2026-12-21T17:00:00+00:00",
+      "generatedAt": "2026-12-18T20:51:32.569998+03:00",
+      "historyCutoffExclusive": "2026-12-18",
+      "expectedGoals": [
+        1.6455932078384095,
+        1.0714635421742524
+      ],
+      "researchML": {
+        "xgboost": [
+          2.00152325630188,
+          1.16532564163208
+        ],
+        "lightgbm": [
+          2.002219817298428,
+          1.136917512948036
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.9,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.6455932078384095,
+            0.9911037765111835
+          ],
+          [
+            2.036555767059326,
+            1.0185268431901933
+          ],
+          [
+            2.0575903746278605,
+            1.0478198145830344
+          ]
+        ],
+        "expectedGoals": [
+          1.9974595111372346,
+          1.0157845365222924
+        ],
+        "markets": {
+          "over15": 0.8019985408214728,
+          "over25": 0.5792074411638267,
+          "btts": 0.5507167049330192
+        },
+        "result": [
+          0.6007814274806689,
+          0.2125379996269702,
+          0.18668057289236115
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.09964136191518588
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09917992139927437
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09814612304013096
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.0634651403561333,
+            1.0901898510667276
+          ],
+          "scales": [
+            1.0028551677732918,
+            0.9624036482245873
+          ],
+          "markets": {
+            "over15": 0.8226564246001967,
+            "over25": 0.6103400921256857,
+            "btts": 0.5795300315872549
+          },
+          "result": [
+            0.5978121307393359,
+            0.2083407650521034,
+            0.19384710420856088
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09909493366721749
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09604711194695996
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.09089695117804958
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11649227609176684
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.1087225757167402
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09584944915112409
+        }
+      ],
+      "archivedAt": "2026-12-18T20:51:32.933419+03:00",
+      "model": "elo_shots_poisson_frozen"
     }
   }
 }
