@@ -15,6 +15,12 @@ class ForecastTests(unittest.TestCase):
         r = forecast(self.rows, "1", "2", self.cutoff)
         self.assertIsNotNone(r)
         self.assertEqual(r["expectedGoals"], {"home": 1.5, "away": 1.5})
+        self.assertEqual(r["identitySource"], "ESPN numeric team IDs")
+        self.assertEqual(r["historySource"], "ESPN")
+        self.assertFalse(r["scoresIndependentlyCorroborated"])
+        self.assertFalse(r["dixonColesRhoFitted"])
+        self.assertEqual(r["poisson"], r["dixonColes"])
+        self.assertEqual(r["markets"], r["poisson"])
         self.assertFalse(r["productionEnabled"])
         self.assertFalse(r["modelCalibrated"])
         self.assertFalse(r["bettingRecommendation"])
@@ -28,6 +34,25 @@ class ForecastTests(unittest.TestCase):
 
     def test_same_team(self):
         self.assertIsNone(forecast(self.rows, "1", "1", self.cutoff))
+
+    def test_non_numeric_provider_ids_are_rejected(self):
+        self.assertIsNone(forecast(self.rows, "Home FC", "2", self.cutoff))
+        self.assertIsNone(forecast(self.rows, "1", "Away FC", self.cutoff))
+
+    def test_dixon_coles_fit_uses_only_pre_cutoff_rows(self):
+        rows = []
+        for i in range(18):
+            day = (self.cutoff - timedelta(days=i+1)).isoformat()
+            rows.append((str(i), day, "1", "3", 2, 1))
+            rows.append((str(i+18), day, "4", "2", 1, 2))
+        r = forecast(rows, "1", "2", self.cutoff)
+        future = ("999", self.cutoff.isoformat(), "1", "2", 30, 0)
+        with_future = forecast(rows + [future], "1", "2", self.cutoff)
+        self.assertTrue(r["dixonColesRhoFitted"])
+        self.assertEqual(r["trainingMatches"], 36)
+        self.assertEqual(r["trainingThrough"], (self.cutoff - timedelta(days=1)).isoformat())
+        self.assertIn("1.5 Üst", r["dixonColes"])
+        self.assertEqual(with_future, r)
 
     def test_stale(self):
         self.assertIsNone(forecast(self.rows, "1", "2", self.cutoff + timedelta(days=30)))

@@ -9,6 +9,25 @@ from urllib.request import Request, urlopen
 from urllib.error import URLError
 
 ID = "independent-fixtures-fallback"
+FORECAST_FILE = "expanded_current_preview.json"
+
+def validate_forecast(report, schedule_updated_at, now=None):
+    now = now or datetime.now(timezone.utc)
+    if (report.get("version") != "1"
+        or report.get("mode") != "expanded_current_forecast_research"
+        or report.get("source") != "ESPN"
+        or report.get("historySource") != "ESPN"
+        or report.get("fixturesUpdatedAt") != schedule_updated_at
+        or report.get("scoresIndependentlyCorroborated") is not False
+        or report.get("modelCalibrated") is not False
+        or report.get("productionEnabled") is not False
+        or report.get("bettingRecommendation") is not False
+        or not isinstance(report.get("rows"), list)):
+        raise ValueError("invalid experimental forecast report")
+    stamp = datetime.fromisoformat(report["updatedAt"].replace("Z", "+00:00"))
+    if stamp.tzinfo is None or not 0 <= (now-stamp).total_seconds() < 7200:
+        raise ValueError("invalid experimental forecast timestamp")
+    return report
 
 def validate(report, now=None):
     now = now or datetime.now(timezone.utc)
@@ -20,7 +39,18 @@ def validate(report, now=None):
     stamp = datetime.fromisoformat(report["updatedAt"].replace("Z", "+00:00"))
     if stamp.tzinfo is None or not 0 <= (now-stamp).total_seconds() < 7200:
         raise ValueError("invalid fixture timestamp")
+    if "expandedCurrentForecastPreview" in report:
+        validate_forecast(report["expandedCurrentForecastPreview"], report["updatedAt"], now)
     return report
+
+def publish_forecast(site, schedule):
+    path = site / FORECAST_FILE
+    preview = schedule.get("expandedCurrentForecastPreview")
+    if preview is None:
+        path.unlink(missing_ok=True)
+        return
+    validate_forecast(preview, schedule["updatedAt"])
+    path.write_text(json.dumps(preview, ensure_ascii=True, allow_nan=False) + "\n", encoding="utf-8")
 
 def embed(html, report):
     validate(report)
@@ -88,6 +118,8 @@ def main():
     a = p.parse_args()
     if a.command == "embed":
         report = json.loads((a.site/"independent_fixtures.json").read_text(encoding="utf-8"))
+        validate(report)
+        publish_forecast(a.site, report)
         index = a.site/"index.html"
         index.write_text(embed(index.read_text(encoding="utf-8"), report), encoding="utf-8")
     else:
