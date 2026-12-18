@@ -29,6 +29,15 @@ def compare_history(primary,secondary,cutoff):
     agreed=len(shared)-len(conflicts)
     return dict(primaryRows=len(a),secondaryRows=len(b),matched=len(shared),agreed=agreed,conflicts=conflicts,primaryOnly=len(set(a)-set(b)),secondaryOnly=len(set(b)-set(a)),internalConflicts=len(ab)+len(bb),invalidRows=ai+bi,eligible=agreed>=MIN_AGREEMENT and not conflicts and not ab and not bb and not ai and not bi)
 
+def corroborated_history(primary,secondary,cutoff):
+    a,ab,ai=index(primary,cutoff);b,bb,bi=index(secondary,cutoff)
+    shared=set(a)&set(b)
+    rows=sorted((d,h,away,*a[d,h,away]) for d,h,away in shared if a[d,h,away]==b[d,h,away])
+    audit=compare_history(primary,secondary,cutoff)
+    audit["corroboratedRows"]=len(rows)
+    audit["predictionEligible"]=len(rows)>=MIN_AGREEMENT and not ab and not bb and not ai and not bi
+    return rows,audit
+
 def probe(entry,cutoff,fetcher=fetch,loader=history_fallback):
     label,code,_=entry
     year=cutoff.year-(cutoff.month<7);season=f"{year}-{str(year+1)[-2:]}"
