@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const FILES=["independent_fixtures","exact_score_preview_performance","daily_virtual_coupon_archive","daily_virtual_coupon_performance","current_exact_score_preview","prediction_archive","extra_historical_metric_coverage","extra_fixture_context","football_coverage_pilot","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","archive_calendar_outcome_status","archive_calendar_result_replay","calendar_manual_score_evidence","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
+const FILES=["independent_fixtures","expanded_current_preview","exact_score_preview_performance","daily_virtual_coupon_archive","daily_virtual_coupon_performance","current_exact_score_preview","prediction_archive","extra_historical_metric_coverage","extra_fixture_context","football_coverage_pilot","odds_continuity","extra_markets","extra_market_archive","main_ml_matched_pairs","main_ml_prospective_ledger","main_ml_frozen_manifest","observed_totals_report","extra_ml_prospective_ledger","extra_ml_frozen_manifest","shadow_performance","nov27_match_review","fixture_evidence_summary","market_movement","team_logos","daily","matching","odds","performance","archive_calendar_outcome_status","archive_calendar_result_replay","calendar_manual_score_evidence","prospective_validation","data_quality","unified_decision","snapshot_integrity","prospective_leagues","scoreboard_snapshot","fixture_coverage_audit","kickoff_confirmation","model_research","football_statistics_pilot"];
 const MARKETS=["1.5 Üst","2.5 Üst","KG Var"];
 const LEAGUES={"İngiltere Premier Lig":"soccer_epl","İngiltere Championship":"soccer_efl_champ","Almanya Bundesliga":"soccer_germany_bundesliga","İspanya La Liga":"soccer_spain_la_liga","İtalya Serie A":"soccer_italy_serie_a","Fransa Ligue 1":"soccer_france_ligue_one","Hollanda Eredivisie":"soccer_netherlands_eredivisie","Portekiz Primeira Liga":"soccer_portugal_primeira_liga","Türkiye Süper Lig":"soccer_turkey_super_league"};
 const arr=x=>Array.isArray(x)?x:[],num=x=>Number.isInteger(x)&&x>=0?String(x):"—";
@@ -510,7 +510,16 @@ function observedTotalsFor(row,data,now,point){
  if(pairs.length>=3){result.comparableCount=pairs.length;result.first=median(pairs.map(b=>b.firstObserved));result.current=median(pairs.map(b=>b.current));result.dropPct=median(pairs.map(b=>b.dropPct));}
  return result;
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={validIndependentReport,selectIndependentReport,fixtureMlComparison,displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,calendarOutcomeResearch,calendarPendingScores,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor};
+function expandedForecastForFixture(report,fixture,schedule,now){
+ const codes=new Set(["jpn.1","ksa.1","bel.1","sco.1","aus.1","ger.2","esp.2","ita.2"]);
+ if(report?.version!=="1"||report.mode!=="expanded_current_forecast_research"||report.source!=="ESPN"||report.historySource!=="ESPN"||report.scoresIndependentlyCorroborated!==false||report.modelCalibrated!==false||report.productionEnabled!==false||report.bettingRecommendation!==false||report.fixturesUpdatedAt!==schedule.updatedAt||!codes.has(fixture.code)||!Number.isFinite(Date.parse(report.updatedAt))||Date.parse(report.updatedAt)>now||now-Date.parse(report.updatedAt)>7200000)return null;
+ const matches=arr(report.rows).filter(x=>x.code===fixture.code&&String(x.eventId)===String(fixture.eventId)&&x.homeId===fixture.homeId&&x.awayId===fixture.awayId&&x.home===fixture.home&&x.away===fixture.away&&Date.parse(x.kickoff)===Date.parse(fixture.kickoff)&&x.status==="forecast"&&x.historyCutoffExclusive<=x.date&&x.forecast);
+ if(matches.length!==1)return null;
+ const f=matches[0].forecast,validMarkets=m=>m&&["1.5 Üst","2.5 Üst","2.5 Alt","KG Var","KG Yok"].every(k=>Number.isFinite(m[k])&&m[k]>=0&&m[k]<=100);
+ if(f.historySource!=="ESPN"||f.identitySource!=="ESPN numeric team IDs"||f.scoresIndependentlyCorroborated!==false||f.modelCalibrated!==false||f.productionEnabled!==false||f.bettingRecommendation!==false||!validMarkets(f.poisson)||!validMarkets(f.dixonColes)||!Array.isArray(f.expectedGoals)||f.expectedGoals.length!==2||!f.expectedGoals.every(v=>Number.isFinite(v)&&v>=0&&v<=4)||!f.sample||![f.sample.home,f.sample.away].every(n=>Number.isInteger(n)&&n>=5))return null;
+ return {poisson:f.poisson,dixonColes:f.dixonColes,sample:f.sample,trainingMatches:f.trainingMatches,trainingThrough:f.trainingThrough,rhoFitted:f.dixonColesRhoFitted===true};
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={validIndependentReport,selectIndependentReport,fixtureMlComparison,displayTeamName,verifiedFixtureRows,prematchState,continuitySummary,extraMarketCoverage,marketCoverageSummary,observedTotalsFor,mlResearchSummary,matchedMlSummary,shadowHistory,accuracyCounts,archivePerformance,calendarOutcomeResearch,calendarPendingScores,classificationFor,formGoalAverages,statisticalExpectation,matchOverview,movementFor,teamLogo,liveRows,lastLiveRows,acceptRadarReport,topScores,eventFor,rowsFor,filterRows,groupMatchesByLeague,bound,leagueReport,fixtureCheck,confirmedRows,lastKnownSchedule,singleSourceSchedule,timeLabel,researchFor,historicalStatsFor,expandedForecastForFixture};
 if(typeof document==="undefined")return;
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let data={},rows=[],loadedAt=0,refreshing=false,opened=null,listScroll=0;
@@ -814,12 +823,30 @@ function renderExtraFixturePanel(box){
  for(const r of matches){
    const wrapper=node("article",undefined,"match-card");
    const summary=node("div",undefined,"match-open");
-   summary.append(node("span","⚽ "+r.league,"match-meta"),teamTitle(r.match,r.league),node("span",r.date+" · "+hourTR(r.kickoff)+" TSİ · ESPN","match-time"),node("span","Tahmin verisi yok","match-summary-label"),node("span","Model yüzdesi yok","quick-markets"),node("span","2.5 Üst oran aralığı: —","odds-summary"));
+   const scheduleMatches=arr(data.independent_fixtures?.rows).filter(f=>f.eventId===r.eventId&&f.home===r.home&&f.away===r.away&&Date.parse(f.kickoff)===Date.parse(r.kickoff));
+   const experimental=scheduleMatches.length===1?expandedForecastForFixture(data.expanded_current_preview,scheduleMatches[0],data.independent_fixtures,Date.now()):null;
+   summary.append(node("span","⚽ "+r.league,"match-meta"),teamTitle(r.match,r.league),node("span",r.date+" · "+hourTR(r.kickoff)+" TSİ · ESPN","match-time"),node("span",experimental?"Deneysel tahmin · doğrulanmamış":"Tahmin verisi yok","match-summary-label"));
+   if(experimental){
+     const markets=node("span",undefined,"quick-markets");
+     for(const [market,label] of [["1.5 Üst","Poisson"],["2.5 Üst","Dixon–Coles"]]){
+       const value=node("span");value.append(node("small",market+" "+label),node("strong",pct(experimental.poisson[market])+" / "+pct(experimental.dixonColes[market])));markets.append(value);
+     }
+     summary.append(markets);
+   }else summary.append(node("span","Model yüzdesi yok","quick-markets"));
+   summary.append(node("span","2.5 Üst oran aralığı: —","odds-summary"));
    if(r.retainedOnSourceError)summary.append(node("span","Kaynak kesintisi · Son doğrulanan fikstür","subtle"));
    wrapper.append(summary);
    const card=node("details",undefined,"panel extra-fixture-card");
    card.append(node("summary","Maç istatistikleri"),node("p",r.league+" · "+r.date+" · "+hourTR(r.kickoff)+" TSİ","subtle"));
-   if(r.status!=="matched"){card.append(node("p","Takım eşleşmesi veya geçmiş verisi eksik.","subtle"));}
+   if(experimental){
+     card.append(node("h3","Deneysel Poisson / Dixon–Coles"));
+     card.append(node("p","Tek ESPN geçmiş kaynağı; sonuçlar bağımsız doğrulanmadı. Kalibre edilmemiştir, bahis/kupon önerisi değildir.","subtle"));
+     for(const market of ["1.5 Üst","2.5 Üst","KG Var"]){
+       card.append(node("p",market+" · Poisson "+pct(experimental.poisson[market])+" · Dixon–Coles "+pct(experimental.dixonColes[market]),"subtle"));
+     }
+     card.append(node("p","Örneklem: ev sahibi "+experimental.sample.home+" · deplasman "+experimental.sample.away+" · lig geçmişi "+experimental.trainingMatches+" maç"+(experimental.rhoFitted?" · Dixon–Coles parametresi tahmin edildi":" · Dixon–Coles düzeltmesi için örneklem yetersiz"),"subtle"));
+   }
+   if(r.status!=="matched"&&!experimental){card.append(node("p","Takım eşleşmesi veya geçmiş verisi eksik.","subtle"));}
    else for(const [team,stat,venue] of [[r.home,r.homeStatistics,"home"],[r.away,r.awayStatistics,"away"]]){
      card.append(node("h3",team));
      for(const [scope,label] of [["recent","Son lig maçları"],[venue,venue==="home"?"İç saha":"Deplasman"]]){
