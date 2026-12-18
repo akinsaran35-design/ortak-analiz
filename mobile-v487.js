@@ -512,6 +512,7 @@ function observedTotalsFor(row,data,now,point){
 }
 function expandedForecastForFixture(report,fixture,schedule,now){
  const codes=new Set(["jpn.1","ksa.1","bel.1","sco.1","aus.1","ger.2","esp.2","ita.2"]);
+ if(report?.fixturesUpdatedAt!==schedule?.updatedAt&&schedule?.expandedCurrentForecastPreview?.fixturesUpdatedAt===schedule?.updatedAt)report=schedule.expandedCurrentForecastPreview;
  if(report?.version!=="1"||report.mode!=="expanded_current_forecast_research"||report.source!=="ESPN"||report.historySource!=="ESPN"||report.scoresIndependentlyCorroborated!==false||report.modelCalibrated!==false||report.productionEnabled!==false||report.bettingRecommendation!==false||report.fixturesUpdatedAt!==schedule.updatedAt||!codes.has(fixture.code)||!Number.isFinite(Date.parse(report.updatedAt))||Date.parse(report.updatedAt)>now||now-Date.parse(report.updatedAt)>7200000)return null;
  const matches=arr(report.rows).filter(x=>x.code===fixture.code&&String(x.eventId)===String(fixture.eventId)&&x.homeId===fixture.homeId&&x.awayId===fixture.awayId&&x.home===fixture.home&&x.away===fixture.away&&Date.parse(x.kickoff)===Date.parse(fixture.kickoff)&&x.status==="forecast"&&x.historyCutoffExclusive<=x.date&&x.forecast);
  if(matches.length!==1)return null;

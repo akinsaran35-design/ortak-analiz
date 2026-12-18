@@ -1,4 +1,5 @@
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
 const {networkOnly}=require("../sw.js");
 const origin="https://example.test";
 for(const path of ["daily.json","odds.json","archive_calendar_result_replay.json?ts=1","performance.json","data_quality.JSON"]) assert.equal(networkOnly({url:origin+"/ortak-analiz/"+path},origin),true);
@@ -7,4 +8,9 @@ assert.equal(networkOnly({url:origin+"/ortak-analiz/weekend-readiness.js"},origi
 assert.equal(networkOnly({url:origin+"/ortak-analiz/index.html",cache:"no-store"},origin),true);
 assert.equal(networkOnly({url:origin+"/ortak-analiz/index.html?ts=1"},origin),true);
 assert.equal(networkOnly({url:"https://other.test/daily.json"},origin),false);
+const serviceWorker=fs.readFileSync(require.resolve("../sw.js"),"utf8");
+const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
+assert.match(serviceWorker,/const CACHE="ortak-analiz-ui-75820-fixtures"/);
+assert.match(serviceWorker,/mobile-v487\.js\?ui=75820/);
+assert.match(html,/mobile-v487\.js\?ui=75820/);
 console.log("Dynamic report cache guards passed");

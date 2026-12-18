@@ -62,6 +62,17 @@ assert.deepEqual(expandedForecastForFixture(report, fixture, schedule, now), {
   trainingThrough: "2026-12-17",
   rhoFitted: true,
 });
+assert.deepEqual(expandedForecastForFixture(null, fixture, {
+  ...schedule,
+  expandedCurrentForecastPreview: report,
+}, now), {
+  poisson: market,
+  dixonColes: market,
+  sample: { home: 6, away: 5 },
+  trainingMatches: 24,
+  trainingThrough: "2026-12-17",
+  rhoFitted: true,
+});
 assert.equal(expandedForecastForFixture(report, { ...fixture, homeId: "999" }, schedule, now), null);
 assert.equal(expandedForecastForFixture({ ...report, productionEnabled: true }, fixture, schedule, now), null);
 assert.equal(expandedForecastForFixture({
