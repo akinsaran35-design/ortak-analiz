@@ -11,7 +11,11 @@ const dateTR=t=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year
   let report={version:"1",source:"ESPN",predictionsEnabled:false,usedForSettlement:false,updatedAt:new Date(now).toISOString(),rows:[{date,league:"İspanya Kral Kupası",eventId:"123456",home:"Fixture Alpha",away:"Fixture Beta",kickoff,state:"pre",status:"STATUS_SCHEDULED"}]};
   if(publicSite){
    const response=await fetch(base+"independent_fixtures.json?verify="+now,{cache:"no-store"});
-   assert.ok(response.ok,"public fixture JSON HTTP "+response.status);
+   if(!response.ok){
+    const headers=Object.fromEntries(["content-type","etag","last-modified","age","x-cache","x-served-by","x-github-request-id"].map(k=>[k,response.headers.get(k)]));
+    const bodyPreview=(await response.text()).slice(0,200).replace(/\s+/g," ");
+    assert.fail("public fixture JSON HTTP "+response.status+" "+JSON.stringify({requestedUrl:base+"independent_fixtures.json?verify="+now,responseUrl:response.url,headers,bodyPreview}));
+   }
    report=await response.json();
    assert.ok(Array.isArray(report.rows),"invalid published report");
    assert.ok(Date.parse(report.updatedAt)<=Date.now()&&Date.now()-Date.parse(report.updatedAt)<7200000,"stale published fixture");
