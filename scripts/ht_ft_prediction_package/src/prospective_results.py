@@ -208,10 +208,15 @@ if __name__=="__main__":
     research_report=report(research_archive,matches,datetime.now(timezone.utc))
     research_finished={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
     half_comparison={}
+    state_path=Path("htft_half_state_archive.json")
+    state_archive=json.loads(state_path.read_text()) if state_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    state_report=report(state_archive,matches,datetime.now(timezone.utc))
     for name in ("recentVenue","xgRecentVenue","halfState"):
+        selected=state_archive if name=="halfState" else research_archive
+        completed={r["id"]:r for r in state_report["rows"] if r["status"]=="verified"} if name=="halfState" else research_completed
         pairs=[]
-        for ident,item in research_completed.items():
-            row=research_archive["records"][ident]
+        for ident,item in completed.items():
+            row=selected["records"][ident]
             candidate=row.get("halfResearch",{}).get(name)
             if not isinstance(candidate,dict) or candidate.get("productionApproved") is not False:continue
             probs=candidate.get("htft",{});goals=candidate.get("goals",{})
@@ -228,7 +233,7 @@ if __name__=="__main__":
         metrics={}
         for i,label in enumerate(("eloV2","challenger")):
             metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
-        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in research_archive["records"].values()),"matches":n,"models":metrics,"productionApproved":False}
+        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"models":metrics,"productionApproved":False}
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
     result["pairedComparison"]=comparison
