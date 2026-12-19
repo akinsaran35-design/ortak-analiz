@@ -208,7 +208,7 @@ if __name__=="__main__":
     research_report=report(research_archive,matches,datetime.now(timezone.utc))
     research_finished={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
     half_comparison={}
-    for name in ("recentVenue","xgRecentVenue"):
+    for name in ("recentVenue","xgRecentVenue","halfState"):
         pairs=[]
         for ident,item in research_completed.items():
             row=research_archive["records"][ident]
