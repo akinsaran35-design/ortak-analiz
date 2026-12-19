@@ -203,10 +203,6 @@ if __name__=="__main__":
     research_archive=json.loads(research_path.read_text())
     research_report=report(research_archive,matches,datetime.now(timezone.utc))
     research_completed={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
-    research_path=Path("htft_half_research_archive.json")
-    research_archive=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
-    research_report=report(research_archive,matches,datetime.now(timezone.utc))
-    research_finished={r["id"]:r for r in research_report["rows"] if r["status"] in ("verified","provisional")}
     half_comparison={}
     state_path=Path("htft_half_state_archive.json")
     state_archive=json.loads(state_path.read_text()) if state_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
