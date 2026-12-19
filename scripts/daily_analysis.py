@@ -136,6 +136,15 @@ for league, code in LEAGUES.items():
             matches = fetch(season, code)
             diagnostic["sourceScoreCoverage"][season]=history_cache.fresh_score_coverage(matches,today,final_score)
             augmented,added=history_cache.supplement_fresh_history(matches,code,season,today,final_score)
+            # Recover recent last-good scores even when a partial HTTP response succeeds.
+            # Keep conflicting scores visible to clean_history; never overwrite them.
+            cached,stamp=history_cache.recover(history_archive,code,season,now)
+            if cached:
+                present={(parse_date(m.get("date") or m.get("datetime")),team_name(m.get("team1") or m.get("home") or m.get("homeTeam")),team_name(m.get("team2") or m.get("away") or m.get("awayTeam"))) for m in augmented if isinstance(m,dict) and final_score(m) is not None}
+                missing=[m for m in cached if (parse_date(m["date"]),m["team1"],m["team2"]) not in present]
+                if missing:
+                    augmented=[*augmented,*missing]
+                    diagnostic["cachedHistoricalSeasons"][season]=stamp
             history_cache.remember(history_archive,code,season,matches,now)
             all_matches.extend(augmented)
             diagnostic["reviewedHistoricalRowsAdded"][season]=added
