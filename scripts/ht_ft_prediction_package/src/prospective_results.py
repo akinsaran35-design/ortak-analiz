@@ -223,12 +223,21 @@ if __name__=="__main__":
             def measure(r):
                 m=evaluate(r,item["ht"],item["ft"])
                 m["logLoss"]=-math.log(max(1e-15,r["htft"][actual]))
+                m["multiclassBrier"]=sum((v-int(k==actual))**2 for k,v in r["htft"].items())
+                m["top1Confidence"]=max(r["htft"].values())
+                m["top2Confidence"]=sum(sorted(r["htft"].values(),reverse=True)[:2])
                 return m
             pairs.append((measure(row),measure(dict(row,htft=probs,challengerGoals=goals))))
         n=len(pairs)
         metrics={}
         for i,label in enumerate(("eloV2","challenger")):
             metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
+        for i,label in enumerate(("eloV2","challenger")):
+            metrics[label]["multiclassBrier"]=sum(v[i]["multiclassBrier"] for v in pairs)/n if n else None
+            metrics[label]["meanTop1Confidence"]=sum(v[i]["top1Confidence"] for v in pairs)/n if n else None
+            metrics[label]["meanTop2Confidence"]=sum(v[i]["top2Confidence"] for v in pairs)/n if n else None
+            metrics[label]["top1CalibrationGap"]=metrics[label]["meanTop1Confidence"]-metrics[label]["top1"] if n else None
+            metrics[label]["top2CalibrationGap"]=metrics[label]["meanTop2Confidence"]-metrics[label]["top2"] if n else None
         half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"models":metrics,"productionApproved":False}
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
