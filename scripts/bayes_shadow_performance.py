@@ -48,8 +48,31 @@ def compare(archive, rows, now, models=MODELS):
         settled+=1
     return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(archive["records"]),"settled":settled,"minimumReview":100,"markets":{m:{model:metrics(pairs[m,model]) for model in models} for m in MARKETS}}
 
+def result_targets(archive,now):
+    """Collect unique historical fixtures from the Bayes ledger itself."""
+    from multi_league_results import within_window
+    targets={}
+    for r in archive["records"].values():
+        try:
+            k=datetime.fromisoformat(r["kickoff"]);g=datetime.fromisoformat(r["generatedAt"])
+            if k.tzinfo is None or g.tzinfo is None or not g<k<=now:continue
+            day=k.astimezone(TR).date().isoformat()
+            if not within_window(day,now):continue
+            h,a=r["match"].split(" – ");code=CODES[r["league"]]
+            ident=canonical_id(day,code,h,a)
+            targets[ident]=dict(date=day,league=code,home=h,away=a,result=None)
+        except (ValueError,TypeError,KeyError,AttributeError):continue
+    return targets
+
+def fresh_bayes_results(archive,now):
+    from multi_league_results import build_report,verified_rows
+    report=build_report(result_targets(archive,now),now)
+    return verified_rows(report,datetime.now(TR))
+
+
 if __name__=="__main__":
     now=datetime.now(TR)
     p=Path("bayes_shadow_archive.json")
     archive=json.loads(p.read_text()) if p.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
-    print(json.dumps(compare(archive,load_verified(".",now),now),ensure_ascii=False,indent=2))
+    rows=fresh_bayes_results(archive,now)
+    print(json.dumps(compare(archive,rows,datetime.now(TR)),ensure_ascii=False,indent=2))

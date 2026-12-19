@@ -51,9 +51,10 @@ jobs:
       - name: Check prospective comparison
         run: |
           PYTHONPATH=scripts python - <<'PY'
-          from bayes_shadow_performance import compare, TR
+          from bayes_shadow_performance import compare, result_targets, TR
           from datetime import datetime
           r=compare({"mode":"research_only","productionApproved":False,"records":{}},[],datetime.now(TR))
+          assert result_targets({"records":{}},datetime.now(TR))=={}
           assert r["settled"]==0 and r["productionApproved"] is False
           assert all(v is None for m in r["markets"].values() for v in m.values())
           PY
