@@ -73,6 +73,19 @@ class HistoryFallbackTest(unittest.TestCase):
             ("amed", "alanyaspor")
         )
 
+    def test_recent_reconciliation(self):
+        from historical_source_quality import reconciled_research_history
+        cutoff=date(2026,12,19)
+        common=[(date(2026,10,i),"a","b",1,0) for i in range(1,6)]
+        recent=(date(2026,12,15),"a","c",0,0)
+        old=(date(2026,11,1),"b","c",2,0)
+        conflict=(date(2026,12,14),"a","b",1,0)
+        rows,audit=reconciled_research_history(common+[conflict],common+[recent,old,(*conflict[:3],2,0)],cutoff)
+        self.assertEqual(rows,common+[recent])
+        self.assertEqual(audit["singleSourceRecentRows"],1)
+        rows,audit=reconciled_research_history([], [recent],cutoff)
+        self.assertEqual(rows,[])
+
     def test_bad_schema_rejected(self):
         with self.assertRaises(ValueError):
             history_fallback(

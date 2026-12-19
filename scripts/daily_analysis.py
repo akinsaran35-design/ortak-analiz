@@ -120,7 +120,7 @@ report = {
 
 from schedule_first import boards,select,FIXTURE_WINDOW_DAYS
 from daily_history_integrity import clean_history
-from historical_source_quality import corroborated_history
+from historical_source_quality import reconciled_research_history
 from league_config import ODDS_CODES
 schedule_boards=boards(now)
 history_archive=history_cache.read()
@@ -211,7 +211,7 @@ for league, code in LEAGUES.items():
             if fallback_history is None:
                 try:
                     fallback_history,fallback_source=history_fallback(league,code,today)
-                    fallback_history,comparison=corroborated_history(canonical_rows,fallback_history,today)
+                    fallback_history,comparison=reconciled_research_history(canonical_rows,fallback_history,today)
                     diagnostic["fallbackSourceComparison"]={k:v for k,v in comparison.items() if k!="conflicts"}
                     diagnostic["fallbackSourceComparison"]["scoreConflicts"]=len(comparison["conflicts"])
                     if not comparison["predictionEligible"] or diagnostic["historyIntegrity"]["conflicts"] or diagnostic["historyIntegrity"]["invalid"]:
@@ -229,7 +229,7 @@ for league, code in LEAGUES.items():
                     home_stats,away_stats=hs,aws
                     home_error,away_error=None,None
                     candidate_history_through=fallback_latest
-                    candidate_source=fallback_source
+                    candidate_source=fallback_source + (' | single-source recent research supplement' if diagnostic['fallbackSourceComparison'].get('singleSourceRecentRows') else '')
                     diagnostic["fallbackCandidates"]+=1
             if candidate_history_through is None or (today-candidate_history_through).days>21:
                 diagnostic["excluded"]["staleHistory"]=diagnostic["excluded"].get("staleHistory",0)+1
