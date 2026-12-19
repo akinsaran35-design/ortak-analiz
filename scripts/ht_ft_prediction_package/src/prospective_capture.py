@@ -244,6 +244,11 @@ if __name__=="__main__":
     research_path=Path("htft_half_research_archive.json")
     research_old=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     research_rows=[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2" and r.get("halfResearch")]
+    state_path=Path("htft_half_state_archive.json")
+    state_old=json.loads(state_path.read_text()) if state_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    state=merge(state_old,[r for r in research_rows if "halfState" in r["halfResearch"]],stamp)
+    state_path.write_text(json.dumps(state,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    print(json.dumps({"halfStateArchived":len(state["records"]),"halfStateAdded":len(state["records"])-len(state_old["records"])}))
     research=merge(research_old,research_rows,stamp)
     research_path.write_text(json.dumps(research,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"halfResearchArchived":len(research["records"]),"halfResearchAdded":len(research["records"])-len(research_old["records"])}))
