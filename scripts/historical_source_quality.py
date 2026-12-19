@@ -38,6 +38,17 @@ def corroborated_history(primary,secondary,cutoff):
     audit["predictionEligible"]=len(rows)>=MIN_AGREEMENT and not ab and not bb and not ai and not bi
     return rows,audit
 
+def reconciled_research_history(primary,secondary,cutoff):
+    """Keep corroborated history; supplement recent nonconflicting CSV finals for research only."""
+    rows,audit=corroborated_history(primary,secondary,cutoff)
+    a,ab,ai=index(primary,cutoff);b,bb,bi=index(secondary,cutoff)
+    additions=[]
+    if audit["predictionEligible"]:
+        additions=[(*k,*b[k]) for k in sorted(set(b)-set(a)) if 0<(cutoff-k[0]).days<=21]
+    audit["singleSourceRecentRows"]=len(additions)
+    return sorted(rows+additions),audit
+
+
 def probe(entry,cutoff,fetcher=fetch,loader=history_fallback):
     label,code,_=entry
     year=cutoff.year-(cutoff.month<7);season=f"{year}-{str(year+1)[-2:]}"
