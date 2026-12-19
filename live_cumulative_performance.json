@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-19T04:19:38.513Z",
+  "updatedAt": "2026-12-19T04:58:10.243Z",
   "recorded": 501,
   "counts": {
-    "evaluated": 174,
-    "pending": 326,
+    "evaluated": 177,
+    "pending": 323,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 174,
-      "correct": 141,
-      "incorrect": 33,
+      "tested": 177,
+      "correct": 143,
+      "incorrect": 34,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8103448275862069,
-      "brier": 0.1580897680357443
+      "accuracy": 0.807909604519774,
+      "brier": 0.15816834253040013
     },
     "over15": {
-      "tested": 126,
-      "correct": 84,
+      "tested": 127,
+      "correct": 85,
       "incorrect": 42,
-      "excludedAlreadyReached": 48,
-      "accuracy": 0.6666666666666666,
-      "brier": 0.21356141044217852
+      "excludedAlreadyReached": 50,
+      "accuracy": 0.6692913385826772,
+      "brier": 0.21228444082606257
     },
     "over25": {
-      "tested": 153,
-      "correct": 94,
-      "incorrect": 59,
+      "tested": 156,
+      "correct": 96,
+      "incorrect": 60,
       "excludedAlreadyReached": 21,
-      "accuracy": 0.6143790849673203,
-      "brier": 0.2571267718276738
+      "accuracy": 0.6153846153846154,
+      "brier": 0.25666465787895376
     }
   },
   "rows": [
@@ -15301,7 +15301,32 @@
         "over15": 0.7733146030388098,
         "over25": 0.536724785432351
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        6
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261218",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9407515855796295
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7733146030388098
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.536724785432351
+        }
+      }
     },
     {
       "key": "ger.2:401885015",
@@ -15510,7 +15535,30 @@
         "over15": 1,
         "over25": 0.6920376604822761
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261218",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6920376604822761
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6920376604822761
+        }
+      }
     },
     {
       "key": "ned.2:401876078",
@@ -15740,7 +15788,30 @@
         "over15": 1,
         "over25": 0.9241680046140888
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        5
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261218",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ITA_1_serie-a/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9241680046140888
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9241680046140888
+        }
+      }
     },
     {
       "key": "eng.3:401880057",
