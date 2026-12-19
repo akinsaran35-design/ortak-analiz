@@ -6,6 +6,8 @@ from publication_retry import safe_paths,fresh_reports
 class RetryTests(unittest.TestCase):
     def test_paths(self):
         self.assertTrue(safe_paths({"extra_ml_prospective_ledger.json","extra_ml_frozen.cbm"}))
+        self.assertTrue(safe_paths({"htft_prospective_performance.json","htft_v2_performance.json"}))
+        self.assertFalse(safe_paths({"htft_v2_performance.json","daily.json"}))
         self.assertFalse(safe_paths(set()))
         self.assertFalse(safe_paths({"daily.json","extra_ml_prospective_ledger.json"}))
         self.assertFalse(safe_paths({"scripts/daily_analysis.py"}))
