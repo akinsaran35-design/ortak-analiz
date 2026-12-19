@@ -1,6 +1,10 @@
 name: HT FT Prospective Capture
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/htft-prospective.yml'
+      - 'scripts/ht_ft_prediction_package/**'
   schedule:
     - cron: '*/15 * * * *'
     - cron: '45 2,7,11,15,21 * * *'
@@ -45,13 +49,33 @@ jobs:
           assert set(p)==CODES and set(m)==MARKETS and abs(sum(p.values())-1)<1e-9
           assert all(0<=v<=1 for v in [*p.values(),*m.values()])
           PY
+      - name: Verify halftime state challenger
+        run: |
+          PYTHONPATH=scripts/ht_ft_prediction_package/src python - <<'PY'
+          import pandas as pd
+          from prospective_capture import state_adjusted_half_distribution
+          from prospective_archive import CODES, MARKETS
+          rows=pd.DataFrame([dict(home='A',away='B',ht_hg=i%3,ht_ag=(i+1)%3,sh_hg=1,sh_ag=1,ft_hg=i%3+1,ft_ag=(i+1)%3+1) for i in range(120)])
+          for means in ([0.,0.],[1.5,1.2],[4.,3.]):
+              p,m=state_adjusted_half_distribution({'expectedGoals':means},rows,'A','B')
+              assert set(p)==CODES and set(m)==MARKETS
+              assert abs(sum(p.values())-1)<1e-9
+              assert all(0<=v<=1 for v in [*p.values(),*m.values()])
+              assert m['both_halves_btts_yes']<=min(m['ht_btts_yes'],m['sh_btts_yes'])+1e-9
+              assert m['sh_over_05']>=m['sh_over_15']>=m['sh_over_25']
+              if means==[0.,0.]:assert p['DD']==1 and m['both_halves_btts_no']==1
+          PY
       - name: Capture future fixtures
+        if: github.ref == 'refs/heads/main'
         run: python scripts/ht_ft_prediction_package/src/prospective_capture.py
       - name: Remove cached current-season CSV before verification
+        if: github.ref == 'refs/heads/main'
         run: mkdir -p scripts/ht_ft_prediction_package/data && find scripts/ht_ft_prediction_package/data -name '*_2627.csv' -delete
       - name: Verify halftime and fulltime results
+        if: github.ref == 'refs/heads/main'
         run: python scripts/ht_ft_prediction_package/src/prospective_results.py
       - name: Publish research archive and performance only
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
