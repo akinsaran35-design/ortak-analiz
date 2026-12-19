@@ -77,9 +77,66 @@ def enriched_half_distribution(preview, history, home, away, *, recent_venue=Fal
     goals["both_halves_btts_no"]=(1-x)*(1-y)
     return htft,goals
 
+def state_adjusted_half_distribution(preview, history, home, away):
+    """Prematch scenario mixture: learn second-half scoring by halftime state."""
+    import math
+    means=preview["expectedGoals"]
+    if len(means)!=2 or not all(math.isfinite(v) and 0<=v<=10 for v in means):raise ValueError("means")
+    def share(team, scored):
+        rows=history.loc[(history.home==team)|(history.away==team)].tail(20)
+        if len(rows)<10:raise ValueError("half history")
+        first=total=0.
+        for x in rows.itertuples():
+            own=x.home==team
+            use=own if scored else not own
+            first+=x.ht_hg if use else x.ht_ag
+            total+=x.ft_hg if use else x.ft_ag
+        return (first+4.5)/(total+10)
+    fractions=[(share(home,True)+share(away,False))/2,(share(away,True)+share(home,False))/2]
+    first=[m*f for m,f in zip(means,fractions)]
+    second=[m-v for m,v in zip(means,first)]
+    # League historical state rates, shrunk toward unconditional second-half rates.
+    sign=lambda n:"H" if n>0 else "A" if n<0 else "D"
+    buckets={k:[] for k in "HDA"}
+    for x in history.tail(1000).itertuples():
+        buckets[sign(x.ht_hg-x.ht_ag)].append((x.sh_hg,x.sh_ag))
+    allrows=[v for rows in buckets.values() for v in rows]
+    if len(allrows)<100:raise ValueError("league history")
+    avg=[sum(v[i] for v in allrows)/len(allrows) for i in range(2)]
+    if min(avg)<=0:raise ValueError("league rates")
+    rates={k:[second[i]*max(.65,min(1.5,(sum(v[i] for v in rows)+40*avg[i])/(len(rows)+40)/avg[i])) for i in range(2)] for k,rows in buckets.items()}
+    def mass(l):
+        p=[math.exp(-l)]
+        for i in range(1,31):p.append(p[-1]*l/i)
+        z=sum(p)
+        return [v/z for v in p]
+    htft={a+b:0. for a in "HDA" for b in "HDA"}
+    goals={k:0. for k in MARKETS}
+    for h,p in enumerate(mass(first[0])):
+        for a,q in enumerate(mass(first[1])):
+            w=p*q
+            if w<1e-14:continue
+            state=sign(h-a)
+            for sh,u in enumerate(mass(rates[state][0])):
+                for sa,v in enumerate(mass(rates[state][1])):
+                    weight=w*u*v
+                    if weight<1e-16:continue
+                    htft[state+sign(h+sh-a-sa)]+=weight
+                    b1,b2=h>0 and a>0,sh>0 and sa>0
+                    goals["ht_btts_yes"]+=weight*b1
+                    goals["sh_btts_yes"]+=weight*b2
+                    goals["both_halves_btts_yes"]+=weight*(b1 and b2)
+                    goals["both_halves_btts_no"]+=weight*(not b1 and not b2)
+                    for prefix,total in (("ht",h+a),("sh",sh+sa)):
+                        for n,suffix in ((0,"05"),(1,"15"),(2,"25")):
+                            goals[prefix+"_over_"+suffix]+=weight*(total>n)
+    z=sum(htft.values())
+    return {k:v/z for k,v in htft.items()},{k:min(1.,max(0.,v/z)) for k,v in goals.items()}
+
 def half_model_challengers(preview,history,home,away):
     """Research alternatives on the same prematch history; never overwrite frozen V2."""
     result={}
+    result["halfState"]=state_adjusted_half_distribution(preview,history,home,away)
     result["recentVenue"]=enriched_half_distribution(preview,history,home,away,recent_venue=True)
     xg=preview.get("xgResearch") or {}
     if xg.get("source")=="pitchapi_lightgbm_calibrated" and xg.get("productionApproved") is False:
