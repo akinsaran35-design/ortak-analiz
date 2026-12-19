@@ -209,7 +209,8 @@ if __name__=="__main__":
     state_report=report(state_archive,matches,datetime.now(timezone.utc))
     for name in ("recentVenue","xgRecentVenue","halfState"):
         selected=state_archive if name=="halfState" else research_archive
-        completed={r["id"]:r for r in state_report["rows"] if r["status"]=="verified"} if name=="halfState" else research_completed
+        selected_report=state_report if name=="halfState" else research_report
+        completed={r["id"]:r for r in selected_report["rows"] if r["status"]=="verified"}
         pairs=[]
         for ident,item in completed.items():
             row=selected["records"][ident]
@@ -238,7 +239,7 @@ if __name__=="__main__":
             metrics[label]["meanTop2Confidence"]=sum(v[i]["top2Confidence"] for v in pairs)/n if n else None
             metrics[label]["top1CalibrationGap"]=metrics[label]["meanTop1Confidence"]-metrics[label]["top1"] if n else None
             metrics[label]["top2CalibrationGap"]=metrics[label]["meanTop2Confidence"]-metrics[label]["top2"] if n else None
-        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"models":metrics,"productionApproved":False}
+        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"settlementScope":"verified_only","models":metrics,"productionApproved":False}
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
     result["pairedComparison"]=comparison
