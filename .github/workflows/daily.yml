@@ -319,6 +319,7 @@ jobs:
       - name: Independent reliability gate before publication
         if: github.ref == 'refs/heads/main'
         run: |
+          python scripts/test_publication_retry.py
           python scripts/test_reliability_audit.py
           python scripts/reliability_audit.py --check-age --output /tmp/reliability-report.json
       - name: Upload prepublication reliability evidence
