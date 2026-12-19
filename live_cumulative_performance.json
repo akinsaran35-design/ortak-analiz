@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-19T06:49:35.936Z",
-  "recorded": 508,
+  "updatedAt": "2026-12-19T07:35:49.274Z",
+  "recorded": 510,
   "counts": {
-    "evaluated": 179,
-    "pending": 328,
+    "evaluated": 180,
+    "pending": 329,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 179,
-      "correct": 143,
+      "tested": 180,
+      "correct": 144,
       "incorrect": 36,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.7988826815642458,
-      "brier": 0.16270771196813347
+      "accuracy": 0.8,
+      "brier": 0.16184561236973077
     },
     "over15": {
-      "tested": 128,
-      "correct": 86,
+      "tested": 129,
+      "correct": 87,
       "incorrect": 42,
       "excludedAlreadyReached": 51,
-      "accuracy": 0.671875,
-      "brier": 0.21091717380000524
+      "accuracy": 0.6744186046511628,
+      "brier": 0.20934052736942885
     },
     "over25": {
-      "tested": 157,
+      "tested": 158,
       "correct": 97,
-      "incorrect": 60,
+      "incorrect": 61,
       "excludedAlreadyReached": 22,
-      "accuracy": 0.6178343949044586,
-      "brier": 0.2550446292196676
+      "accuracy": 0.6139240506329114,
+      "brier": 0.2565415374753664
     }
   },
   "rows": [
@@ -15811,7 +15811,32 @@
         "over15": 0.9132256705260707,
         "over25": 0.7011106429231325
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261218",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9132256705260707
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9132256705260707
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.7011106429231325
+        }
+      }
     },
     {
       "key": "it.1:401874996",
@@ -16040,6 +16065,52 @@
         "atLeastOne": 0.7106157820609494,
         "over15": 1,
         "over25": 0.7106157820609494
+      },
+      "status": "pending"
+    },
+    {
+      "key": "jpn.1:401877500",
+      "league": "jpn.1",
+      "eventId": "401877500",
+      "home": "Kawasaki Frontale",
+      "away": "Kashiwa Reysol",
+      "minute": 32,
+      "observedClock": "32'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 32,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-19T07:35:49.274Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.855334823361005,
+        "over15": 0.5756488151922812,
+        "over25": 0.30528567396251494
+      },
+      "status": "pending"
+    },
+    {
+      "key": "jpn.1:401877494",
+      "league": "jpn.1",
+      "eventId": "401877494",
+      "home": "Gamba Osaka",
+      "away": "Machida Zelvia",
+      "minute": 32,
+      "observedClock": "32'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 32,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-19T07:35:49.274Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8907349278811028,
+        "over15": 0.6488244079963614,
+        "over25": 0.38103206367233855
       },
       "status": "pending"
     }
