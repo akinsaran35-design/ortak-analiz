@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-19T04:58:10.243Z",
-  "recorded": 501,
+  "updatedAt": "2026-12-19T05:29:31.805Z",
+  "recorded": 503,
   "counts": {
-    "evaluated": 177,
+    "evaluated": 179,
     "pending": 323,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 177,
+      "tested": 179,
       "correct": 143,
-      "incorrect": 34,
+      "incorrect": 36,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.807909604519774,
-      "brier": 0.15816834253040013
+      "accuracy": 0.7988826815642458,
+      "brier": 0.16270771196813347
     },
     "over15": {
-      "tested": 127,
-      "correct": 85,
+      "tested": 128,
+      "correct": 86,
       "incorrect": 42,
-      "excludedAlreadyReached": 50,
-      "accuracy": 0.6692913385826772,
-      "brier": 0.21228444082606257
+      "excludedAlreadyReached": 51,
+      "accuracy": 0.671875,
+      "brier": 0.21091717380000524
     },
     "over25": {
-      "tested": 156,
-      "correct": 96,
+      "tested": 157,
+      "correct": 97,
       "incorrect": 60,
-      "excludedAlreadyReached": 21,
-      "accuracy": 0.6153846153846154,
-      "brier": 0.25666465787895376
+      "excludedAlreadyReached": 22,
+      "accuracy": 0.6178343949044586,
+      "brier": 0.2550446292196676
     }
   },
   "rows": [
@@ -15372,7 +15372,28 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261218",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.9072435258503211
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "ger.2:401885012",
@@ -15418,7 +15439,32 @@
         "over15": 0.19306543318452363,
         "over25": 0.04816802228677519
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261218",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.5529855325573564
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.19306543318452363
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.04816802228677519
+        }
+      }
     },
     {
       "key": "sco.2:401878503",
@@ -15833,6 +15879,52 @@
         "atLeastOne": 0.7347239048793097,
         "over15": 0.38270673738582217,
         "over25": 0.14914614054093678
+      },
+      "status": "pending"
+    },
+    {
+      "key": "jpn.1:401877502",
+      "league": "jpn.1",
+      "eventId": "401877502",
+      "home": "Mito Hollyhock",
+      "away": "FC Tokyo",
+      "minute": 24,
+      "observedClock": "24'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 24,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-19T05:29:31.805Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6532874606632864,
+        "over15": 0.2860289930695823,
+        "over25": 0.09151802689958344
+      },
+      "status": "pending"
+    },
+    {
+      "key": "jpn.1:401877499",
+      "league": "jpn.1",
+      "eventId": "401877499",
+      "home": "Nagoya Grampus",
+      "away": "Sanfrecce Hiroshima",
+      "minute": 26,
+      "observedClock": "26'",
+      "observedStatus": "STATUS_FIRST_HALF",
+      "elapsed": 26,
+      "firstHalfAdded": 0,
+      "recordedAt": "2026-12-19T05:29:31.805Z",
+      "score": [
+        0,
+        2
+      ],
+      "probabilities": {
+        "atLeastOne": 0.8129146737689334,
+        "over15": 1,
+        "over25": 0.8129146737689334
       },
       "status": "pending"
     }
