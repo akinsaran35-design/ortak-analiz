@@ -138,7 +138,7 @@ function verifiedFixtureRows(data,now){
  if(typeof g.home!=="string"||typeof g.away!=="string"||!g.home.trim()||!g.away.trim()||g.home===g.away||typeof g.league!=="string"||!g.league.trim()||!/^\d+$/.test(g.eventId)||g.state!=="pre"||g.status!=="STATUS_SCHEDULED"||!valid(g.date,g.kickoff))continue;
  // Preserve existing model rows only for an exact, current ESPN fixture identity.
  const match=g.home+" – "+g.away;
- const matches=!stale&&scheduleBound(data,"daily",now)?originals.filter(r=>r.league===g.league&&r.date===g.date&&r.fixtureSource==="ESPN"&&String(r.fixtureEventId)===String(g.eventId)&&Date.parse(r.fixtureKickoff)===Date.parse(g.kickoff)&&norm(r.match)===norm(match)):[];
+ const matches=!stale&&scheduleBound(data,"daily",now)?originals.filter(r=>r.league===g.league&&r.date===g.date&&r.fixtureSource==="ESPN"&&String(r.fixtureEventId)===String(g.eventId)&&Date.parse(r.fixtureKickoff)===Date.parse(g.kickoff)):[];
  const original=matches.length===1&&arr(data.daily.upcoming).filter(r=>key(r)===key(matches[0])).length===1&&arr(data.daily.candidates).filter(r=>key(r)===key(matches[0])).length<=1?matches[0]:null;
  const before=out.length;
  add(g.league,g.date,match,g.kickoff,independent.updatedAt,original);
