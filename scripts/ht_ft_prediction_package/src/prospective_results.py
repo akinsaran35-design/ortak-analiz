@@ -99,7 +99,7 @@ def report(archive,matches,now,reader=read):
             if len(evidence)<2:
                 if len(evidence)==1:
                     source,(ht,ft)=next(iter(evidence.items()))
-                    item.update(status="provisional",ht=ht,ft=ft,sources=[source],reason="Second independent source pending")
+                    item.update(status="provisional",ht=ht,ft=ft,sources=[source],reason="Second independent source pending",sourceDiagnostics=errors)
                 else:
                     item.update(status="unverified",reason="; ".join(errors)[:180])
             elif any(v!=next(iter(evidence.values())) for v in evidence.values()):
@@ -239,7 +239,9 @@ if __name__=="__main__":
             metrics[label]["meanTop2Confidence"]=sum(v[i]["top2Confidence"] for v in pairs)/n if n else None
             metrics[label]["top1CalibrationGap"]=metrics[label]["meanTop1Confidence"]-metrics[label]["top1"] if n else None
             metrics[label]["top2CalibrationGap"]=metrics[label]["meanTop2Confidence"]-metrics[label]["top2"] if n else None
-        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"settlementScope":"verified_only","models":metrics,"productionApproved":False}
+        settlement_counts=Counter(item["status"] for item in selected_report["rows"] if name in selected["records"][item["id"]].get("halfResearch",{}))
+        settlement_counts["verifiedExcludedFromComparison"]=settlement_counts["verified"]-n
+        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"settlementScope":"verified_only","settlementCounts":dict(settlement_counts),"models":metrics,"productionApproved":False}
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
     result["pairedComparison"]=comparison
