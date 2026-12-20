@@ -1,11 +1,6 @@
 name: API Football coverage probe
 on:
   workflow_dispatch:
-  push:
-    branches: [research/api-football-coverage]
-    paths:
-      - '.github/workflows/api-football-coverage.yml'
-      - 'scripts/api_football_coverage.py'
 permissions:
   contents: read
 jobs:
