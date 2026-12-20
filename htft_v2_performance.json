@@ -1,7 +1,7 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-20T06:10:49.028846+00:00",
+  "updatedAt": "2026-12-20T06:40:12.176464+00:00",
   "archived": 129,
   "settled": 53,
   "counts": {
@@ -3605,6 +3605,181 @@
       ]
     }
   ],
+  "halfResearchObservedComparison": {
+    "recentVenue": {
+      "archived": 100,
+      "matches": 66,
+      "settlementScope": "verified_and_single_source",
+      "settlementCounts": {
+        "provisional": 42,
+        "pending": 34,
+        "verified": 24,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": 0.3484848484848485,
+          "top2": 0.5606060606060606,
+          "logLoss": 1.8704966611032343,
+          "marketBrier": {
+            "both_halves_btts_no": 0.2551289707978785,
+            "both_halves_btts_yes": 0.04433338867823406,
+            "ht_btts_yes": 0.19875061321128676,
+            "ht_over_05": 0.1413594075393705,
+            "ht_over_15": 0.2566018301516974,
+            "ht_over_25": 0.10839626377621112,
+            "sh_btts_yes": 0.20254069546359021,
+            "sh_over_05": 0.177309994418361,
+            "sh_over_15": 0.24980403234571744,
+            "sh_over_25": 0.19748654640271335
+          },
+          "multiclassBrier": 0.7966421005094498,
+          "meanTop1Confidence": 0.2899476301351132,
+          "meanTop2Confidence": 0.47317909173240064,
+          "top1CalibrationGap": -0.0585372183497353,
+          "top2CalibrationGap": -0.08742696887365992
+        },
+        "challenger": {
+          "top1": 0.36363636363636365,
+          "top2": 0.5606060606060606,
+          "logLoss": 1.8586271780894905,
+          "marketBrier": {
+            "both_halves_btts_no": 0.25557480656098036,
+            "both_halves_btts_yes": 0.044305589162568056,
+            "ht_btts_yes": 0.19751248660945286,
+            "ht_over_05": 0.13934480313743114,
+            "ht_over_15": 0.25287532225707593,
+            "ht_over_25": 0.10662917336226789,
+            "sh_btts_yes": 0.2026690159596466,
+            "sh_over_05": 0.17755009211809358,
+            "sh_over_15": 0.25005846228079814,
+            "sh_over_25": 0.19842018556316554
+          },
+          "multiclassBrier": 0.7940799458610192,
+          "meanTop1Confidence": 0.28932806133584654,
+          "meanTop2Confidence": 0.4736459467151336,
+          "top1CalibrationGap": -0.0743083023005171,
+          "top2CalibrationGap": -0.08696011389092695
+        }
+      },
+      "productionApproved": false
+    },
+    "xgRecentVenue": {
+      "archived": 24,
+      "matches": 19,
+      "settlementScope": "verified_and_single_source",
+      "settlementCounts": {
+        "pending": 5,
+        "provisional": 10,
+        "verified": 9,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": 0.5789473684210527,
+          "top2": 0.7368421052631579,
+          "logLoss": 1.5051897735307285,
+          "marketBrier": {
+            "both_halves_btts_no": 0.23671115277385313,
+            "both_halves_btts_yes": 0.0499584297638922,
+            "ht_btts_yes": 0.13776595307099196,
+            "ht_over_05": 0.13935843202097353,
+            "ht_over_15": 0.22604015866207935,
+            "ht_over_25": 0.1698877819225142,
+            "sh_btts_yes": 0.20385535358295168,
+            "sh_over_05": 0.24125361949168445,
+            "sh_over_15": 0.25925364195621503,
+            "sh_over_25": 0.19990039225956252
+          },
+          "multiclassBrier": 0.676210810220088,
+          "meanTop1Confidence": 0.30817168747841134,
+          "meanTop2Confidence": 0.4953316669879381,
+          "top1CalibrationGap": -0.2707756809426413,
+          "top2CalibrationGap": -0.24151043827521973
+        },
+        "challenger": {
+          "top1": 0.5263157894736842,
+          "top2": 0.7368421052631579,
+          "logLoss": 1.5701884668477812,
+          "marketBrier": {
+            "both_halves_btts_no": 0.23785109348709824,
+            "both_halves_btts_yes": 0.04889112981242482,
+            "ht_btts_yes": 0.13307362002669948,
+            "ht_over_05": 0.14709001868154745,
+            "ht_over_15": 0.23626784227804032,
+            "ht_over_25": 0.15993135141309664,
+            "sh_btts_yes": 0.20575893246303276,
+            "sh_over_05": 0.2377426479957949,
+            "sh_over_15": 0.27217247261286903,
+            "sh_over_25": 0.20953703886512606
+          },
+          "multiclassBrier": 0.7122029622839591,
+          "meanTop1Confidence": 0.3058023675894947,
+          "meanTop2Confidence": 0.49723922344011445,
+          "top1CalibrationGap": -0.2205134218841895,
+          "top2CalibrationGap": -0.2396028818230434
+        }
+      },
+      "productionApproved": false
+    },
+    "halfState": {
+      "archived": 38,
+      "matches": 4,
+      "settlementScope": "verified_and_single_source",
+      "settlementCounts": {
+        "pending": 34,
+        "provisional": 4,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": 0.25,
+          "top2": 0.5,
+          "logLoss": 1.70286645160238,
+          "marketBrier": {
+            "both_halves_btts_no": 0.30834402230959557,
+            "both_halves_btts_yes": 0.006182299873444383,
+            "ht_btts_yes": 0.21073128444013575,
+            "ht_over_05": 0.1871251503404081,
+            "ht_over_15": 0.32324367325563114,
+            "ht_over_25": 0.025183652201664852,
+            "sh_btts_yes": 0.1132276161605811,
+            "sh_over_05": 0.33399813923900523,
+            "sh_over_15": 0.296204086603582,
+            "sh_over_25": 0.08708048023733363
+          },
+          "multiclassBrier": 0.7689418772141869,
+          "meanTop1Confidence": 0.33002891991552263,
+          "meanTop2Confidence": 0.5055129134692583,
+          "top1CalibrationGap": 0.08002891991552263,
+          "top2CalibrationGap": 0.005512913469258307
+        },
+        "challenger": {
+          "top1": 0.25,
+          "top2": 0.25,
+          "logLoss": 1.7274948121524614,
+          "marketBrier": {
+            "both_halves_btts_no": 0.30983121909668715,
+            "both_halves_btts_yes": 0.0057303175249312195,
+            "ht_btts_yes": 0.21042161890085057,
+            "ht_over_05": 0.19176502647827703,
+            "ht_over_15": 0.34682199514308,
+            "ht_over_25": 0.01986997662725319,
+            "sh_btts_yes": 0.12369182176250522,
+            "sh_over_05": 0.3406762989197599,
+            "sh_over_15": 0.3212449653961822,
+            "sh_over_25": 0.10030874370908449
+          },
+          "multiclassBrier": 0.7840120618121241,
+          "meanTop1Confidence": 0.32475559843300594,
+          "meanTop2Confidence": 0.5100962909734303,
+          "top1CalibrationGap": 0.07475559843300594,
+          "top2CalibrationGap": 0.26009629097343034
+        }
+      },
+      "productionApproved": false
+    }
+  },
   "halfResearchComparison": {
     "recentVenue": {
       "archived": 100,
@@ -3614,7 +3789,7 @@
         "provisional": 42,
         "pending": 34,
         "verified": 24,
-        "verifiedExcludedFromComparison": 0
+        "eligibleExcludedFromComparison": 0
       },
       "models": {
         "eloV2": {
@@ -3672,7 +3847,7 @@
         "pending": 5,
         "provisional": 10,
         "verified": 9,
-        "verifiedExcludedFromComparison": 0
+        "eligibleExcludedFromComparison": 0
       },
       "models": {
         "eloV2": {
@@ -3729,7 +3904,7 @@
       "settlementCounts": {
         "pending": 34,
         "provisional": 4,
-        "verifiedExcludedFromComparison": 0
+        "eligibleExcludedFromComparison": 0
       },
       "models": {
         "eloV2": {
