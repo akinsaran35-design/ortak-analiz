@@ -31479,6 +31479,662 @@
       },
       "archivedAt": "2026-12-19T08:55:00.732766+03:00",
       "model": "elo_shots_poisson_frozen"
+    },
+    "Portekiz Primeira Liga|401885363": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-14",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-11",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-22",
+      "league": "Portekiz Primeira Liga",
+      "match": "Sporting Clube de Braga – Académico de Viseu FC",
+      "eventId": "401885363",
+      "kickoff": "2026-12-22T18:45:00+00:00",
+      "generatedAt": "2026-12-20T08:54:24.752083+03:00",
+      "historyCutoffExclusive": "2026-12-20",
+      "expectedGoals": [
+        1.6691517816022536,
+        0.8636559484320384
+      ],
+      "researchML": {},
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.7,
+          "lightgbm": 0.2
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            1.4277159777010904,
+            1.0797796026321154
+          ],
+          [
+            1.7107373476028442,
+            0.8365278139710427
+          ],
+          [
+            1.6443202025507682,
+            0.8505425919454853
+          ]
+        ],
+        "expectedGoals": [
+          1.6691517816022536,
+          0.8636559484320384
+        ],
+        "markets": {
+          "over15": 0.7193386284810086,
+          "over25": 0.46456131736340983,
+          "btts": 0.4676763624008209
+        },
+        "result": [
+          0.5642410532690458,
+          0.24166658744594693,
+          0.19409235928500743
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.13252585405361633
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11407131601935462
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.11081135109604562
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6702702210958245,
+            0.8709543764012136
+          ],
+          "scales": [
+            1.0157816090228662,
+            0.9471986538949937
+          ],
+          "markets": {
+            "over15": 0.7210581658585697,
+            "over25": 0.4667172181805515,
+            "btts": 0.4720217726108863
+          },
+          "result": [
+            0.5628100459115349,
+            0.24241824816947724,
+            0.19477170591898804
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.13156698372466658
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1145888402649056
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10987620749735479
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.13252585405361633
+        },
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11407131601935462
+        },
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.11081135109604562
+        }
+      ],
+      "hybridAudit": {
+        "status": "historical_holdout_only",
+        "productionApproved": false,
+        "trainMatches": 5406,
+        "tuneMatches": 1065,
+        "testMatches": 1145,
+        "tuneStart": "2025-12-22",
+        "testStart": "2026-05-02",
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.7,
+          "lightgbm": 0.2
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "tuneLogLoss": 2.8673071954116347,
+        "testLogLoss": 3.060814782655033,
+        "baselineTestLogLoss": {
+          "elo": 3.0707864729126153,
+          "xgboost": 3.0518452290779403,
+          "lightgbm": 3.0532375963063467
+        },
+        "beatsBestBaseline": false,
+        "prospectiveValidated": false,
+        "reviewDecision": "reject_promotion",
+        "minimumProspectiveReview": 100,
+        "calibrationScope": "global_goal_rate_scaling",
+        "lightgbmPrimary": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "scales": [
+            1.0157816090228662,
+            0.9471986538949937
+          ],
+          "optimizationSucceeded": true,
+          "testMatches": 1145,
+          "rawLogLoss": 3.0532375963063467,
+          "calibratedLogLoss": 3.058290209970022,
+          "rawMarkets": {
+            "over15": {
+              "brier": 0.15528083194533962,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7844536274326034,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.23435582946835318,
+              "accuracy": 0.6096069868995633,
+              "meanProbability": 0.5556620917077025,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.2416900059061372,
+              "accuracy": 0.5807860262008734,
+              "meanProbability": 0.5592140814589949,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "calibratedMarkets": {
+            "over15": {
+              "brier": 0.1555509477527097,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7771713980024947,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.23526868468258055,
+              "accuracy": 0.6096069868995633,
+              "meanProbability": 0.5452581052096964,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.24211530162073525,
+              "accuracy": 0.5851528384279476,
+              "meanProbability": 0.548016276032051,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "beatsRaw": false,
+          "prospectiveValidated": false,
+          "marketReview": {
+            "over15": {
+              "brierDelta": 0.0002701158073700749,
+              "accuracyDelta": 0.0
+            },
+            "over25": {
+              "brierDelta": 0.000912855214227376,
+              "accuracyDelta": 0.0
+            },
+            "btts": {
+              "brierDelta": 0.0004252957145980396,
+              "accuracyDelta": 0.004366812227074246
+            }
+          },
+          "reviewDecision": "reject_promotion",
+          "referenceModel": "uncalibrated_lightgbm",
+          "minimumProspectiveReview": 100
+        },
+        "lightgbmFeatureAblation": {
+          "testMatches": 1145,
+          "oldFeatureCount": 160,
+          "newFeatureCount": 176,
+          "oldLogLoss": 3.053040647415462,
+          "newLogLoss": 3.0532375963063467,
+          "improvement": -0.0001969488908854327,
+          "dateBootstrap80": [
+            -0.0005668258795498074,
+            0.0001831623664656126
+          ],
+          "dateBootstrap90": [
+            -0.0006715626496511258,
+            0.00028537540273860786
+          ],
+          "dateBootstrap95": [
+            -0.0007473101285050276,
+            0.0003755924190178188
+          ],
+          "exploratorySignal": false,
+          "candidateSignal": false,
+          "promotionEvidence": false,
+          "oldMarkets": {
+            "over15": {
+              "brier": 0.15537797608081585,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7842486050789489,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.2344914529097,
+              "accuracy": 0.6078602620087337,
+              "meanProbability": 0.5553654973012522,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.24168065003520534,
+              "accuracy": 0.5807860262008734,
+              "meanProbability": 0.5590605247226467,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "newMarkets": {
+            "over15": {
+              "brier": 0.15528083194533962,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7844536274326034,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.23435582946835318,
+              "accuracy": 0.6096069868995633,
+              "meanProbability": 0.5556620917077025,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.2416900059061372,
+              "accuracy": 0.5807860262008734,
+              "meanProbability": 0.5592140814589949,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "clearImprovement": false,
+          "productionApproved": false
+        }
+      },
+      "archivedAt": "2026-12-20T08:54:25.039306+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "Portekiz Primeira Liga|401885358": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2026-12-22",
+      "league": "Portekiz Primeira Liga",
+      "match": "Sporting Clube de Portugal – GD Estoril Praia",
+      "eventId": "401885358",
+      "kickoff": "2026-12-22T20:45:00+00:00",
+      "generatedAt": "2026-12-20T08:54:24.758749+03:00",
+      "historyCutoffExclusive": "2026-12-20",
+      "expectedGoals": [
+        2.177148135813231,
+        0.8522909075354592
+      ],
+      "researchML": {},
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.7,
+          "lightgbm": 0.2
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "componentRates": [
+          [
+            2.158336867565523,
+            0.8176826544124457
+          ],
+          [
+            2.166646718978882,
+            0.8541460886597634
+          ],
+          [
+            2.223308728857308,
+            0.8631019001619016
+          ]
+        ],
+        "expectedGoals": [
+          2.177148135813231,
+          0.8522909075354592
+        ],
+        "markets": {
+          "over15": 0.8051576081306266,
+          "over25": 0.5833357637893284,
+          "btts": 0.5085036698437438
+        },
+        "result": [
+          0.6765546434339699,
+          0.1893204678356143,
+          0.13412488873041598
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.11456894781700455
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10526810514666356
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09762766883409542
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.25839611795326,
+            0.8838150897379075
+          ],
+          "scales": [
+            1.0157816090228662,
+            0.9471986538949937
+          ],
+          "markets": {
+            "over15": 0.8211095111147781,
+            "over25": 0.6079053078037854,
+            "btts": 0.5254657190888963
+          },
+          "result": [
+            0.6842714814887905,
+            0.18323420045464875,
+            0.13249431805656078
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.11013497386857433
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09753379665599807
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09733895181293611
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.11456894781700455
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.10526810514666356
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09762766883409542
+        }
+      ],
+      "hybridAudit": {
+        "status": "historical_holdout_only",
+        "productionApproved": false,
+        "trainMatches": 5406,
+        "tuneMatches": 1065,
+        "testMatches": 1145,
+        "tuneStart": "2025-12-22",
+        "testStart": "2026-05-02",
+        "weights": {
+          "elo": 0.1,
+          "xgboost": 0.7,
+          "lightgbm": 0.2
+        },
+        "goalScales": [
+          1.0,
+          0.925
+        ],
+        "tuneLogLoss": 2.8673071954116347,
+        "testLogLoss": 3.060814782655033,
+        "baselineTestLogLoss": {
+          "elo": 3.0707864729126153,
+          "xgboost": 3.0518452290779403,
+          "lightgbm": 3.0532375963063467
+        },
+        "beatsBestBaseline": false,
+        "prospectiveValidated": false,
+        "reviewDecision": "reject_promotion",
+        "minimumProspectiveReview": 100,
+        "calibrationScope": "global_goal_rate_scaling",
+        "lightgbmPrimary": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "scales": [
+            1.0157816090228662,
+            0.9471986538949937
+          ],
+          "optimizationSucceeded": true,
+          "testMatches": 1145,
+          "rawLogLoss": 3.0532375963063467,
+          "calibratedLogLoss": 3.058290209970022,
+          "rawMarkets": {
+            "over15": {
+              "brier": 0.15528083194533962,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7844536274326034,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.23435582946835318,
+              "accuracy": 0.6096069868995633,
+              "meanProbability": 0.5556620917077025,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.2416900059061372,
+              "accuracy": 0.5807860262008734,
+              "meanProbability": 0.5592140814589949,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "calibratedMarkets": {
+            "over15": {
+              "brier": 0.1555509477527097,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7771713980024947,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.23526868468258055,
+              "accuracy": 0.6096069868995633,
+              "meanProbability": 0.5452581052096964,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.24211530162073525,
+              "accuracy": 0.5851528384279476,
+              "meanProbability": 0.548016276032051,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "beatsRaw": false,
+          "prospectiveValidated": false,
+          "marketReview": {
+            "over15": {
+              "brierDelta": 0.0002701158073700749,
+              "accuracyDelta": 0.0
+            },
+            "over25": {
+              "brierDelta": 0.000912855214227376,
+              "accuracyDelta": 0.0
+            },
+            "btts": {
+              "brierDelta": 0.0004252957145980396,
+              "accuracyDelta": 0.004366812227074246
+            }
+          },
+          "reviewDecision": "reject_promotion",
+          "referenceModel": "uncalibrated_lightgbm",
+          "minimumProspectiveReview": 100
+        },
+        "lightgbmFeatureAblation": {
+          "testMatches": 1145,
+          "oldFeatureCount": 160,
+          "newFeatureCount": 176,
+          "oldLogLoss": 3.053040647415462,
+          "newLogLoss": 3.0532375963063467,
+          "improvement": -0.0001969488908854327,
+          "dateBootstrap80": [
+            -0.0005668258795498074,
+            0.0001831623664656126
+          ],
+          "dateBootstrap90": [
+            -0.0006715626496511258,
+            0.00028537540273860786
+          ],
+          "dateBootstrap95": [
+            -0.0007473101285050276,
+            0.0003755924190178188
+          ],
+          "exploratorySignal": false,
+          "candidateSignal": false,
+          "promotionEvidence": false,
+          "oldMarkets": {
+            "over15": {
+              "brier": 0.15537797608081585,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7842486050789489,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.2344914529097,
+              "accuracy": 0.6078602620087337,
+              "meanProbability": 0.5553654973012522,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.24168065003520534,
+              "accuracy": 0.5807860262008734,
+              "meanProbability": 0.5590605247226467,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "newMarkets": {
+            "over15": {
+              "brier": 0.15528083194533962,
+              "accuracy": 0.8026200873362446,
+              "meanProbability": 0.7844536274326034,
+              "observedRate": 0.8026200873362446
+            },
+            "over25": {
+              "brier": 0.23435582946835318,
+              "accuracy": 0.6096069868995633,
+              "meanProbability": 0.5556620917077025,
+              "observedRate": 0.5912663755458515
+            },
+            "btts": {
+              "brier": 0.2416900059061372,
+              "accuracy": 0.5807860262008734,
+              "meanProbability": 0.5592140814589949,
+              "observedRate": 0.5685589519650655
+            }
+          },
+          "clearImprovement": false,
+          "productionApproved": false
+        }
+      },
+      "archivedAt": "2026-12-20T08:54:25.039306+03:00",
+      "model": "elo_shots_poisson_frozen"
     }
   }
 }
