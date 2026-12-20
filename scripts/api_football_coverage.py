@@ -32,7 +32,7 @@ def main():
     key = os.environ.get("API_FOOTBALL_KEY")
     if not key:
         raise SystemExit("API_FOOTBALL_KEY is required; no request made")
-    request = Request("https://v3.football.api-sports.io/leagues?current=true",
+    request = Request("https://v3.football.api-sports.io/leagues",
                       headers={"x-apisports-key": key})
     with urlopen(request, timeout=30) as response:
         result = summarize(json.load(response))
