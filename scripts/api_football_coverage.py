@@ -4,8 +4,13 @@ import os
 from urllib.request import Request, urlopen
 
 def summarize(payload):
-    if payload.get("errors") or not isinstance(payload.get("response"), list):
-        raise ValueError("Provider returned errors or invalid response")
+    errors = payload.get("errors")
+    if errors:
+        allowed = {"token", "requests", "rateLimit", "plan", "subscription", "access", "current", "season", "key", "endpoint", "ip"}
+        categories = sorted(set(errors) & allowed) if isinstance(errors, dict) else []
+        raise ValueError("Provider error categories: " + (", ".join(categories) or "unclassified"))
+    if not isinstance(payload.get("response"), list):
+        raise ValueError("Invalid response schema")
     rows = []
     for item in payload["response"]:
         for season in item.get("seasons", []):
