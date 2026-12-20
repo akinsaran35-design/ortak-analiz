@@ -207,41 +207,44 @@ if __name__=="__main__":
     state_path=Path("htft_half_state_archive.json")
     state_archive=json.loads(state_path.read_text()) if state_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     state_report=report(state_archive,matches,datetime.now(timezone.utc))
+    observed_half_comparison={}
     for name in ("recentVenue","xgRecentVenue","halfState"):
         selected=state_archive if name=="halfState" else research_archive
         selected_report=state_report if name=="halfState" else research_report
-        completed={r["id"]:r for r in selected_report["rows"] if r["status"]=="verified"}
-        pairs=[]
-        for ident,item in completed.items():
-            row=selected["records"][ident]
-            candidate=row.get("halfResearch",{}).get(name)
-            if not isinstance(candidate,dict) or candidate.get("productionApproved") is not False:continue
-            probs=candidate.get("htft",{});goals=candidate.get("goals",{})
-            if set(probs)!=set(row["htft"]) or set(goals)!=set(MARKETS):continue
-            if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in [*probs.values(),*goals.values()]):continue
-            if abs(sum(probs.values())-1)>1e-8:continue
-            actual,_=outcomes(item["ht"],item["ft"])
-            def measure(r):
-                m=evaluate(r,item["ht"],item["ft"])
-                m["logLoss"]=-math.log(max(1e-15,r["htft"][actual]))
-                m["multiclassBrier"]=sum((v-int(k==actual))**2 for k,v in r["htft"].items())
-                m["top1Confidence"]=max(r["htft"].values())
-                m["top2Confidence"]=sum(sorted(r["htft"].values(),reverse=True)[:2])
-                return m
-            pairs.append((measure(row),measure(dict(row,htft=probs,challengerGoals=goals))))
-        n=len(pairs)
-        metrics={}
-        for i,label in enumerate(("eloV2","challenger")):
-            metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
-        for i,label in enumerate(("eloV2","challenger")):
-            metrics[label]["multiclassBrier"]=sum(v[i]["multiclassBrier"] for v in pairs)/n if n else None
-            metrics[label]["meanTop1Confidence"]=sum(v[i]["top1Confidence"] for v in pairs)/n if n else None
-            metrics[label]["meanTop2Confidence"]=sum(v[i]["top2Confidence"] for v in pairs)/n if n else None
-            metrics[label]["top1CalibrationGap"]=metrics[label]["meanTop1Confidence"]-metrics[label]["top1"] if n else None
-            metrics[label]["top2CalibrationGap"]=metrics[label]["meanTop2Confidence"]-metrics[label]["top2"] if n else None
-        settlement_counts=Counter(item["status"] for item in selected_report["rows"] if name in selected["records"][item["id"]].get("halfResearch",{}))
-        settlement_counts["verifiedExcludedFromComparison"]=settlement_counts["verified"]-n
-        half_comparison[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"settlementScope":"verified_only","settlementCounts":dict(settlement_counts),"models":metrics,"productionApproved":False}
+        for statuses,scope,destination in ((("verified",),"verified_only",half_comparison),(("verified","provisional"),"verified_and_single_source",observed_half_comparison)):
+            completed={r["id"]:r for r in selected_report["rows"] if r["status"] in statuses}
+            pairs=[]
+            for ident,item in completed.items():
+                row=selected["records"][ident]
+                candidate=row.get("halfResearch",{}).get(name)
+                if not isinstance(candidate,dict) or candidate.get("productionApproved") is not False:continue
+                probs=candidate.get("htft",{});goals=candidate.get("goals",{})
+                if set(probs)!=set(row["htft"]) or set(goals)!=set(MARKETS):continue
+                if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in [*probs.values(),*goals.values()]):continue
+                if abs(sum(probs.values())-1)>1e-8:continue
+                actual,_=outcomes(item["ht"],item["ft"])
+                def measure(r):
+                    m=evaluate(r,item["ht"],item["ft"])
+                    m["logLoss"]=-math.log(max(1e-15,r["htft"][actual]))
+                    m["multiclassBrier"]=sum((v-int(k==actual))**2 for k,v in r["htft"].items())
+                    m["top1Confidence"]=max(r["htft"].values())
+                    m["top2Confidence"]=sum(sorted(r["htft"].values(),reverse=True)[:2])
+                    return m
+                pairs.append((measure(row),measure(dict(row,htft=probs,challengerGoals=goals))))
+            n=len(pairs)
+            metrics={}
+            for i,label in enumerate(("eloV2","challenger")):
+                metrics[label]={"top1":sum(v[i]["top1"] for v in pairs)/n if n else None,"top2":sum(v[i]["top2"] for v in pairs)/n if n else None,"logLoss":sum(v[i]["logLoss"] for v in pairs)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in pairs)/n for k in sorted(MARKETS)} if n else {}}
+            for i,label in enumerate(("eloV2","challenger")):
+                metrics[label]["multiclassBrier"]=sum(v[i]["multiclassBrier"] for v in pairs)/n if n else None
+                metrics[label]["meanTop1Confidence"]=sum(v[i]["top1Confidence"] for v in pairs)/n if n else None
+                metrics[label]["meanTop2Confidence"]=sum(v[i]["top2Confidence"] for v in pairs)/n if n else None
+                metrics[label]["top1CalibrationGap"]=metrics[label]["meanTop1Confidence"]-metrics[label]["top1"] if n else None
+                metrics[label]["top2CalibrationGap"]=metrics[label]["meanTop2Confidence"]-metrics[label]["top2"] if n else None
+            settlement_counts=Counter(item["status"] for item in selected_report["rows"] if name in selected["records"][item["id"]].get("halfResearch",{}))
+            settlement_counts["eligibleExcludedFromComparison"]=sum(settlement_counts[k] for k in statuses)-n
+            destination[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"settlementScope":scope,"settlementCounts":dict(settlement_counts),"models":metrics,"productionApproved":False}
+    v2["halfResearchObservedComparison"]=observed_half_comparison
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
     result["pairedComparison"]=comparison
