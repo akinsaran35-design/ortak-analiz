@@ -44,7 +44,12 @@ def build_report(now, snapshots):
             healthy=group["error"] is None and group["invalid"]==0
             code=group["league"]
             league=EXTRA_COMPETITIONS.get(code,EXPANDED_FORECAST_LEAGUES.get(code,group["leagueName"]))
-            record=dict(date=board["date"],league=league,code=code,healthy=healthy)
+            record=dict(date=board["date"],league=league,code=code,healthy=healthy,
+                        sourceError=group["error"],invalidRows=group["invalid"],
+                        observedEvents=len(group["rows"]),
+                        scheduleStatus=("source_error" if group["error"] is not None else
+                                        "invalid_source_rows" if group["invalid"] else
+                                        "events_present" if group["rows"] else "healthy_empty"))
             (expanded_coverage if code in EXPANDED_FORECAST_LEAGUES else coverage).append(record)
             if not healthy: continue
             for x in group["rows"]:
