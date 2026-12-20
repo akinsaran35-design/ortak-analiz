@@ -30,3 +30,11 @@ assert.equal(verifiedFixtureRows({...data,snapshot_integrity:{...snapshot,status
 const duplicate={...data,daily:{...data.daily,candidates:[candidate,candidate]}};
 assert.equal(verifiedFixtureRows(duplicate,now)[0].candidate,null);
 console.log("Existing model restored only for exact audited fixture identity");
+
+const dutch={...main,league:"Hollanda Eredivisie",home:"Feyenoord Rotterdam",away:"FC Twente '65"};
+const dutchUpcoming={...upcoming,league:dutch.league,match:dutch.home+" – "+dutch.away};
+const dutchCandidate={...candidate,league:dutch.league,match:dutchUpcoming.match};
+const dutchData={...data,daily:{...data.daily,upcoming:[dutchUpcoming],candidates:[dutchCandidate]},independent_fixtures:{...report,rows:[{...dutch,away:"FC Twente"}]}};
+assert.equal(verifiedFixtureRows(dutchData,now)[0].candidate,dutchCandidate);
+assert.equal(verifiedFixtureRows({...dutchData,independent_fixtures:{...report,rows:[{...dutch,away:"Ajax"}]}},now)[0].candidate,null);
+console.log("Dutch aliases preserve forecasts without accepting unrelated teams");
