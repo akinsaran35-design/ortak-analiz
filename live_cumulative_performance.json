@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-20T20:19:31.517Z",
+  "updatedAt": "2026-12-20T21:14:36.348Z",
   "recorded": 648,
   "counts": {
-    "evaluated": 211,
-    "pending": 436,
+    "evaluated": 214,
+    "pending": 433,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 211,
-      "correct": 172,
+      "tested": 214,
+      "correct": 175,
       "incorrect": 39,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8151658767772512,
-      "brier": 0.1510780485977198
+      "accuracy": 0.8177570093457944,
+      "brier": 0.14922472619983088
     },
     "over15": {
-      "tested": 153,
-      "correct": 105,
+      "tested": 155,
+      "correct": 107,
       "incorrect": 48,
-      "excludedAlreadyReached": 58,
-      "accuracy": 0.6862745098039216,
-      "brier": 0.20132787569092264
+      "excludedAlreadyReached": 59,
+      "accuracy": 0.6903225806451613,
+      "brier": 0.19907136227582142
     },
     "over25": {
-      "tested": 188,
-      "correct": 115,
-      "incorrect": 73,
+      "tested": 191,
+      "correct": 117,
+      "incorrect": 74,
       "excludedAlreadyReached": 23,
-      "accuracy": 0.6117021276595744,
-      "brier": 0.2523031642584053
+      "accuracy": 0.612565445026178,
+      "brier": 0.25042856067408753
     }
   },
   "rows": [
@@ -19355,7 +19355,32 @@
         "over15": 0.8975124739002556,
         "over25": 0.664044435721263
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261220",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8975124739002556
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8975124739002556
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.664044435721263
+        }
+      }
     },
     {
       "key": "ita.2:401899486",
@@ -19723,7 +19748,30 @@
         "over15": 1,
         "over25": 0.9389509983392591
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        5
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261220",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9389509983392591
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9389509983392591
+        }
+      }
     },
     {
       "key": "ita.2:401899480",
@@ -19953,7 +20001,32 @@
         "over15": 0.7941056605073555,
         "over25": 0.46871186123074493
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261220",
+        "https://api.openligadb.de/getmatchdata/bl1/2026"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7941056605073555
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7941056605073555
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.46871186123074493
+        }
+      }
     },
     {
       "key": "nl.1:401875505",
