@@ -32,10 +32,20 @@ def main():
     key = os.environ.get("API_FOOTBALL_KEY")
     if not key:
         raise SystemExit("API_FOOTBALL_KEY is required; no request made")
-    request = Request("https://v3.football.api-sports.io/leagues",
+    request = Request("https://v3.football.api-sports.io/status",
                       headers={"x-apisports-key": key})
     with urlopen(request, timeout=30) as response:
-        result = summarize(json.load(response))
+        payload = json.load(response)
+    if payload.get("errors"):
+        summarize(payload)
+    status = payload.get("response")
+    if not isinstance(status, dict):
+        raise ValueError("Invalid status response")
+    subscription = status.get("subscription", {})
+    requests = status.get("requests", {})
+    result = {"active": subscription.get("active") is True,
+              "dailyLimit": int(requests.get("limit_day", 0)),
+              "used": int(requests.get("current", 0))}
     # Only aggregate counts are printed; no provider rows are published.
     print(json.dumps({k:v for k,v in result.items() if k != "rows"}))
 
