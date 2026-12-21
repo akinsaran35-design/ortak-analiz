@@ -236,9 +236,9 @@ if __name__=="__main__":
     blend_archive=json.loads(blend_path.read_text()) if blend_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     blend_report=report(blend_archive,matches,datetime.now(timezone.utc))
     observed_half_comparison={}
-    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend"):
-        selected=blend_archive if name=="sameInputBlend" else state_archive if name=="halfState" else research_archive
-        selected_report=blend_report if name=="sameInputBlend" else state_report if name=="halfState" else research_report
+    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend"):
+        selected=blend_archive if name in ("sameInputBlend","stateAwareBlend") else state_archive if name=="halfState" else research_archive
+        selected_report=blend_report if name in ("sameInputBlend","stateAwareBlend") else state_report if name=="halfState" else research_report
         for statuses,scope,destination in ((("verified",),"verified_only",half_comparison),(("verified","provisional"),"verified_and_single_source",observed_half_comparison)):
             completed={r["id"]:r for r in selected_report["rows"] if r["status"] in statuses}
             pairs=[]
