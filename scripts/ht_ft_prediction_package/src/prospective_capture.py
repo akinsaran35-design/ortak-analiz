@@ -148,6 +148,9 @@ def half_model_challengers(preview,history,home,away):
     base=enriched_half_distribution(preview,history,home,away)
     recent=result["recentVenue"]
     result["sameInputBlend"]=tuple({k:0.5*v+0.5*recent[i][k] for k,v in part.items()} for i,part in enumerate(base))
+    # Compare a state-aware mixture on exactly the same inputs; keep V1 blend frozen.
+    state=result["halfState"]
+    result["stateAwareBlend"]=tuple({k:(v+recent[i][k]+state[i][k])/3 for k,v in part.items()} for i,part in enumerate(base))
     return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
 def valid_preview_evidence(preview, cutoff):
