@@ -144,6 +144,10 @@ def half_model_challengers(preview,history,home,away):
         import math
         if isinstance(rates,list) and len(rates)==2 and all(type(v) in (int,float) and math.isfinite(v) and .15<=v<=4 for v in rates):
             result["xgRecentVenue"]=enriched_half_distribution({"expectedGoals":rates},history,home,away,recent_venue=True)
+    # Fixed-weight mixture of coherent distributions on identical prematch inputs.
+    base=enriched_half_distribution(preview,history,home,away)
+    recent=result["recentVenue"]
+    result["sameInputBlend"]=tuple({k:0.5*v+0.5*recent[i][k] for k,v in part.items()} for i,part in enumerate(base))
     return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
 def valid_preview_evidence(preview, cutoff):
