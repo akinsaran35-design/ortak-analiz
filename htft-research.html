@@ -261,5 +261,27 @@ function compareCards(){for(const card of document.querySelectorAll("#matches .m
  }else{v2.open=false;for(const item of v2rows)item.hidden=true;v2rows.forEach(e=>e.classList.add("duplicate-kg"));}
 
  }}
-let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
+async function showBlend(){
+ const root=document.getElementById("matches"),p=document.getElementById("performance");
+ try{
+ const res=await fetch("htft_blend_archive.json?t="+Date.now(),{cache:"no-store"});
+ if(!res.ok)throw Error("HTTP");
+ const d=await res.json();if(d.mode!=="research_only"||d.productionApproved!==false)throw Error("scope");
+ let count=0;
+ for(const [id,r] of Object.entries(d.records)){
+ const m=r.halfResearch?.sameInputBlend;
+ if(m?.productionApproved!==false||!Number.isFinite(Date.parse(r.generatedAt))||!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
+ const entries=Object.entries(m.htft||{});
+ if(entries.length!==9||!entries.every(([k,v])=>/^[HDA]{2}$/.test(k)&&Number.isFinite(v)&&v>=0&&v<=1)||Math.abs(entries.reduce((s,x)=>s+x[1],0)-1)>1e-8)continue;
+ let c=[...root.querySelectorAll(".match[data-record]")].find(x=>x.dataset.record===id);
+ if(!c){c=el("article","",root,"match");c.dataset.record=id;c.dataset.kickoff=r.kickoff;c.dataset.league=r.league;c.dataset.teams=(r.fixtureHome+" "+r.fixtureAway).toLocaleLowerCase("tr");teamHeader(c,r);el("p",date(r.kickoff),c);}
+ const panel=el("section","",c,"htft-model");el("h3","Birleşik Model · Araştırma",panel);
+ for(const [k,v] of entries.sort((a,b)=>b[1]-a[1]).slice(0,2))line(panel,labels[k[0]]+"/"+labels[k[1]],v,true);
+ for(const [k,n] of [["ht_btts_yes","İlk yarı KG Var"],["sh_btts_yes","İkinci yarı KG Var"],["both_halves_btts_yes","İki yarıda KG Var"],["both_halves_btts_no","İki yarıda da KG Yok"]])line(panel,n,m.goals?.[k]);
+ el("p","Kayıt: "+date(r.generatedAt),panel,"meta");count++;
+ }
+ el("p","Birleşik model: "+count+" geçerli maç öncesi kayıt",p);
+ }catch(e){el("p","Birleşik model arşivi henüz yayımlanmadı veya okunamadı.",p);}
+}
+let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();await showBlend();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
 </script></body></html>
