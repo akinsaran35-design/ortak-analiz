@@ -147,6 +147,24 @@ def report(archive,matches,now,reader=read):
         bucket["ftAccuracy"]=bucket["ftHits"]/n if n else None
         bucket["meanHtProbability"]=bucket["expectedHtHits"]/n if n else None
     observed_summary["halfErrorDiagnostic"]=diagnostic
+    # Reliability by confidence band; keep verified and single-source scopes separate.
+    confidence_bands={}
+    for scope,statuses in (("verified_only",("verified",)),("observed",("verified","provisional"))):
+        bins={str(i):{"matches":0,"hits":0,"probabilitySum":0.0} for i in range(10)}
+        for item in rows:
+            if item["status"] not in statuses:continue
+            record=archive["records"][item["id"]]
+            actual,_=outcomes(item["ht"],item["ft"])
+            pick=max(record["htft"],key=record["htft"].get)
+            p=record["htft"][pick]
+            bucket=bins[str(min(9,int(p*10)))]
+            bucket["matches"]+=1;bucket["hits"]+=int(pick==actual);bucket["probabilitySum"]+=p
+        for bucket in bins.values():
+            n=bucket["matches"]
+            bucket["accuracy"]=bucket["hits"]/n if n else None
+            bucket["meanProbability"]=bucket["probabilitySum"]/n if n else None
+        confidence_bands[scope]=bins
+    observed_summary["top1ConfidenceBands"]=confidence_bands
     settled=[r["metrics"] for r in rows if r["status"]=="verified"]
     n=len(settled)
     summary=None if not n else {**{k:sum(r[k] for r in settled)/n for k in ("top1","secondOnly","top2")},**{m:{k:sum(r[m][k] for r in settled)/n for k in sorted(MARKETS)} for m in ("baselineBrier","challengerBrier")}}
