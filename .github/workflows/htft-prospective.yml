@@ -82,6 +82,7 @@ jobs:
           git add htft_prospective_archive.json htft_prospective_performance.json htft_v2_archive.json htft_v2_performance.json
           if [ -f htft_half_research_archive.json ]; then git add htft_half_research_archive.json; fi
           if [ -f htft_half_state_archive.json ]; then git add htft_half_state_archive.json; fi
+          if [ -f htft_blend_archive.json ]; then git add htft_blend_archive.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Archive pre-match HT FT research forecasts'
           # On concurrent publication, regenerate against latest main rather than overwrite a newer report.
@@ -98,6 +99,7 @@ jobs:
             git add htft_prospective_archive.json htft_prospective_performance.json htft_v2_archive.json htft_v2_performance.json
             if [ -f htft_half_research_archive.json ]; then git add htft_half_research_archive.json; fi
           if [ -f htft_half_state_archive.json ]; then git add htft_half_state_archive.json; fi
+          if [ -f htft_blend_archive.json ]; then git add htft_blend_archive.json; fi
             if git diff --cached --quiet; then exit 0; fi
             git commit -m 'Refresh HT FT report against latest main'
           done
@@ -155,5 +157,18 @@ jobs:
               row=new[k]
               assert datetime.fromisoformat(row["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=2)
               assert row["halfResearch"]["halfState"]["productionApproved"] is False
+          PY
+          python - <<'PY'
+          import json,subprocess
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          p="htft_blend_archive.json"
+          new=json.loads(Path(p).read_text())["records"]
+          try:old=json.loads(subprocess.check_output(["git","show","origin/main:"+p]))["records"]
+          except subprocess.CalledProcessError:old={}
+          assert all(new.get(k)==v for k,v in old.items()),"Blend archive mutation"
+          for k in new.keys()-old.keys():
+              assert datetime.fromisoformat(new[k]["kickoff"])>datetime.now(timezone.utc)+timedelta(minutes=2)
+              assert new[k]["halfResearch"]["sameInputBlend"]["productionApproved"] is False
           PY
           git push origin HEAD:main
