@@ -255,6 +255,10 @@ if __name__=="__main__":
     blend_old=json.loads(blend_path.read_text()) if blend_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     blend=merge(blend_old,[r for r in research_rows if "sameInputBlend" in r["halfResearch"]],stamp)
     blend_path.write_text(json.dumps(blend,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    triple_path=Path("htft_state_blend_archive.json")
+    triple_old=json.loads(triple_path.read_text()) if triple_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    triple=merge(triple_old,[r for r in research_rows if "stateAwareBlend" in r["halfResearch"]],stamp)
+    triple_path.write_text(json.dumps(triple,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     state_path=Path("htft_half_state_archive.json")
     state_old=json.loads(state_path.read_text()) if state_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     state=merge(state_old,[r for r in research_rows if "halfState" in r["halfResearch"]],stamp)
