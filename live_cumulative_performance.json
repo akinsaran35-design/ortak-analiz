@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-21T04:52:57.114Z",
+  "updatedAt": "2026-12-21T05:48:05.921Z",
   "recorded": 648,
   "counts": {
-    "evaluated": 214,
-    "pending": 433,
+    "evaluated": 217,
+    "pending": 430,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 214,
-      "correct": 175,
+      "tested": 217,
+      "correct": 178,
       "incorrect": 39,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8177570093457944,
-      "brier": 0.14922472619983088
+      "accuracy": 0.8202764976958525,
+      "brier": 0.1478187749833089
     },
     "over15": {
-      "tested": 155,
-      "correct": 107,
-      "incorrect": 48,
+      "tested": 158,
+      "correct": 109,
+      "incorrect": 49,
       "excludedAlreadyReached": 59,
-      "accuracy": 0.6903225806451613,
-      "brier": 0.19907136227582142
+      "accuracy": 0.689873417721519,
+      "brier": 0.19775956914698767
     },
     "over25": {
-      "tested": 191,
-      "correct": 117,
-      "incorrect": 74,
+      "tested": 194,
+      "correct": 119,
+      "incorrect": 75,
       "excludedAlreadyReached": 23,
-      "accuracy": 0.612565445026178,
-      "brier": 0.25042856067408753
+      "accuracy": 0.6134020618556701,
+      "brier": 0.2495124074319077
     }
   },
   "rows": [
@@ -18964,7 +18964,32 @@
         "over15": 0.9083882809658603,
         "over25": 0.6894183093921029
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261220",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9083882809658603
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.9083882809658603
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6894183093921029
+        }
+      }
     },
     {
       "key": "it.1:401874836",
@@ -19079,7 +19104,32 @@
         "over15": 0.4594050139958463,
         "over25": 0.2042990410611547
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261220",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7881629611344598
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4594050139958463
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.2042990410611547
+        }
+      }
     },
     {
       "key": "esp.2:401882287",
@@ -19817,7 +19867,32 @@
         "over15": 0.7011436356466407,
         "over25": 0.3401872475315444
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261220",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/TUR_1_super-lig/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466407
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466407
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3401872475315444
+        }
+      }
     },
     {
       "key": "it.1:401875045",
