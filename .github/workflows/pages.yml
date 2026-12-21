@@ -157,6 +157,22 @@ jobs:
         with:
           path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for uploaded Pages artifact metadata
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 15); do
+            if gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | .name' | grep -Fx "$ARTIFACT_NAME" >/dev/null; then
+              echo "Pages artifact metadata available"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::Uploaded Pages artifact not visible to Actions API"
+          exit 1
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
