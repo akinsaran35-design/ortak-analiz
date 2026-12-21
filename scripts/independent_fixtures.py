@@ -65,6 +65,9 @@ def build_report(now, snapshots):
     counts=Counter(x["eventId"] for x in rows)
     identities=Counter((x["date"],x["league"],x["home"],x["away"]) for x in rows)
     rows=[x for x in rows if counts[x["eventId"]]==1 and identities[(x["date"],x["league"],x["home"],x["away"])]==1]
+    published=Counter((x["date"],x["league"]) for x in rows)
+    for record in coverage+expanded_coverage:
+        record["publishedUpcoming"]=published[(record["date"],record["league"])]
     return dict(version="1",source="ESPN",updatedAt=now.isoformat(),predictionsEnabled=False,usedForSettlement=False,coverage=coverage,expandedForecastCoverage=expanded_coverage,rows=sorted(rows,key=lambda x:(x["date"],x["kickoff"],x["league"])))
 if __name__=="__main__":
     now=datetime.now(TR)
