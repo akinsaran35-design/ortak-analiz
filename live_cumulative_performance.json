@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-21T09:58:30.996Z",
+  "updatedAt": "2026-12-21T10:47:04.315Z",
   "recorded": 649,
   "counts": {
-    "evaluated": 228,
-    "pending": 420,
+    "evaluated": 232,
+    "pending": 416,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 228,
-      "correct": 186,
-      "incorrect": 42,
+      "tested": 232,
+      "correct": 188,
+      "incorrect": 44,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8157894736842105,
-      "brier": 0.14829319889698317
+      "accuracy": 0.8103448275862069,
+      "brier": 0.1507358904140419
     },
     "over15": {
-      "tested": 168,
-      "correct": 115,
-      "incorrect": 53,
+      "tested": 172,
+      "correct": 118,
+      "incorrect": 54,
       "excludedAlreadyReached": 60,
-      "accuracy": 0.6845238095238095,
-      "brier": 0.1973552765648504
+      "accuracy": 0.686046511627907,
+      "brier": 0.19807932642512802
     },
     "over25": {
-      "tested": 205,
-      "correct": 126,
-      "incorrect": 79,
+      "tested": 209,
+      "correct": 128,
+      "incorrect": 81,
       "excludedAlreadyReached": 23,
-      "accuracy": 0.6146341463414634,
-      "brier": 0.24777257955530357
+      "accuracy": 0.6124401913875598,
+      "brier": 0.2490629913007684
     }
   },
   "rows": [
@@ -19363,7 +19363,32 @@
         "over15": 0.7693068177450372,
         "over25": 0.430956817104425
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        4
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261220",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7693068177450372
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7693068177450372
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.430956817104425
+        }
+      }
     },
     {
       "key": "rsa.1:401901978",
@@ -19409,7 +19434,32 @@
         "over15": 0.2153459489171271,
         "over25": 0.05748102673497768
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261220",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5796496154913181
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.2153459489171271
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.05748102673497768
+        }
+      }
     },
     {
       "key": "sco.1:401878304",
@@ -19810,7 +19860,32 @@
         "over15": 0.4781400662700587,
         "over25": 0.21910562818766632
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261220",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.800017178680132
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.4781400662700587
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.21910562818766632
+        }
+      }
     },
     {
       "key": "pt.1:401885361",
@@ -20372,7 +20447,32 @@
         "over15": 0.12821246052833057,
         "over25": 0.02503872511466665
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/scoreboard?dates=20261220",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/NED_1_eredivisie/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.46154299032632184
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.12821246052833057
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.02503872511466665
+        }
+      }
     },
     {
       "key": "esp.2:401882286",
