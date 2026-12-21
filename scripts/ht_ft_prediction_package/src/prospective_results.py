@@ -184,16 +184,23 @@ if __name__=="__main__":
     second={r["id"]:r for r in v2["rows"] if r["status"] in ("verified","provisional")}
     v2archive=json.loads(v2path.read_text())["records"]
     common=[]
+    paired_time_gaps=[]
+    same_capture=[]
     for ident in sorted(first.keys() & second.keys()):
         x,y=first[ident],second[ident]
         old,new=archive["records"][ident],v2archive[ident]
         if any(old.get(k)!=new.get(k) for k in ("league","eventId","home","away","kickoff")):continue
         if x["ht"]!=y["ht"] or x["ft"]!=y["ft"]:continue
-        common.append((evaluate(old,x["ht"],x["ft"]),evaluate(new,y["ht"],y["ft"])))
+        pair=(evaluate(old,x["ht"],x["ft"]),evaluate(new,y["ht"],y["ft"]))
+        common.append(pair)
+        gap=abs((timestamp(old["generatedAt"])-timestamp(new["generatedAt"])).total_seconds())
+        paired_time_gaps.append(gap)
+        if gap==0:same_capture.append(pair)
     n=len(common)
     comparison={"matches":n,"productionApproved":False,"models":{}}
     for i,name in enumerate(("original","eloV2")):
         comparison["models"][name]={"top1":sum(v[i]["top1"] for v in common)/n if n else None,"top2":sum(v[i]["top2"] for v in common)/n if n else None,"marketBrier":{k:sum(v[i]["challengerBrier"][k] for v in common)/n for k in sorted(MARKETS)} if n else {}}
+    comparison["captureTiming"]={"sameTimestamp":len(same_capture),"differentTimestamp":n-len(same_capture),"maxGapHours":max(paired_time_gaps)/3600 if n else None,"sameTimestampModels":{name:{"top1":sum(v[i]["top1"] for v in same_capture)/len(same_capture),"top2":sum(v[i]["top2"] for v in same_capture)/len(same_capture)} for i,name in enumerate(("original","eloV2"))} if same_capture else {},"sameTimestampDoesNotProveSameInputs":True}
     # Evaluate frozen half-model challengers against V2 on exactly the same matches.
     # No retroactive forecasts: older records without halfResearch are excluded.
     import math
