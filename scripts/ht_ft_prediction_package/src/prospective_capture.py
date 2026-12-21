@@ -248,6 +248,10 @@ if __name__=="__main__":
     research_path=Path("htft_half_research_archive.json")
     research_old=json.loads(research_path.read_text()) if research_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     research_rows=[r for r in rows if r["modelVersion"]=="htft-elo-shots-half-v2" and r.get("halfResearch")]
+    blend_path=Path("htft_blend_archive.json")
+    blend_old=json.loads(blend_path.read_text()) if blend_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    blend=merge(blend_old,[r for r in research_rows if "sameInputBlend" in r["halfResearch"]],stamp)
+    blend_path.write_text(json.dumps(blend,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     state_path=Path("htft_half_state_archive.json")
     state_old=json.loads(state_path.read_text()) if state_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     state=merge(state_old,[r for r in research_rows if "halfState" in r["halfResearch"]],stamp)
