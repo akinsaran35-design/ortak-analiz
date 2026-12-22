@@ -859,7 +859,7 @@ function renderExtraFixturePanel(box){
    else for(const [team,stat,venue] of [[r.home,r.homeStatistics,"home"],[r.away,r.awayStatistics,"away"]]){
      card.append(node("h3",team));
      for(const [scope,label] of [["recent","Son lig maçları"],[venue,venue==="home"?"İç saha":"Deplasman"]]){
-       const s=stat[scope];if(!Number.isInteger(s?.sample)||s.sample<0||s.sample>10)continue;
+       const s=stat?.[scope];if(!Number.isInteger(s?.sample)||s.sample<0||s.sample>10)continue;
        card.append(node("p",label+" · "+s.sample+" maç","subtle"));
        for(const [k,title] of [["goals","Gol"],["corners","Korner"],["yellowCards","Sarı kart"],["redCards","Kırmızı kart"],["shots","Şut"],["shotsOnTarget","İsabetli şut"],["halfTimeGoals","İlk yarı gol"],["secondHalfGoals","İkinci yarı gol"]]){
          const m=s.metrics?.[k];const ok=Number.isInteger(m?.sample)&&m.sample>0&&m.sample<=s.sample;
