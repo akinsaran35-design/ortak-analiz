@@ -35,6 +35,17 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(replay(train,test)["tested"],1)
         self.assertFalse(replay(train,test)["productionEnabled"])
         with self.assertRaises(ValueError):replay(train,train)
+    def test_current_season_does_not_request_future_months(self):
+        calls=[]
+        def reader(url):
+            calls.append(url)
+            if "dates=202701" in url:
+                raise OSError("future month unavailable")
+            return json.dumps({"events":[]}).encode()
+        rows,report=load_season("aus.1",2026,datetime(2026,12,22,tzinfo=TR),reader)
+        self.assertEqual(len(calls),6)
+        self.assertEqual(report["errors"],[])
+        self.assertEqual(rows,[])
     def test_network_failure_not_complete(self):
         def fail(url):raise OSError("offline")
         rows,report=load_season("eng.fa",2024,datetime(2026,12,15,tzinfo=TR),fail)
