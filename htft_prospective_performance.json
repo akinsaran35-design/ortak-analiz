@@ -1,18 +1,18 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-22T15:58:09.545980+00:00",
+  "updatedAt": "2026-12-22T16:31:11.105741+00:00",
   "archived": 199,
-  "settled": 169,
+  "settled": 170,
   "counts": {
-    "verified": 169,
+    "verified": 170,
     "pending": 28,
-    "provisional": 2
+    "provisional": 1
   },
   "observedCompleted": {
     "matches": 171,
-    "verified": 169,
-    "singleSource": 2,
+    "verified": 170,
+    "singleSource": 1,
     "metrics": {
       "top1": 0.34502923976608185,
       "secondOnly": 0.18128654970760233,
@@ -145,11 +145,11 @@
           "meanProbability": 0.1949048412420829
         },
         "2": {
-          "matches": 83,
+          "matches": 84,
           "hits": 25,
-          "probabilitySum": 21.143957695495857,
-          "accuracy": 0.30120481927710846,
-          "meanProbability": 0.2547464782589862
+          "probabilitySum": 21.402742719381514,
+          "accuracy": 0.2976190476190476,
+          "meanProbability": 0.25479455618311325
         },
         "3": {
           "matches": 53,
@@ -276,38 +276,38 @@
     }
   },
   "metrics": {
-    "top1": 0.3431952662721893,
-    "secondOnly": 0.1834319526627219,
-    "top2": 0.5266272189349113,
+    "top1": 0.3411764705882353,
+    "secondOnly": 0.18235294117647058,
+    "top2": 0.5235294117647059,
     "baselineBrier": {
-      "both_halves_btts_no": 0.2549253233257286,
-      "both_halves_btts_yes": 0.0740306204896815,
-      "ht_btts_yes": 0.1750341445556373,
-      "ht_over_05": 0.1855296385220002,
-      "ht_over_15": 0.24897559327040328,
-      "ht_over_25": 0.1339540942556436,
-      "sh_btts_yes": 0.2296191916098486,
-      "sh_over_05": 0.17100181333306946,
-      "sh_over_15": 0.26142987082236674,
-      "sh_over_25": 0.1876925599318314
+      "both_halves_btts_no": 0.2541214850192717,
+      "both_halves_btts_yes": 0.07360281278807927,
+      "ht_btts_yes": 0.17421833241044543,
+      "ht_over_05": 0.18501776314513232,
+      "ht_over_15": 0.25021161443826273,
+      "ht_over_25": 0.13323952533748526,
+      "sh_btts_yes": 0.22847942207698277,
+      "sh_over_05": 0.17059439460732959,
+      "sh_over_15": 0.26263964963476866,
+      "sh_over_25": 0.18665750899887734
     },
     "challengerBrier": {
-      "both_halves_btts_no": 0.24730579097739883,
-      "both_halves_btts_yes": 0.07201664534460034,
-      "ht_btts_yes": 0.17079041738283554,
-      "ht_over_05": 0.17242977606592283,
-      "ht_over_15": 0.23614227263564394,
-      "ht_over_25": 0.13098297161998612,
-      "sh_btts_yes": 0.22175009347035854,
-      "sh_over_05": 0.17108137325559106,
-      "sh_over_15": 0.2517627884601657,
-      "sh_over_25": 0.18293847041832006
+      "both_halves_btts_no": 0.24678618380403228,
+      "both_halves_btts_yes": 0.07160804210144545,
+      "ht_btts_yes": 0.1701179772947631,
+      "ht_over_05": 0.17181949377007896,
+      "ht_over_15": 0.2369637663229999,
+      "ht_over_25": 0.13034837680034067,
+      "sh_btts_yes": 0.2207090751873742,
+      "sh_over_05": 0.17057379200642395,
+      "sh_over_15": 0.2527703406474088,
+      "sh_over_25": 0.18195868162901546
     }
   },
   "byModel": {
     "htft-baseline-opponent90-v1": {
       "archived": 199,
-      "verified": 169,
+      "verified": 170,
       "top1Hits": 58,
       "top2Hits": 89,
       "leagues": {
@@ -321,11 +321,11 @@
         },
         "E0": {
           "archived": 30,
-          "verified": 19,
+          "verified": 20,
           "top1Hits": 10,
           "top2Hits": 15,
-          "top1Rate": 0.5263157894736842,
-          "top2Rate": 0.7894736842105263
+          "top1Rate": 0.5,
+          "top2Rate": 0.75
         },
         "E1": {
           "archived": 48,
@@ -384,8 +384,8 @@
           "top2Rate": 0.5555555555555556
         }
       },
-      "top1Rate": 0.3431952662721893,
-      "top2Rate": 0.5266272189349113
+      "top1Rate": 0.3411764705882353,
+      "top2Rate": 0.5235294117647059
     }
   },
   "rows": [
@@ -1139,7 +1139,7 @@
     },
     {
       "id": "E0:401878738",
-      "status": "provisional",
+      "status": "verified",
       "ht": [
         0,
         2
@@ -1148,14 +1148,38 @@
         2,
         2
       ],
+      "metrics": {
+        "top1": 0,
+        "secondOnly": 0,
+        "top2": 0,
+        "baselineBrier": {
+          "ht_btts_yes": 0.03634607987301975,
+          "sh_btts_yes": 0.03585837102266459,
+          "both_halves_btts_yes": 0.0013033112173061454,
+          "both_halves_btts_no": 0.11827281122804727,
+          "ht_over_05": 0.09851082445446095,
+          "ht_over_15": 0.4590991918065185,
+          "ht_over_25": 0.012477378168720944,
+          "sh_over_05": 0.10174062995728979,
+          "sh_over_15": 0.4670922689306977,
+          "sh_over_25": 0.011733901329643328
+        },
+        "challengerBrier": {
+          "ht_btts_yes": 0.056475602410523074,
+          "sh_btts_yes": 0.044776985363015734,
+          "both_halves_btts_yes": 0.0025540940082664186,
+          "both_halves_btts_no": 0.1589725715050951,
+          "ht_over_05": 0.06868178577246399,
+          "ht_over_15": 0.3757961994861622,
+          "ht_over_25": 0.023101852280256154,
+          "sh_over_05": 0.0847925608971801,
+          "sh_over_15": 0.42304666029149335,
+          "sh_over_25": 0.016374376236533605
+        }
+      },
       "sources": [
-        "https://www.football-data.co.uk/"
-      ],
-      "reason": "Second independent source pending",
-      "sourceDiagnostics": [
-        "ESPN: <urlopen error _ssl.c:1001: The handshake operation timed out>",
-        "ESPN final or halftime evidence unavailable",
-        "OpenFootball absent or ambiguous"
+        "https://www.football-data.co.uk/",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878738"
       ]
     },
     {
