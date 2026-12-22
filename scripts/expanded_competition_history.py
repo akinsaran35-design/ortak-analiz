@@ -83,6 +83,9 @@ def load_season(code,year,now,reader=read):
     rows=[]; errors=[]; exclusions=Counter(); windows=[]
     failed_streak=0
     for start,stop in season_windows(year):
+        # Future months cannot contain eligible historical results.
+        if start > now.astimezone(TR).date():
+            break
         if failed_streak>=3:
             errors.append(dict(start=str(start),error="not_attempted_after_consecutive_failures"))
             continue
