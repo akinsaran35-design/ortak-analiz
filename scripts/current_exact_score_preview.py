@@ -34,7 +34,7 @@ def generate(daily,now,clock,reader=read,xg_report=None):
     for f in daily.get("upcoming",[]):
         try:
             k=datetime.fromisoformat(f["fixtureKickoff"].replace("Z","+00:00"))
-            if not now+timedelta(minutes=5)<k<=now+timedelta(days=3) or f.get("fixtureSource")!="ESPN":continue
+            if not now+timedelta(minutes=5)<k<=now+timedelta(days=7) or f.get("fixtureSource")!="ESPN":continue
             l=LEAGUES[f["league"]]
             h,a=f["match"].split(" – ")
             if not str(f["fixtureEventId"]).isdigit():continue
