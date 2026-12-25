@@ -2,45 +2,45 @@
   "pairedModels": {
     "all": {
       "elo": {
-        "matches": 126,
+        "matches": 128,
         "topRates": [
-          11.904761904761905,
-          18.253968253968253,
-          27.77777777777778
+          11.71875,
+          17.96875,
+          27.34375
         ],
-        "logLoss": 3.07516727456758,
+        "logLoss": 3.076740209693694,
         "brier": {
-          "over15": 0.12488079943462027,
-          "over25": 0.2351178752626672,
-          "btts": 0.24463789934150967
+          "over15": 0.12378285473698862,
+          "over25": 0.23489159581794572,
+          "btts": 0.24439557735671893
         }
       },
       "xgboost": {
-        "matches": 126,
+        "matches": 128,
         "topRates": [
-          11.904761904761905,
-          19.841269841269842,
-          30.158730158730158
+          11.71875,
+          19.53125,
+          29.6875
         ],
-        "logLoss": 3.058860866051995,
+        "logLoss": 3.0593815800844872,
         "brier": {
-          "over15": 0.12060002004556619,
-          "over25": 0.22703381971984019,
-          "btts": 0.24042850895054638
+          "over15": 0.11938733071649221,
+          "over25": 0.2264026638588966,
+          "btts": 0.24014095538235858
         }
       },
       "lightgbm": {
-        "matches": 126,
+        "matches": 128,
         "topRates": [
-          11.904761904761905,
-          20.634920634920636,
-          30.952380952380953
+          11.71875,
+          20.3125,
+          30.46875
         ],
-        "logLoss": 3.058480203448988,
+        "logLoss": 3.058990828490426,
         "brier": {
-          "over15": 0.12109528060076262,
-          "over25": 0.22811183776084043,
-          "btts": 0.24073231486514016
+          "over15": 0.11988166421848051,
+          "over25": 0.2274811827041639,
+          "btts": 0.24043576685315315
         }
       }
     },
@@ -310,45 +310,45 @@
     },
     "Portekiz Primeira Liga": {
       "elo": {
-        "matches": 14,
+        "matches": 16,
         "topRates": [
-          21.428571428571427,
-          28.571428571428573,
-          42.857142857142854
+          18.75,
+          25.0,
+          37.5
         ],
-        "logLoss": 2.9990544316464507,
+        "logLoss": 3.0211520180205054,
         "brier": {
-          "over15": 0.13054821284568088,
-          "over25": 0.22654994495974695,
-          "btts": 0.23624542977170465
+          "over15": 0.121056228588245,
+          "over25": 0.22581070068984005,
+          "btts": 0.23535591258960434
         }
       },
       "xgboost": {
-        "matches": 14,
+        "matches": 16,
         "topRates": [
-          21.428571428571427,
-          28.571428571428573,
-          50.0
+          18.75,
+          25.0,
+          43.75
         ],
-        "logLoss": 2.9718844561171456,
+        "logLoss": 2.9869222196189384,
         "brier": {
-          "over15": 0.12121790476777942,
-          "over25": 0.21128555700134807,
-          "btts": 0.231282949762267
+          "over15": 0.11143915454491099,
+          "over25": 0.2082048429536109,
+          "btts": 0.2301257161152995
         }
       },
       "lightgbm": {
-        "matches": 14,
+        "matches": 16,
         "topRates": [
-          21.428571428571427,
-          28.571428571428573,
-          50.0
+          18.75,
+          25.0,
+          43.75
         ],
-        "logLoss": 2.982189275114578,
+        "logLoss": 2.995810641487881,
         "brier": {
-          "over15": 0.12180026953566345,
-          "over25": 0.2138205559204678,
-          "btts": 0.23069616240205984
+          "over15": 0.11200321486054399,
+          "over25": 0.21056172569710224,
+          "btts": 0.22957829736404872
         }
       }
     },
@@ -528,16 +528,16 @@
     },
     "Portekiz Primeira Liga": {
       "archived": 24,
-      "verified": 15,
+      "verified": 17,
       "topHits": [
         3,
         4,
         6
       ],
       "topRates": [
-        20.0,
-        26.666666666666668,
-        40.0
+        17.647058823529413,
+        23.529411764705884,
+        35.294117647058826
       ]
     },
     "İspanya La Liga": {
@@ -571,40 +571,40 @@
   },
   "marketQuality": {
     "over15": {
-      "matches": 147,
-      "brier": 0.13158197403182006,
-      "meanProbability": 0.7798739232361886,
-      "observedRate": 0.8503401360544217
+      "matches": 149,
+      "brier": 0.13054882456543582,
+      "meanProbability": 0.7797329358519424,
+      "observedRate": 0.8523489932885906
     },
     "over25": {
-      "matches": 147,
-      "brier": 0.23311170299860084,
-      "meanProbability": 0.5507079543889307,
-      "observedRate": 0.5850340136054422
+      "matches": 149,
+      "brier": 0.23294424377446515,
+      "meanProbability": 0.5504739525116965,
+      "observedRate": 0.5906040268456376
     },
     "btts": {
-      "matches": 147,
-      "brier": 0.2443530044530261,
-      "meanProbability": 0.5656462362513437,
-      "observedRate": 0.5850340136054422
+      "matches": 149,
+      "brier": 0.2441486593236553,
+      "meanProbability": 0.565051398349182,
+      "observedRate": 0.5906040268456376
     }
   },
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-25T01:03:55.025600+03:00",
+  "updatedAt": "2026-12-25T15:24:06.074224+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 200,
-  "verified": 147,
-  "pending": 53,
+  "verified": 149,
+  "pending": 51,
   "topHits": [
     17,
     27,
     39
   ],
   "topRates": [
-    11.564625850340136,
-    18.367346938775512,
-    26.53061224489796
+    11.409395973154362,
+    18.120805369127517,
+    26.174496644295303
   ],
   "outcomes": {
     "Almanya Bundesliga|401884709": {
@@ -2841,22 +2841,52 @@
         false,
         true
       ]
+    },
+    "Portekiz Primeira Liga|401885363": {
+      "result": [
+        3,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/P1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261222"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
+    },
+    "Portekiz Primeira Liga|401885358": {
+      "result": [
+        3,
+        1
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/P1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261222"
+      ],
+      "topHits": [
+        false,
+        false,
+        false
+      ]
     }
   },
   "pairedArchived": 179,
-  "pairedVerified": 126,
+  "pairedVerified": 128,
   "hybridResearch": {
     "archived": 178,
-    "verified": 125,
+    "verified": 127,
     "topHits": [
       13,
       21,
       31
     ],
     "topRates": [
-      10.4,
-      16.8,
-      24.8
+      10.236220472440944,
+      16.53543307086614,
+      24.409448818897637
     ],
     "byLeague": {
       "Almanya Bundesliga": {
@@ -2945,16 +2975,16 @@
       },
       "Portekiz Primeira Liga": {
         "archived": 23,
-        "verified": 14,
+        "verified": 16,
         "topHits": [
           3,
           4,
           6
         ],
         "topRates": [
-          21.428571428571427,
-          28.571428571428573,
-          42.857142857142854
+          18.75,
+          25.0,
+          37.5
         ]
       },
       "İspanya La Liga": {
@@ -3020,7 +3050,7 @@
         "productionApproved": false,
         "scales": [
           0.9763476795637669,
-          0.9836227979358356
+          0.9836227979358355
         ],
         "optimizationSucceeded": true,
         "testMatches": 574,
@@ -3050,11 +3080,11 @@
           "over15": {
             "brier": 0.1703773824341162,
             "accuracy": 0.7822299651567944,
-            "meanProbability": 0.7472363620483897,
+            "meanProbability": 0.7472363620483896,
             "observedRate": 0.7822299651567944
           },
           "over25": {
-            "brier": 0.2478916620074852,
+            "brier": 0.24789166200748525,
             "accuracy": 0.5348432055749129,
             "meanProbability": 0.5026034474359429,
             "observedRate": 0.5348432055749129
@@ -3062,7 +3092,7 @@
           "btts": {
             "brier": 0.247254584824856,
             "accuracy": 0.5487804878048781,
-            "meanProbability": 0.5275074965163087,
+            "meanProbability": 0.5275074965163086,
             "observedRate": 0.5662020905923345
           }
         },
@@ -3074,7 +3104,7 @@
             "accuracyDelta": 0.0
           },
           "over25": {
-            "brierDelta": 0.0006745709137595812,
+            "brierDelta": 0.0006745709137596367,
             "accuracyDelta": 0.012195121951219523
           },
           "btts": {
@@ -3094,16 +3124,16 @@
         "newLogLoss": 2.933364265203594,
         "improvement": -4.4529684854125484e-05,
         "dateBootstrap80": [
-          -0.0011046751625886071,
-          0.0009861769135433543
+          -0.0011046751625886076,
+          0.0009861769135433534
         ],
         "dateBootstrap90": [
-          -0.001464290122551732,
-          0.0013079906537777708
+          -0.0014642901225517314,
+          0.0013079906537777695
         ],
         "dateBootstrap95": [
-          -0.0017772891816902113,
-          0.0015492271968847217
+          -0.0017772891816902122,
+          0.0015492271968847208
         ],
         "exploratorySignal": false,
         "candidateSignal": false,
@@ -3156,7 +3186,7 @@
   "xgResearch": {
     "productionApproved": false,
     "baseline": {
-      "archived": 105,
+      "archived": 108,
       "verified": 86,
       "topHits": [
         11,
@@ -3190,7 +3220,7 @@
       }
     },
     "candidate": {
-      "archived": 105,
+      "archived": 108,
       "verified": 86,
       "topHits": [
         11,
@@ -8523,6 +8553,36 @@
         "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/scoreboard?dates=20261221"
       ],
       "acceptedAt": "2026-12-22T09:05:55.787764+03:00"
+    },
+    {
+      "date": "2026-12-22",
+      "league": "pt.1",
+      "home": "Sporting Clube de Braga",
+      "away": "Académico de Viseu FC",
+      "result": [
+        3,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/P1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261222"
+      ],
+      "acceptedAt": "2026-12-25T15:24:06.074224+03:00"
+    },
+    {
+      "date": "2026-12-22",
+      "league": "pt.1",
+      "home": "Sporting Clube de Portugal",
+      "away": "GD Estoril Praia",
+      "result": [
+        3,
+        1
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/P1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261222"
+      ],
+      "acceptedAt": "2026-12-25T15:24:06.074224+03:00"
     }
   ],
   "quarantinedEvidence": []
