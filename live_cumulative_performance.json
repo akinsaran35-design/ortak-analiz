@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-24T21:39:12.439Z",
+  "updatedAt": "2026-12-25T01:49:00.641Z",
   "recorded": 660,
   "counts": {
-    "evaluated": 243,
-    "pending": 416,
+    "evaluated": 244,
+    "pending": 415,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 243,
-      "correct": 199,
+      "tested": 244,
+      "correct": 200,
       "incorrect": 44,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8189300411522634,
-      "brier": 0.14604288185575573
+      "accuracy": 0.819672131147541,
+      "brier": 0.14581039105517682
     },
     "over15": {
-      "tested": 182,
-      "correct": 126,
+      "tested": 183,
+      "correct": 127,
       "incorrect": 56,
       "excludedAlreadyReached": 61,
-      "accuracy": 0.6923076923076923,
-      "brier": 0.1935480094427501
+      "accuracy": 0.6939890710382514,
+      "brier": 0.1929784308475138
     },
     "over25": {
-      "tested": 219,
+      "tested": 220,
       "correct": 135,
-      "incorrect": 84,
+      "incorrect": 85,
       "excludedAlreadyReached": 24,
-      "accuracy": 0.6164383561643836,
-      "brier": 0.24842412368520295
+      "accuracy": 0.6136363636363636,
+      "brier": 0.2492737997971793
     }
   },
   "rows": [
@@ -21044,7 +21044,32 @@
         "over15": 0.7011436356466407,
         "over25": 0.3401872475315444
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        3,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/P1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261222"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466407
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7011436356466407
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.3401872475315444
+        }
+      }
     },
     {
       "key": "eng.3:401880833",
