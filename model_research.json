@@ -1,8 +1,8 @@
 {
   "version": "4.21",
   "mode": "research_only",
-  "updatedAt": "2026-12-25T20:36:11.558732+00:00",
-  "sourceUpdatedAt": "2026-12-25T23:35:01+03:00",
+  "updatedAt": "2026-12-26T01:05:58.873920+00:00",
+  "sourceUpdatedAt": "2026-12-26T04:05:03+03:00",
   "rho": -0.05,
   "rhoFitted": false,
   "modelCalibrated": false,
@@ -198,6 +198,68 @@
     {
       "date": "2026-12-26",
       "league": "İngiltere Championship",
+      "match": "Sheffield United FC – Middlesbrough FC",
+      "expectedGoals": {
+        "home": 1.35,
+        "away": 2.05
+      },
+      "poisson": {
+        "over15": 0.8531576121745653,
+        "over25": 0.6602601118038806,
+        "btts": 0.6453981057266305
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8577756384053254,
+        "over25": 0.6602601118038806,
+        "btts": 0.6500161319573906
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09697855084596257
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.0946695377305825
+          },
+          {
+            "home": 0,
+            "away": 2,
+            "probability": 0.07012558350413518
+          }
+        ],
+        "topScoresCombined": 0.26177367208068025,
+        "homeWin": 0.24588305870933788,
+        "draw": 0.2223273192287895,
+        "awayWin": 0.5317896220618727,
+        "expectedHome": 1.3500000000000003,
+        "expectedAway": 2.05
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8596,
+            "sampling_se": 0.0024564999491145934
+          },
+          "over25": {
+            "probability": 0.6591,
+            "sampling_se": 0.003351769607237347
+          },
+          "btts": {
+            "probability": 0.65305,
+            "sampling_se": 0.003365826031600564
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "league": "İngiltere Championship",
       "match": "Wolverhampton Wanderers FC – Swansea City AFC",
       "expectedGoals": {
         "home": 1.95,
@@ -253,68 +315,6 @@
           "btts": {
             "probability": 0.6612,
             "sampling_se": 0.003346748870172365
-          }
-        }
-      }
-    },
-    {
-      "date": "2026-12-26",
-      "league": "İngiltere Championship",
-      "match": "Sheffield United FC – Middlesbrough FC",
-      "expectedGoals": {
-        "home": 1.35,
-        "away": 2.0
-      },
-      "poisson": {
-        "over15": 0.8473830596613242,
-        "over25": 0.6505159777129575,
-        "btts": 0.6405088102183409
-      },
-      "experimentalDixonColes": {
-        "over15": 0.8521194474649383,
-        "over25": 0.6505159777129575,
-        "btts": 0.645245198021955
-      },
-      "scoreProbabilities": {
-        "topScores": [
-          {
-            "home": 1,
-            "away": 1,
-            "probability": 0.09946414387589567
-          },
-          {
-            "home": 1,
-            "away": 2,
-            "probability": 0.09472775607228158
-          },
-          {
-            "home": 0,
-            "away": 2,
-            "probability": 0.07016870820169005
-          }
-        ],
-        "topScoresCombined": 0.2643606081498673,
-        "homeWin": 0.25304698356374705,
-        "draw": 0.22602284318961194,
-        "awayWin": 0.520930173246641,
-        "expectedHome": 1.35,
-        "expectedAway": 2.0
-      },
-      "simulation": {
-        "trials": 20000,
-        "seed": 42,
-        "markets": {
-          "over15": {
-            "probability": 0.8535,
-            "sampling_se": 0.0025003774715030526
-          },
-          "over25": {
-            "probability": 0.6496,
-            "sampling_se": 0.003373572587035886
-          },
-          "btts": {
-            "probability": 0.64735,
-            "sampling_se": 0.0033785202197115826
           }
         }
       }
@@ -1440,59 +1440,59 @@
       "league": "Portekiz Primeira Liga",
       "match": "CS Marítimo – Sporting Clube de Braga",
       "expectedGoals": {
-        "home": 1.35,
-        "away": 1.65
+        "home": 1.31,
+        "away": 1.58
       },
       "poisson": {
-        "over15": 0.8008517265285442,
-        "over25": 0.5768099188731565,
-        "btts": 0.5984968991012183
+        "over15": 0.7838085329413309,
+        "over25": 0.5517194902651471,
+        "btts": 0.5797810580219128
       },
       "experimentalDixonColes": {
-        "over15": 0.8063967612680151,
-        "over25": 0.5768099188731565,
-        "btts": 0.6040419338406892
+        "over15": 0.7895601151844933,
+        "over25": 0.5517194902651471,
+        "btts": 0.5855326402650751
       },
       "scoreProbabilities": {
         "topScores": [
           {
             "home": 1,
             "away": 1,
-            "probability": 0.11644572952888779
+            "probability": 0.12078322710641003
           },
           {
             "home": 1,
             "away": 2,
-            "probability": 0.09149307320126897
+            "probability": 0.09087499944196566
           },
           {
             "home": 0,
             "away": 1,
-            "probability": 0.07660362806750465
+            "probability": 0.08205883368298086
           }
         ],
-        "topScoresCombined": 0.2845424307976614,
-        "homeWin": 0.3086815732441164,
-        "draw": 0.25115057163371296,
-        "awayWin": 0.44016785512217066,
-        "expectedHome": 1.35,
-        "expectedAway": 1.65
+        "topScoresCombined": 0.2937170602313566,
+        "homeWin": 0.3111759434943608,
+        "draw": 0.2572493941048091,
+        "awayWin": 0.4315746624008301,
+        "expectedHome": 1.31,
+        "expectedAway": 1.58
       },
       "simulation": {
         "trials": 20000,
         "seed": 42,
         "markets": {
           "over15": {
-            "probability": 0.80495,
-            "sampling_se": 0.0028018341983422216
+            "probability": 0.78765,
+            "sampling_se": 0.0028918633914830766
           },
           "over25": {
-            "probability": 0.57475,
-            "sampling_se": 0.0034958006057268197
+            "probability": 0.5508,
+            "sampling_se": 0.003517238689654144
           },
           "btts": {
-            "probability": 0.60315,
-            "sampling_se": 0.0034594802897256116
+            "probability": 0.58475,
+            "sampling_se": 0.0034843753923766594
           }
         }
       }
@@ -1685,6 +1685,68 @@
     },
     {
       "date": "2026-12-29",
+      "league": "İngiltere Championship",
+      "match": "Southampton FC – West Ham United FC",
+      "expectedGoals": {
+        "home": 2.05,
+        "away": 1.5
+      },
+      "poisson": {
+        "over15": 0.8693028895732106,
+        "over25": 0.6883017539519344,
+        "btts": 0.6768595759180054
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8737193029200498,
+        "over25": 0.6883017539519344,
+        "btts": 0.6812759892648447
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09274468028362556
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.0905364736102059
+          },
+          {
+            "home": 2,
+            "away": 2,
+            "probability": 0.06790235520765443
+          }
+        ],
+        "topScoresCombined": 0.2511835091014859,
+        "homeWin": 0.49988102679070445,
+        "draw": 0.22204516112830075,
+        "awayWin": 0.27807381208099474,
+        "expectedHome": 2.05,
+        "expectedAway": 1.5
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8725,
+            "sampling_se": 0.002358429032216148
+          },
+          "over25": {
+            "probability": 0.6926,
+            "sampling_se": 0.0032627077711618615
+          },
+          "btts": {
+            "probability": 0.67835,
+            "sampling_se": 0.0033029628933731606
+          }
+        }
+      }
+    },
+    {
+      "date": "2026-12-29",
       "league": "Portekiz Primeira Liga",
       "match": "Sport Lisboa e Benfica – Sporting Clube de Portugal",
       "expectedGoals": {
@@ -1741,68 +1803,6 @@
           "btts": {
             "probability": 0.69455,
             "sampling_se": 0.003256918002498681
-          }
-        }
-      }
-    },
-    {
-      "date": "2026-12-29",
-      "league": "İngiltere Championship",
-      "match": "Southampton FC – West Ham United FC",
-      "expectedGoals": {
-        "home": 2.02,
-        "away": 1.42
-      },
-      "poisson": {
-        "over15": 0.8576327971442982,
-        "over25": 0.6679124669964115,
-        "btts": 0.6576952033507025
-      },
-      "experimentalDixonColes": {
-        "over15": 0.8622315143140199,
-        "over25": 0.6679124669964115,
-        "btts": 0.6622939205204244
-      },
-      "scoreProbabilities": {
-        "topScores": [
-          {
-            "home": 1,
-            "away": 1,
-            "probability": 0.09657306056415763
-          },
-          {
-            "home": 2,
-            "away": 1,
-            "probability": 0.09289408682838018
-          },
-          {
-            "home": 2,
-            "away": 2,
-            "probability": 0.06595480164814994
-          }
-        ],
-        "topScoresCombined": 0.25542194904068777,
-        "homeWin": 0.510234984516079,
-        "draw": 0.22444918674735356,
-        "awayWin": 0.26531582873656745,
-        "expectedHome": 2.02,
-        "expectedAway": 1.42
-      },
-      "simulation": {
-        "trials": 20000,
-        "seed": 42,
-        "markets": {
-          "over15": {
-            "probability": 0.86195,
-            "sampling_se": 0.002439182214390717
-          },
-          "over25": {
-            "probability": 0.67215,
-            "sampling_se": 0.00331937025277386
-          },
-          "btts": {
-            "probability": 0.66035,
-            "sampling_se": 0.003348789912042856
           }
         }
       }
@@ -3167,6 +3167,812 @@
           "btts": {
             "probability": 0.51675,
             "sampling_se": 0.0035335494725558885
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Wrexham AFC – Bolton Wanderers FC",
+      "expectedGoals": {
+        "home": 2.2,
+        "away": 1.65
+      },
+      "poisson": {
+        "over15": 0.8967932782738708,
+        "over25": 0.739083831594948,
+        "btts": 0.7184266694552892
+      },
+      "experimentalDixonColes": {
+        "over15": 0.9006555504374363,
+        "over25": 0.739083831594948,
+        "btts": 0.7222889416188547
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08496998759844004
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.08110771543487458
+          },
+          {
+            "home": 2,
+            "away": 2,
+            "probability": 0.07010023976871303
+          }
+        ],
+        "topScoresCombined": 0.23617794280202764,
+        "homeWin": 0.50087109840144,
+        "draw": 0.21207102537066494,
+        "awayWin": 0.2870578762278951,
+        "expectedHome": 2.2,
+        "expectedAway": 1.6500000000000001
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.89995,
+            "sampling_se": 0.002121791666257552
+          },
+          "over25": {
+            "probability": 0.7405,
+            "sampling_se": 0.003099675386229984
+          },
+          "btts": {
+            "probability": 0.7178,
+            "sampling_se": 0.0031824767084772197
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Southampton FC – Cardiff City FC",
+      "expectedGoals": {
+        "home": 2.1,
+        "away": 1.17
+      },
+      "poisson": {
+        "over15": 0.8377125563890057,
+        "over25": 0.6345130943529399,
+        "btts": 0.6051830575567073
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8423816459551908,
+        "over25": 0.6345130943529399,
+        "btts": 0.6098521471228925
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.09805088088988846
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09805088088988845
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.08380417170075936
+          }
+        ],
+        "topScoresCombined": 0.2799059334805363,
+        "homeWin": 0.5823968124963972,
+        "draw": 0.21640334831179198,
+        "awayWin": 0.20119983919181086,
+        "expectedHome": 2.1,
+        "expectedAway": 1.17
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8429,
+            "sampling_se": 0.002573126405756235
+          },
+          "over25": {
+            "probability": 0.639,
+            "sampling_se": 0.003396166957026701
+          },
+          "btts": {
+            "probability": 0.60675,
+            "sampling_se": 0.003454015326399117
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Millwall FC – Wolverhampton Wanderers FC",
+      "expectedGoals": {
+        "home": 1.68,
+        "away": 1.43
+      },
+      "poisson": {
+        "over15": 0.8166900735514716,
+        "over25": 0.600997623478137,
+        "btts": 0.61891805705711
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8220475403069454,
+        "over25": 0.600997623478137,
+        "btts": 0.6242755238125838
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11250680186494932
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09000544149195944
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.076611774603275
+          }
+        ],
+        "topScoresCombined": 0.27912401796018377,
+        "homeWin": 0.4305476746271167,
+        "draw": 0.24684186364819924,
+        "awayWin": 0.3226104617246841,
+        "expectedHome": 1.68,
+        "expectedAway": 1.43
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.82725,
+            "sampling_se": 0.002673082841028313
+          },
+          "over25": {
+            "probability": 0.60545,
+            "sampling_se": 0.003456011411294818
+          },
+          "btts": {
+            "probability": 0.62365,
+            "sampling_se": 0.0034257165491324583
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Bristol City FC – West Ham United FC",
+      "expectedGoals": {
+        "home": 1.25,
+        "away": 1.85
+      },
+      "poisson": {
+        "over15": 0.815298270186413,
+        "over25": 0.5988368526853677,
+        "btts": 0.60130723921974
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8205070842131681,
+        "over25": 0.5988368526853677,
+        "btts": 0.6065160532464952
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.10938509456185755
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.09636305949496975
+          },
+          {
+            "home": 0,
+            "away": 1,
+            "probability": 0.07813221040132681
+          }
+        ],
+        "topScoresCombined": 0.2838803644581541,
+        "homeWin": 0.2528475070769334,
+        "draw": 0.23780243767689752,
+        "awayWin": 0.509350055246169,
+        "expectedHome": 1.25,
+        "expectedAway": 1.85
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8181,
+            "sampling_se": 0.0027277498968930414
+          },
+          "over25": {
+            "probability": 0.596,
+            "sampling_se": 0.0034697550345809715
+          },
+          "btts": {
+            "probability": 0.60745,
+            "sampling_se": 0.0034529298972032435
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Middlesbrough FC – Preston North End FC",
+      "expectedGoals": {
+        "home": 1.8,
+        "away": 1.25
+      },
+      "poisson": {
+        "over15": 0.8081963562158793,
+        "over25": 0.5879181591415851,
+        "btts": 0.5955552393093643
+      },
+      "experimentalDixonColes": {
+        "over15": 0.8135242352098826,
+        "over25": 0.5879181591415851,
+        "btts": 0.6008831183033676
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11188545887407042
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09590182189206037
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.0799181849100503
+          }
+        ],
+        "topScoresCombined": 0.2877054656761811,
+        "homeWin": 0.49776758004083976,
+        "draw": 0.24180484503082955,
+        "awayWin": 0.2604275749283307,
+        "expectedHome": 1.8,
+        "expectedAway": 1.25
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8178,
+            "sampling_se": 0.002729497755998345
+          },
+          "over25": {
+            "probability": 0.5924,
+            "sampling_se": 0.0034746383984524203
+          },
+          "btts": {
+            "probability": 0.6028,
+            "sampling_se": 0.0034600011560691714
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Birmingham City FC – Portsmouth FC",
+      "expectedGoals": {
+        "home": 1.55,
+        "away": 1.4
+      },
+      "poisson": {
+        "over15": 0.793258161503692,
+        "over25": 0.5655150159955755,
+        "btts": 0.5934947681800828
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7989370195990969,
+        "over25": 0.5655150159955755,
+        "btts": 0.5991736262754878
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.1192560200035032
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08802230047877617
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.0795040133356688
+          }
+        ],
+        "topScoresCombined": 0.28678233381794815,
+        "homeWin": 0.4052327093200355,
+        "draw": 0.25594719206204136,
+        "awayWin": 0.33882009861792306,
+        "expectedHome": 1.55,
+        "expectedAway": 1.4
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.80465,
+            "sampling_se": 0.002803465511648039
+          },
+          "over25": {
+            "probability": 0.5674,
+            "sampling_se": 0.003503264477598002
+          },
+          "btts": {
+            "probability": 0.60015,
+            "sampling_se": 0.003463884939630646
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Derby County FC – Blackburn Rovers FC",
+      "expectedGoals": {
+        "home": 1.6,
+        "away": 1.35
+      },
+      "poisson": {
+        "over15": 0.7932581615036921,
+        "over25": 0.5655150159955756,
+        "btts": 0.5912029273078855
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7989108497461228,
+        "over25": 0.5655150159955756,
+        "btts": 0.5968556155503162
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11870645309104466
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09044301187889119
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.07809084127506111
+          }
+        ],
+        "topScoresCombined": 0.28724030624499697,
+        "homeWin": 0.4279771070179738,
+        "draw": 0.2545592566880571,
+        "awayWin": 0.317463636293969,
+        "expectedHome": 1.6,
+        "expectedAway": 1.35
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.8036,
+            "sampling_se": 0.002809155033101591
+          },
+          "over25": {
+            "probability": 0.5665,
+            "sampling_se": 0.003504124355670044
+          },
+          "btts": {
+            "probability": 0.59505,
+            "sampling_se": 0.003471062499437312
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Burnley FC – Sheffield United FC",
+      "expectedGoals": {
+        "home": 1.45,
+        "away": 1.48
+      },
+      "poisson": {
+        "over15": 0.7901496400893755,
+        "over25": 0.5609455237030242,
+        "btts": 0.5911890616675868
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7958791422823551,
+        "over25": 0.5609455237030242,
+        "btts": 0.5969185638605664
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.12031954605257261
+          },
+          {
+            "home": 1,
+            "away": 2,
+            "probability": 0.0847966324560988
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.08307778179820491
+          }
+        ],
+        "topScoresCombined": 0.28819396030687633,
+        "homeWin": 0.36446885691802233,
+        "draw": 0.25772805287216866,
+        "awayWin": 0.3778030902098091,
+        "expectedHome": 1.4500000000000002,
+        "expectedAway": 1.4800000000000002
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.79765,
+            "sampling_se": 0.0028408139458612914
+          },
+          "over25": {
+            "probability": 0.5602,
+            "sampling_se": 0.003509814525014107
+          },
+          "btts": {
+            "probability": 0.5981,
+            "sampling_se": 0.0034668169118082944
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "West Bromwich Albion FC – Stoke City FC",
+      "expectedGoals": {
+        "home": 1.95,
+        "away": 0.85
+      },
+      "poisson": {
+        "over15": 0.7689217620241717,
+        "over25": 0.5305463165333173,
+        "btts": 0.4911210590899777
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7739613959642367,
+        "over25": 0.5305463165333173,
+        "btts": 0.4961606930300427
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.11561513156619567
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.11353998817911011
+          },
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.10583231274136373
+          }
+        ],
+        "topScoresCombined": 0.3349874324866695,
+        "homeWin": 0.6265536152676985,
+        "draw": 0.2219920538544975,
+        "awayWin": 0.15145433087780405,
+        "expectedHome": 1.9500000000000002,
+        "expectedAway": 0.85
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.77685,
+            "sampling_se": 0.0029440964445819366
+          },
+          "over25": {
+            "probability": 0.53675,
+            "sampling_se": 0.003525971054192022
+          },
+          "btts": {
+            "probability": 0.50085,
+            "sampling_se": 0.0035355287970825523
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Watford FC – Queens Park Rangers FC",
+      "expectedGoals": {
+        "home": 1.65,
+        "away": 1.1
+      },
+      "poisson": {
+        "over15": 0.7602705204748466,
+        "over25": 0.5185432952869836,
+        "btts": 0.5390068688878739
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7660719738793553,
+        "over25": 0.5185432952869836,
+        "btts": 0.5448083222923826
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.12183052149468296
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.09967951758655877
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09572398117439375
+          }
+        ],
+        "topScoresCombined": 0.31723402025563546,
+        "homeWin": 0.4961078501005494,
+        "draw": 0.2561218368707279,
+        "awayWin": 0.2477703130287226,
+        "expectedHome": 1.65,
+        "expectedAway": 1.1
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7718,
+            "sampling_se": 0.002967530623262378
+          },
+          "over25": {
+            "probability": 0.5222,
+            "sampling_se": 0.003532047281676733
+          },
+          "btts": {
+            "probability": 0.54555,
+            "sampling_se": 0.003520832270216802
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Norwich City FC – Lincoln City FC",
+      "expectedGoals": {
+        "home": 1.5,
+        "away": 1.23
+      },
+      "poisson": {
+        "over15": 0.7567320495378843,
+        "over25": 0.5136956275540905,
+        "btts": 0.5497965518388384
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7627485290097691,
+        "over25": 0.5136956275540905,
+        "btts": 0.555813031310723
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.12634606890958006
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.09181245503030654
+          },
+          {
+            "home": 2,
+            "away": 1,
+            "probability": 0.09024719207827146
+          }
+        ],
+        "topScoresCombined": 0.308405716018158,
+        "homeWin": 0.42879263260806455,
+        "draw": 0.26587577320987227,
+        "awayWin": 0.3053315941820632,
+        "expectedHome": 1.5,
+        "expectedAway": 1.23
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.76395,
+            "sampling_se": 0.0030027520502032795
+          },
+          "over25": {
+            "probability": 0.51435,
+            "sampling_se": 0.0035340775140056
+          },
+          "btts": {
+            "probability": 0.5553,
+            "sampling_se": 0.0035138434085769956
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Premier Lig",
+      "match": "Leeds United FC – Everton FC",
+      "expectedGoals": {
+        "home": 1.65,
+        "away": 1.0
+      },
+      "poisson": {
+        "over15": 0.742123072329432,
+        "over25": 0.49404900047099864,
+        "btts": 0.5107218632682332
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7479517974069174,
+        "over25": 0.49404900047099864,
+        "btts": 0.5165505883457187
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.12240322662719427
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.11074577647222339
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.09617396377850977
+          }
+        ],
+        "topScoresCombined": 0.32932296687792745,
+        "homeWin": 0.5199861869921845,
+        "draw": 0.25675808657909543,
+        "awayWin": 0.22325572642872013,
+        "expectedHome": 1.65,
+        "expectedAway": 1.0
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.7528,
+            "sampling_se": 0.0030503455541954585
+          },
+          "over25": {
+            "probability": 0.4981,
+            "sampling_se": 0.003535508379285785
+          },
+          "btts": {
+            "probability": 0.5176,
+            "sampling_se": 0.0035333428930688286
+          }
+        }
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "league": "İngiltere Championship",
+      "match": "Swansea City AFC – Charlton Athletic FC",
+      "expectedGoals": {
+        "home": 1.7,
+        "away": 0.95
+      },
+      "poisson": {
+        "over15": 0.742123072329432,
+        "over25": 0.4940490004709986,
+        "btts": 0.5012266655531937
+      },
+      "experimentalDixonColes": {
+        "over15": 0.7478281577840616,
+        "over25": 0.4940490004709986,
+        "btts": 0.5069317510078234
+      },
+      "scoreProbabilities": {
+        "topScores": [
+          {
+            "home": 1,
+            "away": 1,
+            "probability": 0.11980679454722348
+          },
+          {
+            "home": 1,
+            "away": 0,
+            "probability": 0.11440197674810061
+          },
+          {
+            "home": 2,
+            "away": 0,
+            "probability": 0.10209100287232076
+          }
+        ],
+        "topScoresCombined": 0.33629977416764484,
+        "homeWin": 0.544496385322337,
+        "draw": 0.25138923483920383,
+        "awayWin": 0.2041143798384591,
+        "expectedHome": 1.7,
+        "expectedAway": 0.95
+      },
+      "simulation": {
+        "trials": 20000,
+        "seed": 42,
+        "markets": {
+          "over15": {
+            "probability": 0.75265,
+            "sampling_se": 0.0030509668754347364
+          },
+          "over25": {
+            "probability": 0.4978,
+            "sampling_se": 0.0035354996817988826
+          },
+          "btts": {
+            "probability": 0.50785,
+            "sampling_se": 0.0035350981422019954
           }
         }
       }
