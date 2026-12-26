@@ -25,6 +25,14 @@ def forecast(history, home_id, away_id, cutoff):
     home = [r for r in league_rows if r[2] == home_id]
     away = [r for r in league_rows if r[3] == away_id]
 
+    # When venue-only samples are sparse, use actual recent matches at
+    # either venue, retaining the same minimum sample and recency gates.
+    venue_fallback = len(home) < 5 or len(away) < 5
+    if venue_fallback:
+        home = [r if r[2] == home_id else (r[0], r[1], r[3], r[2], r[5], r[4])
+                for r in league_rows if home_id in r[2:4]]
+        away = [r if r[3] == away_id else (r[0], r[1], r[3], r[2], r[5], r[4])
+                for r in league_rows if away_id in r[2:4]]
     if len(home) < 5 or len(away) < 5:
         return None
 
@@ -81,6 +89,7 @@ def forecast(history, home_id, away_id, cutoff):
             "home": len(home),
             "away": len(away)
         },
+        "sampleMode": "all_venues_fallback" if venue_fallback else "venue_specific",
         "trainingMatches": len(league_rows),
         "trainingThrough": max(r[1] for r in league_rows),
         "identitySource": "ESPN numeric team IDs",
