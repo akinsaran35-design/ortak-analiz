@@ -143,7 +143,7 @@ function verifiedFixtureRows(data,now){
  // Preserve existing model rows only for an exact, current ESPN fixture identity.
  const match=g.home+" – "+g.away;
  const aliasNorm=m=>String(m||"").split(" – ").map(t=>{const k=scoreboardTeamKey(t);return g.league==="Hollanda Eredivisie"?({"nec":"nec nijmegen","fc twente 65":"twente","twente 65":"twente","fc twente":"twente","twente":"twente"}[k]||k):k;}).join("|");
- const matches=!stale&&scheduleBound(data,"daily",now)?originals.filter(r=>r.league===g.league&&r.date===g.date&&r.fixtureSource==="ESPN"&&String(r.fixtureEventId)===String(g.eventId)&&Date.parse(r.fixtureKickoff)===Date.parse(g.kickoff)&&aliasNorm(r.match)===aliasNorm(match)):[];
+ const matches=scheduleBound(data,"daily",now)?originals.filter(r=>r.league===g.league&&r.date===g.date&&r.fixtureSource==="ESPN"&&String(r.fixtureEventId)===String(g.eventId)&&Date.parse(r.fixtureKickoff)===Date.parse(g.kickoff)&&aliasNorm(r.match)===aliasNorm(match)):[];
  const original=matches.length===1&&arr(data.daily.upcoming).filter(r=>key(r)===key(matches[0])).length===1&&arr(data.daily.candidates).filter(r=>key(r)===key(matches[0])).length<=1?matches[0]:null;
  const before=out.length;
  add(g.league,g.date,match,g.kickoff,independent.updatedAt,original);
