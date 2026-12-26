@@ -124,7 +124,11 @@ function verifiedFixtureRows(data,now){
  function add(league,date,match,kickoff,observedAt,original){
    if(!valid(date,kickoff)||!league||!match||!norm(match).includes("|"))return;
    const k=JSON.stringify([date,league,norm(match)]);
-   if(seen.has(k))return;
+   if(seen.has(k)){
+     const prior=out.findIndex(x=>JSON.stringify([x.date,x.league,norm(x.match)])===k);
+     if(prior<0||!out[prior].fixtureStale)return;
+     out.splice(prior,1);
+   }
    seen.add(k);
    const same=original&&original.date===date&&original.league===league;
    const r=same?original:{date,league,match,candidate:null};
