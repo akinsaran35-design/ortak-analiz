@@ -312,7 +312,7 @@ async function showBlend(){
 async function showResearchPerformance(){
  const p=document.getElementById("performance");
  try{
- const [archive,report]=await Promise.all(["htft_half_research_archive.json","htft_v2_performance.json"].map(url=>fetch(url+"?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP");return r.json();})));
+ const [archive,report]=await Promise.all(["htft_multiscale_archive.json","htft_v2_performance.json"].map(url=>fetch(url+"?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP");return r.json();})));
  if([archive,report].some(r=>r.mode!=="research_only"||r.productionApproved!==false))throw Error("scope");
  const outcomes=new Map((report.rows||[]).map(x=>[x.id,x]));
  const sign=s=>s[0]>s[1]?"H":s[0]<s[1]?"A":"D";

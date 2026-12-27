@@ -82,6 +82,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add htft_prospective_archive.json htft_prospective_performance.json htft_v2_archive.json htft_v2_performance.json
           if [ -f htft_half_research_archive.json ]; then git add htft_half_research_archive.json; fi
+          if [ -f htft_multiscale_archive.json ]; then git add htft_multiscale_archive.json; fi
           if [ -f htft_half_state_archive.json ]; then git add htft_half_state_archive.json; fi
           if [ -f htft_blend_archive.json ]; then git add htft_blend_archive.json; fi
           if [ -f htft_state_blend_archive.json ]; then git add htft_state_blend_archive.json; fi
@@ -100,6 +101,7 @@ jobs:
             python scripts/ht_ft_prediction_package/src/prospective_results.py
             git add htft_prospective_archive.json htft_prospective_performance.json htft_v2_archive.json htft_v2_performance.json
             if [ -f htft_half_research_archive.json ]; then git add htft_half_research_archive.json; fi
+            if [ -f htft_multiscale_archive.json ]; then git add htft_multiscale_archive.json; fi
             if [ -f htft_half_state_archive.json ]; then git add htft_half_state_archive.json; fi
             if [ -f htft_blend_archive.json ]; then git add htft_blend_archive.json; fi
             if [ -f htft_state_blend_archive.json ]; then git add htft_state_blend_archive.json; fi
