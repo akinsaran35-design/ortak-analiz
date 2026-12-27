@@ -14,6 +14,11 @@ class ReplayTests(unittest.TestCase):
             return json.dumps({"events":[event]}).encode()
         a={"prospective":{"a":rec}}
         self.assertEqual(replay({"e":e},a,now,read)["counts"],{"research_score_verified":1})
+        perf=dict(match="Arsenal FC – Manchester City FC",league=next(k for k,v in __import__("league_config").FIXTURE_CODES.items() if v=="en.1"),date=rec["date"],recordedAt=rec["recordedAt"],result=None)
+        both=replay({"e":e,"p":dict(e,archive="performance")},{"prospective":{"a":rec},"performance":{"p":perf}},now,read)
+        self.assertEqual(both["verifiedArchiveRecords"],2)
+        self.assertEqual(both["uniqueVerifiedMatches"],1)
+        self.assertIsNone(perf["result"])
         self.assertIsNone(rec["result"])
         from open_matchday_coverage import url as open_url
         def alternate(u):
