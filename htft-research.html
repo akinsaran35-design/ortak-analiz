@@ -321,7 +321,7 @@ async function showResearchPerformance(){
  const cards=new Map([...root.querySelectorAll(".match[data-record]")].map(c=>[c.dataset.record,c]));
  for(const [id,r] of Object.entries(archive.records||{})){
  if(!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
- const models=[["sameInputBlend","Birleşik · Aynı veri"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli"]].map(([key,label])=>({label,model:r.halfResearch?.[key]})).filter(x=>picks(x.model));
+ const models=[["familyConsensus","Dengeli birleşik"],["sameInputOriginal","Mevcut · Aynı veri"],["sameInputV2","Elo V2 · Aynı veri"],["sameInputBlend","Birleşik · Aynı veri"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli"]].map(([key,label])=>({label,model:r.halfResearch?.[key]})).filter(x=>picks(x.model));
  if(!models.length)continue;
  let c=cards.get(id);
  if(!c){c=el("article","",root,"match");c.dataset.record=id;c.dataset.kickoff=r.kickoff;c.dataset.league=r.league;c.dataset.teams=(r.fixtureHome+" "+r.fixtureAway).toLocaleLowerCase("tr");teamHeader(c,r);el("p",date(r.kickoff),c);cards.set(id,c);}
@@ -334,16 +334,17 @@ async function showResearchPerformance(){
  if(valid)c.dataset.hasResult="yes";
  }
  el("h2","Yeni model testleri · Aynı maçlar",p);
- for(const [key,label] of [["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli çoklu form"]]){
- let captured=0,n=0,a1=0,a2=0,b1=0,b2=0;
+ for(const [key,label] of [["familyConsensus","Dengeli birleşik"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli çoklu form"]]){
+ let captured=0,n=0,a1=0,a2=0,b1=0,b2=0,ab=0,bb=0,al=0,bl=0;
  for(const [id,r] of Object.entries(archive.records||{})){
  if(!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
  const a=picks(r.halfResearch?.[key]),b=picks(r.halfResearch?.sameInputBlend);if(!a||!b)continue;captured++;
  const x=outcomes.get(id);if(!x||!["verified","provisional"].includes(x.status)||!(x.sources?.length>=(x.status==="verified"?2:1))||![x.ht,x.ft].every(s=>Array.isArray(s)&&s.length===2&&s.every(v=>Number.isSafeInteger(v)&&v>=0))||!x.ht.every((v,i)=>v<=x.ft[i]))continue;
  const k=sign(x.ht)+sign(x.ft);n++;a1+=Number(a[0]===k);a2+=Number(a.includes(k));b1+=Number(b[0]===k);b2+=Number(b.includes(k));
+ const ap=r.halfResearch[key].htft,bp=r.halfResearch.sameInputBlend.htft;for(const j of Object.keys(ap)){ab+=(ap[j]-Number(j===k))**2;bb+=(bp[j]-Number(j===k))**2;}al-=Math.log(Math.max(1e-12,ap[k]));bl-=Math.log(Math.max(1e-12,bp[k]));
  }
  el("h3",label,p);el("p",n+" sonuçlanan / "+captured+" kayıt · Tek kaynak dahil",p);
- if(n){line(p,"Yeni model · Birinci",a1/n);line(p,"Mevcut birleşik · Birinci",b1/n);line(p,"Yeni model · İlk iki",a2/n);line(p,"Mevcut birleşik · İlk iki",b2/n);}
+ if(n){line(p,"Yeni model · Birinci",a1/n);line(p,"Mevcut birleşik · Birinci",b1/n);line(p,"Yeni model · İlk iki",a2/n);line(p,"Mevcut birleşik · İlk iki",b2/n);el("p","Brier (yeni / referans): "+(ab/n).toFixed(4)+" / "+(bb/n).toFixed(4)+" · Log Loss: "+(al/n).toFixed(4)+" / "+(bl/n).toFixed(4)+" · Düşük daha iyi",p);}
  else el("p","Karşılaştırma için sonuç bekleniyor.",p);
  }
  }catch(e){el("p","Yeni model test arşivi okunamadı.",p);}
