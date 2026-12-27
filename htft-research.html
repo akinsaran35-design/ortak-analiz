@@ -317,6 +317,21 @@ async function showResearchPerformance(){
  const outcomes=new Map((report.rows||[]).map(x=>[x.id,x]));
  const sign=s=>s[0]>s[1]?"H":s[0]<s[1]?"A":"D";
  const picks=m=>{if(m?.productionApproved!==false)return null;const e=Object.entries(m.htft||{});return e.length===9&&e.every(([k,v])=>/^[HDA]{2}$/.test(k)&&Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(e.reduce((a,x)=>a+x[1],0)-1)<1e-8?e.sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]):null;};
+ const root=document.getElementById("matches");
+ const cards=new Map([...root.querySelectorAll(".match[data-record]")].map(c=>[c.dataset.record,c]));
+ for(const [id,r] of Object.entries(archive.records||{})){
+ if(!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
+ const models=[["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli"]].map(([key,label])=>({label,model:r.halfResearch?.[key]})).filter(x=>picks(x.model));
+ if(!models.length)continue;
+ let c=cards.get(id);
+ if(!c){c=el("article","",root,"match");c.dataset.record=id;c.dataset.kickoff=r.kickoff;c.dataset.league=r.league;c.dataset.teams=(r.fixtureHome+" "+r.fixtureAway).toLocaleLowerCase("tr");teamHeader(c,r);el("p",date(r.kickoff),c);cards.set(id,c);}
+ const x=outcomes.get(id);
+ const valid=x&&["verified","provisional"].includes(x.status)&&x.sources?.length>=(x.status==="verified"?2:1)&&[x.ht,x.ft].every(s=>Array.isArray(s)&&s.length===2&&s.every(v=>Number.isSafeInteger(v)&&v>=0))&&x.ht.every((v,i)=>v<=x.ft[i]);
+ const actual=valid?sign(x.ht)+sign(x.ft):null;
+ const group=el("div","",c,"htft-pair");
+ for(const {label,model} of models){const panel=el("section","",group,"htft-model");el("h3",label+" · Test",panel);for(const k of picks(model)){const e=line(panel,labels[k[0]]+"/"+labels[k[1]],model.htft[k],true);if(valid){e.classList.add(k===actual?"hit":"miss");el("small",k===actual?"✓":"✗",e,"result-mark");}}}
+ if(valid)c.dataset.hasResult="yes";
+ }
  el("h2","Yeni model testleri · Aynı maçlar",p);
  for(const [key,label] of [["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli çoklu form"]]){
  let captured=0,n=0,a1=0,a2=0,b1=0,b2=0;
