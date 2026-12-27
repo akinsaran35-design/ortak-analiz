@@ -63,7 +63,9 @@ def replay(ledger,archives,now,reader=read):
                     openLigaDB=r.get("openLigaDB"),openMatchdaySource=g.get("openMatchdaySource"),
                     openLigaDBSource=g.get("openLigaDBSource"),sources=[u for u,_ in pairs])
                 if row["status"]=="research_score_verified":row["verifiedScore"]=pairs[0][1]
-    return {"version":"4.72","updatedAt":now.isoformat(),"mode":"research_only","counts":dict(Counter(r["status"] for r in rows)),"rows":rows,"sourceErrors":[{"league":g["league"],"date":g["date"],"errors":g["errors"]} for g in feed["groups"] if g["errors"]],"decision":"PAS"}
+    verified=[r for r in rows if r["status"]=="research_score_verified"]
+    unique={(r["league"],r["eventId"],r["corroboratedDate"]) for r in verified}
+    return {"uniqueVerifiedMatches":len(unique),"verifiedArchiveRecords":len(verified),"version":"4.72","updatedAt":now.isoformat(),"mode":"research_only","counts":dict(Counter(r["status"] for r in rows)),"rows":rows,"sourceErrors":[{"league":g["league"],"date":g["date"],"errors":g["errors"]} for g in feed["groups"] if g["errors"]],"decision":"PAS"}
 
 def main():
     def load(p): return json.loads(Path(p).read_text())
