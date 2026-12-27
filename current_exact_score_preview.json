@@ -2,11 +2,12 @@
   "mode": "research_only",
   "productionApproved": false,
   "model": "elo_shots_poisson_frozen",
-  "updatedAt": "2026-12-27T14:55:00.605450+03:00",
-  "sourceUpdatedAt": "2026-12-27T14:49:17+03:00",
+  "updatedAt": "2026-12-27T21:31:20.079162+03:00",
+  "sourceUpdatedAt": "2026-12-27T18:16:18+03:00",
   "errors": [],
   "coverageDiagnostics": {
-    "eligible_fixtures": 67
+    "outside_window": 2,
+    "eligible_fixtures": 64
   },
   "mlError": null,
   "hybridAudit": {
@@ -195,7 +196,7 @@
       "match": "Arsenal FC – Ipswich Town FC",
       "eventId": "401879185",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.490642+03:00",
+      "generatedAt": "2026-12-27T21:31:19.966322+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         2.3185149034331363,
@@ -364,7 +365,7 @@
       "match": "Aston Villa FC – Liverpool FC",
       "eventId": "401879194",
       "kickoff": "2026-12-30T20:15:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.492346+03:00",
+      "generatedAt": "2026-12-27T21:31:19.968086+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.489497114972659,
@@ -533,7 +534,7 @@
       "match": "AFC Bournemouth – Aston Villa FC",
       "eventId": "401878729",
       "kickoff": "2027-01-02T17:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.493988+03:00",
+      "generatedAt": "2026-12-27T21:31:19.969795+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.3729328331750945,
@@ -702,7 +703,7 @@
       "match": "Brentford FC – Crystal Palace FC",
       "eventId": "401879184",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.495698+03:00",
+      "generatedAt": "2026-12-27T21:31:19.971500+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.9261103225699676,
@@ -871,7 +872,7 @@
       "match": "Brighton & Hove Albion FC – Manchester United FC",
       "eventId": "401878728",
       "kickoff": "2027-01-02T12:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.497378+03:00",
+      "generatedAt": "2026-12-27T21:31:19.973217+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.9548823652562752,
@@ -1040,7 +1041,7 @@
       "match": "Coventry City FC – Brentford FC",
       "eventId": "401878730",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.499013+03:00",
+      "generatedAt": "2026-12-27T21:31:19.974916+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.3257271822475476,
@@ -1193,206 +1194,6 @@
     {
       "inputEvidence": {
         "home": {
-          "historyThrough": "2026-12-19",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        },
-        "away": {
-          "historyThrough": "2026-12-21",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        }
-      },
-      "xgResearch": {
-        "expectedGoals": [
-          1.4064663745165604,
-          1.3873583961626705
-        ],
-        "topScores": [
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.11939203072339027
-          },
-          {
-            "score": [
-              1,
-              0
-            ],
-            "probability": 0.08605709314451096
-          },
-          {
-            "score": [
-              0,
-              1
-            ],
-            "probability": 0.08488793823060893
-          }
-        ],
-        "source": "pitchapi_lightgbm_calibrated",
-        "candidateApproved": false,
-        "productionApproved": false
-      },
-      "date": "2026-12-27",
-      "league": "İngiltere Premier Lig",
-      "match": "Coventry City FC – Chelsea FC",
-      "eventId": "401878736",
-      "kickoff": "2026-12-27T14:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.500714+03:00",
-      "historyCutoffExclusive": "2026-12-27",
-      "expectedGoals": [
-        1.4457601709629095,
-        1.6674821077244821
-      ],
-      "researchML": {
-        "xgboost": [
-          1.2130986452102661,
-          1.5563608407974243
-        ],
-        "lightgbm": [
-          1.2365958824234595,
-          1.6708522301212472
-        ]
-      },
-      "hybridResearch": {
-        "model": "three_model_calibrated_mixture_v1",
-        "productionApproved": false,
-        "weights": {
-          "elo": 0.0,
-          "xgboost": 0.1,
-          "lightgbm": 0.9
-        },
-        "goalScales": [
-          1.0,
-          1.0
-        ],
-        "componentRates": [
-          [
-            1.4457601709629095,
-            1.6674821077244821
-          ],
-          [
-            1.189361810684204,
-            1.6010804176330566
-          ],
-          [
-            1.1944478573416069,
-            1.7991149715561334
-          ]
-        ],
-        "expectedGoals": [
-          1.1939392526758665,
-          1.7793115161638258
-        ],
-        "markets": {
-          "over15": 0.7966283149869811,
-          "over25": 0.5706560468994502,
-          "btts": 0.5791429937873825
-        },
-        "result": [
-          0.25608777077965394,
-          0.23305465981923115,
-          0.5108575694011149
-        ],
-        "topScores": [
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.10860377373565669
-          },
-          {
-            "score": [
-              1,
-              2
-            ],
-            "probability": 0.09653772182995307
-          },
-          {
-            "score": [
-              0,
-              1
-            ],
-            "probability": 0.09096568535069977
-          }
-        ],
-        "historicalHoldoutPassed": true,
-        "lightgbmCalibrated": {
-          "model": "lightgbm_rate_calibration_v1",
-          "productionApproved": false,
-          "expectedGoals": [
-            1.173325240117949,
-            1.7849122056382152
-          ],
-          "scales": [
-            0.982315998899551,
-            0.9921056929976889
-          ],
-          "markets": {
-            "over15": 0.794526582578676,
-            "over25": 0.5673885468463802,
-            "btts": 0.5747619274210856
-          },
-          "result": [
-            0.2502910001246337,
-            0.23267806877895572,
-            0.5170309310964107
-          ],
-          "topScores": [
-            {
-              "score": [
-                1,
-                1
-              ],
-              "probability": 0.1087149007362826
-            },
-            {
-              "score": [
-                1,
-                2
-              ],
-              "probability": 0.0970232766294689
-            },
-            {
-              "score": [
-                0,
-                1
-              ],
-              "probability": 0.09265538404795076
-            }
-          ]
-        }
-      },
-      "topScores": [
-        {
-          "score": [
-            1,
-            1
-          ],
-          "probability": 0.10717500103629074
-        },
-        {
-          "score": [
-            1,
-            2
-          ],
-          "probability": 0.08935619831168386
-        },
-        {
-          "score": [
-            2,
-            1
-          ],
-          "probability": 0.07747467391058888
-        }
-      ]
-    },
-    {
-      "inputEvidence": {
-        "home": {
           "historyThrough": "2026-12-20",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -1440,7 +1241,7 @@
       "match": "Crystal Palace FC – Arsenal FC",
       "eventId": "401878735",
       "kickoff": "2026-12-27T19:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.502885+03:00",
+      "generatedAt": "2026-12-27T21:31:19.976625+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.0647193370923107,
@@ -1609,7 +1410,7 @@
       "match": "Crystal Palace FC – AFC Bournemouth",
       "eventId": "401879193",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.504841+03:00",
+      "generatedAt": "2026-12-27T21:31:19.978852+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2723635711478003,
@@ -1809,7 +1610,7 @@
       "match": "Everton FC – Manchester City FC",
       "eventId": "401879192",
       "kickoff": "2026-12-29T20:15:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.506497+03:00",
+      "generatedAt": "2026-12-27T21:31:19.980573+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2524943006472589,
@@ -1978,7 +1779,7 @@
       "match": "Fulham FC – Arsenal FC",
       "eventId": "401879191",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.508449+03:00",
+      "generatedAt": "2026-12-27T21:31:19.982597+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.0377841456634926,
@@ -2178,7 +1979,7 @@
       "match": "Hull City AFC – Leeds United FC",
       "eventId": "401879190",
       "kickoff": "2026-12-29T19:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.510098+03:00",
+      "generatedAt": "2026-12-27T21:31:19.984335+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2566922575574007,
@@ -2347,7 +2148,7 @@
       "match": "Ipswich Town FC – Chelsea FC",
       "eventId": "401879189",
       "kickoff": "2026-12-30T20:15:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.512035+03:00",
+      "generatedAt": "2026-12-27T21:31:19.986357+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2375013976433995,
@@ -2516,7 +2317,7 @@
       "match": "Leeds United FC – Everton FC",
       "eventId": "401879182",
       "kickoff": "2027-01-01T20:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.513693+03:00",
+      "generatedAt": "2026-12-27T21:31:19.988067+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.628004009783139,
@@ -2685,7 +2486,7 @@
       "match": "Liverpool FC – Coventry City FC",
       "eventId": "401879181",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.515337+03:00",
+      "generatedAt": "2026-12-27T21:31:19.989758+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.8405654123914925,
@@ -2848,213 +2649,13 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": {
-        "expectedGoals": [
-          1.5582399476333952,
-          0.9085024560725532
-        ],
-        "topScores": [
-          {
-            "score": [
-              1,
-              0
-            ],
-            "probability": 0.13223356897975846
-          },
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.12013452219334995
-          },
-          {
-            "score": [
-              2,
-              0
-            ],
-            "probability": 0.10302581480119789
-          }
-        ],
-        "source": "pitchapi_lightgbm_calibrated",
-        "candidateApproved": false,
-        "productionApproved": false
-      },
-      "date": "2026-12-27",
-      "league": "İngiltere Premier Lig",
-      "match": "Manchester United FC – Nottingham Forest FC",
-      "eventId": "401879195",
-      "kickoff": "2026-12-27T16:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.517009+03:00",
-      "historyCutoffExclusive": "2026-12-27",
-      "expectedGoals": [
-        1.530083661679295,
-        1.5475280728633356
-      ],
-      "researchML": {
-        "xgboost": [
-          1.591391682624817,
-          1.1905159950256348
-        ],
-        "lightgbm": [
-          1.6756794750661772,
-          1.170233421800629
-        ]
-      },
-      "hybridResearch": {
-        "model": "three_model_calibrated_mixture_v1",
-        "productionApproved": false,
-        "weights": {
-          "elo": 0.0,
-          "xgboost": 0.1,
-          "lightgbm": 0.9
-        },
-        "goalScales": [
-          1.0,
-          1.0
-        ],
-        "componentRates": [
-          [
-            1.530083661679295,
-            1.5475280728633356
-          ],
-          [
-            1.5704960823059082,
-            1.1698102951049805
-          ],
-          [
-            1.5619427815201663,
-            1.1871238650612737
-          ]
-        ],
-        "expectedGoals": [
-          1.5627981115987404,
-          1.1853925080656444
-        ],
-        "markets": {
-          "over15": 0.7599518582759035,
-          "over25": 0.518105583922482,
-          "btts": 0.5488639232767766
-        },
-        "result": [
-          0.4606133986733006,
-          0.2503532476776198,
-          0.28903335364907956
-        ],
-        "topScores": [
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.11864139736538769
-          },
-          {
-            "score": [
-              1,
-              0
-            ],
-            "probability": 0.10008805283385445
-          },
-          {
-            "score": [
-              2,
-              1
-            ],
-            "probability": 0.09270625440004512
-          }
-        ],
-        "historicalHoldoutPassed": true,
-        "lightgbmCalibrated": {
-          "model": "lightgbm_rate_calibration_v1",
-          "productionApproved": false,
-          "expectedGoals": [
-            1.5343213836529253,
-            1.17775234482071
-          ],
-          "scales": [
-            0.982315998899551,
-            0.9921056929976889
-          ],
-          "markets": {
-            "over15": 0.7535221263384543,
-            "over25": 0.509328495059808,
-            "btts": 0.5428268458551243
-          },
-          "result": [
-            0.4551767933561192,
-            0.2527968002415708,
-            0.2920264064023101
-          ],
-          "topScores": [
-            {
-              "score": [
-                1,
-                1
-              ],
-              "probability": 0.11998629980624835
-            },
-            {
-              "score": [
-                1,
-                0
-              ],
-              "probability": 0.10187736015462058
-            },
-            {
-              "score": [
-                2,
-                1
-              ],
-              "probability": 0.09204877276905883
-            }
-          ]
-        }
-      },
-      "topScores": [
-        {
-          "score": [
-            1,
-            1
-          ],
-          "probability": 0.10908471971051005
-        },
-        {
-          "score": [
-            1,
-            2
-          ],
-          "probability": 0.0844058330362214
-        },
-        {
-          "score": [
-            2,
-            1
-          ],
-          "probability": 0.08345437368395839
-        }
-      ]
-    },
-    {
-      "inputEvidence": {
-        "home": {
-          "historyThrough": "2026-12-20",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        },
-        "away": {
-          "historyThrough": "2026-12-20",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        }
-      },
       "xgResearch": null,
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Manchester United FC – Sunderland AFC",
       "eventId": "401879188",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.518979+03:00",
+      "generatedAt": "2026-12-27T21:31:19.991462+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5820903100913162,
@@ -3223,7 +2824,7 @@
       "match": "Newcastle United FC – Nottingham Forest FC",
       "eventId": "401879187",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.520635+03:00",
+      "generatedAt": "2026-12-27T21:31:19.993172+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.411465284926375,
@@ -3392,7 +2993,7 @@
       "match": "Nottingham Forest FC – Fulham FC",
       "eventId": "401879179",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.522284+03:00",
+      "generatedAt": "2026-12-27T21:31:19.994861+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.3253086968796686,
@@ -3561,7 +3162,7 @@
       "match": "Sunderland AFC – Hull City AFC",
       "eventId": "401879178",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.523945+03:00",
+      "generatedAt": "2026-12-27T21:31:19.996553+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2049746625916988,
@@ -3761,7 +3362,7 @@
       "match": "Tottenham Hotspur FC – Brighton & Hove Albion FC",
       "eventId": "401879186",
       "kickoff": "2026-12-29T19:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.525595+03:00",
+      "generatedAt": "2026-12-27T21:31:19.998260+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2279749212606326,
@@ -3961,7 +3562,7 @@
       "match": "Birmingham City FC – Cardiff City FC",
       "eventId": "401879677",
       "kickoff": "2026-12-29T20:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.527551+03:00",
+      "generatedAt": "2026-12-27T21:31:20.000316+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.843344010505445,
@@ -4130,7 +3731,7 @@
       "match": "Birmingham City FC – Portsmouth FC",
       "eventId": "401879665",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.529487+03:00",
+      "generatedAt": "2026-12-27T21:31:20.002324+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.335108367096141,
@@ -4330,7 +3931,7 @@
       "match": "Bristol City FC – Stoke City FC",
       "eventId": "401879676",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.531134+03:00",
+      "generatedAt": "2026-12-27T21:31:20.004024+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1374384897451666,
@@ -4499,7 +4100,7 @@
       "match": "Bristol City FC – West Ham United FC",
       "eventId": "401879664",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.533072+03:00",
+      "generatedAt": "2026-12-27T21:31:20.006030+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1173766531205944,
@@ -4699,7 +4300,7 @@
       "match": "Burnley FC – Lincoln City FC",
       "eventId": "401879675",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.534723+03:00",
+      "generatedAt": "2026-12-27T21:31:20.007721+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.4870111561732628,
@@ -4868,7 +4469,7 @@
       "match": "Burnley FC – Sheffield United FC",
       "eventId": "401879663",
       "kickoff": "2027-01-01T17:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.536661+03:00",
+      "generatedAt": "2026-12-27T21:31:20.009738+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.3054009662801485,
@@ -5037,7 +4638,7 @@
       "match": "Derby County FC – Blackburn Rovers FC",
       "eventId": "401879662",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.538312+03:00",
+      "generatedAt": "2026-12-27T21:31:20.011459+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.387621546883801,
@@ -5237,7 +4838,7 @@
       "match": "Derby County FC – Sheffield United FC",
       "eventId": "401879674",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.539948+03:00",
+      "generatedAt": "2026-12-27T21:31:20.013164+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1709106315115092,
@@ -5437,7 +5038,7 @@
       "match": "Middlesbrough FC – Bolton Wanderers FC",
       "eventId": "401879673",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.541887+03:00",
+      "generatedAt": "2026-12-27T21:31:20.015174+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.6599831111272545,
@@ -5606,7 +5207,7 @@
       "match": "Middlesbrough FC – Preston North End FC",
       "eventId": "401879661",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.543825+03:00",
+      "generatedAt": "2026-12-27T21:31:20.017174+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.6500593897704783,
@@ -5806,7 +5407,7 @@
       "match": "Millwall FC – Portsmouth FC",
       "eventId": "401879672",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.545471+03:00",
+      "generatedAt": "2026-12-27T21:31:20.018885+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1689460507186342,
@@ -5975,7 +5576,7 @@
       "match": "Millwall FC – Wolverhampton Wanderers FC",
       "eventId": "401879660",
       "kickoff": "2027-01-01T12:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.547408+03:00",
+      "generatedAt": "2026-12-27T21:31:20.020899+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1821383595645412,
@@ -6175,7 +5776,7 @@
       "match": "Norwich City FC – Charlton Athletic FC",
       "eventId": "401879671",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.549066+03:00",
+      "generatedAt": "2026-12-27T21:31:20.022616+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.7463122881592574,
@@ -6344,7 +5945,7 @@
       "match": "Norwich City FC – Lincoln City FC",
       "eventId": "401879659",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.551027+03:00",
+      "generatedAt": "2026-12-27T21:31:20.024627+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.7283130134648963,
@@ -6513,7 +6114,7 @@
       "match": "Southampton FC – Cardiff City FC",
       "eventId": "401879658",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.552687+03:00",
+      "generatedAt": "2026-12-27T21:31:20.026369+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.9676239326299263,
@@ -6713,7 +6314,7 @@
       "match": "Southampton FC – West Ham United FC",
       "eventId": "401879670",
       "kickoff": "2026-12-29T20:15:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.554349+03:00",
+      "generatedAt": "2026-12-27T21:31:20.028089+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5496517365402716,
@@ -6882,7 +6483,7 @@
       "match": "Swansea City AFC – Charlton Athletic FC",
       "eventId": "401879657",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.556293+03:00",
+      "generatedAt": "2026-12-27T21:31:20.030115+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.6996646978083212,
@@ -7082,7 +6683,7 @@
       "match": "Swansea City AFC – Queens Park Rangers FC",
       "eventId": "401879669",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.557942+03:00",
+      "generatedAt": "2026-12-27T21:31:20.031828+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5367331402329905,
@@ -7251,7 +6852,7 @@
       "match": "Watford FC – Queens Park Rangers FC",
       "eventId": "401880562",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.559894+03:00",
+      "generatedAt": "2026-12-27T21:31:20.033835+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2277098615014197,
@@ -7451,7 +7052,7 @@
       "match": "Watford FC – Wolverhampton Wanderers FC",
       "eventId": "401879668",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.561553+03:00",
+      "generatedAt": "2026-12-27T21:31:20.035541+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.0839423035724376,
@@ -7651,7 +7252,7 @@
       "match": "West Bromwich Albion FC – Preston North End FC",
       "eventId": "401879667",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.563490+03:00",
+      "generatedAt": "2026-12-27T21:31:20.037543+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.594062120049771,
@@ -7820,7 +7421,7 @@
       "match": "West Bromwich Albion FC – Stoke City FC",
       "eventId": "401880563",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.565428+03:00",
+      "generatedAt": "2026-12-27T21:31:20.039555+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.4408410020665503,
@@ -8020,7 +7621,7 @@
       "match": "Wrexham AFC – Blackburn Rovers FC",
       "eventId": "401879666",
       "kickoff": "2026-12-29T18:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.567128+03:00",
+      "generatedAt": "2026-12-27T21:31:20.041263+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5447654252666476,
@@ -8189,7 +7790,7 @@
       "match": "Wrexham AFC – Bolton Wanderers FC",
       "eventId": "401880564",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.569066+03:00",
+      "generatedAt": "2026-12-27T21:31:20.043259+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.4573471446502706,
@@ -8358,7 +7959,7 @@
       "match": "Stade Brestois 29 – Olympique de Marseille",
       "eventId": "401876367",
       "kickoff": "2027-01-02T16:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.570723+03:00",
+      "generatedAt": "2026-12-27T21:31:20.044948+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.392717747863344,
@@ -8527,7 +8128,7 @@
       "match": "FC Lorient – AJ Auxerre",
       "eventId": "401876364",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.572374+03:00",
+      "generatedAt": "2026-12-27T21:31:20.046645+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5022698745373941,
@@ -8696,7 +8297,7 @@
       "match": "AS Monaco FC – OGC Nice",
       "eventId": "401876363",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.574012+03:00",
+      "generatedAt": "2026-12-27T21:31:20.048430+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5155124471911052,
@@ -8865,7 +8466,7 @@
       "match": "Toulouse FC – Angers SCO",
       "eventId": "401876361",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.575670+03:00",
+      "generatedAt": "2026-12-27T21:31:20.050131+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.840669371982858,
@@ -9034,7 +8635,7 @@
       "match": "ES Troyes AC – Stade Rennais FC 1901",
       "eventId": "401876360",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.577325+03:00",
+      "generatedAt": "2026-12-27T21:31:20.051829+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5872011413185956,
@@ -9203,7 +8804,7 @@
       "match": "Cagliari Calcio – Genoa CFC",
       "eventId": "401875057",
       "kickoff": "2027-01-02T11:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.578981+03:00",
+      "generatedAt": "2026-12-27T21:31:20.053534+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2067878087650228,
@@ -9372,7 +8973,7 @@
       "match": "ACF Fiorentina – SS Lazio",
       "eventId": "401875014",
       "kickoff": "2027-01-02T14:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.580634+03:00",
+      "generatedAt": "2026-12-27T21:31:20.055236+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2224386991605563,
@@ -9541,7 +9142,7 @@
       "match": "AC Monza – AC Milan",
       "eventId": "401874986",
       "kickoff": "2027-01-02T19:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.582283+03:00",
+      "generatedAt": "2026-12-27T21:31:20.056936+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1507701928818161,
@@ -9710,7 +9311,7 @@
       "match": "AS Roma – Frosinone Calcio",
       "eventId": "401875076",
       "kickoff": "2027-01-02T17:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.583946+03:00",
+      "generatedAt": "2026-12-27T21:31:20.058645+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         2.2312312021926712,
@@ -9879,7 +9480,7 @@
       "match": "Torino FC – Venezia FC",
       "eventId": "401875042",
       "kickoff": "2027-01-02T14:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.585603+03:00",
+      "generatedAt": "2026-12-27T21:31:20.060351+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.4966421683347122,
@@ -10048,7 +9649,7 @@
       "match": "Sport Lisboa e Benfica – Sporting Clube de Portugal",
       "eventId": "401885350",
       "kickoff": "2026-12-29T20:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.587257+03:00",
+      "generatedAt": "2026-12-27T21:31:20.062069+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.5433187882777972,
@@ -10217,7 +9818,7 @@
       "match": "Casa Pia AC – FC Famalicão",
       "eventId": "401885357",
       "kickoff": "2026-12-29T18:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.588893+03:00",
+      "generatedAt": "2026-12-27T21:31:20.063769+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1367889345683544,
@@ -10386,7 +9987,7 @@
       "match": "GD Estoril Praia – FC Alverca",
       "eventId": "401885356",
       "kickoff": "2026-12-30T20:15:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.590540+03:00",
+      "generatedAt": "2026-12-27T21:31:20.065476+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.138324751817689,
@@ -10555,7 +10156,7 @@
       "match": "Gil Vicente FC – FC Arouca",
       "eventId": "401885355",
       "kickoff": "2026-12-28T18:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.592189+03:00",
+      "generatedAt": "2026-12-27T21:31:20.067178+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.1962494579128793,
@@ -10724,7 +10325,7 @@
       "match": "CS Marítimo – Sporting Clube de Braga",
       "eventId": "401885354",
       "kickoff": "2026-12-28T18:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.593831+03:00",
+      "generatedAt": "2026-12-27T21:31:20.068890+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.0739860926001163,
@@ -10893,7 +10494,7 @@
       "match": "FC Porto – CD Nacional",
       "eventId": "401885352",
       "kickoff": "2026-12-28T20:45:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.595485+03:00",
+      "generatedAt": "2026-12-27T21:31:20.070597+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         2.107148920711943,
@@ -11046,175 +10647,6 @@
     {
       "inputEvidence": {
         "home": {
-          "historyThrough": "2026-12-20",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        },
-        "away": {
-          "historyThrough": "2026-12-20",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        }
-      },
-      "xgResearch": null,
-      "date": "2026-12-27",
-      "league": "Portekiz Primeira Liga",
-      "match": "CD Santa Clara – CF Estrela da Amadora",
-      "eventId": "401885351",
-      "kickoff": "2026-12-27T15:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.597148+03:00",
-      "historyCutoffExclusive": "2026-12-27",
-      "expectedGoals": [
-        1.5490832647668298,
-        1.0794729068809528
-      ],
-      "researchML": {
-        "xgboost": [
-          1.527830719947815,
-          0.988776445388794
-        ],
-        "lightgbm": [
-          1.5494504542146823,
-          0.9863291569154004
-        ]
-      },
-      "hybridResearch": {
-        "model": "three_model_calibrated_mixture_v1",
-        "productionApproved": false,
-        "weights": {
-          "elo": 0.0,
-          "xgboost": 0.1,
-          "lightgbm": 0.9
-        },
-        "goalScales": [
-          1.0,
-          1.0
-        ],
-        "componentRates": [
-          [
-            1.5490832647668298,
-            1.0794729068809528
-          ],
-          [
-            1.4884380102157593,
-            0.9639635682106018
-          ],
-          [
-            1.4852682095874505,
-            0.9671720560597608
-          ]
-        ],
-        "expectedGoals": [
-          1.4855851896502816,
-          0.9668512072748449
-        ],
-        "markets": {
-          "over15": 0.7028018565880406,
-          "over25": 0.4439293578126356,
-          "btts": 0.4794349125095716
-        },
-        "result": [
-          0.4922439500299923,
-          0.26188788132923646,
-          0.24586816864077135
-        ],
-        "topScores": [
-          {
-            "score": [
-              1,
-              0
-            ],
-            "probability": 0.1278845177089957
-          },
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.12364522011320113
-          },
-          {
-            "score": [
-              2,
-              0
-            ],
-            "probability": 0.09499171237610739
-          }
-        ],
-        "historicalHoldoutPassed": true,
-        "lightgbmCalibrated": {
-          "model": "lightgbm_rate_calibration_v1",
-          "productionApproved": false,
-          "expectedGoals": [
-            1.4590027249346442,
-            0.9595369029251686
-          ],
-          "scales": [
-            0.982315998899551,
-            0.9921056929976889
-          ],
-          "markets": {
-            "over15": 0.6955736756839602,
-            "over25": 0.43512748779128796,
-            "btts": 0.4735133336646366
-          },
-          "result": [
-            0.48703356942874393,
-            0.2647697210289215,
-            0.24819670954233466
-          ],
-          "topScores": [
-            {
-              "score": [
-                1,
-                0
-              ],
-              "probability": 0.12992648471856588
-            },
-            {
-              "score": [
-                1,
-                1
-              ],
-              "probability": 0.12466925675480696
-            },
-            {
-              "score": [
-                2,
-                0
-              ],
-              "probability": 0.09478154762278351
-            }
-          ]
-        }
-      },
-      "topScores": [
-        {
-          "score": [
-            1,
-            1
-          ],
-          "probability": 0.12070327897135974
-        },
-        {
-          "score": [
-            1,
-            0
-          ],
-          "probability": 0.11181686747481402
-        },
-        {
-          "score": [
-            2,
-            1
-          ],
-          "probability": 0.09348971472850773
-        }
-      ]
-    },
-    {
-      "inputEvidence": {
-        "home": {
           "historyThrough": "2026-12-22",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -11231,7 +10663,7 @@
       "match": "Sporting Clube de Portugal – CD Santa Clara",
       "eventId": "401885340",
       "kickoff": "2027-01-02T20:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.598787+03:00",
+      "generatedAt": "2026-12-27T21:31:20.072317+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.563250712147727,
@@ -11400,7 +10832,7 @@
       "match": "RCD Espanyol de Barcelona – FC Barcelona",
       "eventId": "401882754",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.600439+03:00",
+      "generatedAt": "2026-12-27T21:31:20.074021+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.0041126904874196,
@@ -11569,7 +11001,7 @@
       "match": "Levante UD – Valencia CF",
       "eventId": "401882753",
       "kickoff": "2027-01-02T15:15:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.602094+03:00",
+      "generatedAt": "2026-12-27T21:31:20.075715+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.3203888544791271,
@@ -11738,7 +11170,7 @@
       "match": "Rayo Vallecano de Madrid – Club Atlético de Madrid",
       "eventId": "401882750",
       "kickoff": "2027-01-02T13:00:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.603742+03:00",
+      "generatedAt": "2026-12-27T21:31:20.077421+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.2482525435990788,
@@ -11907,7 +11339,7 @@
       "match": "Real Sociedad de Fútbol – CA Osasuna",
       "eventId": "401882748",
       "kickoff": "2027-01-02T17:30:00+00:00",
-      "generatedAt": "2026-12-27T14:55:00.605432+03:00",
+      "generatedAt": "2026-12-27T21:31:20.079138+03:00",
       "historyCutoffExclusive": "2026-12-27",
       "expectedGoals": [
         1.7394418730652885,
