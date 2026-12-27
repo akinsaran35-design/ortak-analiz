@@ -16,7 +16,7 @@ from prospective_archive import merge, timestamp, MARKETS
 
 TR=ZoneInfo("Europe/Istanbul")
 
-def enriched_half_distribution(preview, history, home, away, *, recent_venue=False):
+def enriched_half_distribution(preview, history, home, away, *, recent_venue=False, window=20, decay_days=45):
     """Allocate frozen full-match means using prior half-specific scoring shares."""
     import math
     means=preview["expectedGoals"]
@@ -33,13 +33,13 @@ def enriched_half_distribution(preview, history, home, away, *, recent_venue=Fal
         return (first+4.5)/(total+10)
     def weighted_share(team,scored,venue):
         import math
-        rows=history.loc[(history.home==team)|(history.away==team)].tail(20)
+        rows=history.loc[(history.home==team)|(history.away==team)].tail(window)
         latest=history.date.max()
         first=total=0.
         for x in rows.itertuples():
             own_home=x.home==team
             use_home=own_home if scored else not own_home
-            weight=math.exp(-math.log(2)*max(0,(latest-x.date).days)/45)
+            weight=math.exp(-math.log(2)*max(0,(latest-x.date).days)/decay_days)
             weight*=1.5 if own_home==venue else .75
             first+=weight*(x.ht_hg if use_home else x.ht_ag)
             total+=weight*(x.ft_hg if use_home else x.ft_ag)
@@ -148,6 +148,13 @@ def half_model_challengers(preview,history,home,away):
     base=enriched_half_distribution(preview,history,home,away)
     recent=result["recentVenue"]
     result["sameInputBlend"]=tuple({k:0.5*v+0.5*recent[i][k] for k,v in part.items()} for i,part in enumerate(base))
+    # Fixed multiscale challenger: no fitting to the prospective evaluation set.
+    scales=[enriched_half_distribution(preview,history,home,away,recent_venue=True,window=w,decay_days=d) for w,d in ((5,20),(10,35),(20,60))]
+    result["multiScaleHalfBlend"]=tuple({k:sum(part[i][k] for part in scales)/len(scales) for k in scales[0][i]} for i in range(2))
+    if "xgRecentVenue" in result:
+        xg_part=result["xgRecentVenue"]
+        multi=result["multiScaleHalfBlend"]
+        result["multiScaleXgBlend"]=tuple({k:.75*v+.25*xg_part[i][k] for k,v in part.items()} for i,part in enumerate(multi))
     # Compare a state-aware mixture on exactly the same inputs; keep V1 blend frozen.
     state=result["halfState"]
     result["stateAwareBlend"]=tuple({k:(v+recent[i][k]+state[i][k])/3 for k,v in part.items()} for i,part in enumerate(base))
