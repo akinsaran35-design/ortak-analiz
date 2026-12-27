@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-27T07:48:16.657Z",
-  "recorded": 666,
+  "updatedAt": "2026-12-27T14:52:00.602Z",
+  "recorded": 672,
   "counts": {
-    "evaluated": 244,
-    "pending": 421,
+    "evaluated": 248,
+    "pending": 423,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 244,
-      "correct": 200,
+      "tested": 248,
+      "correct": 204,
       "incorrect": 44,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.819672131147541,
-      "brier": 0.14581039105517682
+      "accuracy": 0.8225806451612904,
+      "brier": 0.14590777533236232
     },
     "over15": {
-      "tested": 183,
-      "correct": 127,
+      "tested": 186,
+      "correct": 130,
       "incorrect": 56,
-      "excludedAlreadyReached": 61,
-      "accuracy": 0.6939890710382514,
-      "brier": 0.1929784308475138
+      "excludedAlreadyReached": 62,
+      "accuracy": 0.6989247311827957,
+      "brier": 0.19179878947840204
     },
     "over25": {
-      "tested": 220,
-      "correct": 135,
-      "incorrect": 85,
+      "tested": 224,
+      "correct": 137,
+      "incorrect": 87,
       "excludedAlreadyReached": 24,
-      "accuracy": 0.6136363636363636,
-      "brier": 0.2492737997971793
+      "accuracy": 0.6116071428571429,
+      "brier": 0.2500066496786066
     }
   },
   "rows": [
@@ -21161,7 +21161,32 @@
         "over15": 0.5558505627963761,
         "over25": 0.1953814543412612
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261226",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5558505627963761
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5558505627963761
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.1953814543412612
+        }
+      }
     },
     {
       "key": "en.1:401878737",
@@ -21184,7 +21209,30 @@
         "over15": 1,
         "over25": 0.4978663144609762
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.4978663144609762
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.4978663144609762
+        }
+      }
     },
     {
       "key": "en.2:401879681",
@@ -21207,7 +21255,32 @@
         "over15": 0.3600574111629148,
         "over25": 0.07440187875447679
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        0
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20261226",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.3600574111629148
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.3600574111629148
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.07440187875447679
+        }
+      }
     },
     {
       "key": "sco.1:401878298",
@@ -21253,7 +21326,32 @@
         "over15": 0.8194122485158077,
         "over25": 0.5103293661678633
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8194122485158077
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8194122485158077
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.5103293661678633
+        }
+      }
     },
     {
       "key": "aus.1:401892115",
@@ -21275,6 +21373,144 @@
         "atLeastOne": 0.6438728797335107,
         "over15": 0.6438728797335107,
         "over25": 0.2761831906272003
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ita.2:401899479",
+      "league": "ita.2",
+      "eventId": "401899479",
+      "home": "Arezzo",
+      "away": "Vicenza",
+      "minute": 45,
+      "observedClock": "45'+4'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 49,
+      "firstHalfAdded": 4,
+      "recordedAt": "2026-12-27T14:52:00.602Z",
+      "score": [
+        1,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.7402670434098176,
+        "over15": 1,
+        "over25": 0.7402670434098176
+      },
+      "status": "pending"
+    },
+    {
+      "key": "en.1:401878736",
+      "league": "en.1",
+      "eventId": "401878736",
+      "home": "Coventry City",
+      "away": "Chelsea",
+      "minute": 45,
+      "observedClock": "45'+2'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 47,
+      "firstHalfAdded": 2,
+      "recordedAt": "2026-12-27T14:52:00.602Z",
+      "score": [
+        0,
+        1
+      ],
+      "probabilities": {
+        "atLeastOne": 0.57562715432305,
+        "over15": 0.57562715432305,
+        "over25": 0.21187900088566436
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ita.2:401899477",
+      "league": "ita.2",
+      "eventId": "401899477",
+      "home": "Catanzaro",
+      "away": "Empoli",
+      "minute": 45,
+      "observedClock": "45'+4'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 49,
+      "firstHalfAdded": 4,
+      "recordedAt": "2026-12-27T14:52:00.602Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6344415570431765,
+        "over15": 0.2665694530549807,
+        "over25": 0.08146924883307205
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ita.2:401899475",
+      "league": "ita.2",
+      "eventId": "401899475",
+      "home": "Cremonese",
+      "away": "Ascoli",
+      "minute": 45,
+      "observedClock": "45'+2'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 47,
+      "firstHalfAdded": 2,
+      "recordedAt": "2026-12-27T14:52:00.602Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.57562715432305,
+        "over15": 0.21187900088566436,
+        "over25": 0.055986935126784765
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ita.2:401899474",
+      "league": "ita.2",
+      "eventId": "401899474",
+      "home": "Mantova",
+      "away": "Padova",
+      "minute": 45,
+      "observedClock": "45'+3'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 48,
+      "firstHalfAdded": 3,
+      "recordedAt": "2026-12-27T14:52:00.602Z",
+      "score": [
+        0,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.6391275723914577,
+        "over15": 0.271315290405828,
+        "over25": 0.08387249285545906
+      },
+      "status": "pending"
+    },
+    {
+      "key": "ita.2:401899470",
+      "league": "ita.2",
+      "eventId": "401899470",
+      "home": "Virtus Entella",
+      "away": "Benevento",
+      "minute": 45,
+      "observedClock": "45'+1'",
+      "observedStatus": "STATUS_HALFTIME",
+      "elapsed": 46,
+      "firstHalfAdded": 1,
+      "recordedAt": "2026-12-27T14:52:00.602Z",
+      "score": [
+        1,
+        0
+      ],
+      "probabilities": {
+        "atLeastOne": 0.5803864257924363,
+        "over15": 0.5803864257924363,
+        "over25": 0.21598516398060452
       },
       "status": "pending"
     }
