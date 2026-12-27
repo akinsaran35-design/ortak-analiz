@@ -158,6 +158,12 @@ def half_model_challengers(preview,history,home,away):
     # Compare a state-aware mixture on exactly the same inputs; keep V1 blend frozen.
     state=result["halfState"]
     result["stateAwareBlend"]=tuple({k:(v+recent[i][k]+state[i][k])/3 for k,v in part.items()} for i,part in enumerate(base))
+    # Keep the enriched V2 comparator on exactly the same input snapshot.
+    result["sameInputV2"]=base
+    # Equal weights across distinct model families, not correlated variants.
+    # xG replaces the multiscale family when available, rather than double counting it.
+    families=[base,result["stateAwareBlend"],result.get("multiScaleXgBlend",result["multiScaleHalfBlend"])]
+    result["familyConsensus"]=tuple({k:sum(part[i][k] for part in families)/len(families) for k in base[i]} for i in range(2))
     return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
 def valid_preview_evidence(preview, cutoff):
@@ -224,7 +230,9 @@ def generate(daily, matches, now, clock, preview=None):
                 try:
                     htft,challenger=enriched_half_distribution(candidates[0],history,home,away)
                     version="htft-elo-shots-half-v2"
-                    try:research=half_model_challengers(candidates[0],history,home,away)
+                    try:
+                        research=half_model_challengers(candidates[0],history,home,away)
+                        research["sameInputOriginal"]={"htft":{k:float(v) for k,v in baseline["ensemble_htft"].items()},"goals":{k:float(baseline["poisson"][k]) for k in sorted(MARKETS)},"productionApproved":False}
                     except (ValueError,TypeError,KeyError,AttributeError):skips["half_challenger_unavailable"]+=1
                 except (ValueError,TypeError,KeyError):skips["enriched_half_unavailable"]+=1
             stamp=clock()
