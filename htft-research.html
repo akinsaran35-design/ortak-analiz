@@ -271,7 +271,7 @@ async function showBlend(){
  const d=await res.json();if(d.mode!=="research_only"||d.productionApproved!==false)throw Error("scope");
  const report=await fetch("htft_v2_performance.json?t="+Date.now(),{cache:"no-store"}).then(x=>x.ok?x.json():null).catch(()=>null);
  const outcomes=new Map(report?.mode==="research_only"&&report.productionApproved===false?(report.rows||[]).map(x=>[x.id,x]):[]);
- let count=0;
+ let count=0,verifiedCount=0,top1=0,top2=0,provisionalCount=0;
  for(const [id,r] of Object.entries(d.records)){
  const m=r.halfResearch?.sameInputBlend;
  if(m?.productionApproved!==false||!Number.isFinite(Date.parse(r.generatedAt))||!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
@@ -284,6 +284,7 @@ async function showBlend(){
  const sign=s=>s[0]>s[1]?"H":s[0]<s[1]?"A":"D";
  const mark=(e,hit)=>{if(valid){e.classList.add(hit?"hit":"miss");el("small",hit?"✓":"✗",e,"result-mark");}};
  const pair=c.querySelector(".htft-pair");
+ if(valid&&result.status==="verified"){const actual=sign(result.ht)+sign(result.ft);const picks=[...entries].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);verifiedCount++;top1+=Number(picks[0]===actual);top2+=Number(picks.includes(actual));}else if(valid&&result.status==="provisional")provisionalCount++;
  const panel=el("section","",pair||c,"htft-model blend-compact");if(pair)pair.classList.add("three-models");
  el("h3","Birleşik · Araştırma",panel);
  for(const [k,v] of entries.sort((a,b)=>b[1]-a[1]).slice(0,2))mark(line(panel,labels[k[0]]+"/"+labels[k[1]],v,true),valid&&k===sign(result.ht)+sign(result.ft));
@@ -297,7 +298,11 @@ async function showBlend(){
  }else for(const [k,n,hit] of markets){const e=line(panel,n,m.goals?.[k]);e.classList.add("kg-only");if(Number.isFinite(m.goals?.[k]))mark(e,hit);}
  el("p","Birleşik kayıt: "+date(r.generatedAt)+(valid?" · "+(result.status==="verified"?"Doğrulandı":"Tek kaynak"):""),c,"meta");if(valid)c.dataset.hasResult="yes";count++;
  }
- el("p","Birleşik model: "+count+" geçerli maç öncesi kayıt",p);
+ el("h2","Birleşik model · İY/MS performansı",p);
+ el("p",verifiedCount+" / "+count+" bağımsız doğrulanmış maç",p);
+ if(verifiedCount){line(p,"Birinci tahmin ("+top1+"/"+verifiedCount+")",top1/verifiedCount);line(p,"Sadece ikinci tahmin", (top2-top1)/verifiedCount);line(p,"İlk iki tahmin ("+top2+"/"+verifiedCount+")",top2/verifiedCount);}
+ else el("p","Bağımsız doğrulanmış sonuç bekleniyor.",p);
+ el("p","Tek kaynak: "+provisionalCount+" · Diğer bekleyen: "+(count-verifiedCount-provisionalCount),p);
  }catch(e){el("p","Birleşik model arşivi henüz yayımlanmadı veya okunamadı.",p);}
 }
 let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();await showBlend();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
