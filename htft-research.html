@@ -321,15 +321,16 @@ async function showResearchPerformance(){
  const cards=new Map([...root.querySelectorAll(".match[data-record]")].map(c=>[c.dataset.record,c]));
  for(const [id,r] of Object.entries(archive.records||{})){
  if(!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
- const models=[["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli"]].map(([key,label])=>({label,model:r.halfResearch?.[key]})).filter(x=>picks(x.model));
+ const models=[["sameInputBlend","Birleşik · Aynı veri"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli"]].map(([key,label])=>({label,model:r.halfResearch?.[key]})).filter(x=>picks(x.model));
  if(!models.length)continue;
  let c=cards.get(id);
  if(!c){c=el("article","",root,"match");c.dataset.record=id;c.dataset.kickoff=r.kickoff;c.dataset.league=r.league;c.dataset.teams=(r.fixtureHome+" "+r.fixtureAway).toLocaleLowerCase("tr");teamHeader(c,r);el("p",date(r.kickoff),c);cards.set(id,c);}
  const x=outcomes.get(id);
  const valid=x&&["verified","provisional"].includes(x.status)&&x.sources?.length>=(x.status==="verified"?2:1)&&[x.ht,x.ft].every(s=>Array.isArray(s)&&s.length===2&&s.every(v=>Number.isSafeInteger(v)&&v>=0))&&x.ht.every((v,i)=>v<=x.ft[i]);
  const actual=valid?sign(x.ht)+sign(x.ft):null;
+ el("p","Eş zamanlı araştırma kaydı: "+date(r.generatedAt),c);
  const group=el("div","",c,"htft-pair");
- for(const {label,model} of models){const panel=el("section","",group,"htft-model");el("h3",label+" · Test",panel);for(const k of picks(model)){const e=line(panel,labels[k[0]]+"/"+labels[k[1]],model.htft[k],true);if(valid){e.classList.add(k===actual?"hit":"miss");el("small",k===actual?"✓":"✗",e,"result-mark");}}}
+ for(const {label,model} of models){const panel=el("section","",group,"htft-model");el("h3",label+" · Test",panel);const ranked=picks(model);if(model.htft[ranked[0]]-model.htft[ranked[1]]<.03)el("small","İki tahmin birbirine yakın",panel);for(const k of ranked){const e=line(panel,labels[k[0]]+"/"+labels[k[1]],model.htft[k],true);if(valid){e.classList.add(k===actual?"hit":"miss");el("small",k===actual?"✓":"✗",e,"result-mark");}}}
  if(valid)c.dataset.hasResult="yes";
  }
  el("h2","Yeni model testleri · Aynı maçlar",p);
