@@ -136,7 +136,9 @@ def build_report(archive,now,reader=read):
             if not k[1] or not k[2] or k[1]==k[2] or ids[k]!=1: status='ambiguous'
             result=a if a is not None else b if b is not None else d if mirror_superseded else c if c is not None else d
             if status=='corroborated' and r['result'] is not None and r['result']!=result: status='archive_conflict'
-            out['rows'].append(dict(date=day,home=r['home'],away=r['away'],csv=a,espn=b,status=status,openMatchday=c,openMatchdayProvider=provider,openMatchdayIndependent=independent,openLigaDB=d,openMatchdayMirrorSuperseded=mirror_superseded))
+            evidence_count=sum(x is not None for x in (a,b,d)) + int(independent and c is not None)
+            reason = ('no_matching_score' if evidence_count==0 else 'single_independent_score' if evidence_count==1 else 'uncorroborated_scores') if status=='incomplete' else status
+            out['rows'].append(dict(date=day,home=r['home'],away=r['away'],csv=a,espn=b,status=status,evidenceCount=evidence_count,evidenceReason=reason,openMatchday=c,openMatchdayProvider=provider,openMatchdayIndependent=independent,openLigaDB=d,openMatchdayMirrorSuperseded=mirror_superseded))
         if day==now.date().isoformat():
             observations.append(out)
         else:
@@ -197,6 +199,7 @@ def main():
     combined,coverage=combined_archive(archive,performance)
     report=build_report(combined,now)
     report["retryDays"]=RETRY_DAYS
+    report["pendingEvidenceReasons"]=dict(Counter(r["evidenceReason"] for g in report["groups"] for r in g["rows"] if r["status"]=="incomplete"))
     report["archiveCoverage"]=coverage
     report["automaticVerifiedCount"]=len(verified_rows(report,datetime.now(TR)))
     Path("multi_league_results.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
