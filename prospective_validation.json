@@ -2,17 +2,35 @@
   "version": "4.4",
   "market": "2.5 Ust",
   "candidate": "weightedBrier",
-  "updatedAt": "2026-12-27T22:50:36.823419+03:00",
-  "recorded": 503,
+  "updatedAt": "2026-12-28T01:09:57.300991+03:00",
+  "recorded": 520,
   "verifiedFallbackSettled": 0,
   "calendarDuplicatePrevented": 0,
   "captureWindowDays": 14,
   "captureFixtureSource": "ESPN",
-  "scheduleEligibleCount": 63,
+  "scheduleEligibleCount": 78,
   "captureCounts": {
-    "already_recorded": 63
+    "already_recorded": 60,
+    "new": 17,
+    "recovered_identity": 17,
+    "insufficient_history": 1
   },
-  "missingHistory": [],
+  "missingHistory": [
+    {
+      "league": "es.1",
+      "date": "2027-01-03",
+      "home": "RC Celta de Vigo",
+      "away": "Deportivo",
+      "sourceSamples": {
+        "home": 0,
+        "away": 0
+      },
+      "canonicalSamples": {
+        "home": 41,
+        "away": 0
+      }
+    }
+  ],
   "historyIdentityAudit": {
     "en.1": {
       "conflicts": 0,
@@ -52,16 +70,16 @@
     }
   },
   "tested": 355,
-  "pending": 148,
+  "pending": 165,
   "pendingDateStatus": {
-    "future": 63,
-    "today": 4,
-    "past": 81,
+    "future": 77,
+    "today": 3,
+    "past": 85,
     "invalidDate": 0
   },
   "reviewedPastPending": 20,
-  "unresolvedPastPending": 61,
-  "pendingDateStatusAsOf": "2026-12-27",
+  "unresolvedPastPending": 65,
+  "pendingDateStatusAsOf": "2026-12-28",
   "minimumMatches": 500,
   "liveEnabled": false,
   "status": "collecting_data",
@@ -72,7 +90,7 @@
   "marketResearch": {
     "1.5 Üst": {
       "tested": 285,
-      "pending": 128,
+      "pending": 145,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
@@ -92,14 +110,14 @@
         "incorrect": 49,
         "periods": {
           "1": {
-            "tested": 18,
-            "correct": 14,
-            "incorrect": 4
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
-            "tested": 52,
-            "correct": 43,
-            "incorrect": 9
+            "tested": 25,
+            "correct": 20,
+            "incorrect": 5
           },
           "30": {
             "tested": 285,
@@ -152,7 +170,7 @@
     },
     "2.5 Üst": {
       "tested": 355,
-      "pending": 148,
+      "pending": 165,
       "legacyWithoutForecast": 0,
       "invalid": 0,
       "scores": {
@@ -172,19 +190,19 @@
         "incorrect": 159,
         "periods": {
           "1": {
-            "tested": 18,
-            "correct": 8,
-            "incorrect": 10
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
-            "tested": 52,
-            "correct": 29,
-            "incorrect": 23
+            "tested": 25,
+            "correct": 13,
+            "incorrect": 12
           },
           "30": {
-            "tested": 351,
-            "correct": 194,
-            "incorrect": 157
+            "tested": 345,
+            "correct": 191,
+            "incorrect": 154
           }
         }
       },
@@ -232,7 +250,7 @@
     },
     "KG Var": {
       "tested": 285,
-      "pending": 128,
+      "pending": 145,
       "legacyWithoutForecast": 90,
       "invalid": 0,
       "scores": {
@@ -252,14 +270,14 @@
         "incorrect": 117,
         "periods": {
           "1": {
-            "tested": 18,
-            "correct": 11,
-            "incorrect": 7
+            "tested": 0,
+            "correct": 0,
+            "incorrect": 0
           },
           "7": {
-            "tested": 52,
-            "correct": 33,
-            "incorrect": 19
+            "tested": 25,
+            "correct": 17,
+            "incorrect": 8
           },
           "30": {
             "tested": 285,
