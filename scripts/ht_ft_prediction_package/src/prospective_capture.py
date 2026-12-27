@@ -271,7 +271,18 @@ if __name__=="__main__":
     state=merge(state_old,[r for r in research_rows if "halfState" in r["halfResearch"]],stamp)
     state_path.write_text(json.dumps(state,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"halfStateArchived":len(state["records"]),"halfStateAdded":len(state["records"])-len(state_old["records"])}))
+    # Append a separately keyed, genuinely new prematch research capture for
+    # existing fixtures. Never mutate their original frozen research record.
+    supplemental=[]
+    for r in research_rows:
+        if "multiScaleHalfBlend" not in r["halfResearch"]:continue
+        supplemental.append(r)
     research=merge(research_old,research_rows,stamp)
+    # Supplemental ledger is separate from immutable original research.
+    extra_path=Path("htft_multiscale_archive.json")
+    extra_old=json.loads(extra_path.read_text()) if extra_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    extra=merge(extra_old,supplemental,stamp)
+    extra_path.write_text(json.dumps(extra,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     research_path.write_text(json.dumps(research,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"halfResearchArchived":len(research["records"]),"halfResearchAdded":len(research["records"])-len(research_old["records"])}))
     v2path=Path("htft_v2_archive.json")
