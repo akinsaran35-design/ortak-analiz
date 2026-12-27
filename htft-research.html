@@ -309,5 +309,28 @@ async function showBlend(){
  el("p","Sonuç bekleyen: "+(count-observed),p);
  }catch(e){el("p","Birleşik model arşivi henüz yayımlanmadı veya okunamadı.",p);}
 }
-let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();await showBlend();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
+async function showResearchPerformance(){
+ const p=document.getElementById("performance");
+ try{
+ const [archive,report]=await Promise.all(["htft_half_research_archive.json","htft_v2_performance.json"].map(url=>fetch(url+"?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP");return r.json();})));
+ if([archive,report].some(r=>r.mode!=="research_only"||r.productionApproved!==false))throw Error("scope");
+ const outcomes=new Map((report.rows||[]).map(x=>[x.id,x]));
+ const sign=s=>s[0]>s[1]?"H":s[0]<s[1]?"A":"D";
+ const picks=m=>{if(m?.productionApproved!==false)return null;const e=Object.entries(m.htft||{});return e.length===9&&e.every(([k,v])=>/^[HDA]{2}$/.test(k)&&Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(e.reduce((a,x)=>a+x[1],0)-1)<1e-8?e.sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]):null;};
+ el("h2","Yeni model testleri · Aynı maçlar",p);
+ for(const [key,label] of [["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli çoklu form"]]){
+ let captured=0,n=0,a1=0,a2=0,b1=0,b2=0;
+ for(const [id,r] of Object.entries(archive.records||{})){
+ if(!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
+ const a=picks(r.halfResearch?.[key]),b=picks(r.halfResearch?.sameInputBlend);if(!a||!b)continue;captured++;
+ const x=outcomes.get(id);if(!x||!["verified","provisional"].includes(x.status)||!(x.sources?.length>=(x.status==="verified"?2:1))||![x.ht,x.ft].every(s=>Array.isArray(s)&&s.length===2&&s.every(v=>Number.isSafeInteger(v)&&v>=0))||!x.ht.every((v,i)=>v<=x.ft[i]))continue;
+ const k=sign(x.ht)+sign(x.ft);n++;a1+=Number(a[0]===k);a2+=Number(a.includes(k));b1+=Number(b[0]===k);b2+=Number(b.includes(k));
+ }
+ el("h3",label,p);el("p",n+" sonuçlanan / "+captured+" kayıt · Tek kaynak dahil",p);
+ if(n){line(p,"Yeni model · Birinci",a1/n);line(p,"Mevcut birleşik · Birinci",b1/n);line(p,"Yeni model · İlk iki",a2/n);line(p,"Mevcut birleşik · İlk iki",b2/n);}
+ else el("p","Karşılaştırma için sonuç bekleniyor.",p);
+ }
+ }catch(e){el("p","Yeni model test arşivi okunamadı.",p);}
+}
+let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();await showBlend();await showResearchPerformance();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
 </script></body></html>
