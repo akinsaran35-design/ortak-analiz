@@ -54,6 +54,8 @@ class MultiLeagueTests(unittest.TestCase):
         self.assertEqual(r["openMatchday"],[2,1])
         self.assertFalse(r["openMatchdayIndependent"])
         self.assertEqual(r["status"],"incomplete")
+        self.assertEqual(r["evidenceCount"],1)
+        self.assertEqual(r["evidenceReason"],"single_independent_score")
         self.assertEqual(verified_rows(report,now),[])
         def missing(u):
             if u==url("de.1",day):raise OSError("unavailable")
