@@ -166,6 +166,38 @@ def half_model_challengers(preview,history,home,away):
     result["familyConsensus"]=tuple({k:sum(part[i][k] for part in families)/len(families) for k in base[i]} for i in range(2))
     return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
+def adaptive_family_weights(archive, report, now, use_xg):
+    """Fit only on already observed, pre-match frozen records; shrink small samples."""
+    import math
+    keys=["sameInputV2","stateAwareBlend","multiScaleXgBlend" if use_xg else "multiScaleHalfBlend"]
+    losses=[0.0]*len(keys)
+    n=0
+    if any(d.get("mode")!="research_only" or d.get("productionApproved") is not False for d in (archive,report)):
+        return keys,[1/3]*3,0
+    if not timestamp(report["updatedAt"])<=now:
+        return keys,[1/3]*3,0
+    outcomes={r["id"]:r for r in report.get("rows",[])}
+    for ident,r in archive.get("records",{}).items():
+        x=outcomes.get(ident,{})
+        try:
+            if not timestamp(r["generatedAt"])<timestamp(r["kickoff"])<now-timedelta(hours=3):continue
+            if x.get("status") not in ("verified","provisional") or len(x.get("sources",[]))<(2 if x["status"]=="verified" else 1):continue
+            ht,ft=x["ht"],x["ft"]
+            if any(len(z)!=2 or any(type(v) is not int or v<0 for v in z) for z in (ht,ft)) or any(a>b for a,b in zip(ht,ft)):continue
+            sign=lambda z:"H" if z[0]>z[1] else "A" if z[0]<z[1] else "D"
+            actual=sign(ht)+sign(ft)
+            models=[r["halfResearch"][k] for k in keys]
+            if any(m.get("productionApproved") is not False for m in models):continue
+            ps=[m["htft"] for m in models]
+            if any(set(p)!={a+b for a in "HDA" for b in "HDA"} or any(not math.isfinite(v) or not 0<=v<=1 for v in p.values()) or abs(sum(p.values())-1)>1e-8 for p in ps):continue
+            for i,p in enumerate(ps):losses[i]-=math.log(max(1e-12,p[actual]))
+            n+=1
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    if n<50:return keys,[1/3]*3,n
+    scores=[math.exp(-2*(v-min(losses))/n) for v in losses]
+    shrink=n/(n+100)
+    return keys,[(1-shrink)/3+shrink*v/sum(scores) for v in scores],n
+
 def valid_preview_evidence(preview, cutoff):
     """Require actual recent pre-cutoff match evidence for both teams."""
     try:
@@ -289,6 +321,16 @@ if __name__=="__main__":
     # Supplemental ledger is separate from immutable original research.
     extra_path=Path("htft_multiscale_archive.json")
     extra_old=json.loads(extra_path.read_text()) if extra_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    report_path=Path("htft_v2_performance.json")
+    report=json.loads(report_path.read_text()) if report_path.exists() else {}
+    for use_xg in (False,True):
+        keys,weights,n=adaptive_family_weights(extra_old,report,stamp,use_xg)
+        for r in supplemental:
+            models=r["halfResearch"]
+            if ("multiScaleXgBlend" in models)!=use_xg or not all(k in models for k in keys):continue
+            parts=[models[k] for k in keys]
+            models["adaptiveConsensus"]={field:{k:sum(w*m[field][k] for w,m in zip(weights,parts)) for k in parts[0][field]} for field in ("htft","goals")}
+            models["adaptiveConsensus"].update(productionApproved=False,trainingCount=n,weights=dict(zip(keys,weights)))
     extra=merge(extra_old,supplemental,stamp)
     extra_path.write_text(json.dumps(extra,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     research_path.write_text(json.dumps(research,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
