@@ -154,7 +154,9 @@ main{width:100%;max-width:none;padding:10px 8px 28px}
 .comparison .value{font-size:21px!important;font-weight:800}
 .record-times{font-size:12px!important;margin-top:10px;opacity:.85}
 @media(max-width:380px){.team-side strong{font-size:16px!important}.team-side img,.team-side .teammark{width:40px;height:40px}.htft-model .line>span:first-child{font-size:22px!important}.htft-model .line strong,.comparison .value{font-size:19px!important}}
-.htft-pair.three-models{grid-template-columns:repeat(3,minmax(0,1fr))}.comparison.three-models{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr))}.three-models .cell{padding:5px 3px;font-size:11px;overflow-wrap:anywhere}.three-models .htft-model{min-width:0;padding:4px}.three-models .htft-model .line{font-size:12px;flex-wrap:wrap;gap:2px;padding:5px 3px}.three-models .htft-model .line strong{font-size:12px}.three-models .htft-model h3{font-size:11px;overflow-wrap:anywhere}</style></head>
+.htft-pair.three-models{grid-template-columns:repeat(3,minmax(0,1fr))}.comparison.three-models{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr))}.three-models .cell{padding:5px 3px;font-size:11px;overflow-wrap:anywhere}.three-models .htft-model{min-width:0;padding:4px}.three-models .htft-model .line{font-size:12px;flex-wrap:wrap;gap:2px;padding:5px 3px}.three-models .htft-model .line strong{font-size:12px}.three-models .htft-model h3{font-size:11px;overflow-wrap:anywhere}/* HTFT-only presentation; keep underlying research and verification intact. */
+#matches .comparison,#matches .comparison-title,#matches .panels .panel:nth-child(2),#matches [data-market],#matches .kg-only{display:none!important}
+</style></head>
 <body><main><nav><a href="index.html">← Ana programa dön</a></nav><h1>İY/MS ve yarı bazlı gol araştırması</h1><p>Deneysel model arşivi. Olasılıklar doğrulanmış başarı oranı veya bahis önerisi değildir. Ana tahmin motorundan ayrıdır.</p><div class="toolbar"><p id="status" role="status">Arşiv yükleniyor…</p><button id="refresh">↻ Yenile</button></div><details class="performance-wrap"><summary>İY/MS · Başarı ve performans</summary><section class="match" id="performance" aria-live="polite"><h2>İY/MS performansı</h2><p>Doğrulama raporu yükleniyor…</p></section></details><div class="filters"><input id="search" type="search" placeholder="Takım ara" aria-label="Takım ara"><select id="leagueFilter" aria-label="Lig seç"><option value="">Tüm ligler</option></select></div><div class="state-tabs" role="group" aria-label="Maç durumu"><button type="button" data-state="all" aria-pressed="true">Tümü</button><button type="button" data-state="upcoming" aria-pressed="false">Planlanan</button><button type="button" data-state="finished" aria-pressed="false">Sonucu gelen</button></div><div id="matches"></div></main>
 <script>
 const labels={H:"1",D:"X",A:"2"};
@@ -210,7 +212,7 @@ async function showV2(){
  const mark=(e,hit)=>{e.classList.add(hit?"hit":"miss");el("span",hit?"✓ Tuttu":"✗ Olmadı",e,"result-mark")};
  for(const [k,n] of Object.entries(r.htft).sort((a,b)=>b[1]-a[1]).slice(0,2)){const e=line(v,"İY/MS "+labels[k[0]]+"/"+labels[k[1]],n);if(valid)mark(e,k===actual);}
  const first=valid&&result.ht.every(n=>n>0),second=valid&&result.ft.every((n,i)=>n-result.ht[i]>0);
- for(const [k,name,hit] of [["ht_btts_yes","İlk yarı KG Var",first],["sh_btts_yes","İkinci yarı KG Var",second],["both_halves_btts_yes","İki yarıda KG Var",first&&second],["both_halves_btts_no","İki yarıda da KG Yok",!first&&!second]]){const e=line(v,name,r.challengerGoals[k]);if(valid)mark(e,hit);}
+ for(const [k,name,hit] of [["ht_btts_yes","İlk yarı KG Var",first],["sh_btts_yes","İkinci yarı KG Var",second],["both_halves_btts_yes","İki yarıda KG Var",first&&second],["both_halves_btts_no","İki yarıda da KG Yok",!first&&!second]]){const e=line(v,name,r.challengerGoals[k]);e.classList.add("kg-only");if(valid)mark(e,hit);}
  if(valid)c.dataset.hasResult="yes";
  if(valid)el("p","Maç bitti"+" · İY "+result.ht.join("-")+" · MS "+result.ft.join("-"),v);
  }
@@ -292,7 +294,7 @@ async function showBlend(){
  const cells=[...grid.children];grid.classList.add("three-models");
  const head=el("div","Birleşik",grid,"cell head");cells[2].after(head);
  markets.forEach(([k,n,hit],i)=>{const v=m.goals?.[k];const cell=el("div",Number.isFinite(v)&&v>=0&&v<=1?pct(v):"—",grid,"cell value");cells[5+i*3].after(cell);if(Number.isFinite(v))mark(cell,hit);});
- }else for(const [k,n,hit] of markets){const e=line(panel,n,m.goals?.[k]);if(Number.isFinite(m.goals?.[k]))mark(e,hit);}
+ }else for(const [k,n,hit] of markets){const e=line(panel,n,m.goals?.[k]);e.classList.add("kg-only");if(Number.isFinite(m.goals?.[k]))mark(e,hit);}
  el("p","Birleşik kayıt: "+date(r.generatedAt)+(valid?" · "+(result.status==="verified"?"Doğrulandı":"Tek kaynak"):""),c,"meta");if(valid)c.dataset.hasResult="yes";count++;
  }
  el("p","Birleşik model: "+count+" geçerli maç öncesi kayıt",p);
