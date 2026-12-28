@@ -2,12 +2,12 @@
   "mode": "research_only",
   "productionApproved": false,
   "model": "elo_shots_poisson_frozen",
-  "updatedAt": "2026-12-27T21:31:20.079162+03:00",
-  "sourceUpdatedAt": "2026-12-27T18:16:18+03:00",
+  "updatedAt": "2026-12-28T17:33:57.080362+03:00",
+  "sourceUpdatedAt": "2026-12-28T17:20:55+03:00",
   "errors": [],
   "coverageDiagnostics": {
-    "outside_window": 2,
-    "eligible_fixtures": 64
+    "eligible_fixtures": 81,
+    "missing_or_stale_history": 1
   },
   "mlError": null,
   "hybridAudit": {
@@ -116,18 +116,18 @@
       "newFeatureCount": 176,
       "oldLogLoss": 2.9819661809995472,
       "newLogLoss": 2.9820633929948563,
-      "improvement": -9.721199530866582e-05,
+      "improvement": -9.72119953086654e-05,
       "dateBootstrap80": [
-        -0.0004374839475015407,
-        0.00027568443556121486
+        -0.00043748394750154067,
+        0.0002756844355612159
       ],
       "dateBootstrap90": [
-        -0.0005150808307436812,
-        0.0003636919817004929
+        -0.0005150808307436799,
+        0.00036369198170049295
       ],
       "dateBootstrap95": [
-        -0.0005905546638697549,
-        0.00041918685921847257
+        -0.0005905546638697545,
+        0.00041918685921847306
       ],
       "exploratorySignal": false,
       "candidateSignal": false,
@@ -196,8 +196,8 @@
       "match": "Arsenal FC – Ipswich Town FC",
       "eventId": "401879185",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.966322+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.959176+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         2.3185149034331363,
         0.8515074899021249
@@ -239,7 +239,7 @@
           ]
         ],
         "expectedGoals": [
-          2.292594048171616,
+          2.2925940481716163,
           0.9402170751716141
         ],
         "markets": {
@@ -359,14 +359,45 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.56543255556626,
+          1.258962226534651
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11695747741930426
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.0928999099053471
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.0915445213845423
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Aston Villa FC – Liverpool FC",
       "eventId": "401879194",
       "kickoff": "2026-12-30T20:15:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.968086+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.960719+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.489497114972659,
         1.4075578954892225
@@ -534,8 +565,8 @@
       "match": "AFC Bournemouth – Aston Villa FC",
       "eventId": "401878729",
       "kickoff": "2027-01-02T17:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.969795+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.962696+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.3729328331750945,
         1.3806535452679678
@@ -577,8 +608,8 @@
           ]
         ],
         "expectedGoals": [
-          1.611269420891392,
-          1.4646354101933152
+          1.6112694208913922,
+          1.464635410193315
         ],
         "markets": {
           "over15": 0.8118545375421591,
@@ -703,8 +734,8 @@
       "match": "Brentford FC – Crystal Palace FC",
       "eventId": "401879184",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.971500+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.964146+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.9261103225699676,
         1.215505665623585
@@ -872,8 +903,8 @@
       "match": "Brighton & Hove Albion FC – Manchester United FC",
       "eventId": "401878728",
       "kickoff": "2027-01-02T12:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.973217+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.965614+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.9548823652562752,
         1.077668478334543
@@ -915,7 +946,7 @@
           ]
         ],
         "expectedGoals": [
-          1.8412239761561806,
+          1.8412239761561808,
           1.0287156476198474
         ],
         "markets": {
@@ -1025,7 +1056,7 @@
     {
       "inputEvidence": {
         "home": {
-          "historyThrough": "2026-12-19",
+          "historyThrough": "2026-12-21",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
         },
@@ -1036,13 +1067,213 @@
         }
       },
       "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İngiltere Premier Lig",
+      "match": "Chelsea FC – Newcastle United FC",
+      "eventId": "401879183",
+      "kickoff": "2027-01-03T14:00:00+00:00",
+      "generatedAt": "2026-12-28T17:33:56.967067+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.407462604977497,
+        1.4365259888345159
+      ],
+      "researchML": {
+        "xgboost": [
+          1.7099599838256836,
+          1.1829111576080322
+        ],
+        "lightgbm": [
+          1.708479992676945,
+          1.1912191437910065
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.407462604977497,
+            1.4365259888345159
+          ],
+          [
+            1.7161484956741333,
+            1.1232584714889526
+          ],
+          [
+            1.7038365066979033,
+            1.1397460170236409
+          ]
+        ],
+        "expectedGoals": [
+          1.7050677055955263,
+          1.1380972624701722
+        ],
+        "markets": {
+          "over15": 0.7761699799001609,
+          "over25": 0.5407717397047402,
+          "btts": 0.5560477034933845
+        },
+        "result": [
+          0.5063321045938939,
+          0.23945957263420883,
+          0.25420832277189725
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1130173712611181
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09930526933720615
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09635093508761282
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6737058600384724,
+            1.130748512060595
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7696791146478215,
+            "over25": 0.5316074531863404,
+            "btts": 0.5501975023577165
+          },
+          "result": [
+            0.5004880748165713,
+            0.24217796456583623,
+            0.25733396061759223
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11457400729840857
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10132580859170633
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09588159371171856
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11765809145983097
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.08450945308935785
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.08359589167323712
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": {
+        "expectedGoals": [
+          1.3901911047664857,
+          1.3856564099382755
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12000374576114758
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08660425838645901
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.0863217620582495
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Coventry City FC – Brentford FC",
       "eventId": "401878730",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.974916+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.968513+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.3257271822475476,
         1.6655391185648234
@@ -1085,7 +1316,7 @@
         ],
         "expectedGoals": [
           1.3021804911971049,
-          1.5185249833986458
+          1.5185249833986456
         ],
         "markets": {
           "over15": 0.7724224277105001,
@@ -1199,15 +1430,15 @@
           "shotsOnTargetSample": 10
         },
         "away": {
-          "historyThrough": "2026-12-20",
+          "historyThrough": "2026-12-19",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
         }
       },
       "xgResearch": {
         "expectedGoals": [
-          1.4464400641095487,
-          1.5114744296909348
+          1.4810130163175566,
+          1.483773329640538
         ],
         "topScores": [
           {
@@ -1215,203 +1446,34 @@
               1,
               1
             ],
-            "probability": 0.11352599171110632
+            "probability": 0.11332770289738572
           },
           {
             "score": [
               1,
               2
             ],
-            "probability": 0.0857958167883211
+            "probability": 0.08407631153428384
           },
           {
             "score": [
               2,
               1
             ],
-            "probability": 0.08210427136435636
+            "probability": 0.08391990155019856
           }
         ],
         "source": "pitchapi_lightgbm_calibrated",
         "candidateApproved": false,
         "productionApproved": false
       },
-      "date": "2026-12-27",
-      "league": "İngiltere Premier Lig",
-      "match": "Crystal Palace FC – Arsenal FC",
-      "eventId": "401878735",
-      "kickoff": "2026-12-27T19:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.976625+03:00",
-      "historyCutoffExclusive": "2026-12-27",
-      "expectedGoals": [
-        1.0647193370923107,
-        1.9030548607266544
-      ],
-      "researchML": {
-        "xgboost": [
-          1.0302106142044067,
-          1.837044596672058
-        ],
-        "lightgbm": [
-          1.0544923957958534,
-          1.756608098441836
-        ]
-      },
-      "hybridResearch": {
-        "model": "three_model_calibrated_mixture_v1",
-        "productionApproved": false,
-        "weights": {
-          "elo": 0.0,
-          "xgboost": 0.1,
-          "lightgbm": 0.9
-        },
-        "goalScales": [
-          1.0,
-          1.0
-        ],
-        "componentRates": [
-          [
-            1.0647193370923107,
-            1.9030548607266544
-          ],
-          [
-            1.012773036956787,
-            1.9922839403152466
-          ],
-          [
-            1.037796394523376,
-            1.9100945666235347
-          ]
-        ],
-        "expectedGoals": [
-          1.035294058766717,
-          1.918313503992706
-        ],
-        "markets": {
-          "over15": 0.7937996419678052,
-          "over25": 0.566325274183848,
-          "btts": 0.5501286655515208
-        },
-        "result": [
-          0.2003657697521155,
-          0.22001320260255142,
-          0.5796210276453331
-        ],
-        "topScores": [
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.10356935774929432
-          },
-          {
-            "score": [
-              0,
-              1
-            ],
-            "probability": 0.10003533729327836
-          },
-          {
-            "score": [
-              1,
-              2
-            ],
-            "probability": 0.09932437600211891
-          }
-        ],
-        "historicalHoldoutPassed": true,
-        "lightgbmCalibrated": {
-          "model": "lightgbm_rate_calibration_v1",
-          "productionApproved": false,
-          "expectedGoals": [
-            1.0194440019405826,
-            1.8950156937111622
-          ],
-          "scales": [
-            0.982315998899551,
-            0.9921056929976889
-          ],
-          "markets": {
-            "over15": 0.7877058326996766,
-            "over25": 0.5573748564305095,
-            "btts": 0.5431218636011074
-          },
-          "result": [
-            0.19982318847798544,
-            0.2218855935968127,
-            0.5782912179252018
-          ],
-          "topScores": [
-            {
-              "score": [
-                1,
-                1
-              ],
-              "probability": 0.10477132164500454
-            },
-            {
-              "score": [
-                0,
-                1
-              ],
-              "probability": 0.10277300317189078
-            },
-            {
-              "score": [
-                1,
-                2
-              ],
-              "probability": 0.09927164938407179
-            }
-          ]
-        }
-      },
-      "topScores": [
-        {
-          "score": [
-            1,
-            1
-          ],
-          "probability": 0.10418339178890765
-        },
-        {
-          "score": [
-            1,
-            2
-          ],
-          "probability": 0.09913335507543507
-        },
-        {
-          "score": [
-            0,
-            1
-          ],
-          "probability": 0.0978505679002944
-        }
-      ]
-    },
-    {
-      "inputEvidence": {
-        "home": {
-          "historyThrough": "2026-12-20",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        },
-        "away": {
-          "historyThrough": "2026-12-19",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        }
-      },
-      "xgResearch": null,
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Crystal Palace FC – AFC Bournemouth",
       "eventId": "401879193",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.978852+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.970214+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2723635711478003,
         1.8443191312030285
@@ -1610,8 +1672,8 @@
       "match": "Everton FC – Manchester City FC",
       "eventId": "401879192",
       "kickoff": "2026-12-29T20:15:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.980573+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.971924+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2524943006472589,
         1.6437137006479912
@@ -1773,14 +1835,45 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.5934139664418023,
+          1.623979512635763
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10366041220886005
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08417119284928341
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08258697429035596
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Fulham FC – Arsenal FC",
       "eventId": "401879191",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.982597+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.973625+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.0377841456634926,
         1.4984310334862314
@@ -1822,7 +1915,7 @@
           ]
         ],
         "expectedGoals": [
-          1.1556435671702683,
+          1.1556435671702685,
           1.5250044395989812
         ],
         "markets": {
@@ -1979,8 +2072,8 @@
       "match": "Hull City AFC – Leeds United FC",
       "eventId": "401879190",
       "kickoff": "2026-12-29T19:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.984335+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.975312+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2566922575574007,
         1.215378214207681
@@ -2142,14 +2235,45 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.3852110701946203,
+          1.3873583961626705
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1201138259186981
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.08671156945188307
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08657735899456402
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Ipswich Town FC – Chelsea FC",
       "eventId": "401879189",
       "kickoff": "2026-12-30T20:15:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.986357+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.977019+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2375013976433995,
         1.7365464459759994
@@ -2317,8 +2441,8 @@
       "match": "Leeds United FC – Everton FC",
       "eventId": "401879182",
       "kickoff": "2027-01-01T20:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.988067+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.978721+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.628004009783139,
         0.9871039255111665
@@ -2360,7 +2484,7 @@
           ]
         ],
         "expectedGoals": [
-          1.637730982701528,
+          1.6377309827015283,
           0.988168070841484
         ],
         "markets": {
@@ -2486,8 +2610,8 @@
       "match": "Liverpool FC – Coventry City FC",
       "eventId": "401879181",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.989758+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.980172+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.8405654123914925,
         1.0168979655172548
@@ -2639,6 +2763,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İngiltere Premier Lig",
+      "match": "Manchester City FC – Tottenham Hotspur FC",
+      "eventId": "401879180",
+      "kickoff": "2027-01-03T16:30:00+00:00",
+      "generatedAt": "2026-12-28T17:33:56.981633+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.5372549805280484,
+        1.1635186552464258
+      ],
+      "researchML": {
+        "xgboost": [
+          1.9948536157608032,
+          0.9696993827819824
+        ],
+        "lightgbm": [
+          2.020068299626413,
+          0.995929257661549
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.5372549805280484,
+            1.1635186552464258
+          ],
+          [
+            1.9483548402786255,
+            0.96968674659729
+          ],
+          [
+            1.9593953572479166,
+            0.9750588594050648
+          ]
+        ],
+        "expectedGoals": [
+          1.9582913055509874,
+          0.9745216481242873
+        ],
+        "markets": {
+          "over15": 0.7905880783192923,
+          "over25": 0.5615890950326037,
+          "btts": 0.5347742890054775
+        },
+        "result": [
+          0.6029129172512917,
+          0.2149501834994691,
+          0.18213689924923895
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10427362229235668
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10209850402815511
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10161635734059607
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.9247454075941297,
+            0.9673614454235979
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7841466926267506,
+            "over25": 0.5522083090828573,
+            "btts": 0.5294617543839563
+          },
+          "result": [
+            0.5973817575403244,
+            0.21797809667603574,
+            0.18464014578363971
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10674492704601327
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1032609269188679
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10272840405789223
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12011249071628174
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.10323211422067201
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09232176228861658
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-20",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -2649,14 +2942,45 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.8034375213636056,
+          0.9132392212556987
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11919646690485444
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10885488861261992
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10748169041509487
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Manchester United FC – Sunderland AFC",
       "eventId": "401879188",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.991462+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.983077+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5820903100913162,
         1.4080640411357908
@@ -2699,7 +3023,7 @@
         ],
         "expectedGoals": [
           1.9455440119900271,
-          1.1416871665333053
+          1.1416871665333055
         ],
         "markets": {
           "over15": 0.8135067832371117,
@@ -2818,14 +3142,45 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.6320552195538771,
+          1.0980487452179715
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1168657853230083
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10643041652928578
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.0953657074618393
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2026-12-30",
       "league": "İngiltere Premier Lig",
       "match": "Newcastle United FC – Nottingham Forest FC",
       "eventId": "401879187",
       "kickoff": "2026-12-30T19:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.993172+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.984785+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.411465284926375,
         1.1663460830499726
@@ -2867,7 +3222,7 @@
           ]
         ],
         "expectedGoals": [
-          1.524196987360265,
+          1.5241969873602652,
           1.2005228802437535
         ],
         "markets": {
@@ -2993,8 +3348,8 @@
       "match": "Nottingham Forest FC – Fulham FC",
       "eventId": "401879179",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.994861+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.986478+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.3253086968796686,
         1.105260835359433
@@ -3036,7 +3391,7 @@
           ]
         ],
         "expectedGoals": [
-          1.4626359905825634,
+          1.4626359905825637,
           1.068334874255183
         ],
         "markets": {
@@ -3162,8 +3517,8 @@
       "match": "Sunderland AFC – Hull City AFC",
       "eventId": "401879178",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.996553+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.987923+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2049746625916988,
         1.2899582640411487
@@ -3205,7 +3560,7 @@
           ]
         ],
         "expectedGoals": [
-          1.4087324447868363,
+          1.4087324447868361,
           1.2149963980172642
         ],
         "markets": {
@@ -3362,8 +3717,8 @@
       "match": "Tottenham Hotspur FC – Brighton & Hove Albion FC",
       "eventId": "401879186",
       "kickoff": "2026-12-29T19:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:19.998260+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.989397+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2279749212606326,
         1.2021455348992716
@@ -3562,8 +3917,8 @@
       "match": "Birmingham City FC – Cardiff City FC",
       "eventId": "401879677",
       "kickoff": "2026-12-29T20:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.000316+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.991096+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.843344010505445,
         1.4009137413940975
@@ -3731,8 +4086,8 @@
       "match": "Birmingham City FC – Portsmouth FC",
       "eventId": "401879665",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.002324+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.992806+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.335108367096141,
         1.0182780427201101
@@ -3931,8 +4286,8 @@
       "match": "Bristol City FC – Stoke City FC",
       "eventId": "401879676",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.004024+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.994249+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1374384897451666,
         1.7043602894781937
@@ -3975,7 +4330,7 @@
         ],
         "expectedGoals": [
           1.1576266094787135,
-          1.6033053735567875
+          1.6033053735567873
         ],
         "markets": {
           "over15": 0.7621834223468134,
@@ -4100,8 +4455,8 @@
       "match": "Bristol City FC – West Ham United FC",
       "eventId": "401879664",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.006030+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.995952+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1173766531205944,
         1.8054987443853694
@@ -4300,8 +4655,8 @@
       "match": "Burnley FC – Lincoln City FC",
       "eventId": "401879675",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.007721+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.997402+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.4870111561732628,
         1.1695861086523476
@@ -4469,8 +4824,8 @@
       "match": "Burnley FC – Sheffield United FC",
       "eventId": "401879663",
       "kickoff": "2027-01-01T17:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.009738+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:56.999112+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.3054009662801485,
         1.4386618494436436
@@ -4512,7 +4867,7 @@
           ]
         ],
         "expectedGoals": [
-          1.455409450776159,
+          1.4554094507761592,
           1.2785861850230513
         ],
         "markets": {
@@ -4638,8 +4993,8 @@
       "match": "Derby County FC – Blackburn Rovers FC",
       "eventId": "401879662",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.011459+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.000581+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.387621546883801,
         1.2506702599147617
@@ -4838,8 +5193,8 @@
       "match": "Derby County FC – Sheffield United FC",
       "eventId": "401879674",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.013164+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.002033+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1709106315115092,
         1.420579824382993
@@ -4881,8 +5236,8 @@
           ]
         ],
         "expectedGoals": [
-          1.1618262374005952,
-          1.5971320175214112
+          1.1618262374005954,
+          1.597132017521411
         ],
         "markets": {
           "over15": 0.7618384149660603,
@@ -5038,8 +5393,8 @@
       "match": "Middlesbrough FC – Bolton Wanderers FC",
       "eventId": "401879673",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.015174+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.003820+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.6599831111272545,
         1.1284138301535307
@@ -5207,8 +5562,8 @@
       "match": "Middlesbrough FC – Preston North End FC",
       "eventId": "401879661",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.017174+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.005593+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.6500593897704783,
         0.8809980672817901
@@ -5251,7 +5606,7 @@
         ],
         "expectedGoals": [
           2.3151250445265052,
-          0.8815131939861718
+          0.8815131939861717
         ],
         "markets": {
           "over15": 0.8283259812271917,
@@ -5407,8 +5762,8 @@
       "match": "Millwall FC – Portsmouth FC",
       "eventId": "401879672",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.018885+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.007051+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1689460507186342,
         1.0171360054906402
@@ -5576,8 +5931,8 @@
       "match": "Millwall FC – Wolverhampton Wanderers FC",
       "eventId": "401879660",
       "kickoff": "2027-01-01T12:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.020899+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.008771+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1821383595645412,
         1.387514179433797
@@ -5776,8 +6131,8 @@
       "match": "Norwich City FC – Charlton Athletic FC",
       "eventId": "401879671",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.022616+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.010233+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.7463122881592574,
         0.9901855692788286
@@ -5819,7 +6174,7 @@
           ]
         ],
         "expectedGoals": [
-          1.8004959157968965,
+          1.8004959157968967,
           1.0095872929968952
         ],
         "markets": {
@@ -5945,8 +6300,8 @@
       "match": "Norwich City FC – Lincoln City FC",
       "eventId": "401879659",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.024627+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.011932+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.7283130134648963,
         1.0173031814622753
@@ -5988,7 +6343,7 @@
           ]
         ],
         "expectedGoals": [
-          1.7267880406433425,
+          1.7267880406433427,
           1.0112337722806426
         ],
         "markets": {
@@ -6114,8 +6469,8 @@
       "match": "Southampton FC – Cardiff City FC",
       "eventId": "401879658",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.026369+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.013403+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.9676239326299263,
         1.2773358185147727
@@ -6158,7 +6513,7 @@
         ],
         "expectedGoals": [
           2.152947019674274,
-          1.2532073828096375
+          1.2532073828096373
         ],
         "markets": {
           "over15": 0.853840196504977,
@@ -6314,8 +6669,8 @@
       "match": "Southampton FC – West Ham United FC",
       "eventId": "401879670",
       "kickoff": "2026-12-29T20:15:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.028089+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.014857+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5496517365402716,
         1.272629612301411
@@ -6357,7 +6712,7 @@
           ]
         ],
         "expectedGoals": [
-          1.668902577292767,
+          1.6689025772927668,
           1.259709653205036
         ],
         "markets": {
@@ -6483,8 +6838,8 @@
       "match": "Swansea City AFC – Charlton Athletic FC",
       "eventId": "401879657",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.030115+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.016558+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.6996646978083212,
         1.0300231188292688
@@ -6683,8 +7038,8 @@
       "match": "Swansea City AFC – Queens Park Rangers FC",
       "eventId": "401879669",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.031828+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.018013+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5367331402329905,
         1.0810892681681228
@@ -6726,8 +7081,8 @@
           ]
         ],
         "expectedGoals": [
-          1.5642257737264305,
-          1.1463789998654876
+          1.5642257737264302,
+          1.1463789998654879
         ],
         "markets": {
           "over15": 0.7532533060756033,
@@ -6852,8 +7207,8 @@
       "match": "Watford FC – Queens Park Rangers FC",
       "eventId": "401880562",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.033835+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.019755+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2277098615014197,
         1.1914135144546871
@@ -6896,7 +7251,7 @@
         ],
         "expectedGoals": [
           1.1810742359404611,
-          1.3876889571689788
+          1.387688957168979
         ],
         "markets": {
           "over15": 0.7265246215209682,
@@ -7052,8 +7407,8 @@
       "match": "Watford FC – Wolverhampton Wanderers FC",
       "eventId": "401879668",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.035541+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.021209+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.0839423035724376,
         1.4246989268591643
@@ -7252,8 +7607,8 @@
       "match": "West Bromwich Albion FC – Preston North End FC",
       "eventId": "401879667",
       "kickoff": "2026-12-29T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.037543+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.022940+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.594062120049771,
         0.8629569778351176
@@ -7421,8 +7776,8 @@
       "match": "West Bromwich Albion FC – Stoke City FC",
       "eventId": "401880563",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.039555+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.024653+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.4408410020665503,
         1.0217524661505337
@@ -7464,8 +7819,8 @@
           ]
         ],
         "expectedGoals": [
-          1.6518965419803475,
-          1.0542920096927735
+          1.6518965419803473,
+          1.0542920096927737
         ],
         "markets": {
           "over15": 0.7524603205613082,
@@ -7621,8 +7976,8 @@
       "match": "Wrexham AFC – Blackburn Rovers FC",
       "eventId": "401879666",
       "kickoff": "2026-12-29T18:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.041263+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.026106+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5447654252666476,
         0.9701254010258412
@@ -7664,7 +8019,7 @@
           ]
         ],
         "expectedGoals": [
-          1.458421738369056,
+          1.4584217383690559,
           0.990489188540518
         ],
         "markets": {
@@ -7790,8 +8145,8 @@
       "match": "Wrexham AFC – Bolton Wanderers FC",
       "eventId": "401880564",
       "kickoff": "2027-01-01T15:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.043259+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.027816+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.4573471446502706,
         1.1631576371165695
@@ -7959,8 +8314,8 @@
       "match": "Stade Brestois 29 – Olympique de Marseille",
       "eventId": "401876367",
       "kickoff": "2027-01-02T16:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.044948+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.029269+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.392717747863344,
         1.44811816881711
@@ -8002,8 +8357,8 @@
           ]
         ],
         "expectedGoals": [
-          1.4076996569409992,
-          1.4652552105596695
+          1.407699656940999,
+          1.4652552105596697
         ],
         "markets": {
           "over15": 0.7810315481895124,
@@ -8112,6 +8467,513 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "Fransa Ligue 1",
+      "match": "Le Mans FC – Olympique Lyonnais",
+      "eventId": "401876366",
+      "kickoff": "2027-01-03T14:00:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.030745+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.2744812292553498,
+        1.3900207910907691
+      ],
+      "researchML": {
+        "xgboost": [
+          1.1874964237213135,
+          1.2753970623016357
+        ],
+        "lightgbm": [
+          1.1924684413647018,
+          1.3404039675399073
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.2744812292553498,
+            1.3900207910907691
+          ],
+          [
+            1.170133113861084,
+            1.3627384901046753
+          ],
+          [
+            1.2045594665631099,
+            1.3194620835717434
+          ]
+        ],
+        "expectedGoals": [
+          1.2011168312929072,
+          1.3237897242250367
+        ],
+        "markets": {
+          "over15": 0.7177751273768416,
+          "over25": 0.46255952133986206,
+          "btts": 0.5130448441113186
+        },
+        "result": [
+          0.33699236567658364,
+          0.2678441954320301,
+          0.3951634388913864
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.127296084393252
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.1059878981246633
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09617089882298134
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.1832580356308515,
+            1.309045844806119
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.711119515358241,
+            "over25": 0.45421119535467364,
+            "btts": 0.5063622997349523
+          },
+          "result": [
+            0.33506321436652453,
+            0.26988046653177367,
+            0.395056319101702
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12812695246953276
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.10828318812237954
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09787812472565426
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12336052678141535
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.09679273727200524
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.08874725297066427
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "Fransa Ligue 1",
+      "match": "Racing Club de Lens – Paris Saint-Germain FC",
+      "eventId": "401876359",
+      "kickoff": "2027-01-03T19:45:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.032200+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.2151043896335567,
+        1.8191012849924313
+      ],
+      "researchML": {
+        "xgboost": [
+          1.4497617483139038,
+          1.7927567958831787
+        ],
+        "lightgbm": [
+          1.4211147810991047,
+          1.7590263256898782
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.2151043896335567,
+            1.8191012849924313
+          ],
+          [
+            1.265610694885254,
+            1.7684898376464844
+          ],
+          [
+            1.2188163974263613,
+            1.7581137023557052
+          ]
+        ],
+        "expectedGoals": [
+          1.2234958271722505,
+          1.7591513158847831
+        ],
+        "markets": {
+          "over15": 0.7982301867229145,
+          "over25": 0.5728999560031622,
+          "btts": 0.5842455982982415
+        },
+        "result": [
+          0.26598311331052094,
+          0.23444762524569326,
+          0.4995692614437858
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10902683498923055
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.0958966609610082
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.0891263312396161
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.1972628469130282,
+            1.7442346130443396
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7919416568866796,
+            "over25": 0.5635759727131717,
+            "btts": 0.5759881566544405
+          },
+          "result": [
+            0.26216056146698846,
+            0.2358234191191227,
+            0.5020160194138886
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11023469147220682
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09613758221204341
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.09207225611020278
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.10634857841634192
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.09672941782714298
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.08752217449269015
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-13",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "Fransa Ligue 1",
+      "match": "Lille OSC – RC Strasbourg Alsace",
+      "eventId": "401876365",
+      "kickoff": "2027-01-03T16:15:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.033673+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.436520398363444,
+        1.162477962365494
+      ],
+      "researchML": {
+        "xgboost": [
+          1.5042386054992676,
+          1.0490747690200806
+        ],
+        "lightgbm": [
+          1.481153483945656,
+          1.007447438255347
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.436520398363444,
+            1.162477962365494
+          ],
+          [
+            1.539763331413269,
+            1.0030230283737183
+          ],
+          [
+            1.5426805264144599,
+            1.0224852553403985
+          ]
+        ],
+        "expectedGoals": [
+          1.5423888069143408,
+          1.0205390326437305
+        ],
+        "markets": {
+          "over15": 0.7253713062622322,
+          "over25": 0.47222312581082765,
+          "btts": 0.5028040084938875
+        },
+        "result": [
+          0.4939146964142312,
+          0.25537535469195766,
+          0.2507099488938112
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12132515286743314
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11888761751943944
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09356525866983513
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.5153997622877053,
+            1.014413442829405
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7187660101240908,
+            "over25": 0.4638113236175749,
+            "btts": 0.4973385082560492
+          },
+          "result": [
+            0.48845798460255524,
+            0.25808329433641564,
+            0.2534587210610293
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12247805904786732
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.12073781150440117
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09280161078329885
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12415547598920922
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.10680243411803583
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.08917593691351097
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-13",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -8128,8 +8990,8 @@
       "match": "FC Lorient – AJ Auxerre",
       "eventId": "401876364",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.046645+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.035118+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5022698745373941,
         1.1511689172499595
@@ -8297,8 +9159,8 @@
       "match": "AS Monaco FC – OGC Nice",
       "eventId": "401876363",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.048430+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.036571+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5155124471911052,
         1.2534481099236732
@@ -8450,6 +9312,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-12",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "Fransa Ligue 1",
+      "match": "Paris FC – Le Havre AC",
+      "eventId": "401876362",
+      "kickoff": "2027-01-03T16:15:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.038008+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.9353722257613546,
+        1.0564978285400333
+      ],
+      "researchML": {
+        "xgboost": [
+          2.1825878620147705,
+          0.9206054210662842
+        ],
+        "lightgbm": [
+          2.2108185698420755,
+          0.9253963081755732
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.9353722257613546,
+            1.0564978285400333
+          ],
+          [
+            2.1483349800109863,
+            0.929655134677887
+          ],
+          [
+            2.1370362838694232,
+            0.9364683437364664
+          ]
+        ],
+        "expectedGoals": [
+          2.1381661534835796,
+          0.9357870228306084
+        ],
+        "markets": {
+          "over15": 0.8116284414315198,
+          "over25": 0.593172649896331,
+          "btts": 0.536088736944892
+        },
+        "result": [
+          0.6492035320532341,
+          0.19671599630257391,
+          0.15408047164419195
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.1056943163358733
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09890697585472491
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09886441851815539
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.099244931873777,
+            0.9290755751330649
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.805041968284287,
+            "over25": 0.583124855376049,
+            "btts": 0.5309293116963564
+          },
+          "result": [
+            0.6430778239826274,
+            0.20010179879444212,
+            0.15682037722293066
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10663833250370322
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.1015968464513746
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09907507010210907
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.10263144837383135
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09931502733618683
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09714307554768668
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-11",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -8466,8 +9497,8 @@
       "match": "Toulouse FC – Angers SCO",
       "eventId": "401876361",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.050131+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.039446+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.840669371982858,
         1.0835156406224884
@@ -8635,8 +9666,8 @@
       "match": "ES Troyes AC – Stade Rennais FC 1901",
       "eventId": "401876360",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.051829+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.040895+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5872011413185956,
         1.7063103845911356
@@ -8678,7 +9709,7 @@
           ]
         ],
         "expectedGoals": [
-          1.2621314007031883,
+          1.2621314007031885,
           1.5488742093549523
         ],
         "markets": {
@@ -8793,6 +9824,175 @@
           "shotsOnTargetSample": 10
         },
         "away": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İtalya Serie A",
+      "match": "Bologna FC 1909 – Juventus FC",
+      "eventId": "401875000",
+      "kickoff": "2027-01-03T19:45:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.042347+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.2896494335331592,
+        1.335698676116708
+      ],
+      "researchML": {
+        "xgboost": [
+          1.3941874504089355,
+          1.478507399559021
+        ],
+        "lightgbm": [
+          1.3953992468161767,
+          1.5166624071168697
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.2896494335331592,
+            1.335698676116708
+          ],
+          [
+            1.4098799228668213,
+            1.5385682582855225
+          ],
+          [
+            1.3869086187521578,
+            1.5079086494804872
+          ]
+        ],
+        "expectedGoals": [
+          1.389205749163624,
+          1.5109746103609907
+        ],
+        "markets": {
+          "over15": 0.7854247811129994,
+          "over25": 0.5540691771109799,
+          "btts": 0.5850371809260076
+        },
+        "result": [
+          0.34920951841068704,
+          0.24724281792497776,
+          0.4035476636643352
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11547389799532788
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08723636218545945
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.0831263324429992
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3623825252119224,
+            1.496004755670048
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7786783017248432,
+            "over25": 0.5443469905938876,
+            "btts": 0.5772877863139648
+          },
+          "result": [
+            0.3453974117521685,
+            0.24919683031372292,
+            0.40540575793410866
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11690961096656535
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.08744866699475848
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.08581261782433663
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12474006618350426
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.09672401114600808
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09338937622230971
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
           "historyThrough": "2026-12-20",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -8804,8 +10004,8 @@
       "match": "Cagliari Calcio – Genoa CFC",
       "eventId": "401875057",
       "kickoff": "2027-01-02T11:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.053534+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.043811+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2067878087650228,
         1.1506439658963898
@@ -8847,7 +10047,7 @@
           ]
         ],
         "expectedGoals": [
-          1.4600699057946578,
+          1.460069905794658,
           1.278125391912857
         ],
         "markets": {
@@ -8957,6 +10157,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-18",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İtalya Serie A",
+      "match": "Como 1907 – US Lecce",
+      "eventId": "401874830",
+      "kickoff": "2027-01-03T14:00:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.045265+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.739693911217966,
+        0.9312695418048891
+      ],
+      "researchML": {
+        "xgboost": [
+          2.0683741569519043,
+          0.9708402752876282
+        ],
+        "lightgbm": [
+          2.1083099490634343,
+          0.9833088718191934
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.739693911217966,
+            0.9312695418048891
+          ],
+          [
+            2.083169460296631,
+            0.9776833653450012
+          ],
+          [
+            2.104468191609903,
+            0.969101190119896
+          ]
+        ],
+        "expectedGoals": [
+          2.1023383184785756,
+          0.9699594076424066
+        ],
+        "markets": {
+          "over15": 0.8113924022335326,
+          "over25": 0.5928104170710079,
+          "btts": 0.5450423436543855
+        },
+        "result": [
+          0.6339781760691047,
+          0.20132440439990604,
+          0.16469741953098943
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10235059426850907
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09927532059242941
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09736856437230866
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.0672527737936135,
+            0.9614508078087846
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.8050981049467474,
+            "over25": 0.5832098606550131,
+            "btts": 0.5395076120659668
+          },
+          "result": [
+            0.6288863814292016,
+            0.20428398701942604,
+            0.16682963155137237
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10337318994785541
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10001020800001671
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.0993882369811365
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.12036165602732823
+        },
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11208914425944765
+        },
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.10469622006742707
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-20",
           "goalsSample": 10,
           "shotsOnTargetSample": 9
@@ -8973,8 +10342,8 @@
       "match": "ACF Fiorentina – SS Lazio",
       "eventId": "401875014",
       "kickoff": "2027-01-02T14:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.055236+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.046734+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2224386991605563,
         2.1251914232867994
@@ -9126,6 +10495,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-18",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İtalya Serie A",
+      "match": "FC Internazionale Milano – US Sassuolo Calcio",
+      "eventId": "401874793",
+      "kickoff": "2027-01-03T11:30:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.048196+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        2.4703945857533736,
+        1.008511287382418
+      ],
+      "researchML": {
+        "xgboost": [
+          2.3786559104919434,
+          1.0549039840698242
+        ],
+        "lightgbm": [
+          2.4017679116155835,
+          0.9591386742030198
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            2.4703945857533736,
+            1.008511287382418
+          ],
+          [
+            2.260497808456421,
+            0.9422764182090759
+          ],
+          [
+            2.2544404346619786,
+            0.9068002116634561
+          ]
+        ],
+        "expectedGoals": [
+          2.255046172041423,
+          0.9103478323180182
+        ],
+        "markets": {
+          "over15": 0.824223683428768,
+          "over25": 0.6128210679949078,
+          "btts": 0.5349250650330076
+        },
+        "result": [
+          0.6774777327184098,
+          0.18483366824704656,
+          0.13768859903454364
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10729828214676583
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09766654616026739
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09516370503289939
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.2145729075345195,
+            0.8996416524028241
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.81727383564414,
+            "over25": 0.6019059883141005,
+            "btts": 0.5284978555399971
+          },
+          "result": [
+            0.672431883297775,
+            0.18804583074624773,
+            0.13952228595597743
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10890900006595167
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09835666253787949
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09797907278087205
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.0949103986359462
+        },
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.09410940643241114
+        },
+        {
+          "score": [
+            3,
+            1
+          ],
+          "probability": 0.07815537830731187
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-20",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -9142,8 +10680,8 @@
       "match": "AC Monza – AC Milan",
       "eventId": "401874986",
       "kickoff": "2027-01-02T19:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.056936+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.049663+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1507701928818161,
         1.657115604885818
@@ -9300,6 +10838,175 @@
           "shotsOnTargetSample": 10
         },
         "away": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İtalya Serie A",
+      "match": "Parma Calcio 1913 – SSC Napoli",
+      "eventId": "401875020",
+      "kickoff": "2027-01-03T17:00:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.051115+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.0229637567339014,
+        1.6580898434086935
+      ],
+      "researchML": {
+        "xgboost": [
+          1.1118172407150269,
+          1.940029501914978
+        ],
+        "lightgbm": [
+          1.1159950793371758,
+          1.8754029434625676
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.0229637567339014,
+            1.6580898434086935
+          ],
+          [
+            1.0961127281188965,
+            1.995210886001587
+          ],
+          [
+            1.1138611477575509,
+            2.0099201139841627
+          ]
+        ],
+        "expectedGoals": [
+          1.1120863057936854,
+          2.008449191185905
+        ],
+        "markets": {
+          "over15": 0.8181417712895682,
+          "over25": 0.6032621238478926,
+          "btts": 0.5810608997655617
+        },
+        "result": [
+          0.2053745402317325,
+          0.2135019211896047,
+          0.581123538578663
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.09899010411669068
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.09857426036270527
+          },
+          {
+            "score": [
+              0,
+              2
+            ],
+            "probability": 0.08901525710733564
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.094163625994859,
+            1.9940531875542515
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.8136461373744599,
+            "over25": 0.5962809201428565,
+            "btts": 0.5746211464661054
+          },
+          "result": [
+            0.20338837559918674,
+            0.21439605438498127,
+            0.5822155700158319
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.09945428287207793
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.0991585648884946
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.0908952559829888
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11617201490600393
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.11356415527067716
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.09631181900198428
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
           "historyThrough": "2026-12-18",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -9311,8 +11018,8 @@
       "match": "AS Roma – Frosinone Calcio",
       "eventId": "401875076",
       "kickoff": "2027-01-02T17:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.058645+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.052581+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         2.2312312021926712,
         1.4213003200401237
@@ -9355,7 +11062,7 @@
         ],
         "expectedGoals": [
           2.106580669931553,
-          1.1893099729445344
+          1.1893099729445342
         ],
         "markets": {
           "over15": 0.8408956203861716,
@@ -9480,8 +11187,8 @@
       "match": "Torino FC – Venezia FC",
       "eventId": "401875042",
       "kickoff": "2027-01-02T14:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.060351+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.054036+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.4966421683347122,
         1.084172753387143
@@ -9524,7 +11231,7 @@
         ],
         "expectedGoals": [
           1.5148301955980483,
-          1.1115503296985223
+          1.111550329698522
         ],
         "markets": {
           "over15": 0.7376627081863861,
@@ -9633,6 +11340,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 9
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İtalya Serie A",
+      "match": "Udinese Calcio – Atalanta BC",
+      "eventId": "401874770",
+      "kickoff": "2027-01-03T14:00:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.055511+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.30997317158332,
+        1.8468767171292704
+      ],
+      "researchML": {
+        "xgboost": [
+          1.4083163738250732,
+          1.4415432214736938
+        ],
+        "lightgbm": [
+          1.3993088346059108,
+          1.4900671456770802
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.30997317158332,
+            1.8468767171292704
+          ],
+          [
+            1.3673431873321533,
+            1.4978502988815308
+          ],
+          [
+            1.356699583932653,
+            1.477227433642353
+          ]
+        ],
+        "expectedGoals": [
+          1.357763944272603,
+          1.479289720166271
+        ],
+        "markets": {
+          "over15": 0.7751513760940684,
+          "over25": 0.5393288273530366,
+          "btts": 0.5735602152087044
+        },
+        "result": [
+          0.34742916246876,
+          0.2503791614824464,
+          0.40219167604879363
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11769488404226303
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08705137281825694
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.08668393321122085
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3327077069974094,
+            1.465565746768944
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7686276229603531,
+            "over25": 0.5301346488286265,
+            "btts": 0.5662057448492123
+          },
+          "result": [
+            0.3437536122786907,
+            0.25226280031299114,
+            0.40398358740831813
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11897767982092283
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.0892751495292089
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.08718480608779354
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.10296694340740582
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.09508362520655254
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.07860232991104174
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-21",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -9649,8 +11525,8 @@
       "match": "Sport Lisboa e Benfica – Sporting Clube de Portugal",
       "eventId": "401885350",
       "kickoff": "2026-12-29T20:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.062069+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.056957+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.5433187882777972,
         1.321588044240705
@@ -9818,8 +11694,8 @@
       "match": "Casa Pia AC – FC Famalicão",
       "eventId": "401885357",
       "kickoff": "2026-12-29T18:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.063769+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.058407+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1367889345683544,
         1.567142403464291
@@ -9862,7 +11738,7 @@
         ],
         "expectedGoals": [
           1.1506282012325575,
-          1.4215987542475481
+          1.4215987542475483
         ],
         "markets": {
           "over15": 0.7272048222896202,
@@ -9987,8 +11863,8 @@
       "match": "GD Estoril Praia – FC Alverca",
       "eventId": "401885356",
       "kickoff": "2026-12-30T20:15:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.065476+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.059886+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.138324751817689,
         1.439743877408441
@@ -10156,8 +12032,8 @@
       "match": "Gil Vicente FC – FC Arouca",
       "eventId": "401885355",
       "kickoff": "2026-12-28T18:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.067178+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.061366+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.1962494579128793,
         1.1277813415418045
@@ -10325,8 +12201,8 @@
       "match": "CS Marítimo – Sporting Clube de Braga",
       "eventId": "401885354",
       "kickoff": "2026-12-28T18:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.068890+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.062828+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.0739860926001163,
         1.5896148348403925
@@ -10368,7 +12244,7 @@
           ]
         ],
         "expectedGoals": [
-          1.130486796565239,
+          1.1304867965652392,
           1.507339274862789
         ],
         "markets": {
@@ -10478,6 +12354,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-22",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "Portekiz Primeira Liga",
+      "match": "Moreirense FC – Académico de Viseu FC",
+      "eventId": "401885353",
+      "kickoff": "2027-01-03T15:30:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.064281+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.364915492432864,
+        1.3520050292878805
+      ],
+      "researchML": {
+        "xgboost": [
+          1.4185084104537964,
+          1.2992439270019531
+        ],
+        "lightgbm": [
+          1.5175955501016833,
+          1.2556785235252494
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.364915492432864,
+            1.3520050292878805
+          ],
+          [
+            1.4287415742874146,
+            1.3027763366699219
+          ],
+          [
+            1.4418238045700078,
+            1.1966513917888622
+          ]
+        ],
+        "expectedGoals": [
+          1.4405155815417485,
+          1.2072638862769682
+        ],
+        "markets": {
+          "over15": 0.7416620394914147,
+          "over25": 0.4934738179717104,
+          "btts": 0.5348660643369334
+        },
+        "result": [
+          0.42462129527892284,
+          0.25899879444938706,
+          0.31637991027169005
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12310167048604784
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10204666368340727
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08866617423438261
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.4163265908233382,
+            1.1872046583273381
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.733296301944998,
+            "over25": 0.4824565637748164,
+            "btts": 0.5263353418901939
+          },
+          "result": [
+            0.4227040737586824,
+            0.2616478015499091,
+            0.3156481246914086
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.12444852280576905
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10482482690145906
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.08812987601924767
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12193839658464001
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09019078623462418
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.08933768959372977
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-21",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -10494,8 +12539,8 @@
       "match": "FC Porto – CD Nacional",
       "eventId": "401885352",
       "kickoff": "2026-12-28T20:45:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.070597+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.065746+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         2.107148920711943,
         0.8403528716808935
@@ -10663,8 +12708,8 @@
       "match": "Sporting Clube de Portugal – CD Santa Clara",
       "eventId": "401885340",
       "kickoff": "2027-01-02T20:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.072317+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.067184+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.563250712147727,
         1.0205197168721012
@@ -10706,7 +12751,7 @@
           ]
         ],
         "expectedGoals": [
-          2.0163587093491433,
+          2.016358709349143,
           0.9596279609126162
         ],
         "markets": {
@@ -10816,6 +12861,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-21",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "Portekiz Primeira Liga",
+      "match": "Vitória Guimarães – Rio Ave FC",
+      "eventId": "401885349",
+      "kickoff": "2027-01-03T20:30:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.068659+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.4810686311125094,
+        1.0178518086036819
+      ],
+      "researchML": {
+        "xgboost": [
+          1.757928490638733,
+          0.9394137859344482
+        ],
+        "lightgbm": [
+          1.6898989314141195,
+          0.9613702585948255
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.4810686311125094,
+            1.0178518086036819
+          ],
+          [
+            1.6345863342285156,
+            0.9194268584251404
+          ],
+          [
+            1.637443912146737,
+            0.929824624131119
+          ]
+        ],
+        "expectedGoals": [
+          1.637158154354915,
+          0.9287848475605212
+        ],
+        "markets": {
+          "over15": 0.7259681640682089,
+          "over25": 0.47298696507786325,
+          "btts": 0.48727975933039364
+        },
+        "result": [
+          0.5401834960004969,
+          0.24638023536226078,
+          0.21343626863724224
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.12581090483708796
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11684990086048856
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10298598733234189
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.6084873522024106,
+            0.9224843030899195
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7189994256685965,
+            "over25": 0.46410664007313573,
+            "btts": 0.48186122657331754
+          },
+          "result": [
+            0.5346467955167208,
+            0.24940138627532904,
+            0.21595181820795012
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.12800608837973118
+            },
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11808360723024296
+            },
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.1029480870818508
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.12387748474746808
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.1217048333562493
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09173552838029667
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-19",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -10832,8 +13046,8 @@
       "match": "RCD Espanyol de Barcelona – FC Barcelona",
       "eventId": "401882754",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.074021+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.070122+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.0041126904874196,
         2.1033961738058515
@@ -11001,8 +13215,8 @@
       "match": "Levante UD – Valencia CF",
       "eventId": "401882753",
       "kickoff": "2027-01-02T15:15:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.075715+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.071592+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.3203888544791271,
         1.4382939969900126
@@ -11036,7 +13250,7 @@
           ],
           [
             1.5646017789840698,
-            1.254989743232727
+            1.2815929651260376
           ],
           [
             1.5458017116212013,
@@ -11044,18 +13258,18 @@
           ]
         ],
         "expectedGoals": [
-          1.547681718357488,
-          1.2570394127087767
+          1.5476817183574882,
+          1.2596997348981078
         ],
         "markets": {
-          "over15": 0.7697230621674598,
-          "over25": 0.5316701172316561,
-          "btts": 0.5632853055147692
+          "over15": 0.7701665261350488,
+          "over25": 0.5322982517850212,
+          "btts": 0.5638771635291713
         },
         "result": [
-          0.44085805700335134,
-          0.2495502298172115,
-          0.3095917131794373
+          0.44027505529652117,
+          0.24947341585241947,
+          0.3102515288510595
         ],
         "topScores": [
           {
@@ -11063,21 +13277,21 @@
               1,
               1
             ],
-            "probability": 0.11774798089800163
+            "probability": 0.1176822828892944
           },
           {
             "score": [
               1,
               0
             ],
-            "probability": 0.09367080676082674
+            "probability": 0.0934258773105529
           },
           {
             "score": [
               2,
               1
             ],
-            "probability": 0.09111757795775259
+            "probability": 0.09106618234710306
           }
         ],
         "historicalHoldoutPassed": true,
@@ -11165,13 +13379,351 @@
         }
       },
       "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İspanya La Liga",
+      "match": "Málaga CF – Elche CF",
+      "eventId": "401882752",
+      "kickoff": "2027-01-03T17:30:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.073036+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.2586767085519563,
+        1.6094729761748248
+      ],
+      "researchML": {
+        "xgboost": [
+          1.3553715944290161,
+          1.4336698055267334
+        ],
+        "lightgbm": [
+          1.3254345936891012,
+          1.449698189087307
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.2586767085519563,
+            1.6094729761748248
+          ],
+          [
+            1.2921510934829712,
+            1.4698654413223267
+          ],
+          [
+            1.324468100522015,
+            1.5995931592007864
+          ]
+        ],
+        "expectedGoals": [
+          1.3212363998181107,
+          1.5866203874129405
+        ],
+        "markets": {
+          "over15": 0.7865343151963563,
+          "over25": 0.555769076919274,
+          "btts": 0.5830656925438458
+        },
+        "result": [
+          0.31853962164300925,
+          0.24499109268027286,
+          0.43646928567671806
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11441791981677225
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.09073290769047743
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.08661436275657762
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.3010462051748741,
+            1.5869654797232586
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.7834889715100125,
+            "over25": 0.551257882878516,
+            "btts": 0.5788946396117092
+          },
+          "result": [
+            0.31348463974123353,
+            0.24553939311613027,
+            0.44097596714263626
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11497744716326835
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.09123261979740588
+            },
+            {
+              "score": [
+                0,
+                1
+              ],
+              "probability": 0.08837306984636582
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11507375992913432
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.09260405343638561
+        },
+        {
+          "score": [
+            0,
+            1
+          ],
+          "probability": 0.09142439766087422
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-21",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İspanya La Liga",
+      "match": "Real Racing Club de Santander – Athletic Club",
+      "eventId": "401882751",
+      "kickoff": "2027-01-03T17:30:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.074519+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.440724252617866,
+        1.548794529010423
+      ],
+      "researchML": {
+        "xgboost": [
+          1.6211189031600952,
+          1.5746726989746094
+        ],
+        "lightgbm": [
+          1.505007249112597,
+          1.6742067430057619
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.440724252617866,
+            1.548794529010423
+          ],
+          [
+            1.565480351448059,
+            1.5994596481323242
+          ],
+          [
+            1.5713721396087874,
+            1.7099941875773281
+          ]
+        ],
+        "expectedGoals": [
+          1.5707829607927146,
+          1.6989407336328277
+        ],
+        "markets": {
+          "over15": 0.8376246607205171,
+          "over25": 0.6344089771300069,
+          "btts": 0.6471774550454623
+        },
+        "result": [
+          0.35746427563904026,
+          0.2309485263466702,
+          0.4115871980142895
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10144415521266086
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08615024256771305
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.07967211936620114
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.5435839929627306,
+            1.6964949684884252
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.8339551040059008,
+            "over25": 0.6283978635279944,
+            "btts": 0.6422217074657556
+          },
+          "result": [
+            0.35157660128582047,
+            0.23193882031024904,
+            0.4164845784039306
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10254970805292091
+            },
+            {
+              "score": [
+                1,
+                2
+              ],
+              "probability": 0.08698753186586863
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.07914704391674497
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.1122646850807653
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.08693746502708369
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.08087122725418287
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
       "date": "2027-01-02",
       "league": "İspanya La Liga",
       "match": "Rayo Vallecano de Madrid – Club Atlético de Madrid",
       "eventId": "401882750",
       "kickoff": "2027-01-02T13:00:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.077421+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.075959+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.2482525435990788,
         1.6609983574095248
@@ -11213,8 +13765,8 @@
           ]
         ],
         "expectedGoals": [
-          1.2977101795581014,
-          1.805696162268754
+          1.2977101795581012,
+          1.8056961622687542
         ],
         "markets": {
           "over15": 0.8157672404205909,
@@ -11323,6 +13875,175 @@
     {
       "inputEvidence": {
         "home": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İspanya La Liga",
+      "match": "Real Madrid CF – Getafe CF",
+      "eventId": "401882749",
+      "kickoff": "2027-01-03T15:15:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.077430+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        2.3082777487061454,
+        0.7018250748534247
+      ],
+      "researchML": {
+        "xgboost": [
+          2.330612897872925,
+          0.9430239200592041
+        ],
+        "lightgbm": [
+          2.3647589136683984,
+          0.9481391650175452
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            2.3082777487061454,
+            0.7018250748534247
+          ],
+          [
+            2.2091376781463623,
+            0.9281209707260132
+          ],
+          [
+            2.2411585771642475,
+            0.931990115638802
+          ]
+        ],
+        "expectedGoals": [
+          2.237956487262459,
+          0.9316032011475232
+        ],
+        "markets": {
+          "over15": 0.8247810479311964,
+          "over25": 0.6137025791035073,
+          "btts": 0.5414213815698938
+        },
+        "result": [
+          0.6693455570364704,
+          0.1873789614647518,
+          0.14327548149877764
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10523105489691781
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09803332637253444
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.0940447181079564
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.2015259264193943,
+            0.9246326995428299
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.8189191688733392,
+            "over25": 0.6044728550097572,
+            "btts": 0.5365747548031419
+          },
+          "result": [
+            0.6640970480714549,
+            0.19038668588310745,
+            0.14551626604543752
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10635163530498604
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09833619965284378
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09661629148102605
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.13130313283158357
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.11376718673061129
+        },
+        {
+          "score": [
+            3,
+            0
+          ],
+          "probability": 0.10102803328351719
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
           "historyThrough": "2026-12-19",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -11339,8 +14060,8 @@
       "match": "Real Sociedad de Fútbol – CA Osasuna",
       "eventId": "401882748",
       "kickoff": "2027-01-02T17:30:00+00:00",
-      "generatedAt": "2026-12-27T21:31:20.079138+03:00",
-      "historyCutoffExclusive": "2026-12-27",
+      "generatedAt": "2026-12-28T17:33:57.078879+03:00",
+      "historyCutoffExclusive": "2026-12-28",
       "expectedGoals": [
         1.7394418730652885,
         1.3227732726118178
@@ -11486,6 +14207,175 @@
             0
           ],
           "probability": 0.08137795656542786
+        }
+      ]
+    },
+    {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-03",
+      "league": "İspanya La Liga",
+      "match": "Villarreal CF – Sevilla FC",
+      "eventId": "401882747",
+      "kickoff": "2027-01-03T13:00:00+00:00",
+      "generatedAt": "2026-12-28T17:33:57.080343+03:00",
+      "historyCutoffExclusive": "2026-12-28",
+      "expectedGoals": [
+        1.635346414553592,
+        1.2608970217970925
+      ],
+      "researchML": {
+        "xgboost": [
+          1.8443528413772583,
+          1.0858263969421387
+        ],
+        "lightgbm": [
+          1.843816685867045,
+          1.0380155171131336
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 0.1,
+          "lightgbm": 0.9
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.635346414553592,
+            1.2608970217970925
+          ],
+          [
+            1.809346318244934,
+            1.0571694374084473
+          ],
+          [
+            1.8980228814741165,
+            1.0225391925357419
+          ]
+        ],
+        "expectedGoals": [
+          1.8891552251511983,
+          1.0260022170230125
+        ],
+        "markets": {
+          "over15": 0.7878023569124752,
+          "over25": 0.5575261106075601,
+          "btts": 0.5444922265185405
+        },
+        "result": [
+          0.5753850019434332,
+          0.22252149423754403,
+          0.20209350381902275
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1050373916573205
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10237347154793197
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09919914654028103
+          }
+        ],
+        "historicalHoldoutPassed": true,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.864458242749451,
+            1.0144669542279694
+          ],
+          "scales": [
+            0.982315998899551,
+            0.9921056929976889
+          ],
+          "markets": {
+            "over15": 0.782023297856427,
+            "over25": 0.5491447743096256,
+            "btts": 0.538619321906362
+          },
+          "result": [
+            0.5726637454234071,
+            0.22465484572242594,
+            0.20268140885416708
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.10628922463752852
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10477347161930654
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09908591049544403
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11388508214523689
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.09312078037867727
+        },
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.09032068454164659
         }
       ]
     }
