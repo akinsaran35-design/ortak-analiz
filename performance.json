@@ -1,6 +1,6 @@
 {
   "version": "2.4",
-  "updatedAt": "2026-12-28T17:22:10.238699+03:00",
+  "updatedAt": "2026-12-29T01:57:18.374295+03:00",
   "method": "First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.",
   "errors": [],
   "verifiedFallbackSettled": 0,
@@ -492,55 +492,55 @@
   },
   "periods": {
     "30": {
-      "recorded": 398,
-      "settled": 344,
-      "pending": 54,
+      "recorded": 380,
+      "settled": 315,
+      "pending": 65,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 344,
-            "correct": 281,
-            "incorrect": 63
+            "tested": 315,
+            "correct": 262,
+            "incorrect": 53
           },
-          "tested": 344,
-          "brier": 0.153159,
-          "actualRate": 81.4
+          "tested": 315,
+          "brier": 0.144877,
+          "actualRate": 82.86
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 344,
-            "correct": 192,
-            "incorrect": 152
+            "tested": 315,
+            "correct": 177,
+            "incorrect": 138
           },
-          "tested": 344,
-          "brier": 0.248759,
-          "actualRate": 55.52
+          "tested": 315,
+          "brier": 0.249336,
+          "actualRate": 56.19
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 344,
-            "correct": 197,
-            "incorrect": 147
+            "tested": 315,
+            "correct": 180,
+            "incorrect": 135
           },
-          "tested": 344,
-          "brier": 0.24692,
-          "actualRate": 58.72
+          "tested": 315,
+          "brier": 0.246918,
+          "actualRate": 59.68
         }
       }
     },
     "90": {
-      "recorded": 408,
+      "recorded": 425,
       "settled": 354,
-      "pending": 54,
+      "pending": 71,
       "markets": {
         "1.5 Üst": {
           "classification": {
@@ -584,9 +584,9 @@
       }
     },
     "365": {
-      "recorded": 408,
+      "recorded": 425,
       "settled": 354,
-      "pending": 54,
+      "pending": 71,
       "markets": {
         "1.5 Üst": {
           "classification": {
@@ -17343,18 +17343,19 @@
     ]
   },
   "pendingDateStatus": {
-    "past": 51,
-    "today": 3,
-    "future": 77,
+    "past": 54,
+    "today": 17,
+    "future": 60,
     "invalidDate": 0
   },
-  "pendingDateStatusAsOf": "2026-12-28",
+  "pendingDateStatusAsOf": "2026-12-29",
   "pendingEvidence": {
     "version": "1",
     "descriptiveOnly": true,
     "counts": {
-      "noObservedScore": 48,
-      "singleSource": 3
+      "missingOrAmbiguousEvidence": 6,
+      "noObservedScore": 42,
+      "singleSource": 6
     },
     "settlementRulesChanged": false,
     "details": [
@@ -17362,42 +17363,42 @@
         "date": "2026-11-28",
         "league": "İngiltere Premier Lig",
         "match": "Arsenal FC – Manchester City FC",
-        "reason": "noObservedScore",
+        "reason": "missingOrAmbiguousEvidence",
         "fixtureEvidencePresent": false
       },
       {
         "date": "2026-11-28",
         "league": "İngiltere Premier Lig",
         "match": "Brighton & Hove Albion FC – Newcastle United FC",
-        "reason": "noObservedScore",
+        "reason": "missingOrAmbiguousEvidence",
         "fixtureEvidencePresent": false
       },
       {
         "date": "2026-11-28",
         "league": "İngiltere Premier Lig",
         "match": "Everton FC – Liverpool FC",
-        "reason": "noObservedScore",
+        "reason": "missingOrAmbiguousEvidence",
         "fixtureEvidencePresent": false
       },
       {
         "date": "2026-11-28",
         "league": "İngiltere Premier Lig",
         "match": "Fulham FC – AFC Bournemouth",
-        "reason": "noObservedScore",
+        "reason": "missingOrAmbiguousEvidence",
         "fixtureEvidencePresent": false
       },
       {
         "date": "2026-11-28",
         "league": "İngiltere Premier Lig",
         "match": "Nottingham Forest FC – Chelsea FC",
-        "reason": "noObservedScore",
+        "reason": "missingOrAmbiguousEvidence",
         "fixtureEvidencePresent": false
       },
       {
         "date": "2026-11-28",
         "league": "İngiltere Premier Lig",
         "match": "Sunderland AFC – Tottenham Hotspur FC",
-        "reason": "noObservedScore",
+        "reason": "missingOrAmbiguousEvidence",
         "fixtureEvidencePresent": false
       },
       {
@@ -17712,6 +17713,27 @@
         "date": "2026-12-27",
         "league": "İngiltere Premier Lig",
         "match": "Manchester United FC – Nottingham Forest FC",
+        "reason": "singleSource",
+        "fixtureEvidencePresent": true
+      },
+      {
+        "date": "2026-12-28",
+        "league": "Portekiz Primeira Liga",
+        "match": "CS Marítimo – Sporting Clube de Braga",
+        "reason": "singleSource",
+        "fixtureEvidencePresent": true
+      },
+      {
+        "date": "2026-12-28",
+        "league": "Portekiz Primeira Liga",
+        "match": "FC Porto – CD Nacional",
+        "reason": "singleSource",
+        "fixtureEvidencePresent": true
+      },
+      {
+        "date": "2026-12-28",
+        "league": "Portekiz Primeira Liga",
+        "match": "Gil Vicente FC – FC Arouca",
         "reason": "singleSource",
         "fixtureEvidencePresent": true
       }
@@ -18065,7 +18087,7 @@
   "lastVerifiedSettlementAt": "2026-12-28T15:23:00.905644+03:00",
   "verifiedCalendarResearch": {
     "version": "4.83",
-    "updatedAt": "2026-12-28T15:23:05.678702+03:00",
+    "updatedAt": "2026-12-28T17:22:16.348814+03:00",
     "mode": "research_only",
     "observations": 40,
     "newObservations": 0,
