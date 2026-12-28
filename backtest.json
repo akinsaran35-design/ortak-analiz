@@ -1,91 +1,91 @@
 {
   "version": "2.1",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "modelCalibrated": false,
   "markets": {
     "1.5 Üst": {
-      "tested": 2094,
-      "accuracy": 82.95,
-      "averagePrediction": 78.06,
-      "actualRate": 83.05,
-      "brierScore": 0.1436,
+      "tested": 2081,
+      "accuracy": 82.99,
+      "averagePrediction": 78.08,
+      "actualRate": 83.04,
+      "brierScore": 0.1435,
       "validation": {
         "cutoff": "2026-05-09",
-        "train": 1448,
+        "train": 1435,
         "test": 646,
         "rawBrier": 0.148056,
-        "calibratedBrier": 0.148756,
-        "baselineBrier": 0.149657,
+        "calibratedBrier": 0.148737,
+        "baselineBrier": 0.149654,
         "improvesBoth": false,
         "trainingBinProbabilities": [
-          0.8363259668508288,
-          0.8363259668508288,
-          0.8363259668508288,
-          0.8363259668508288,
-          0.8512054244098444,
-          0.8493291239147593,
-          0.7793624681854864,
-          0.830553752631829,
-          0.8532298095301489,
-          0.9023429506854922
+          0.8362369337979094,
+          0.8362369337979094,
+          0.8362369337979094,
+          0.8362369337979094,
+          0.8440351750456281,
+          0.8492782478845197,
+          0.7768451061133987,
+          0.8307716286810364,
+          0.8539423547243643,
+          0.9004667674709093
         ],
         "status": "experimental_holdout"
       }
     },
     "2.5 Üst": {
-      "tested": 2094,
-      "accuracy": 57.35,
-      "averagePrediction": 55.4,
-      "actualRate": 59.07,
-      "brierScore": 0.2433,
+      "tested": 2081,
+      "accuracy": 57.28,
+      "averagePrediction": 55.41,
+      "actualRate": 59.01,
+      "brierScore": 0.2436,
       "validation": {
         "cutoff": "2026-05-09",
-        "train": 1448,
+        "train": 1435,
         "test": 646,
         "rawBrier": 0.237343,
-        "calibratedBrier": 0.236821,
-        "baselineBrier": 0.238908,
+        "calibratedBrier": 0.236789,
+        "baselineBrier": 0.238959,
         "improvesBoth": true,
         "trainingBinProbabilities": [
-          0.5828729281767956,
-          0.5828729281767956,
-          0.5637484062898428,
-          0.5159371015724606,
-          0.5302768709191361,
-          0.5984943427532522,
-          0.5985012667500992,
-          0.6775544897091859,
-          0.6539799467976264,
-          0.5828729281767956
+          0.5818815331010453,
+          0.5818815331010453,
+          0.5855052264808362,
+          0.5207536957477757,
+          0.5275360876057741,
+          0.5968399849629966,
+          0.5978764085293061,
+          0.6737514518002322,
+          0.6532455800748482,
+          0.5818815331010453
         ],
         "status": "experimental_holdout"
       }
     },
     "KG Var": {
-      "tested": 2094,
-      "accuracy": 57.07,
-      "averagePrediction": 56.13,
-      "actualRate": 59.41,
-      "brierScore": 0.2422,
+      "tested": 2081,
+      "accuracy": 57.09,
+      "averagePrediction": 56.14,
+      "actualRate": 59.35,
+      "brierScore": 0.2423,
       "validation": {
         "cutoff": "2026-05-09",
-        "train": 1448,
+        "train": 1435,
         "test": 646,
         "rawBrier": 0.240304,
-        "calibratedBrier": 0.241655,
-        "baselineBrier": 0.2426,
+        "calibratedBrier": 0.241625,
+        "baselineBrier": 0.242582,
         "improvesBoth": false,
         "trainingBinProbabilities": [
-          0.5973756906077348,
-          0.5973756906077348,
-          0.5885233550979407,
-          0.5657918968692449,
-          0.5604836518431301,
-          0.6016323098323679,
-          0.6066687228450356,
-          0.6915002124946876,
-          0.6165482767692713,
-          0.5973756906077348
+          0.5965156794425087,
+          0.5965156794425087,
+          0.615729218516675,
+          0.5655052264808362,
+          0.5560606410226827,
+          0.6010477956798425,
+          0.6071471063142687,
+          0.686411149825784,
+          0.615729218516675,
+          0.5965156794425087
         ],
         "status": "experimental_holdout"
       }
@@ -95,7 +95,7 @@
     {
       "league": "en.1",
       "completed": 398,
-      "tested": 223,
+      "tested": 217,
       "errors": []
     },
     {
@@ -119,7 +119,7 @@
     {
       "league": "it.1",
       "completed": 394,
-      "tested": 242,
+      "tested": 237,
       "errors": []
     },
     {
@@ -137,7 +137,7 @@
     {
       "league": "pt.1",
       "completed": 345,
-      "tested": 209,
+      "tested": 207,
       "errors": []
     },
     {
@@ -151,16 +151,16 @@
     "1.5 Üst": {
       "folds": [
         {
-          "start": "2026-04-27",
+          "start": "2026-04-28",
           "endExclusive": "2026-05-23",
-          "tested": 250,
-          "oldBrier": 0.136939,
-          "weightedBrier": 0.136045,
-          "ensembleBrier": 0.136197,
-          "oldCalibratedBrier": 0.133467,
-          "weightedCalibratedBrier": 0.133753,
-          "ensembleCalibratedBrier": 0.133533,
-          "baselineBrier": 0.134451
+          "tested": 243,
+          "oldBrier": 0.13703,
+          "weightedBrier": 0.13584,
+          "ensembleBrier": 0.136137,
+          "oldCalibratedBrier": 0.133774,
+          "weightedCalibratedBrier": 0.134071,
+          "ensembleCalibratedBrier": 0.133799,
+          "baselineBrier": 0.13478
         },
         {
           "start": "2026-05-23",
@@ -169,9 +169,9 @@
           "oldBrier": 0.138997,
           "weightedBrier": 0.137855,
           "ensembleBrier": 0.138106,
-          "oldCalibratedBrier": 0.135926,
-          "weightedCalibratedBrier": 0.136485,
-          "ensembleCalibratedBrier": 0.135636,
+          "oldCalibratedBrier": 0.135936,
+          "weightedCalibratedBrier": 0.13653,
+          "ensembleCalibratedBrier": 0.135617,
           "baselineBrier": 0.13748
         },
         {
@@ -181,10 +181,10 @@
           "oldBrier": 0.161457,
           "weightedBrier": 0.160408,
           "ensembleBrier": 0.160677,
-          "oldCalibratedBrier": 0.166718,
-          "weightedCalibratedBrier": 0.165534,
-          "ensembleCalibratedBrier": 0.16584,
-          "baselineBrier": 0.167202
+          "oldCalibratedBrier": 0.166703,
+          "weightedCalibratedBrier": 0.165522,
+          "ensembleCalibratedBrier": 0.165831,
+          "baselineBrier": 0.167195
         },
         {
           "start": "2026-09-19",
@@ -193,10 +193,10 @@
           "oldBrier": 0.131058,
           "weightedBrier": 0.130767,
           "ensembleBrier": 0.130648,
-          "oldCalibratedBrier": 0.125164,
-          "weightedCalibratedBrier": 0.125493,
-          "ensembleCalibratedBrier": 0.125813,
-          "baselineBrier": 0.126671
+          "oldCalibratedBrier": 0.125074,
+          "weightedCalibratedBrier": 0.125497,
+          "ensembleCalibratedBrier": 0.125798,
+          "baselineBrier": 0.126676
         }
       ],
       "status": "research_only"
@@ -204,16 +204,16 @@
     "2.5 Üst": {
       "folds": [
         {
-          "start": "2026-04-27",
+          "start": "2026-04-28",
           "endExclusive": "2026-05-23",
-          "tested": 250,
-          "oldBrier": 0.234892,
-          "weightedBrier": 0.234926,
-          "ensembleBrier": 0.234353,
-          "oldCalibratedBrier": 0.236846,
-          "weightedCalibratedBrier": 0.237617,
-          "ensembleCalibratedBrier": 0.237185,
-          "baselineBrier": 0.24112
+          "tested": 243,
+          "oldBrier": 0.234966,
+          "weightedBrier": 0.234335,
+          "ensembleBrier": 0.234087,
+          "oldCalibratedBrier": 0.237761,
+          "weightedCalibratedBrier": 0.238178,
+          "ensembleCalibratedBrier": 0.237726,
+          "baselineBrier": 0.242281
         },
         {
           "start": "2026-05-23",
@@ -222,10 +222,10 @@
           "oldBrier": 0.237913,
           "weightedBrier": 0.233021,
           "ensembleBrier": 0.234851,
-          "oldCalibratedBrier": 0.236008,
-          "weightedCalibratedBrier": 0.23229,
-          "ensembleCalibratedBrier": 0.23353,
-          "baselineBrier": 0.239156
+          "oldCalibratedBrier": 0.235922,
+          "weightedCalibratedBrier": 0.232388,
+          "ensembleCalibratedBrier": 0.233522,
+          "baselineBrier": 0.239206
         },
         {
           "start": "2026-08-30",
@@ -234,10 +234,10 @@
           "oldBrier": 0.235245,
           "weightedBrier": 0.23009,
           "ensembleBrier": 0.232157,
-          "oldCalibratedBrier": 0.231597,
-          "weightedCalibratedBrier": 0.230701,
-          "ensembleCalibratedBrier": 0.229882,
-          "baselineBrier": 0.234854
+          "oldCalibratedBrier": 0.23169,
+          "weightedCalibratedBrier": 0.230744,
+          "ensembleCalibratedBrier": 0.229845,
+          "baselineBrier": 0.234936
         },
         {
           "start": "2026-09-19",
@@ -246,10 +246,10 @@
           "oldBrier": 0.232636,
           "weightedBrier": 0.232604,
           "ensembleBrier": 0.232066,
-          "oldCalibratedBrier": 0.231339,
-          "weightedCalibratedBrier": 0.231416,
-          "ensembleCalibratedBrier": 0.22755,
-          "baselineBrier": 0.23173
+          "oldCalibratedBrier": 0.231586,
+          "weightedCalibratedBrier": 0.231371,
+          "ensembleCalibratedBrier": 0.227579,
+          "baselineBrier": 0.231816
         }
       ],
       "status": "research_only"
@@ -257,16 +257,16 @@
     "KG Var": {
       "folds": [
         {
-          "start": "2026-04-27",
+          "start": "2026-04-28",
           "endExclusive": "2026-05-23",
-          "tested": 250,
-          "oldBrier": 0.229805,
-          "weightedBrier": 0.234084,
-          "ensembleBrier": 0.231506,
-          "oldCalibratedBrier": 0.235293,
-          "weightedCalibratedBrier": 0.236002,
-          "ensembleCalibratedBrier": 0.235782,
-          "baselineBrier": 0.237867
+          "tested": 243,
+          "oldBrier": 0.230336,
+          "weightedBrier": 0.234263,
+          "ensembleBrier": 0.231856,
+          "oldCalibratedBrier": 0.236506,
+          "weightedCalibratedBrier": 0.236859,
+          "ensembleCalibratedBrier": 0.236822,
+          "baselineBrier": 0.239152
         },
         {
           "start": "2026-05-23",
@@ -275,10 +275,10 @@
           "oldBrier": 0.24024,
           "weightedBrier": 0.235605,
           "ensembleBrier": 0.237389,
-          "oldCalibratedBrier": 0.23903,
-          "weightedCalibratedBrier": 0.237497,
-          "ensembleCalibratedBrier": 0.237889,
-          "baselineBrier": 0.240987
+          "oldCalibratedBrier": 0.239148,
+          "weightedCalibratedBrier": 0.237479,
+          "ensembleCalibratedBrier": 0.237739,
+          "baselineBrier": 0.240988
         },
         {
           "start": "2026-08-30",
@@ -287,10 +287,10 @@
           "oldBrier": 0.242356,
           "weightedBrier": 0.239889,
           "ensembleBrier": 0.240748,
-          "oldCalibratedBrier": 0.240282,
-          "weightedCalibratedBrier": 0.238742,
-          "ensembleCalibratedBrier": 0.240335,
-          "baselineBrier": 0.239168
+          "oldCalibratedBrier": 0.240342,
+          "weightedCalibratedBrier": 0.23874,
+          "ensembleCalibratedBrier": 0.24035,
+          "baselineBrier": 0.239183
         },
         {
           "start": "2026-09-19",
@@ -299,10 +299,10 @@
           "oldBrier": 0.242186,
           "weightedBrier": 0.242584,
           "ensembleBrier": 0.241931,
-          "oldCalibratedBrier": 0.244416,
-          "weightedCalibratedBrier": 0.249055,
-          "ensembleCalibratedBrier": 0.245141,
-          "baselineBrier": 0.24321
+          "oldCalibratedBrier": 0.244296,
+          "weightedCalibratedBrier": 0.249068,
+          "ensembleCalibratedBrier": 0.245092,
+          "baselineBrier": 0.243194
         }
       ],
       "status": "research_only"
@@ -316,7 +316,7 @@
     "method": "Chronological 70/30 split by distinct match dates. Rates use only earlier match dates. Rho fitted on training only; all models evaluated on identical held-out matches.",
     "sourceVerification": "single_source_historical",
     "overall": {
-      "train": 1760,
+      "train": 1747,
       "test": 334,
       "cutoff": "2026-08-30",
       "testStart": "2026-08-30",
@@ -360,7 +360,7 @@
     },
     "leagues": {
       "en.1": {
-        "train": 161,
+        "train": 155,
         "test": 62,
         "cutoff": "2026-05-09",
         "testStart": "2026-05-09",
@@ -532,7 +532,7 @@
         }
       },
       "it.1": {
-        "train": 166,
+        "train": 161,
         "test": 76,
         "cutoff": "2026-04-26",
         "testStart": "2026-04-26",
@@ -626,7 +626,7 @@
         "status": "insufficient_data"
       },
       "pt.1": {
-        "train": 143,
+        "train": 141,
         "test": 66,
         "cutoff": "2026-05-10",
         "testStart": "2026-05-10",
