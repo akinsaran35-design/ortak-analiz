@@ -238,10 +238,15 @@ if __name__=="__main__":
     triple_path=Path("htft_state_blend_archive.json")
     triple_archive=json.loads(triple_path.read_text()) if triple_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     triple_report=report(triple_archive,matches,datetime.now(timezone.utc))
+    multiscale_path=Path("htft_multiscale_archive.json")
+    multiscale_archive=json.loads(multiscale_path.read_text()) if multiscale_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    multiscale_report=report(multiscale_archive,matches,datetime.now(timezone.utc))
     observed_half_comparison={}
-    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend"):
+    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend","multiScaleHalfBlend","multiScaleXgBlend","adaptiveConsensus"):
         selected=triple_archive if name=="stateAwareBlend" else blend_archive if name=="sameInputBlend" else state_archive if name=="halfState" else research_archive
         selected_report=triple_report if name=="stateAwareBlend" else blend_report if name=="sameInputBlend" else state_report if name=="halfState" else research_report
+        if name in ("multiScaleHalfBlend","multiScaleXgBlend","adaptiveConsensus"):
+            selected,selected_report=multiscale_archive,multiscale_report
         for statuses,scope,destination in ((("verified",),"verified_only",half_comparison),(("verified","provisional"),"verified_and_single_source",observed_half_comparison)):
             completed={r["id"]:r for r in selected_report["rows"] if r["status"] in statuses}
             pairs=[]
