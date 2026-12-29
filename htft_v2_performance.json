@@ -1,7 +1,7 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2026-12-29T04:04:08.426594+00:00",
+  "updatedAt": "2026-12-29T09:30:27.513611+00:00",
   "archived": 234,
   "settled": 155,
   "counts": {
@@ -7964,6 +7964,154 @@
         }
       },
       "productionApproved": false
+    },
+    "multiScaleHalfBlend": {
+      "archived": 86,
+      "matches": 7,
+      "settlementScope": "verified_and_single_source",
+      "settlementCounts": {
+        "pending": 79,
+        "verified": 7,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": 0.42857142857142855,
+          "top2": 0.5714285714285714,
+          "logLoss": 1.5648749051359316,
+          "marketBrier": {
+            "both_halves_btts_no": 0.27303724515090105,
+            "both_halves_btts_yes": 0.0035387592172562527,
+            "ht_btts_yes": 0.22708778005483746,
+            "ht_over_05": 0.2801929716517758,
+            "ht_over_15": 0.21892820514248676,
+            "ht_over_25": 0.11530821051040589,
+            "sh_btts_yes": 0.18211056241046977,
+            "sh_over_05": 0.10977557369757442,
+            "sh_over_15": 0.23915917752241173,
+            "sh_over_25": 0.19362848730050225
+          },
+          "multiclassBrier": 0.7199291256938175,
+          "meanTop1Confidence": 0.2966643680827792,
+          "meanTop2Confidence": 0.48662995388573327,
+          "top1CalibrationGap": -0.13190706048864936,
+          "top2CalibrationGap": -0.08479861754283813
+        },
+        "challenger": {
+          "top1": 0.42857142857142855,
+          "top2": 0.5714285714285714,
+          "logLoss": 1.5730564790601493,
+          "marketBrier": {
+            "both_halves_btts_no": 0.27335376192389166,
+            "both_halves_btts_yes": 0.003591832670079114,
+            "ht_btts_yes": 0.2275874398645977,
+            "ht_over_05": 0.27951377222114876,
+            "ht_over_15": 0.22034253446753208,
+            "ht_over_25": 0.11509140099606487,
+            "sh_btts_yes": 0.18274619293859787,
+            "sh_over_05": 0.11073926215557951,
+            "sh_over_15": 0.23865259795013688,
+            "sh_over_25": 0.19503723893809344
+          },
+          "multiclassBrier": 0.7244997978056072,
+          "meanTop1Confidence": 0.2904606259680715,
+          "meanTop2Confidence": 0.48432064438633227,
+          "top1CalibrationGap": -0.13811080260335706,
+          "top2CalibrationGap": -0.08710792704223913
+        }
+      },
+      "productionApproved": false
+    },
+    "multiScaleXgBlend": {
+      "archived": 18,
+      "matches": 3,
+      "settlementScope": "verified_and_single_source",
+      "settlementCounts": {
+        "verified": 3,
+        "pending": 15,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": 0.3333333333333333,
+          "top2": 0.3333333333333333,
+          "logLoss": 1.8822136637325848,
+          "marketBrier": {
+            "both_halves_btts_no": 0.2682582457273803,
+            "both_halves_btts_yes": 0.005549916680458437,
+            "ht_btts_yes": 0.056299995923514534,
+            "ht_over_05": 0.40539865305247735,
+            "ht_over_15": 0.1503089379689592,
+            "ht_over_25": 0.024040745865595084,
+            "sh_btts_yes": 0.3313531637785169,
+            "sh_over_05": 0.03343590696649346,
+            "sh_over_15": 0.24110556538730663,
+            "sh_over_25": 0.19922027202033576
+          },
+          "multiclassBrier": 0.8494986148213185,
+          "meanTop1Confidence": 0.2673054323248318,
+          "meanTop2Confidence": 0.47499046301391434,
+          "top1CalibrationGap": -0.06602790100850153,
+          "top2CalibrationGap": 0.14165712968058103
+        },
+        "challenger": {
+          "top1": 0.3333333333333333,
+          "top2": 0.3333333333333333,
+          "logLoss": 1.8463554246173146,
+          "marketBrier": {
+            "both_halves_btts_no": 0.2592148005119706,
+            "both_halves_btts_yes": 0.004913414055228832,
+            "ht_btts_yes": 0.05178080925468411,
+            "ht_over_05": 0.3904455583340833,
+            "ht_over_15": 0.1413916582387026,
+            "ht_over_25": 0.02149773506613914,
+            "sh_btts_yes": 0.32940564201224126,
+            "sh_over_05": 0.03713542693687946,
+            "sh_over_15": 0.2563254353091714,
+            "sh_over_25": 0.2102979775241858
+          },
+          "multiclassBrier": 0.8371496000617596,
+          "meanTop1Confidence": 0.26485296336029424,
+          "meanTop2Confidence": 0.46179443372841056,
+          "top1CalibrationGap": -0.06848036997303908,
+          "top2CalibrationGap": 0.12846110039507724
+        }
+      },
+      "productionApproved": false
+    },
+    "adaptiveConsensus": {
+      "archived": 19,
+      "matches": 0,
+      "settlementScope": "verified_and_single_source",
+      "settlementCounts": {
+        "pending": 19,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": null,
+          "top2": null,
+          "logLoss": null,
+          "marketBrier": {},
+          "multiclassBrier": null,
+          "meanTop1Confidence": null,
+          "meanTop2Confidence": null,
+          "top1CalibrationGap": null,
+          "top2CalibrationGap": null
+        },
+        "challenger": {
+          "top1": null,
+          "top2": null,
+          "logLoss": null,
+          "marketBrier": {},
+          "multiclassBrier": null,
+          "meanTop1Confidence": null,
+          "meanTop2Confidence": null,
+          "top1CalibrationGap": null,
+          "top2CalibrationGap": null
+        }
+      },
+      "productionApproved": false
     }
   },
   "halfResearchComparison": {
@@ -8247,6 +8395,154 @@
           "meanTop2Confidence": 0.4601796445900259,
           "top1CalibrationGap": -0.04636585491767364,
           "top2CalibrationGap": -0.023691323151909582
+        }
+      },
+      "productionApproved": false
+    },
+    "multiScaleHalfBlend": {
+      "archived": 86,
+      "matches": 7,
+      "settlementScope": "verified_only",
+      "settlementCounts": {
+        "pending": 79,
+        "verified": 7,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": 0.42857142857142855,
+          "top2": 0.5714285714285714,
+          "logLoss": 1.5648749051359316,
+          "marketBrier": {
+            "both_halves_btts_no": 0.27303724515090105,
+            "both_halves_btts_yes": 0.0035387592172562527,
+            "ht_btts_yes": 0.22708778005483746,
+            "ht_over_05": 0.2801929716517758,
+            "ht_over_15": 0.21892820514248676,
+            "ht_over_25": 0.11530821051040589,
+            "sh_btts_yes": 0.18211056241046977,
+            "sh_over_05": 0.10977557369757442,
+            "sh_over_15": 0.23915917752241173,
+            "sh_over_25": 0.19362848730050225
+          },
+          "multiclassBrier": 0.7199291256938175,
+          "meanTop1Confidence": 0.2966643680827792,
+          "meanTop2Confidence": 0.48662995388573327,
+          "top1CalibrationGap": -0.13190706048864936,
+          "top2CalibrationGap": -0.08479861754283813
+        },
+        "challenger": {
+          "top1": 0.42857142857142855,
+          "top2": 0.5714285714285714,
+          "logLoss": 1.5730564790601493,
+          "marketBrier": {
+            "both_halves_btts_no": 0.27335376192389166,
+            "both_halves_btts_yes": 0.003591832670079114,
+            "ht_btts_yes": 0.2275874398645977,
+            "ht_over_05": 0.27951377222114876,
+            "ht_over_15": 0.22034253446753208,
+            "ht_over_25": 0.11509140099606487,
+            "sh_btts_yes": 0.18274619293859787,
+            "sh_over_05": 0.11073926215557951,
+            "sh_over_15": 0.23865259795013688,
+            "sh_over_25": 0.19503723893809344
+          },
+          "multiclassBrier": 0.7244997978056072,
+          "meanTop1Confidence": 0.2904606259680715,
+          "meanTop2Confidence": 0.48432064438633227,
+          "top1CalibrationGap": -0.13811080260335706,
+          "top2CalibrationGap": -0.08710792704223913
+        }
+      },
+      "productionApproved": false
+    },
+    "multiScaleXgBlend": {
+      "archived": 18,
+      "matches": 3,
+      "settlementScope": "verified_only",
+      "settlementCounts": {
+        "verified": 3,
+        "pending": 15,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": 0.3333333333333333,
+          "top2": 0.3333333333333333,
+          "logLoss": 1.8822136637325848,
+          "marketBrier": {
+            "both_halves_btts_no": 0.2682582457273803,
+            "both_halves_btts_yes": 0.005549916680458437,
+            "ht_btts_yes": 0.056299995923514534,
+            "ht_over_05": 0.40539865305247735,
+            "ht_over_15": 0.1503089379689592,
+            "ht_over_25": 0.024040745865595084,
+            "sh_btts_yes": 0.3313531637785169,
+            "sh_over_05": 0.03343590696649346,
+            "sh_over_15": 0.24110556538730663,
+            "sh_over_25": 0.19922027202033576
+          },
+          "multiclassBrier": 0.8494986148213185,
+          "meanTop1Confidence": 0.2673054323248318,
+          "meanTop2Confidence": 0.47499046301391434,
+          "top1CalibrationGap": -0.06602790100850153,
+          "top2CalibrationGap": 0.14165712968058103
+        },
+        "challenger": {
+          "top1": 0.3333333333333333,
+          "top2": 0.3333333333333333,
+          "logLoss": 1.8463554246173146,
+          "marketBrier": {
+            "both_halves_btts_no": 0.2592148005119706,
+            "both_halves_btts_yes": 0.004913414055228832,
+            "ht_btts_yes": 0.05178080925468411,
+            "ht_over_05": 0.3904455583340833,
+            "ht_over_15": 0.1413916582387026,
+            "ht_over_25": 0.02149773506613914,
+            "sh_btts_yes": 0.32940564201224126,
+            "sh_over_05": 0.03713542693687946,
+            "sh_over_15": 0.2563254353091714,
+            "sh_over_25": 0.2102979775241858
+          },
+          "multiclassBrier": 0.8371496000617596,
+          "meanTop1Confidence": 0.26485296336029424,
+          "meanTop2Confidence": 0.46179443372841056,
+          "top1CalibrationGap": -0.06848036997303908,
+          "top2CalibrationGap": 0.12846110039507724
+        }
+      },
+      "productionApproved": false
+    },
+    "adaptiveConsensus": {
+      "archived": 19,
+      "matches": 0,
+      "settlementScope": "verified_only",
+      "settlementCounts": {
+        "pending": 19,
+        "eligibleExcludedFromComparison": 0
+      },
+      "models": {
+        "eloV2": {
+          "top1": null,
+          "top2": null,
+          "logLoss": null,
+          "marketBrier": {},
+          "multiclassBrier": null,
+          "meanTop1Confidence": null,
+          "meanTop2Confidence": null,
+          "top1CalibrationGap": null,
+          "top2CalibrationGap": null
+        },
+        "challenger": {
+          "top1": null,
+          "top2": null,
+          "logLoss": null,
+          "marketBrier": {},
+          "multiclassBrier": null,
+          "meanTop1Confidence": null,
+          "meanTop2Confidence": null,
+          "top1CalibrationGap": null,
+          "top2CalibrationGap": null
         }
       },
       "productionApproved": false
