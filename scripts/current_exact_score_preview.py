@@ -59,7 +59,8 @@ def generate(daily,now,clock,reader=read,xg_report=None):
                 league_rows.extend(r for r in rs if r["home"] and r["away"] and r["home"]!=r["away"])
             except (OSError,ValueError,TypeError,KeyError,AttributeError) as e:
                 errors.append(l+":"+str(year)+":"+type(e).__name__)
-                league_rows=[];break
+                # Keep successful seasons; per-team freshness and sample gates still apply.
+                continue
         rows.extend(league_rows)
     rows,_,_=deduplicate(rows)
     latest={}
