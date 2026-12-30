@@ -186,7 +186,11 @@ def adaptive_family_weights(archive, report, now, use_xg):
             if any(len(z)!=2 or any(type(v) is not int or v<0 for v in z) for z in (ht,ft)) or any(a>b for a,b in zip(ht,ft)):continue
             sign=lambda z:"H" if z[0]>z[1] else "A" if z[0]<z[1] else "D"
             actual=sign(ht)+sign(ft)
-            models=[r["halfResearch"][k] for k in keys]
+            # Older immutable supplemental records predate the named V2 comparator.
+            # Their top-level HT/FT is the same frozen enriched V2 distribution.
+            research=r["halfResearch"]
+            if r.get("modelVersion")!="htft-elo-shots-half-v2":continue
+            models=[research[k] if k in research else {"htft":r["htft"],"productionApproved":False} if k=="sameInputV2" else research[k] for k in keys]
             if any(m.get("productionApproved") is not False for m in models):continue
             ps=[m["htft"] for m in models]
             if any(set(p)!={a+b for a in "HDA" for b in "HDA"} or any(not math.isfinite(v) or not 0<=v<=1 for v in p.values()) or abs(sum(p.values())-1)>1e-8 for p in ps):continue
