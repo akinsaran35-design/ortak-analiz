@@ -321,7 +321,7 @@ async function showResearchPerformance(){
  const cards=new Map([...root.querySelectorAll(".match[data-record]")].map(c=>[c.dataset.record,c]));
  for(const [id,r] of Object.entries(archive.records||{})){
  if(!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
- const models=[["familyConsensus","Dengeli birleşik"],["sameInputOriginal","Mevcut · Aynı veri"],["sameInputV2","Elo V2 · Aynı veri"],["sameInputBlend","Birleşik · Aynı veri"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli"]].map(([key,label])=>({label,model:r.halfResearch?.[key]})).filter(x=>picks(x.model));
+ const models=[["familyConsensus","Dengeli birleşik"],["sameInputOriginal","Mevcut · Aynı veri"],["sameInputV2","Elo V2 · Aynı veri"],["sameInputBlend","Birleşik · Aynı veri"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli"],["goalHistoryProxyBlend","Gol Beklentisi"]].map(([key,label])=>({label,model:r.halfResearch?.[key]})).filter(x=>picks(x.model));
  if(!models.length)continue;
  let c=cards.get(id);
  if(!c){c=el("article","",root,"match");c.dataset.record=id;c.dataset.kickoff=r.kickoff;c.dataset.league=r.league;c.dataset.teams=(r.fixtureHome+" "+r.fixtureAway).toLocaleLowerCase("tr");teamHeader(c,r);el("p",date(r.kickoff),c);cards.set(id,c);}
@@ -334,7 +334,7 @@ async function showResearchPerformance(){
  if(valid)c.dataset.hasResult="yes";
  }
  el("h2","Yeni model testleri · Aynı maçlar",p);
- for(const [key,label] of [["familyConsensus","Dengeli birleşik"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli çoklu form"]]){
+ for(const [key,label] of [["familyConsensus","Dengeli birleşik"],["multiScaleHalfBlend","Çoklu form"],["multiScaleXgBlend","xG destekli çoklu form"],["goalHistoryProxyBlend","Gol Beklentisi"]]){
  let captured=0,n=0,a1=0,a2=0,b1=0,b2=0,ab=0,bb=0,al=0,bl=0;
  for(const [id,r] of Object.entries(archive.records||{})){
  if(!(Date.parse(r.generatedAt)<Date.parse(r.kickoff)))continue;
