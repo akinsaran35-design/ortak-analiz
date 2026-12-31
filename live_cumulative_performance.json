@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2026-12-31T16:41:32.233Z",
+  "updatedAt": "2026-12-31T22:15:32.401Z",
   "recorded": 689,
   "counts": {
-    "evaluated": 250,
-    "pending": 438,
+    "evaluated": 258,
+    "pending": 430,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 250,
-      "correct": 206,
-      "incorrect": 44,
+      "tested": 258,
+      "correct": 211,
+      "incorrect": 47,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.824,
-      "brier": 0.1456612412758521
+      "accuracy": 0.8178294573643411,
+      "brier": 0.14735344141821585
     },
     "over15": {
-      "tested": 188,
-      "correct": 131,
-      "incorrect": 57,
-      "excludedAlreadyReached": 62,
-      "accuracy": 0.6968085106382979,
-      "brier": 0.19237749711332988
+      "tested": 191,
+      "correct": 133,
+      "incorrect": 58,
+      "excludedAlreadyReached": 67,
+      "accuracy": 0.6963350785340314,
+      "brier": 0.19433853754791805
     },
     "over25": {
-      "tested": 226,
-      "correct": 138,
-      "incorrect": 88,
-      "excludedAlreadyReached": 24,
-      "accuracy": 0.6106194690265486,
-      "brier": 0.25070298091750987
+      "tested": 231,
+      "correct": 142,
+      "incorrect": 89,
+      "excludedAlreadyReached": 27,
+      "accuracy": 0.6147186147186147,
+      "brier": 0.24804979301611915
     }
   },
   "rows": [
@@ -21677,7 +21677,32 @@
         "over15": 0.7290435308504291,
         "over25": 0.3752293588159894
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        1
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/P1.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/scoreboard?dates=20261230"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7290435308504291
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7290435308504291
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.3752293588159894
+        }
+      }
     },
     {
       "key": "en.1:401879194",
@@ -21700,7 +21725,31 @@
         "over15": 1,
         "over25": 0.8511419191966669
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        5
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8511419191966669
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.8511419191966669
+        }
+      }
     },
     {
       "key": "en.1:401879189",
@@ -21723,7 +21772,33 @@
         "over15": 0.7598018520491837,
         "over25": 0.4172093762395218
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        4
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7598018520491837
+        },
+        "over15": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.7598018520491837
+        },
+        "over25": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.4172093762395218
+        }
+      }
     },
     {
       "key": "sco.1:401878295",
@@ -21769,7 +21844,33 @@
         "over15": 0.09414203326717341,
         "over25": 0.015384913599477579
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        0,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.40124526719152187
+        },
+        "over15": {
+          "status": "incorrect",
+          "outcome": true,
+          "probability": 0.09414203326717341
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.015384913599477579
+        }
+      }
     },
     {
       "key": "sco.1:401878294",
@@ -21815,7 +21916,29 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.55097659790032
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "sco.1:401878293",
@@ -21861,7 +21984,30 @@
         "over15": 1,
         "over25": 0.37120222617703824
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        0
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.37120222617703824
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": false,
+          "probability": 0.37120222617703824
+        }
+      }
     },
     {
       "key": "en.1:401879187",
@@ -21884,7 +22030,29 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        2,
+        2
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "incorrect",
+          "outcome": false,
+          "probability": 0.6992195163357658
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "sco.1:401878291",
@@ -21930,7 +22098,29 @@
         "over15": 1,
         "over25": 1
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        1,
+        3
+      ],
+      "sources": [
+        "https://football-data.co.uk/mmz4281/2627/E0.csv",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_1_premier-league/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.6002190424429477
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "already_reached"
+        }
+      }
     },
     {
       "key": "aus.1:401892110",
