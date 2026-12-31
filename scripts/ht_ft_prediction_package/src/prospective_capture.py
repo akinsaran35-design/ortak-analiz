@@ -155,6 +155,23 @@ def half_model_challengers(preview,history,home,away):
         xg_part=result["xgRecentVenue"]
         multi=result["multiScaleHalfBlend"]
         result["multiScaleXgBlend"]=tuple({k:.75*v+.25*xg_part[i][k] for k,v in part.items()} for i,part in enumerate(multi))
+    # Independent goal-history proxy, not shot-location xG. Shrink venue rates
+    # toward league averages and preserve the existing V2 and xG comparators.
+    league=history.tail(1000)
+    if len(league)>=100:
+        lh,la=float(league.ft_hg.mean()),float(league.ft_ag.mean())
+        if min(lh,la)>.15:
+            def rate(team,venue,scored,prior):
+                rows=history.loc[history.home==team if venue else history.away==team].tail(20)
+                if len(rows)<5:return None
+                col="ft_hg" if venue==scored else "ft_ag"
+                return (float(rows[col].sum())+10*prior)/(len(rows)+10)
+            factors=[rate(home,True,True,lh),rate(away,False,False,lh),rate(away,False,True,la),rate(home,True,False,la)]
+            if all(v is not None for v in factors):
+                rates=[max(.15,min(4.,factors[0]*factors[1]/lh)),max(.15,min(4.,factors[2]*factors[3]/la))]
+                proxy=enriched_half_distribution({"expectedGoals":rates},history,home,away,recent_venue=True)
+                multi=result["multiScaleHalfBlend"]
+                result["goalHistoryProxyBlend"]=tuple({k:.75*v+.25*proxy[i][k] for k,v in part.items()} for i,part in enumerate(multi))
     # Compare a state-aware mixture on exactly the same inputs; keep V1 blend frozen.
     state=result["halfState"]
     result["stateAwareBlend"]=tuple({k:(v+recent[i][k]+state[i][k])/3 for k,v in part.items()} for i,part in enumerate(base))
