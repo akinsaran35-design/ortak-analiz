@@ -280,6 +280,42 @@ if __name__=="__main__":
             settlement_counts=Counter(item["status"] for item in selected_report["rows"] if name in selected["records"][item["id"]].get("halfResearch",{}))
             settlement_counts["eligibleExcludedFromComparison"]=sum(settlement_counts[k] for k in statuses)-n
             destination[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"settlementScope":scope,"settlementCounts":dict(settlement_counts),"models":metrics,"productionApproved":False}
+    # Measure first-half draw calibration without changing frozen predictions.
+    draw_diagnostics={}
+    frozen_v2=json.loads(v2path.read_text())["records"]
+    for scope,statuses in (("verified_only",("verified",)),("observed",("verified","provisional"))):
+        samples=[]
+        for item in v2["rows"]:
+            if item["status"] not in statuses:continue
+            row=frozen_v2.get(item["id"])
+            if not row:continue
+            probs=row["htft"]
+            if set(probs)!={a+b for a in "HDA" for b in "HDA"}:continue
+            if any(not math.isfinite(v) or not 0<=v<=1 for v in probs.values()) or abs(sum(probs.values())-1)>1e-8:continue
+            p=sum(v for k,v in probs.items() if k[0]=="D")
+            y=int(item["ht"][0]==item["ht"][1])
+            samples.append((p,y))
+        n=len(samples)
+        draw_diagnostics[scope]={"matches":n,"predictedDrawRate":sum(p for p,y in samples)/n if n else None,"actualDrawRate":sum(y for p,y in samples)/n if n else None,"brier":sum((p-y)**2 for p,y in samples)/n if n else None}
+    v2["halfTimeDrawDiagnostics"]=draw_diagnostics
+    # Ranking diagnostics on frozen predictions; never rewrite historical picks.
+    ranking={}
+    frozen=json.loads(v2path.read_text())["records"]
+    for scope,statuses in (("verified_only",("verified",)),("observed",("verified","provisional"))):
+        bands={label:{"matches":0,"first":0,"secondOnly":0} for label in ("0-5pp","5-10pp","over10pp")}
+        for item in v2["rows"]:
+            if item["status"] not in statuses or item["id"] not in frozen:continue
+            probs=frozen[item["id"]]["htft"]
+            if set(probs)!={a+b for a in "HDA" for b in "HDA"} or any(not math.isfinite(v) or not 0<=v<=1 for v in probs.values()) or abs(sum(probs.values())-1)>1e-8:continue
+            ranked=sorted(probs,key=probs.get,reverse=True)
+            gap=probs[ranked[0]]-probs[ranked[1]]
+            band=bands["0-5pp" if gap<=.05 else "5-10pp" if gap<=.10 else "over10pp"]
+            actual,_=outcomes(item["ht"],item["ft"])
+            band["matches"]+=1
+            band["first"]+=int(ranked[0]==actual)
+            band["secondOnly"]+=int(ranked[1]==actual)
+        ranking[scope]=bands
+    v2["rankingGapDiagnostics"]=ranking
     v2["halfResearchObservedComparison"]=observed_half_comparison
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
