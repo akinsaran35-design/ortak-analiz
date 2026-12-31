@@ -242,7 +242,7 @@ if __name__=="__main__":
     multiscale_archive=json.loads(multiscale_path.read_text()) if multiscale_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     multiscale_report=report(multiscale_archive,matches,datetime.now(timezone.utc))
     observed_half_comparison={}
-    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend","multiScaleHalfBlend","multiScaleXgBlend","adaptiveConsensus"):
+    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend","multiScaleHalfBlend","multiScaleXgBlend","goalHistoryProxyBlend","adaptiveConsensus"):
         selected=triple_archive if name=="stateAwareBlend" else blend_archive if name=="sameInputBlend" else state_archive if name=="halfState" else research_archive
         selected_report=triple_report if name=="stateAwareBlend" else blend_report if name=="sameInputBlend" else state_report if name=="halfState" else research_report
         if name in ("multiScaleHalfBlend","multiScaleXgBlend","adaptiveConsensus"):
