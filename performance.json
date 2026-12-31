@@ -1,9 +1,9 @@
 {
   "version": "2.4",
-  "updatedAt": "2026-12-31T10:17:13.360994+03:00",
+  "updatedAt": "2026-12-31T16:10:03.938136+03:00",
   "method": "First recorded future-date candidates; new captures require observed scheduled kickoff; legacy records retain original evidence; scores require corroborated sources; no profit measurement.",
   "errors": [],
-  "verifiedFallbackSettled": 0,
+  "verifiedFallbackSettled": 25,
   "calendarDuplicatePrevented": 0,
   "fixtureUnverifiedExcluded": 0,
   "canonicalDuplicatePrevented": 0,
@@ -16,47 +16,47 @@
   },
   "overall": {
     "recorded": 504,
-    "settled": 360,
-    "pending": 144,
+    "settled": 385,
+    "pending": 119,
     "markets": {
       "1.5 Üst": {
         "classification": {
           "threshold": 0.5,
           "model": "archived_daily",
           "descriptiveOnly": true,
-          "tested": 360,
-          "correct": 294,
-          "incorrect": 66
+          "tested": 385,
+          "correct": 314,
+          "incorrect": 71
         },
-        "tested": 360,
-        "brier": 0.153028,
-        "actualRate": 81.39
+        "tested": 385,
+        "brier": 0.153646,
+        "actualRate": 81.3
       },
       "2.5 Üst": {
         "classification": {
           "threshold": 0.5,
           "model": "archived_daily",
           "descriptiveOnly": true,
-          "tested": 360,
-          "correct": 198,
-          "incorrect": 162
+          "tested": 385,
+          "correct": 212,
+          "incorrect": 173
         },
-        "tested": 360,
-        "brier": 0.249932,
-        "actualRate": 55.0
+        "tested": 385,
+        "brier": 0.248934,
+        "actualRate": 55.58
       },
       "KG Var": {
         "classification": {
           "threshold": 0.5,
           "model": "archived_daily",
           "descriptiveOnly": true,
-          "tested": 360,
-          "correct": 203,
-          "incorrect": 157
+          "tested": 385,
+          "correct": 217,
+          "incorrect": 168
         },
-        "tested": 360,
-        "brier": 0.248369,
-        "actualRate": 58.33
+        "tested": 385,
+        "brier": 0.249194,
+        "actualRate": 57.92
       }
     }
   },
@@ -65,105 +65,105 @@
     "model": "independent_poisson",
     "descriptiveOnly": true,
     "recorded": 324,
-    "settled": 228,
-    "pending": 96,
+    "settled": 253,
+    "pending": 71,
     "missing": 180,
     "invalid": 0,
-    "top1Correct": 23,
-    "top3Correct": 65,
-    "top1Rate": 10.09,
-    "top3Rate": 28.51
+    "top1Correct": 24,
+    "top3Correct": 70,
+    "top1Rate": 9.49,
+    "top3Rate": 27.67
   },
   "leagues": {
     "İngiltere Premier Lig": {
       "recorded": 91,
-      "settled": 51,
-      "pending": 40,
+      "settled": 61,
+      "pending": 30,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 51,
-            "correct": 45,
-            "incorrect": 6
+            "tested": 61,
+            "correct": 54,
+            "incorrect": 7
           },
-          "tested": 51,
-          "brier": 0.126381,
-          "actualRate": 88.24
+          "tested": 61,
+          "brier": 0.122607,
+          "actualRate": 88.52
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 51,
-            "correct": 25,
-            "incorrect": 26
+            "tested": 61,
+            "correct": 30,
+            "incorrect": 31
           },
-          "tested": 51,
-          "brier": 0.255057,
-          "actualRate": 58.82
+          "tested": 61,
+          "brier": 0.254893,
+          "actualRate": 59.02
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 51,
-            "correct": 27,
-            "incorrect": 24
+            "tested": 61,
+            "correct": 33,
+            "incorrect": 28
           },
-          "tested": 51,
-          "brier": 0.261341,
-          "actualRate": 56.86
+          "tested": 61,
+          "brier": 0.262525,
+          "actualRate": 55.74
         }
       }
     },
     "İngiltere Championship": {
       "recorded": 100,
-      "settled": 76,
-      "pending": 24,
+      "settled": 88,
+      "pending": 12,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 76,
-            "correct": 57,
-            "incorrect": 19
+            "tested": 88,
+            "correct": 65,
+            "incorrect": 23
           },
-          "tested": 76,
-          "brier": 0.192012,
-          "actualRate": 75.0
+          "tested": 88,
+          "brier": 0.198565,
+          "actualRate": 73.86
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 76,
-            "correct": 35,
-            "incorrect": 41
+            "tested": 88,
+            "correct": 41,
+            "incorrect": 47
           },
-          "tested": 76,
-          "brier": 0.282518,
-          "actualRate": 40.79
+          "tested": 88,
+          "brier": 0.275909,
+          "actualRate": 44.32
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 76,
-            "correct": 46,
-            "incorrect": 30
+            "tested": 88,
+            "correct": 51,
+            "incorrect": 37
           },
-          "tested": 76,
-          "brier": 0.25093,
-          "actualRate": 57.89
+          "tested": 88,
+          "brier": 0.254148,
+          "actualRate": 55.68
         }
       }
     },
@@ -399,47 +399,47 @@
     },
     "Portekiz Primeira Liga": {
       "recorded": 52,
-      "settled": 40,
-      "pending": 12,
+      "settled": 43,
+      "pending": 9,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 40,
-            "correct": 35,
+            "tested": 43,
+            "correct": 38,
             "incorrect": 5
           },
-          "tested": 40,
-          "brier": 0.124549,
-          "actualRate": 87.5
+          "tested": 43,
+          "brier": 0.11933,
+          "actualRate": 88.37
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 40,
-            "correct": 23,
+            "tested": 43,
+            "correct": 26,
             "incorrect": 17
           },
-          "tested": 40,
-          "brier": 0.239883,
-          "actualRate": 57.5
+          "tested": 43,
+          "brier": 0.235125,
+          "actualRate": 58.14
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 40,
-            "correct": 20,
+            "tested": 43,
+            "correct": 23,
             "incorrect": 20
           },
-          "tested": 40,
-          "brier": 0.25812,
-          "actualRate": 67.5
+          "tested": 43,
+          "brier": 0.252824,
+          "actualRate": 69.77
         }
       }
     },
@@ -493,139 +493,139 @@
   "periods": {
     "30": {
       "recorded": 349,
-      "settled": 294,
-      "pending": 55,
+      "settled": 319,
+      "pending": 30,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 294,
-            "correct": 245,
-            "incorrect": 49
+            "tested": 319,
+            "correct": 265,
+            "incorrect": 54
           },
-          "tested": 294,
-          "brier": 0.145274,
-          "actualRate": 82.99
+          "tested": 319,
+          "brier": 0.146628,
+          "actualRate": 82.76
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 294,
-            "correct": 163,
-            "incorrect": 131
+            "tested": 319,
+            "correct": 177,
+            "incorrect": 142
           },
-          "tested": 294,
-          "brier": 0.252062,
-          "actualRate": 55.78
+          "tested": 319,
+          "brier": 0.250691,
+          "actualRate": 56.43
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 294,
-            "correct": 166,
-            "incorrect": 128
+            "tested": 319,
+            "correct": 180,
+            "incorrect": 139
           },
-          "tested": 294,
-          "brier": 0.250356,
-          "actualRate": 59.52
+          "tested": 319,
+          "brier": 0.251195,
+          "actualRate": 58.93
         }
       }
     },
     "90": {
       "recorded": 433,
-      "settled": 360,
-      "pending": 73,
+      "settled": 385,
+      "pending": 48,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 360,
-            "correct": 294,
-            "incorrect": 66
+            "tested": 385,
+            "correct": 314,
+            "incorrect": 71
           },
-          "tested": 360,
-          "brier": 0.153028,
-          "actualRate": 81.39
+          "tested": 385,
+          "brier": 0.153646,
+          "actualRate": 81.3
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 360,
-            "correct": 198,
-            "incorrect": 162
+            "tested": 385,
+            "correct": 212,
+            "incorrect": 173
           },
-          "tested": 360,
-          "brier": 0.249932,
-          "actualRate": 55.0
+          "tested": 385,
+          "brier": 0.248934,
+          "actualRate": 55.58
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 360,
-            "correct": 203,
-            "incorrect": 157
+            "tested": 385,
+            "correct": 217,
+            "incorrect": 168
           },
-          "tested": 360,
-          "brier": 0.248369,
-          "actualRate": 58.33
+          "tested": 385,
+          "brier": 0.249194,
+          "actualRate": 57.92
         }
       }
     },
     "365": {
       "recorded": 433,
-      "settled": 360,
-      "pending": 73,
+      "settled": 385,
+      "pending": 48,
       "markets": {
         "1.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 360,
-            "correct": 294,
-            "incorrect": 66
+            "tested": 385,
+            "correct": 314,
+            "incorrect": 71
           },
-          "tested": 360,
-          "brier": 0.153028,
-          "actualRate": 81.39
+          "tested": 385,
+          "brier": 0.153646,
+          "actualRate": 81.3
         },
         "2.5 Üst": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 360,
-            "correct": 198,
-            "incorrect": 162
+            "tested": 385,
+            "correct": 212,
+            "incorrect": 173
           },
-          "tested": 360,
-          "brier": 0.249932,
-          "actualRate": 55.0
+          "tested": 385,
+          "brier": 0.248934,
+          "actualRate": 55.58
         },
         "KG Var": {
           "classification": {
             "threshold": 0.5,
             "model": "archived_daily",
             "descriptiveOnly": true,
-            "tested": 360,
-            "correct": 203,
-            "incorrect": 157
+            "tested": 385,
+            "correct": 217,
+            "incorrect": 168
           },
-          "tested": 360,
-          "brier": 0.248369,
-          "actualRate": 58.33
+          "tested": 385,
+          "brier": 0.249194,
+          "actualRate": 57.92
         }
       }
     }
@@ -6305,47 +6305,47 @@
         "team": "Casa Pia AC",
         "home": {
           "recorded": 3,
-          "settled": 2,
-          "pending": 1,
+          "settled": 3,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.290069,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.209956,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.27634,
-              "actualRate": 0.0
+              "tested": 3,
+              "brier": 0.254148,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.235842,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.226845,
+              "actualRate": 66.67
             }
           }
         },
@@ -6447,20 +6447,20 @@
         },
         "away": {
           "recorded": 3,
-          "settled": 2,
-          "pending": 1,
+          "settled": 3,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.100875,
+              "tested": 3,
+              "brier": 0.094706,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -6468,25 +6468,25 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.335045,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.292675,
+              "actualRate": 66.67
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.285385,
+              "tested": 3,
+              "brier": 0.270617,
               "actualRate": 100.0
             }
           }
@@ -6639,20 +6639,20 @@
         },
         "away": {
           "recorded": 3,
-          "settled": 2,
-          "pending": 1,
+          "settled": 3,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.04342,
+              "tested": 3,
+              "brier": 0.045523,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -6660,12 +6660,12 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.187881,
+              "tested": 3,
+              "brier": 0.195175,
               "actualRate": 100.0
             },
             "KG Var": {
@@ -6673,13 +6673,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.281866,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.257527,
+              "actualRate": 66.67
             }
           }
         }
@@ -6785,33 +6785,33 @@
         "team": "GD Estoril Praia",
         "home": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.360955,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.268093,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.339508,
+              "tested": 3,
+              "brier": 0.295651,
               "actualRate": 0.0
             },
             "KG Var": {
@@ -6819,13 +6819,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.36149,
-              "actualRate": 0.0
+              "tested": 3,
+              "brier": 0.321354,
+              "actualRate": 33.33
             }
           }
         },
@@ -7169,20 +7169,20 @@
         "team": "Sport Lisboa e Benfica",
         "home": {
           "recorded": 3,
-          "settled": 2,
-          "pending": 1,
+          "settled": 3,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.029241,
+              "tested": 3,
+              "brier": 0.025214,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -7190,12 +7190,12 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.1444,
+              "tested": 3,
+              "brier": 0.128715,
               "actualRate": 100.0
             },
             "KG Var": {
@@ -7203,13 +7203,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.253096,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.200971,
+              "actualRate": 66.67
             }
           }
         },
@@ -7407,20 +7407,20 @@
         },
         "away": {
           "recorded": 3,
-          "settled": 2,
-          "pending": 1,
+          "settled": 3,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.049793,
+              "tested": 3,
+              "brier": 0.038916,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -7428,26 +7428,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.263438,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.208074,
+              "actualRate": 66.67
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.319625,
-              "actualRate": 0.0
+              "tested": 3,
+              "brier": 0.245324,
+              "actualRate": 33.33
             }
           }
         }
@@ -9281,20 +9281,20 @@
         "team": "Birmingham City FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.039086,
+              "tested": 4,
+              "brier": 0.039719,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -9302,26 +9302,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.306027,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.27596,
+              "actualRate": 75.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.310578,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.273535,
+              "actualRate": 75.0
             }
           }
         },
@@ -9423,47 +9423,47 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.21773,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.329354,
+              "actualRate": 50.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.19329,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.234668,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.223203,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.262266,
+              "actualRate": 50.0
             }
           }
         }
@@ -9519,20 +9519,20 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.036551,
+              "tested": 4,
+              "brier": 0.029349,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -9540,12 +9540,12 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.166482,
+              "tested": 4,
+              "brier": 0.138202,
               "actualRate": 100.0
             },
             "KG Var": {
@@ -9553,12 +9553,12 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.157266,
+              "tested": 4,
+              "brier": 0.135506,
               "actualRate": 100.0
             }
           }
@@ -9569,20 +9569,20 @@
         "team": "Bristol City FC",
         "home": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.068927,
+              "tested": 3,
+              "brier": 0.059151,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -9590,12 +9590,12 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.26218,
+              "tested": 3,
+              "brier": 0.23443,
               "actualRate": 100.0
             },
             "KG Var": {
@@ -9603,13 +9603,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.222422,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.26629,
+              "actualRate": 66.67
             }
           }
         },
@@ -9665,47 +9665,47 @@
         "team": "Burnley FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 3,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.049456,
-              "actualRate": 100.0
+              "tested": 4,
+              "brier": 0.175848,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 0,
+                "tested": 4,
+                "correct": 1,
                 "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.307186,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.29239,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.223145,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.240259,
+              "actualRate": 50.0
             }
           }
         },
@@ -9807,20 +9807,20 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.062421,
+              "tested": 4,
+              "brier": 0.05722,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -9828,26 +9828,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.236492,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.223809,
+              "actualRate": 75.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.249529,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.227749,
+              "actualRate": 75.0
             }
           }
         }
@@ -9903,33 +9903,33 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.197463,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.30531,
+              "actualRate": 50.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 1,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.261709,
+              "tested": 4,
+              "brier": 0.27637,
               "actualRate": 0.0
             },
             "KG Var": {
@@ -9937,13 +9937,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.256463,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.271308,
+              "actualRate": 25.0
             }
           }
         }
@@ -9953,47 +9953,47 @@
         "team": "Derby County FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.215228,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.178062,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 3,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.212946,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.223718,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.264524,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.251754,
+              "actualRate": 50.0
             }
           }
         },
@@ -10095,47 +10095,47 @@
         },
         "away": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.082766,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.240186,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.265663,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.259776,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 1,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.242164,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.258643,
+              "actualRate": 66.67
             }
           }
         }
@@ -10145,47 +10145,47 @@
         "team": "Middlesbrough FC",
         "home": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.259233,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.175403,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.258915,
-              "actualRate": 0.0
+              "tested": 3,
+              "brier": 0.190397,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.19403,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.152762,
+              "actualRate": 66.67
             }
           }
         },
@@ -10241,47 +10241,47 @@
         "team": "Millwall FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.252721,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.201973,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 0,
+                "tested": 4,
+                "correct": 1,
                 "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.304973,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.28117,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.255431,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.238014,
+              "actualRate": 75.0
             }
           }
         },
@@ -10337,47 +10337,47 @@
         "team": "Norwich City FC",
         "home": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.041977,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.237601,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 1,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.284282,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.296307,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.166689,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.216407,
+              "actualRate": 66.67
             }
           }
         },
@@ -10479,47 +10479,47 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 0,
+                "tested": 4,
+                "correct": 1,
                 "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.631142,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.485789,
+              "actualRate": 25.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.335554,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.304106,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.354555,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.312357,
+              "actualRate": 25.0
             }
           }
         }
@@ -10575,20 +10575,20 @@
         },
         "away": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.046139,
+              "tested": 3,
+              "brier": 0.054522,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -10596,26 +10596,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 0,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 2,
-              "brier": 0.31713,
-              "actualRate": 0.0
+              "tested": 3,
+              "brier": 0.300862,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 1,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.195224,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.214822,
+              "actualRate": 66.67
             }
           }
         }
@@ -10671,47 +10671,47 @@
         },
         "away": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.385274,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.279037,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 0,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 2,
-              "brier": 0.3485,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.317679,
+              "actualRate": 66.67
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.331943,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.304295,
+              "actualRate": 66.67
             }
           }
         }
@@ -10767,20 +10767,20 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.060965,
+              "tested": 4,
+              "brier": 0.062365,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -10788,26 +10788,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 1,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.286309,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.278741,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.225782,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.222698,
+              "actualRate": 75.0
             }
           }
         }
@@ -10817,20 +10817,20 @@
         "team": "Southampton FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.031196,
+              "tested": 4,
+              "brier": 0.02851,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -10838,26 +10838,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.31919,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.267115,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.25278,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.297497,
+              "actualRate": 50.0
             }
           }
         },
@@ -10959,47 +10959,47 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.298293,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.23362,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.31108,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.278042,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.264067,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.286557,
+              "actualRate": 25.0
             }
           }
         }
@@ -11009,20 +11009,20 @@
         "team": "Swansea City AFC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.046165,
+              "tested": 4,
+              "brier": 0.051265,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -11030,26 +11030,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.199832,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.213883,
+              "actualRate": 75.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.232704,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.236779,
+              "actualRate": 75.0
             }
           }
         },
@@ -11105,47 +11105,47 @@
         "team": "Watford FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.228108,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.338362,
+              "actualRate": 50.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.22695,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.260814,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.223906,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.26465,
+              "actualRate": 50.0
             }
           }
         },
@@ -11201,47 +11201,47 @@
         "team": "West Bromwich Albion FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.250653,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.205812,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.263032,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.264355,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 1,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.281699,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.274779,
+              "actualRate": 25.0
             }
           }
         },
@@ -11343,20 +11343,20 @@
         },
         "away": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.012522,
+              "tested": 3,
+              "brier": 0.015165,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -11364,26 +11364,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.523759,
-              "actualRate": 0.0
+              "tested": 3,
+              "brier": 0.386135,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 1,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.293617,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.339628,
+              "actualRate": 33.33
             }
           }
         }
@@ -11439,47 +11439,47 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 1,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.472381,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.521566,
+              "actualRate": 25.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 1,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.329575,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.337782,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 1,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.321847,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.338107,
+              "actualRate": 25.0
             }
           }
         }
@@ -11489,47 +11489,47 @@
         "team": "Wrexham AFC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.285169,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.379933,
+              "actualRate": 50.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 0,
-                "incorrect": 3
+                "incorrect": 4
               },
-              "tested": 3,
-              "brier": 0.339247,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.344136,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 0,
-                "incorrect": 3
+                "incorrect": 4
               },
-              "tested": 3,
-              "brier": 0.340535,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.350266,
+              "actualRate": 25.0
             }
           }
         },
@@ -11631,47 +11631,47 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 2,
-          "pending": 3,
+          "settled": 3,
+          "pending": 2,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.349297,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.248273,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 0,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 2,
-              "brier": 0.309332,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.308527,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 0,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 2,
-              "brier": 0.293528,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.308206,
+              "actualRate": 33.33
             }
           }
         }
@@ -11727,20 +11727,20 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.053862,
+              "tested": 4,
+              "brier": 0.055897,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -11748,25 +11748,25 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 0,
+                "tested": 4,
+                "correct": 1,
                 "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.281638,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.272237,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.202803,
+              "tested": 4,
+              "brier": 0.205463,
               "actualRate": 100.0
             }
           }
@@ -11777,20 +11777,20 @@
         "team": "Aston Villa FC",
         "home": {
           "recorded": 4,
-          "settled": 3,
-          "pending": 1,
+          "settled": 4,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.043393,
+              "tested": 4,
+              "brier": 0.039855,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -11798,26 +11798,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.217827,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.19947,
+              "actualRate": 75.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.21726,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.196069,
+              "actualRate": 75.0
             }
           }
         },
@@ -11919,47 +11919,47 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.241556,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.193823,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.227065,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.223429,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 0,
+                "tested": 4,
+                "correct": 1,
                 "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.373727,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.341551,
+              "actualRate": 25.0
             }
           }
         }
@@ -12015,47 +12015,47 @@
         },
         "away": {
           "recorded": 4,
-          "settled": 3,
-          "pending": 1,
+          "settled": 4,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.404526,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.316735,
+              "actualRate": 50.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.261451,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.266578,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 0,
+                "tested": 4,
+                "correct": 1,
                 "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.303332,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.283195,
+              "actualRate": 25.0
             }
           }
         }
@@ -12111,20 +12111,20 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 2,
-          "pending": 3,
+          "settled": 3,
+          "pending": 2,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.024582,
+              "tested": 3,
+              "brier": 0.022109,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -12132,12 +12132,12 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.126992,
+              "tested": 3,
+              "brier": 0.117109,
               "actualRate": 100.0
             },
             "KG Var": {
@@ -12145,13 +12145,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.140641,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.250169,
+              "actualRate": 66.67
             }
           }
         }
@@ -12161,20 +12161,20 @@
         "team": "Coventry City FC",
         "home": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.052142,
+              "tested": 3,
+              "brier": 0.051637,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -12182,12 +12182,12 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.210173,
+              "tested": 3,
+              "brier": 0.210955,
               "actualRate": 100.0
             },
             "KG Var": {
@@ -12195,13 +12195,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.188381,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.207262,
+              "actualRate": 66.67
             }
           }
         },
@@ -12257,20 +12257,20 @@
         "team": "Crystal Palace FC",
         "home": {
           "recorded": 4,
-          "settled": 2,
-          "pending": 2,
+          "settled": 3,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.062325,
+              "tested": 3,
+              "brier": 0.056958,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -12278,26 +12278,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 0,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 2,
-              "brier": 0.275143,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.285734,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.216514,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.256863,
+              "actualRate": 66.67
             }
           }
         },
@@ -12353,47 +12353,47 @@
         "team": "Everton FC",
         "home": {
           "recorded": 6,
-          "settled": 2,
-          "pending": 4,
+          "settled": 3,
+          "pending": 3,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.046895,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.236671,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 0,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 2,
-              "brier": 0.326468,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.319951,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 1,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.321763,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.327029,
+              "actualRate": 33.33
             }
           }
         },
@@ -12449,19 +12449,19 @@
         "team": "Fulham FC",
         "home": {
           "recorded": 5,
-          "settled": 2,
-          "pending": 3,
+          "settled": 3,
+          "pending": 2,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
+              "tested": 3,
               "brier": 0.062001,
               "actualRate": 100.0
             },
@@ -12470,26 +12470,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.250036,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.248036,
+              "actualRate": 66.67
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 0,
+                "tested": 3,
+                "correct": 1,
                 "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.297576,
-              "actualRate": 0.0
+              "tested": 3,
+              "brier": 0.269532,
+              "actualRate": 33.33
             }
           }
         },
@@ -12545,20 +12545,20 @@
         "team": "Hull City AFC",
         "home": {
           "recorded": 4,
-          "settled": 3,
-          "pending": 1,
+          "settled": 4,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.098542,
+              "tested": 4,
+              "brier": 0.105948,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -12566,26 +12566,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.204391,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.251262,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.20429,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.200306,
+              "actualRate": 50.0
             }
           }
         },
@@ -12641,47 +12641,47 @@
         "team": "Ipswich Town FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.235645,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.181024,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.209241,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.181267,
+              "actualRate": 75.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 1,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.288591,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.33375,
+              "actualRate": 25.0
             }
           }
         },
@@ -12783,46 +12783,46 @@
         },
         "away": {
           "recorded": 4,
-          "settled": 3,
-          "pending": 1,
+          "settled": 4,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.223444,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.199624,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 0,
-                "incorrect": 3
+                "incorrect": 4
               },
-              "tested": 3,
-              "brier": 0.320042,
-              "actualRate": 0.0
+              "tested": 4,
+              "brier": 0.338,
+              "actualRate": 25.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 0,
+                "tested": 4,
+                "correct": 1,
                 "incorrect": 3
               },
-              "tested": 3,
-              "brier": 0.33415,
+              "tested": 4,
+              "brier": 0.297701,
               "actualRate": 0.0
             }
           }
@@ -12879,20 +12879,20 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 2,
-          "pending": 3,
+          "settled": 3,
+          "pending": 2,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 2,
+                "tested": 3,
+                "correct": 3,
                 "incorrect": 0
               },
-              "tested": 2,
-              "brier": 0.042063,
+              "tested": 3,
+              "brier": 0.037789,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -12900,26 +12900,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.218628,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.193885,
+              "actualRate": 66.67
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.29629,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.241692,
+              "actualRate": 66.67
             }
           }
         }
@@ -12975,47 +12975,47 @@
         },
         "away": {
           "recorded": 5,
-          "settled": 2,
-          "pending": 3,
+          "settled": 3,
+          "pending": 2,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.043297,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.234273,
+              "actualRate": 66.67
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 1,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 2,
-              "brier": 0.231754,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.256808,
+              "actualRate": 33.33
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
+                "tested": 3,
                 "correct": 2,
-                "incorrect": 0
+                "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.170765,
-              "actualRate": 100.0
+              "tested": 3,
+              "brier": 0.226364,
+              "actualRate": 66.67
             }
           }
         }
@@ -13025,20 +13025,20 @@
         "team": "Manchester United FC",
         "home": {
           "recorded": 4,
-          "settled": 3,
-          "pending": 1,
+          "settled": 4,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.022566,
+              "tested": 4,
+              "brier": 0.021215,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -13046,26 +13046,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 2,
-                "incorrect": 1
+                "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.258863,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.312483,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
+                "tested": 4,
                 "correct": 0,
-                "incorrect": 3
+                "incorrect": 4
               },
-              "tested": 3,
-              "brier": 0.413894,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.423316,
+              "actualRate": 25.0
             }
           }
         },
@@ -13121,47 +13121,47 @@
         "team": "Newcastle United FC",
         "home": {
           "recorded": 5,
-          "settled": 3,
-          "pending": 2,
+          "settled": 4,
+          "pending": 1,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.27891,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.212547,
+              "actualRate": 75.0
             },
             "2.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.26836,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.221576,
+              "actualRate": 75.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.258876,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.216061,
+              "actualRate": 75.0
             }
           }
         },
@@ -13263,20 +13263,20 @@
         },
         "away": {
           "recorded": 4,
-          "settled": 3,
-          "pending": 1,
+          "settled": 4,
+          "pending": 0,
           "markets": {
             "1.5 Üst": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 3,
+                "tested": 4,
+                "correct": 4,
                 "incorrect": 0
               },
-              "tested": 3,
-              "brier": 0.044374,
+              "tested": 4,
+              "brier": 0.036644,
               "actualRate": 100.0
             },
             "2.5 Üst": {
@@ -13284,26 +13284,26 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 2,
+                "tested": 4,
+                "correct": 3,
                 "incorrect": 1
               },
-              "tested": 3,
-              "brier": 0.312557,
-              "actualRate": 33.33
+              "tested": 4,
+              "brier": 0.254724,
+              "actualRate": 50.0
             },
             "KG Var": {
               "classification": {
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
+                "tested": 4,
+                "correct": 2,
                 "incorrect": 2
               },
-              "tested": 3,
-              "brier": 0.321173,
-              "actualRate": 66.67
+              "tested": 4,
+              "brier": 0.262783,
+              "actualRate": 75.0
             }
           }
         }
@@ -13359,6 +13359,56 @@
         },
         "away": {
           "recorded": 5,
+          "settled": 4,
+          "pending": 1,
+          "markets": {
+            "1.5 Üst": {
+              "classification": {
+                "threshold": 0.5,
+                "model": "archived_daily",
+                "descriptiveOnly": true,
+                "tested": 4,
+                "correct": 3,
+                "incorrect": 1
+              },
+              "tested": 4,
+              "brier": 0.209659,
+              "actualRate": 75.0
+            },
+            "2.5 Üst": {
+              "classification": {
+                "threshold": 0.5,
+                "model": "archived_daily",
+                "descriptiveOnly": true,
+                "tested": 4,
+                "correct": 1,
+                "incorrect": 3
+              },
+              "tested": 4,
+              "brier": 0.37107,
+              "actualRate": 25.0
+            },
+            "KG Var": {
+              "classification": {
+                "threshold": 0.5,
+                "model": "archived_daily",
+                "descriptiveOnly": true,
+                "tested": 4,
+                "correct": 1,
+                "incorrect": 3
+              },
+              "tested": 4,
+              "brier": 0.369237,
+              "actualRate": 25.0
+            }
+          }
+        }
+      },
+      {
+        "league": "İngiltere Premier Lig",
+        "team": "Tottenham Hotspur FC",
+        "home": {
+          "recorded": 5,
           "settled": 3,
           "pending": 2,
           "markets": {
@@ -13372,7 +13422,7 @@
                 "incorrect": 1
               },
               "tested": 3,
-              "brier": 0.273825,
+              "brier": 0.234438,
               "actualRate": 66.67
             },
             "2.5 Üst": {
@@ -13381,61 +13431,11 @@
                 "model": "archived_daily",
                 "descriptiveOnly": true,
                 "tested": 3,
-                "correct": 1,
-                "incorrect": 2
-              },
-              "tested": 3,
-              "brier": 0.336979,
-              "actualRate": 33.33
-            },
-            "KG Var": {
-              "classification": {
-                "threshold": 0.5,
-                "model": "archived_daily",
-                "descriptiveOnly": true,
-                "tested": 3,
-                "correct": 1,
-                "incorrect": 2
-              },
-              "tested": 3,
-              "brier": 0.341789,
-              "actualRate": 33.33
-            }
-          }
-        }
-      },
-      {
-        "league": "İngiltere Premier Lig",
-        "team": "Tottenham Hotspur FC",
-        "home": {
-          "recorded": 5,
-          "settled": 2,
-          "pending": 3,
-          "markets": {
-            "1.5 Üst": {
-              "classification": {
-                "threshold": 0.5,
-                "model": "archived_daily",
-                "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
-                "incorrect": 1
-              },
-              "tested": 2,
-              "brier": 0.324977,
-              "actualRate": 50.0
-            },
-            "2.5 Üst": {
-              "classification": {
-                "threshold": 0.5,
-                "model": "archived_daily",
-                "descriptiveOnly": true,
-                "tested": 2,
                 "correct": 0,
-                "incorrect": 2
+                "incorrect": 3
               },
-              "tested": 2,
-              "brier": 0.30034,
+              "tested": 3,
+              "brier": 0.294214,
               "actualRate": 0.0
             },
             "KG Var": {
@@ -13443,13 +13443,13 @@
                 "threshold": 0.5,
                 "model": "archived_daily",
                 "descriptiveOnly": true,
-                "tested": 2,
-                "correct": 1,
+                "tested": 3,
+                "correct": 2,
                 "incorrect": 1
               },
-              "tested": 2,
-              "brier": 0.258393,
-              "actualRate": 50.0
+              "tested": 3,
+              "brier": 0.246523,
+              "actualRate": 66.67
             }
           }
         },
@@ -17343,7 +17343,7 @@
     ]
   },
   "pendingDateStatus": {
-    "past": 73,
+    "past": 48,
     "today": 0,
     "future": 71,
     "invalidDate": 0
@@ -17354,8 +17354,7 @@
     "descriptiveOnly": true,
     "counts": {
       "missingOrAmbiguousEvidence": 18,
-      "noObservedScore": 30,
-      "singleSource": 25
+      "noObservedScore": 30
     },
     "settlementRulesChanged": false,
     "details": [
@@ -17694,181 +17693,6 @@
         "match": "Venezia FC – US Sassuolo Calcio",
         "reason": "noObservedScore",
         "fixtureEvidencePresent": false
-      },
-      {
-        "date": "2026-12-29",
-        "league": "Portekiz Primeira Liga",
-        "match": "Casa Pia AC – FC Famalicão",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "Portekiz Primeira Liga",
-        "match": "Sport Lisboa e Benfica – Sporting Clube de Portugal",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Birmingham City FC – Cardiff City FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Bristol City FC – Stoke City FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Burnley FC – Lincoln City FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Derby County FC – Sheffield United FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Middlesbrough FC – Bolton Wanderers FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Millwall FC – Portsmouth FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Norwich City FC – Charlton Athletic FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Southampton FC – West Ham United FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Swansea City AFC – Queens Park Rangers FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Watford FC – Wolverhampton Wanderers FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "West Bromwich Albion FC – Preston North End FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Championship",
-        "match": "Wrexham AFC – Blackburn Rovers FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Premier Lig",
-        "match": "Everton FC – Manchester City FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Premier Lig",
-        "match": "Hull City AFC – Leeds United FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-29",
-        "league": "İngiltere Premier Lig",
-        "match": "Tottenham Hotspur FC – Brighton & Hove Albion FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "Portekiz Primeira Liga",
-        "match": "GD Estoril Praia – FC Alverca",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "İngiltere Premier Lig",
-        "match": "Aston Villa FC – Liverpool FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "İngiltere Premier Lig",
-        "match": "Coventry City FC – Brentford FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "İngiltere Premier Lig",
-        "match": "Crystal Palace FC – AFC Bournemouth",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "İngiltere Premier Lig",
-        "match": "Fulham FC – Arsenal FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "İngiltere Premier Lig",
-        "match": "Ipswich Town FC – Chelsea FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "İngiltere Premier Lig",
-        "match": "Manchester United FC – Sunderland AFC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
-      },
-      {
-        "date": "2026-12-30",
-        "league": "İngiltere Premier Lig",
-        "match": "Newcastle United FC – Nottingham Forest FC",
-        "reason": "singleSource",
-        "fixtureEvidencePresent": true
       }
     ]
   },
@@ -18217,10 +18041,10 @@
       }
     }
   },
-  "lastVerifiedSettlementAt": "2026-12-29T03:13:35.082723+03:00",
+  "lastVerifiedSettlementAt": "2026-12-31T16:10:03.938136+03:00",
   "verifiedCalendarResearch": {
     "version": "4.83",
-    "updatedAt": "2026-12-31T04:41:07.365131+03:00",
+    "updatedAt": "2026-12-31T10:17:15.487507+03:00",
     "mode": "research_only",
     "observations": 40,
     "newObservations": 0,
