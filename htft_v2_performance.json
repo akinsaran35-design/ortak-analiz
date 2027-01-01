@@ -1,13 +1,14 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2027-01-01T17:11:55.697637+00:00",
+  "updatedAt": "2027-01-01T19:06:44.285814+00:00",
   "archived": 254,
   "settled": 180,
   "counts": {
     "verified": 180,
-    "pending": 63,
-    "provisional": 11
+    "pending": 62,
+    "provisional": 11,
+    "unverified": 1
   },
   "observedCompleted": {
     "matches": 191,
@@ -2796,7 +2797,8 @@
     },
     {
       "id": "E1:401879663",
-      "status": "pending"
+      "status": "unverified",
+      "reason": "CSV absent or ambiguous; ESPN final or halftime evidence unavailable; OpenFootball: 'ht'"
     },
     {
       "id": "E1:401879664",
@@ -8969,8 +8971,9 @@
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
         "verified": 151,
-        "pending": 63,
+        "pending": 62,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9082,9 +9085,10 @@
       "matches": 100,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "verified": 89,
-        "pending": 63,
-        "provisional": 11,
+        "verified": 88,
+        "pending": 62,
+        "provisional": 12,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9140,9 +9144,10 @@
       "matches": 69,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
         "verified": 58,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9198,9 +9203,10 @@
       "matches": 67,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
         "verified": 56,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9256,9 +9262,10 @@
       "matches": 43,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
         "verified": 32,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9370,7 +9377,8 @@
       "matches": 0,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9441,8 +9449,9 @@
       "settlementScope": "verified_only",
       "settlementCounts": {
         "verified": 151,
-        "pending": 63,
+        "pending": 62,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9551,58 +9560,59 @@
     },
     "halfState": {
       "archived": 163,
-      "matches": 89,
+      "matches": 88,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "verified": 89,
-        "pending": 63,
-        "provisional": 11,
+        "verified": 88,
+        "pending": 62,
+        "provisional": 12,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
         "eloV2": {
-          "top1": 0.3146067415730337,
-          "top2": 0.47191011235955055,
-          "logLoss": 1.926368564792029,
+          "top1": 0.3181818181818182,
+          "top2": 0.4772727272727273,
+          "logLoss": 1.9283611927655229,
           "marketBrier": {
-            "both_halves_btts_no": 0.2467529927650761,
-            "both_halves_btts_yes": 0.10371594582927648,
-            "ht_btts_yes": 0.20649629963161703,
-            "ht_over_05": 0.20140539203468064,
-            "ht_over_15": 0.2504746584153717,
-            "ht_over_25": 0.14293016665754973,
-            "sh_btts_yes": 0.19035500348944598,
-            "sh_over_05": 0.1667955595331605,
-            "sh_over_15": 0.25426395946745733,
-            "sh_over_25": 0.18566813527136414
+            "both_halves_btts_no": 0.24505925645663176,
+            "both_halves_btts_yes": 0.1048743001310366,
+            "ht_btts_yes": 0.20129739988630196,
+            "ht_over_05": 0.20250292146482704,
+            "ht_over_15": 0.2479282023042645,
+            "ht_over_25": 0.14442853167191097,
+            "sh_btts_yes": 0.19192774854420067,
+            "sh_over_05": 0.16266650456240983,
+            "sh_over_15": 0.25556365842654816,
+            "sh_over_25": 0.18754420758932502
           },
-          "multiclassBrier": 0.8205257517408318,
-          "meanTop1Confidence": 0.28360277534619077,
-          "meanTop2Confidence": 0.46626846832941987,
-          "top1CalibrationGap": -0.031003966226842927,
-          "top2CalibrationGap": -0.005641644030130677
+          "multiclassBrier": 0.8205949743330023,
+          "meanTop1Confidence": 0.2842861279523479,
+          "meanTop2Confidence": 0.4667209837801535,
+          "top1CalibrationGap": -0.033895690229470254,
+          "top2CalibrationGap": -0.010551743492573817
         },
         "challenger": {
-          "top1": 0.3146067415730337,
-          "top2": 0.48314606741573035,
-          "logLoss": 1.9493987322856858,
+          "top1": 0.3181818181818182,
+          "top2": 0.48863636363636365,
+          "logLoss": 1.9515564934311171,
           "marketBrier": {
-            "both_halves_btts_no": 0.24726149947709486,
-            "both_halves_btts_yes": 0.10347868538949877,
-            "ht_btts_yes": 0.20440493061419876,
-            "ht_over_05": 0.2015213855914917,
-            "ht_over_15": 0.25069364180407944,
-            "ht_over_25": 0.14253065345509777,
-            "sh_btts_yes": 0.19447853718283295,
-            "sh_over_05": 0.16797085142261897,
-            "sh_over_15": 0.25874495987255197,
-            "sh_over_25": 0.19256098889329556
+            "both_halves_btts_no": 0.24559265220811372,
+            "both_halves_btts_yes": 0.10463386492721666,
+            "ht_btts_yes": 0.1991358659619553,
+            "ht_over_05": 0.20259216237963537,
+            "ht_over_15": 0.2480828500665291,
+            "ht_over_25": 0.14403012242497665,
+            "sh_btts_yes": 0.1960754668006752,
+            "sh_over_05": 0.16379242288588722,
+            "sh_over_15": 0.26005281473077924,
+            "sh_over_25": 0.19450449800733105
           },
-          "multiclassBrier": 0.8231475424618884,
-          "meanTop1Confidence": 0.2869344717013192,
-          "meanTop2Confidence": 0.46779016538252954,
-          "top1CalibrationGap": -0.027672269871714505,
-          "top2CalibrationGap": -0.015355902033200808
+          "multiclassBrier": 0.8232354645963404,
+          "meanTop1Confidence": 0.28766848446929116,
+          "meanTop2Confidence": 0.4683307957642407,
+          "top1CalibrationGap": -0.030513333712527013,
+          "top2CalibrationGap": -0.020305567872122954
         }
       },
       "productionApproved": false
@@ -9612,9 +9622,10 @@
       "matches": 58,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
         "verified": 58,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9670,9 +9681,10 @@
       "matches": 56,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
         "verified": 56,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9728,9 +9740,10 @@
       "matches": 32,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
         "verified": 32,
         "provisional": 11,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9842,7 +9855,8 @@
       "matches": 0,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 63,
+        "pending": 62,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
