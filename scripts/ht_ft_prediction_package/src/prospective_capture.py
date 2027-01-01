@@ -353,6 +353,12 @@ if __name__=="__main__":
             models["adaptiveConsensus"].update(productionApproved=False,trainingCount=n,weights=dict(zip(keys,weights)))
     extra=merge(extra_old,supplemental,stamp)
     extra_path.write_text(json.dumps(extra,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+    # Separate immutable capture for models introduced after the original fixture record.
+    proxy_path=Path("htft_goal_proxy_archive.json")
+    proxy_old=json.loads(proxy_path.read_text()) if proxy_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    proxy=merge(proxy_old,[r for r in supplemental if "goalHistoryProxyBlend" in r["halfResearch"]],stamp)
+    proxy_path.write_text(json.dumps(proxy,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
+
     research_path.write_text(json.dumps(research,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     print(json.dumps({"halfResearchArchived":len(research["records"]),"halfResearchAdded":len(research["records"])-len(research_old["records"])}))
     v2path=Path("htft_v2_archive.json")

@@ -242,11 +242,15 @@ if __name__=="__main__":
     multiscale_archive=json.loads(multiscale_path.read_text()) if multiscale_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     multiscale_report=report(multiscale_archive,matches,datetime.now(timezone.utc))
     observed_half_comparison={}
+    proxy_path=Path("htft_goal_proxy_archive.json")
+    proxy_archive=json.loads(proxy_path.read_text()) if proxy_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    proxy_report=report(proxy_archive,matches,datetime.now(timezone.utc))
     for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend","multiScaleHalfBlend","multiScaleXgBlend","goalHistoryProxyBlend","adaptiveConsensus"):
         selected=triple_archive if name=="stateAwareBlend" else blend_archive if name=="sameInputBlend" else state_archive if name=="halfState" else research_archive
         selected_report=triple_report if name=="stateAwareBlend" else blend_report if name=="sameInputBlend" else state_report if name=="halfState" else research_report
         if name in ("multiScaleHalfBlend","multiScaleXgBlend","adaptiveConsensus"):
             selected,selected_report=multiscale_archive,multiscale_report
+        if name=="goalHistoryProxyBlend":selected,selected_report=proxy_archive,proxy_report
         for statuses,scope,destination in ((("verified",),"verified_only",half_comparison),(("verified","provisional"),"verified_and_single_source",observed_half_comparison)):
             completed={r["id"]:r for r in selected_report["rows"] if r["status"] in statuses}
             pairs=[]
