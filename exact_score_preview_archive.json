@@ -37005,6 +37005,519 @@
       ],
       "archivedAt": "2026-12-31T16:16:50.447561+03:00",
       "model": "elo_shots_poisson_frozen"
+    },
+    "İngiltere Premier Lig|401879170": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-30",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-30",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-07",
+      "league": "İngiltere Premier Lig",
+      "match": "Manchester United FC – Newcastle United FC",
+      "eventId": "401879170",
+      "kickoff": "2027-01-07T20:00:00+00:00",
+      "generatedAt": "2027-01-01T16:48:01.254772+03:00",
+      "historyCutoffExclusive": "2027-01-01",
+      "expectedGoals": [
+        1.4865052189685555,
+        1.614901735989336
+      ],
+      "researchML": {
+        "xgboost": [
+          1.7838973999023438,
+          1.248252272605896
+        ],
+        "lightgbm": [
+          1.7775045225756565,
+          1.2363631802234023
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 1.0,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.4865052189685555,
+            1.614901735989336
+          ],
+          [
+            1.7601522207260132,
+            1.2499395608901978
+          ],
+          [
+            1.7311934167907566,
+            1.223351239867925
+          ]
+        ],
+        "expectedGoals": [
+          1.7601522207260132,
+          1.2499395608901978
+        ],
+        "markets": {
+          "over15": 0.8023539852037773,
+          "over25": 0.5790670927491721,
+          "btts": 0.5907463643976549
+        },
+        "result": [
+          0.49383867519299535,
+          0.23413724770695396,
+          0.27202407710005094
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10843587566625032
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09543182368016019
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08675289514720462
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.7086137352052884,
+            1.208955388344863
+          ],
+          "scales": [
+            0.9869571583588125,
+            0.9882324462068505
+          ],
+          "markets": {
+            "over15": 0.788196809808616,
+            "over25": 0.5580907044627719,
+            "btts": 0.574439316006698
+          },
+          "result": [
+            0.49090710523020414,
+            0.23851055746737726,
+            0.2705823373024185
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.1116786094034853
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09540780297771072
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.09237612113742298
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.10799126115506537
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.08719763755549644
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.08026478665500048
+        }
+      ],
+      "archivedAt": "2027-01-01T16:48:01.680664+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "İtalya Serie A|401874787": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-07",
+      "league": "İtalya Serie A",
+      "match": "SSC Napoli – Cagliari Calcio",
+      "eventId": "401874787",
+      "kickoff": "2027-01-07T19:45:00+00:00",
+      "generatedAt": "2027-01-01T16:48:01.324988+03:00",
+      "historyCutoffExclusive": "2027-01-01",
+      "expectedGoals": [
+        1.7115208998022262,
+        0.9875619467067023
+      ],
+      "researchML": {
+        "xgboost": [
+          2.2228991985321045,
+          0.9648019075393677
+        ],
+        "lightgbm": [
+          2.2523715955786465,
+          0.9870823207831386
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 1.0,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.7115208998022262,
+            0.9875619467067023
+          ],
+          [
+            1.992530345916748,
+            0.9654032588005066
+          ],
+          [
+            2.0489310306182684,
+            0.9737008820754094
+          ]
+        ],
+        "expectedGoals": [
+          1.992530345916748,
+          0.9654032588005066
+        ],
+        "markets": {
+          "over15": 0.7944799191185777,
+          "over25": 0.5673195295935619,
+          "btts": 0.5347465343921964
+        },
+        "result": [
+          0.6124082612718675,
+          0.21144649869896145,
+          0.17614524002917112
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10346434244461065
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10307792102060447
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.0998848133656787
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            2.022207147652199,
+            0.9622428045671498
+          ],
+          "scales": [
+            0.9869571583588125,
+            0.9882324462068505
+          ],
+          "markets": {
+            "over15": 0.7985170827409821,
+            "over25": 0.5733170448082818,
+            "btts": 0.5361692182271252
+          },
+          "result": [
+            0.6193992038345331,
+            0.2085413714988249,
+            0.17205942466664223
+          ],
+          "topScores": [
+            {
+              "score": [
+                2,
+                0
+              ],
+              "probability": 0.10339300095136203
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.10225757640249886
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09948917120805259
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            0
+          ],
+          "probability": 0.11512918236069535
+        },
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11369719945487923
+        },
+        {
+          "score": [
+            2,
+            0
+          ],
+          "probability": 0.09852300089373596
+        }
+      ],
+      "archivedAt": "2027-01-01T16:48:01.680664+03:00",
+      "model": "elo_shots_poisson_frozen"
+    },
+    "İtalya Serie A|401874999": {
+      "inputEvidence": {
+        "home": {
+          "historyThrough": "2026-12-19",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        },
+        "away": {
+          "historyThrough": "2026-12-20",
+          "goalsSample": 10,
+          "shotsOnTargetSample": 10
+        }
+      },
+      "xgResearch": null,
+      "date": "2027-01-07",
+      "league": "İtalya Serie A",
+      "match": "US Sassuolo Calcio – Udinese Calcio",
+      "eventId": "401874999",
+      "kickoff": "2027-01-07T17:30:00+00:00",
+      "generatedAt": "2027-01-01T16:48:01.330473+03:00",
+      "historyCutoffExclusive": "2027-01-01",
+      "expectedGoals": [
+        1.477845826102706,
+        1.4948439170982182
+      ],
+      "researchML": {
+        "xgboost": [
+          1.5844519138336182,
+          1.241492509841919
+        ],
+        "lightgbm": [
+          1.5022194971836762,
+          1.2784012013240218
+        ]
+      },
+      "hybridResearch": {
+        "model": "three_model_calibrated_mixture_v1",
+        "productionApproved": false,
+        "weights": {
+          "elo": 0.0,
+          "xgboost": 1.0,
+          "lightgbm": 0.0
+        },
+        "goalScales": [
+          1.0,
+          1.0
+        ],
+        "componentRates": [
+          [
+            1.477845826102706,
+            1.4948439170982182
+          ],
+          [
+            1.5554783344268799,
+            1.3166248798370361
+          ],
+          [
+            1.5954381550960597,
+            1.3346634267555533
+          ]
+        ],
+        "expectedGoals": [
+          1.5554783344268799,
+          1.3166248798370361
+        ],
+        "markets": {
+          "over15": 0.7809171671812899,
+          "over25": 0.5475544284738212,
+          "btts": 0.5774529753093632
+        },
+        "result": [
+          0.42985581569003023,
+          0.247159391389763,
+          0.3229847929202068
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.115874386169288
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09012004860067058
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08800865602936975
+          }
+        ],
+        "historicalHoldoutPassed": false,
+        "lightgbmCalibrated": {
+          "model": "lightgbm_rate_calibration_v1",
+          "productionApproved": false,
+          "expectedGoals": [
+            1.5746291078908334,
+            1.318957703085458
+          ],
+          "scales": [
+            0.9869571583588125,
+            0.9882324462068505
+          ],
+          "markets": {
+            "over15": 0.7843839542045725,
+            "over25": 0.5525514897705679,
+            "btts": 0.5808790025032208
+          },
+          "result": [
+            0.4340750159001359,
+            0.2458308217323006,
+            0.3200941623675635
+          ],
+          "topScores": [
+            {
+              "score": [
+                1,
+                1
+              ],
+              "probability": 0.11501125938991712
+            },
+            {
+              "score": [
+                2,
+                1
+              ],
+              "probability": 0.09055003838527322
+            },
+            {
+              "score": [
+                1,
+                0
+              ],
+              "probability": 0.08719859561900242
+            }
+          ]
+        }
+      },
+      "topScores": [
+        {
+          "score": [
+            1,
+            1
+          ],
+          "probability": 0.11303221182229847
+        },
+        {
+          "score": [
+            1,
+            2
+          ],
+          "probability": 0.08448275713936011
+        },
+        {
+          "score": [
+            2,
+            1
+          ],
+          "probability": 0.08352209122837037
+        }
+      ],
+      "archivedAt": "2027-01-01T16:48:01.680664+03:00",
+      "model": "elo_shots_poisson_frozen"
     }
   }
 }
