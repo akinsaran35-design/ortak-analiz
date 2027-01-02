@@ -351,5 +351,39 @@ async function showResearchPerformance(){
  }
  }catch(e){el("p","Yeni model test arşivi okunamadı.",p);}
 }
-let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await load();showUserConfirmedKasimpasa();await performance();showUserConfirmedKasimpasa();await showV2();compareCards();await showBlend();await showResearchPerformance();applyFilters();}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
+
+// Show one frozen pre-match distribution per fixture; never recompute after kickoff.
+async function showCompactConsensus(){
+ const root=document.getElementById("matches"),p=document.getElementById("performance");
+ const read=async name=>{const r=await fetch(name+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("HTTP");const d=await r.json();if(d.mode!=="research_only"||d.productionApproved!==false)throw Error("scope");return d;};
+ const [multi,blend,v2,original,report,originalReport]=await Promise.all(["htft_multiscale_archive.json","htft_blend_archive.json","htft_v2_archive.json","htft_prospective_archive.json","htft_v2_performance.json","htft_prospective_performance.json"].map(n=>read(n).catch(()=>null)));
+ if(!multi||!blend||!v2||!original)throw Error("Arşiv eksik");
+ const ids=new Set([multi,blend,v2,original].flatMap(a=>Object.keys(a.records||{})));
+ const outcomes=new Map([...(originalReport?.rows||[]),...(report?.rows||[])].map(x=>[x.id,x]));
+ const valid=(r,m)=>r&&Date.parse(r.generatedAt)<Date.parse(r.kickoff)&&m&&Object.keys(m).length===9&&Object.entries(m).every(([k,v])=>/^[HDA]{2}$/.test(k)&&Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(Object.values(m).reduce((a,b)=>a+b,0)-1)<1e-8;
+ const sign=s=>s[0]>s[1]?"H":s[0]<s[1]?"A":"D";
+ const counts={verified:[0,0,0],provisional:[0,0,0]};
+ let total=0,consensus=0;
+ root.replaceChildren();p.replaceChildren();
+ for(const id of [...ids].sort((a,b)=>Date.parse((multi.records[a]||blend.records[a]||v2.records[a]||original.records[a]).kickoff)-Date.parse((multi.records[b]||blend.records[b]||v2.records[b]||original.records[b]).kickoff))){
+ const m=multi.records[id],b=blend.records[id],v=v2.records[id],o=original.records[id];
+ const candidates=[[m,m?.halfResearch?.familyConsensus?.htft,"Ortak model"],[b,b?.halfResearch?.sameInputBlend?.htft,"İkili birleşik"],[v,v?.htft,"Elo V2 · yedek"],[o,o?.htft,"Mevcut · yedek"]];
+ const chosen=candidates.find(([r,d])=>valid(r,d));if(!chosen)continue;
+ const [r,d,name]=chosen;total++;if(name==="Ortak model")consensus++;
+ const c=el("article","",root,"match");c.dataset.record=id;c.dataset.kickoff=r.kickoff;c.dataset.league=r.league;c.dataset.teams=(r.fixtureHome+" "+r.fixtureAway).toLocaleLowerCase("tr");
+ const head=el("div","",c,"matchhead");el("span",leagueNames[r.league]||r.league,head,"league");el("span",date(r.kickoff),head);const state=el("span",Date.parse(r.kickoff)>Date.now()?"Planlanan":"Sonuç bekleniyor",head,"state");teamHeader(c,r);
+ const x=outcomes.get(id);const ok=x&&["verified","provisional"].includes(x.status)&&x.sources?.length>=(x.status==="verified"?2:1)&&[x.ht,x.ft].every(s=>Array.isArray(s)&&s.length===2&&s.every(n=>Number.isSafeInteger(n)&&n>=0))&&x.ht.every((n,i)=>n<=x.ft[i]);
+ const actual=ok?sign(x.ht)+sign(x.ft):null;
+ const ranked=Object.entries(d).sort((a,b)=>b[1]-a[1]).slice(0,2);
+ const panel=el("section","",c,"htft-model");el("h3",name,panel);
+ ranked.forEach(([k,n],i)=>{const e=line(panel,(i?"Alternatif: ":"Ana: ")+labels[k[0]]+"/"+labels[k[1]],n,true);if(ok){e.classList.add(k===actual?"hit":"miss");el("small",k===actual?"✓":"✗",e,"result-mark");}});
+ el("p","İlk iki toplam: "+pct(ranked[0][1]+ranked[1][1])+" · Kayıt: "+date(r.generatedAt),c,"meta");
+ if(ok){c.dataset.hasResult="yes";state.textContent=x.status==="verified"?"Doğrulandı":"Tek kaynak";el("p","İY "+x.ht.join("-")+" · MS "+x.ft.join("-"),c,"meta");if(name==="Ortak model"){const z=counts[x.status];z[0]++;z[1]+=Number(ranked[0][0]===actual);z[2]+=Number(ranked.some(([k])=>k===actual));}}
+ }
+ el("h2","Ortak model · performans",p);for(const [key,z] of Object.entries(counts)){el("p",(key==="verified"?"Bağımsız doğrulanan":"Tek kaynak · geçici")+": "+z[0],p);if(z[0]){line(p,"Birinci",z[1]/z[0]);line(p,"Sadece ikinci",(z[2]-z[1])/z[0]);line(p,"İlk iki",z[2]/z[0]);}}
+ el("p","Yedek modeller ortak model başarısına dahil edilmez.",p);
+ const filter=document.getElementById("leagueFilter"),selected=filter.value;filter.replaceChildren(new Option("Tüm ligler",""));for(const code of [...new Set([...root.children].map(c=>c.dataset.league))].sort())filter.add(new Option(leagueNames[code]||code,code));filter.value=selected;
+ document.getElementById("status").textContent=total+" maç · "+consensus+" ortak model";applyFilters();
+}
+let refreshing=false;async function refreshAll(){if(refreshing)return;refreshing=true;try{await loadLogos();await showCompactConsensus();}catch(e){document.getElementById('status').textContent='Arşiv yüklenemedi: '+e.message;}finally{refreshing=false;}}document.getElementById("refresh").addEventListener("click",refreshAll);refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
 </script></body></html>
