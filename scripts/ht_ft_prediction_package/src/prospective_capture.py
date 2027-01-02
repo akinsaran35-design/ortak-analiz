@@ -345,15 +345,18 @@ if __name__=="__main__":
     extra_old=json.loads(extra_path.read_text()) if extra_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     report_path=Path("htft_v2_performance.json")
     report=json.loads(report_path.read_text()) if report_path.exists() else {}
+    # Freeze both adaptive variants on identical inputs and capture timestamps.
     for use_xg in (False,True):
-      for use_proxy in (False,True):
-        keys,weights,n=adaptive_family_weights(extra_old,report,stamp,use_xg,use_proxy)
-        for r in supplemental:
-            models=r["halfResearch"]
-            if ("multiScaleXgBlend" in models)!=use_xg or ("goalHistoryProxyBlend" in models)!=use_proxy or not all(k in models for k in keys):continue
-            parts=[models[k] for k in keys]
-            models["adaptiveConsensus"]={field:{k:sum(w*m[field][k] for w,m in zip(weights,parts)) for k in parts[0][field]} for field in ("htft","goals")}
-            models["adaptiveConsensus"].update(productionApproved=False,trainingCount=n,weights=dict(zip(keys,weights)))
+        for use_proxy in (False,True):
+            keys,weights,n=adaptive_family_weights(extra_old,report,stamp,use_xg,use_proxy)
+            for r in supplemental:
+                models=r["halfResearch"]
+                if ("multiScaleXgBlend" in models)!=use_xg or not all(k in models for k in keys):continue
+                parts=[models[k] for k in keys]
+                prediction={field:{k:sum(w*m[field][k] for w,m in zip(weights,parts)) for k in parts[0][field]} for field in ("htft","goals")}
+                prediction.update(productionApproved=False,trainingCount=n,weights=dict(zip(keys,weights)))
+                models["adaptiveFour" if use_proxy else "adaptiveThree"]=prediction
+                models["adaptiveConsensus"]=prediction
     extra=merge(extra_old,supplemental,stamp)
     extra_path.write_text(json.dumps(extra,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     # Separate immutable capture for models introduced after the original fixture record.
