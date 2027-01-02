@@ -183,7 +183,7 @@ def half_model_challengers(preview,history,home,away):
     result["familyConsensus"]=tuple({k:sum(part[i][k] for part in families)/len(families) for k in base[i]} for i in range(2))
     return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
-def adaptive_family_weights(archive, report, now, use_xg, use_proxy=False):
+def adaptive_family_weights(archive, report, now, use_xg, use_proxy=False, league=None):
     """Fit only on already observed, pre-match frozen records; shrink small samples."""
     import math
     keys=["sameInputV2","stateAwareBlend","multiScaleXgBlend" if use_xg else "multiScaleHalfBlend"]
@@ -197,6 +197,7 @@ def adaptive_family_weights(archive, report, now, use_xg, use_proxy=False):
         return keys,equal,0
     outcomes={r["id"]:r for r in report.get("rows",[])}
     for ident,r in archive.get("records",{}).items():
+        if league is not None and r.get("league")!=league:continue
         x=outcomes.get(ident,{})
         try:
             if not timestamp(r["generatedAt"])<timestamp(r["kickoff"])<now-timedelta(hours=3):continue
@@ -349,12 +350,20 @@ if __name__=="__main__":
     for use_xg in (False,True):
         for use_proxy in (False,True):
             keys,weights,n=adaptive_family_weights(extra_old,report,stamp,use_xg,use_proxy)
+            league_fits={}
             for r in supplemental:
                 models=r["halfResearch"]
                 if ("multiScaleXgBlend" in models)!=use_xg or not all(k in models for k in keys):continue
+                league=r["league"]
+                if league not in league_fits:
+                    league_fits[league]=adaptive_family_weights(extra_old,report,stamp,use_xg,use_proxy,league=league)
+                _,local_weights,local_n=league_fits[league]
+                # Pool sparse leagues toward global weights; never fit on future results.
+                local_share=local_n/(local_n+100) if local_n>=50 else 0.0
+                effective=[(1-local_share)*g+local_share*l for g,l in zip(weights,local_weights)]
                 parts=[models[k] for k in keys]
-                prediction={field:{k:sum(w*m[field][k] for w,m in zip(weights,parts)) for k in parts[0][field]} for field in ("htft","goals")}
-                prediction.update(productionApproved=False,trainingCount=n,weights=dict(zip(keys,weights)))
+                prediction={field:{k:sum(w*m[field][k] for w,m in zip(effective,parts)) for k in parts[0][field]} for field in ("htft","goals")}
+                prediction.update(productionApproved=False,trainingCount=n,leagueTrainingCount=local_n,leagueWeightShare=local_share,weights=dict(zip(keys,effective)))
                 models["adaptiveFour" if use_proxy else "adaptiveThree"]=prediction
                 models["adaptiveConsensus"]=prediction
     extra=merge(extra_old,supplemental,stamp)
