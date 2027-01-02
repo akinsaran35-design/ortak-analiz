@@ -53,6 +53,13 @@ def build(schedule, now, loader=load_season):
         if (conflicts or audit.get("errors") or audit.get("identityConflicts")
                 or audit.get("excluded", {}).get("invalid", 0)):
             return code, None, audit
+        # Supplement short current-season samples with verified-format prior-season rows.
+        if any(r["code"] == code and (sum(x[2] == r["homeId"] for x in rows) < 5 or sum(x[3] == r["awayId"] for x in rows) < 5) for r in fixtures):
+            prior, prior_audit = loader(code, year - 1, now)
+            combined, cross_conflicts = deduplicate(prior + rows)
+            if not (cross_conflicts or prior_audit.get("errors") or prior_audit.get("identityConflicts") or prior_audit.get("excluded", {}).get("invalid", 0)):
+                rows = combined
+                audit = dict(audit, accepted=len(rows), teams=len({t for x in rows for t in x[2:4]}), priorSeasonIncluded=True)
         return code, rows, audit
 
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -82,6 +89,7 @@ def build(schedule, now, loader=load_season):
             "forecast": result,
             "historyCutoffExclusive": today.isoformat(),
             "historySeason": year,
+            "priorSeasonIncluded": audit.get("priorSeasonIncluded", False),
             "historyAudit": {
                 "accepted": audit["accepted"],
                 "teams": audit["teams"],
