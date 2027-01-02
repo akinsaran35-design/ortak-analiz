@@ -1,13 +1,14 @@
 {
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2027-01-02T12:52:19.617622+00:00",
+  "updatedAt": "2027-01-02T13:16:07.644975+00:00",
   "archived": 257,
   "settled": 180,
   "counts": {
-    "pending": 64,
+    "pending": 63,
     "verified": 180,
-    "provisional": 13
+    "provisional": 13,
+    "unverified": 1
   },
   "observedCompleted": {
     "matches": 193,
@@ -5818,7 +5819,8 @@
     },
     {
       "id": "I1:401875057",
-      "status": "pending"
+      "status": "unverified",
+      "reason": "CSV absent or ambiguous; ESPN final or halftime evidence unavailable; OpenFootball absent or ambiguous"
     },
     {
       "id": "I1:401875070",
@@ -9006,15 +9008,77 @@
       ]
     }
   ],
+  "distributionCalibration": {
+    "matches": 180,
+    "train": 129,
+    "holdout": 32,
+    "cutoff": "2026-12-27",
+    "temperature": 1.0,
+    "raw": {
+      "HTFT": {
+        "brier": 0.8142176142742719,
+        "logLoss": 1.887940198786257
+      },
+      "1X2": {
+        "brier": 0.6195426734428564,
+        "logLoss": 1.0341411429510077
+      },
+      "HT1X2": {
+        "brier": 0.6192331531983574,
+        "logLoss": 1.0331810992863024
+      },
+      "1X": {
+        "brier": 0.4643897017789587,
+        "logLoss": 0.6576873045026285
+      },
+      "X2": {
+        "brier": 0.3470364056203821,
+        "logLoss": 0.5304746333777727
+      },
+      "12": {
+        "brier": 0.4276592394863718,
+        "logLoss": 0.6179738625415417
+      }
+    },
+    "calibrated": {
+      "HTFT": {
+        "brier": 0.8142176142742719,
+        "logLoss": 1.887940198786257
+      },
+      "1X2": {
+        "brier": 0.6195426734428564,
+        "logLoss": 1.0341411429510077
+      },
+      "HT1X2": {
+        "brier": 0.6192331531983574,
+        "logLoss": 1.0331810992863024
+      },
+      "1X": {
+        "brier": 0.4643897017789587,
+        "logLoss": 0.6576873045026285
+      },
+      "X2": {
+        "brier": 0.3470364056203821,
+        "logLoss": 0.5304746333777727
+      },
+      "12": {
+        "brier": 0.4276592394863718,
+        "logLoss": 0.6179738625415417
+      }
+    },
+    "productionApproved": false,
+    "status": "research_only"
+  },
   "halfResearchObservedComparison": {
     "recentVenue": {
       "archived": 228,
       "matches": 164,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 151,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9126,9 +9190,10 @@
       "matches": 102,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 89,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9184,9 +9249,10 @@
       "matches": 71,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 58,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9242,9 +9308,10 @@
       "matches": 69,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 56,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9300,9 +9367,10 @@
       "matches": 45,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 32,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9414,8 +9482,9 @@
       "matches": 2,
       "settlementScope": "verified_and_single_source",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "provisional": 2,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9573,9 +9642,10 @@
       "matches": 151,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 151,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9687,9 +9757,10 @@
       "matches": 89,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 89,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9745,9 +9816,10 @@
       "matches": 58,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 58,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9803,9 +9875,10 @@
       "matches": 56,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 56,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9861,9 +9934,10 @@
       "matches": 32,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "verified": 32,
         "provisional": 13,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
@@ -9975,8 +10049,9 @@
       "matches": 0,
       "settlementScope": "verified_only",
       "settlementCounts": {
-        "pending": 64,
+        "pending": 63,
         "provisional": 2,
+        "unverified": 1,
         "eligibleExcludedFromComparison": 0
       },
       "models": {
