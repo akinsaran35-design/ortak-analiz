@@ -2,11 +2,12 @@
   "mode": "research_only",
   "productionApproved": false,
   "model": "elo_shots_poisson_frozen",
-  "updatedAt": "2027-01-02T01:49:27.516447+03:00",
-  "sourceUpdatedAt": "2027-01-02T00:42:06+03:00",
+  "updatedAt": "2027-01-02T15:25:42.118073+03:00",
+  "sourceUpdatedAt": "2027-01-02T15:16:04+03:00",
   "errors": [],
   "coverageDiagnostics": {
-    "eligible_fixtures": 65,
+    "outside_window": 1,
+    "eligible_fixtures": 63,
     "missing_or_stale_history": 3
   },
   "mlError": null,
@@ -196,7 +197,7 @@
       "match": "Borussia Dortmund – 1. FSV Mainz 05",
       "eventId": "401884691",
       "kickoff": "2027-01-08T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.448708+03:00",
+      "generatedAt": "2027-01-02T15:25:42.018486+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.938890658292032,
@@ -365,7 +366,7 @@
       "match": "Arsenal FC – Brentford FC",
       "eventId": "401879177",
       "kickoff": "2027-01-05T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.449855+03:00",
+      "generatedAt": "2027-01-02T15:25:42.020038+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.638933372332605,
@@ -528,13 +529,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.9699626508786414,
+          0.9250869588668801
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10893160986304874
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10729560146514473
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1007712116926812
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İngiltere Premier Lig",
       "match": "Arsenal FC – Ipswich Town FC",
       "eventId": "401879185",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.450962+03:00",
+      "generatedAt": "2027-01-02T15:25:42.021570+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         2.3647766924157874,
@@ -697,13 +729,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.7703107051896743,
+          1.3923290381662097
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10429761744259969
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09231959434220575
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.07490874253399657
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İngiltere Premier Lig",
       "match": "AFC Bournemouth – Aston Villa FC",
       "eventId": "401878729",
       "kickoff": "2027-01-02T17:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.452071+03:00",
+      "generatedAt": "2027-01-02T15:25:42.023609+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.3970327387481511,
@@ -866,13 +929,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.1700209560925563,
+          1.0846122275257946
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09856055129962758
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.09087169478483828
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.09083834054496914
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İngiltere Premier Lig",
       "match": "Brentford FC – Crystal Palace FC",
       "eventId": "401879184",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.453182+03:00",
+      "generatedAt": "2027-01-02T15:25:42.025454+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.9108230155331851,
@@ -1041,7 +1135,7 @@
       "match": "Brighton & Hove Albion FC – AFC Bournemouth",
       "eventId": "401879176",
       "kickoff": "2027-01-05T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.454303+03:00",
+      "generatedAt": "2027-01-02T15:25:42.027239+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.550992347714264,
@@ -1194,7 +1288,7 @@
     {
       "inputEvidence": {
         "home": {
-          "historyThrough": "2026-12-29",
+          "historyThrough": "2026-12-30",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
         },
@@ -1204,67 +1298,10 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
-      "date": "2027-01-02",
-      "league": "İngiltere Premier Lig",
-      "match": "Brighton & Hove Albion FC – Manchester United FC",
-      "eventId": "401878728",
-      "kickoff": "2027-01-02T12:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.455412+03:00",
-      "historyCutoffExclusive": "2027-01-02",
-      "expectedGoals": [
-        1.894589834621986,
-        1.1007099392546755
-      ],
-      "researchML": {
-        "xgboost": [
-          1.8253682851791382,
-          1.0535285472869873
-        ],
-        "lightgbm": [
-          1.8336390506749174,
-          1.041360748532414
-        ]
-      },
-      "hybridResearch": {
-        "model": "three_model_calibrated_mixture_v1",
-        "productionApproved": false,
-        "weights": {
-          "elo": 0.0,
-          "xgboost": 1.0,
-          "lightgbm": 0.0
-        },
-        "goalScales": [
-          1.0,
-          0.925
-        ],
-        "componentRates": [
-          [
-            1.894589834621986,
-            1.0181566938105748
-          ],
-          [
-            1.8832008838653564,
-            1.0012809455394744
-          ],
-          [
-            1.8705830522314644,
-            0.933018318554069
-          ]
-        ],
+      "xgResearch": {
         "expectedGoals": [
-          1.8832008838653564,
-          1.0012809455394744
-        ],
-        "markets": {
-          "over15": 0.7829206299518732,
-          "over25": 0.55043769608178,
-          "btts": 0.5363727666112513
-        },
-        "result": [
-          0.5800307328571677,
-          0.2226644572654617,
-          0.19730480987737078
+          1.866597000104258,
+          1.3055368722652403
         ],
         "topScores": [
           {
@@ -1272,114 +1309,33 @@
               1,
               1
             ],
-            "probability": 0.10537511443204167
-          },
-          {
-            "score": [
-              1,
-              0
-            ],
-            "probability": 0.10524030732979466
+            "probability": 0.10214085031323368
           },
           {
             "score": [
               2,
               1
             ],
-            "probability": 0.099221254317917
+            "probability": 0.09532790239139002
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.07823666453480463
           }
         ],
-        "historicalHoldoutPassed": false,
-        "lightgbmCalibrated": {
-          "model": "lightgbm_rate_calibration_v1",
-          "productionApproved": false,
-          "expectedGoals": [
-            1.896895275123731,
-            0.9721244516572727
-          ],
-          "scales": [
-            1.0140663216534962,
-            0.9637700567085568
-          ],
-          "markets": {
-            "over15": 0.7804155873249826,
-            "over25": 0.5468345206983529,
-            "btts": 0.5284422746521925
-          },
-          "result": [
-            0.5901175688139929,
-            0.2207712084746512,
-            0.18911122271135594
-          ],
-          "topScores": [
-            {
-              "score": [
-                1,
-                0
-              ],
-              "probability": 0.10765740789866922
-            },
-            {
-              "score": [
-                1,
-                1
-              ],
-              "probability": 0.10465639862033714
-            },
-            {
-              "score": [
-                2,
-                0
-              ],
-              "probability": 0.10210741418752692
-            }
-          ]
-        }
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
       },
-      "topScores": [
-        {
-          "score": [
-            1,
-            1
-          ],
-          "probability": 0.10431479945112122
-        },
-        {
-          "score": [
-            2,
-            1
-          ],
-          "probability": 0.09881687932036273
-        },
-        {
-          "score": [
-            1,
-            0
-          ],
-          "probability": 0.09477047106684254
-        }
-      ]
-    },
-    {
-      "inputEvidence": {
-        "home": {
-          "historyThrough": "2026-12-30",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        },
-        "away": {
-          "historyThrough": "2026-12-30",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        }
-      },
-      "xgResearch": null,
       "date": "2027-01-03",
       "league": "İngiltere Premier Lig",
       "match": "Chelsea FC – Newcastle United FC",
       "eventId": "401879183",
       "kickoff": "2027-01-03T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.456507+03:00",
+      "generatedAt": "2027-01-02T15:25:42.028754+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.5504522525555269,
@@ -1548,7 +1504,7 @@
       "match": "Crystal Palace FC – Chelsea FC",
       "eventId": "401879175",
       "kickoff": "2027-01-06T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.457608+03:00",
+      "generatedAt": "2027-01-02T15:25:42.030577+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.3188636619404954,
@@ -1717,7 +1673,7 @@
       "match": "Everton FC – Aston Villa FC",
       "eventId": "401879174",
       "kickoff": "2027-01-05T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.458702+03:00",
+      "generatedAt": "2027-01-02T15:25:42.032062+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2897606297756805,
@@ -1886,7 +1842,7 @@
       "match": "Fulham FC – Tottenham Hotspur FC",
       "eventId": "401879173",
       "kickoff": "2027-01-06T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.459798+03:00",
+      "generatedAt": "2027-01-02T15:25:42.033616+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.1593686740559677,
@@ -2055,7 +2011,7 @@
       "match": "Ipswich Town FC – Coventry City FC",
       "eventId": "401879172",
       "kickoff": "2027-01-06T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.460897+03:00",
+      "generatedAt": "2027-01-02T15:25:42.035111+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.373196714534387,
@@ -2224,7 +2180,7 @@
       "match": "Leeds United FC – Manchester City FC",
       "eventId": "401879171",
       "kickoff": "2027-01-06T20:15:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.462007+03:00",
+      "generatedAt": "2027-01-02T15:25:42.036604+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.3604155693420217,
@@ -2387,13 +2343,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.442250842053829,
+          0.9665399958464416
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.09865781425041144
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09535672337581168
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08079253166922397
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İngiltere Premier Lig",
       "match": "Liverpool FC – Coventry City FC",
       "eventId": "401879181",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.463127+03:00",
+      "generatedAt": "2027-01-02T15:25:42.038128+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.947499950734461,
@@ -2556,13 +2543,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.6755897892021563,
+          1.0755183965258053
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11507856674482499
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10699823184480868
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09641223569682379
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İngiltere Premier Lig",
       "match": "Manchester City FC – Tottenham Hotspur FC",
       "eventId": "401879180",
       "kickoff": "2027-01-03T16:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.464241+03:00",
+      "generatedAt": "2027-01-02T15:25:42.039892+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4941979344551484,
@@ -2731,7 +2749,7 @@
       "match": "Manchester United FC – Newcastle United FC",
       "eventId": "401879170",
       "kickoff": "2027-01-07T20:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.465342+03:00",
+      "generatedAt": "2027-01-02T15:25:42.041659+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4865052189685555,
@@ -2894,13 +2912,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.244162900022148,
+          1.0948603031534883
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09779533050804755
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.08932219957776444
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.08715528672814472
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İngiltere Premier Lig",
       "match": "Nottingham Forest FC – Fulham FC",
       "eventId": "401879179",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.466478+03:00",
+      "generatedAt": "2027-01-02T15:25:42.043174+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4648556342506784,
@@ -3069,7 +3118,7 @@
       "match": "Nottingham Forest FC – Hull City AFC",
       "eventId": "401879169",
       "kickoff": "2027-01-05T19:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.467580+03:00",
+      "generatedAt": "2027-01-02T15:25:42.044974+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4116865615696303,
@@ -3232,13 +3281,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.6435619530295105,
+          1.2587987611370752
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11356987384181579
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09332956182838494
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09022083382035419
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İngiltere Premier Lig",
       "match": "Sunderland AFC – Hull City AFC",
       "eventId": "401879178",
       "kickoff": "2027-01-02T15:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.468695+03:00",
+      "generatedAt": "2027-01-02T15:25:42.046494+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2703023004731082,
@@ -3407,7 +3487,7 @@
       "match": "Sunderland AFC – Liverpool FC",
       "eventId": "401878727",
       "kickoff": "2027-01-05T20:15:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.469819+03:00",
+      "generatedAt": "2027-01-02T15:25:42.048268+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.158430774521923,
@@ -3570,13 +3650,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.162311083084635,
+          1.3163191440634052
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09493309464863994
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.08780706475704093
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.07212012001556603
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "Fransa Ligue 1",
       "match": "Stade Brestois 29 – Olympique de Marseille",
       "eventId": "401876367",
       "kickoff": "2027-01-02T16:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.470916+03:00",
+      "generatedAt": "2027-01-02T15:25:42.049762+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.392717747863344,
@@ -3739,13 +3850,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.4718335509452285,
+          1.2661211554677836
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12057446492410072
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09523138003294246
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08873277143128003
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "Fransa Ligue 1",
       "match": "Le Mans FC – Olympique Lyonnais",
       "eventId": "401876366",
       "kickoff": "2027-01-03T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.472009+03:00",
+      "generatedAt": "2027-01-02T15:25:42.051585+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2744812292553498,
@@ -3908,13 +4050,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.5619564447626881,
+          2.087423888670805
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08850228446680423
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.08479569956743116
+          },
+          {
+            "score": [
+              2,
+              2
+            ],
+            "probability": 0.0691183567995728
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "Fransa Ligue 1",
       "match": "Racing Club de Lens – Paris Saint-Germain FC",
       "eventId": "401876359",
       "kickoff": "2027-01-03T19:45:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.473120+03:00",
+      "generatedAt": "2027-01-02T15:25:42.053377+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2151043896335567,
@@ -4077,13 +4250,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.6379180316659536,
+          1.1829701783449016
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11539042606732194
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09754297122583865
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09450002976864186
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "Fransa Ligue 1",
       "match": "Lille OSC – RC Strasbourg Alsace",
       "eventId": "401876365",
       "kickoff": "2027-01-03T16:15:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.474252+03:00",
+      "generatedAt": "2027-01-02T15:25:42.055161+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.436520398363444,
@@ -4246,13 +4450,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.6531562776103836,
+          1.4387894054212682
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1080180152905696
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08928533003630978
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.07770758799735206
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "Fransa Ligue 1",
       "match": "AS Monaco FC – OGC Nice",
       "eventId": "401876363",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.475355+03:00",
+      "generatedAt": "2027-01-02T15:25:42.056962+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.5155124471911052,
@@ -4415,13 +4650,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.0783286496842948,
+          1.062684394902972
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09923802749723176
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.09549791608974485
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.09338428979781212
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "Fransa Ligue 1",
       "match": "Paris FC – Le Havre AC",
       "eventId": "401876362",
       "kickoff": "2027-01-03T16:15:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.476442+03:00",
+      "generatedAt": "2027-01-02T15:25:42.058771+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.9353722257613546,
@@ -4584,13 +4850,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.8620773634892507,
+          1.5815085550942583
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.09408901104398401
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08760050880904635
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.07440128795320942
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "Fransa Ligue 1",
       "match": "ES Troyes AC – Stade Rennais FC 1901",
       "eventId": "401876360",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.477536+03:00",
+      "generatedAt": "2027-01-02T15:25:42.060522+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.5872011413185956,
@@ -4759,7 +5056,7 @@
       "match": "AC Milan – ACF Fiorentina",
       "eventId": "401875034",
       "kickoff": "2027-01-05T19:45:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.478653+03:00",
+      "generatedAt": "2027-01-02T15:25:42.062282+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.953944939554766,
@@ -4928,7 +5225,7 @@
       "match": "Atalanta BC – Como 1907",
       "eventId": "401874843",
       "kickoff": "2027-01-06T17:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.479759+03:00",
+      "generatedAt": "2027-01-02T15:25:42.063815+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4569644662720862,
@@ -5091,13 +5388,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.4389786030172302,
+          1.0846669622619074
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1251253787753428
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11535833866868493
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09002637137607229
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İtalya Serie A",
       "match": "Bologna FC 1909 – Juventus FC",
       "eventId": "401875000",
       "kickoff": "2027-01-03T19:45:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.480852+03:00",
+      "generatedAt": "2027-01-02T15:25:42.065316+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2896494335331592,
@@ -5250,175 +5578,6 @@
     {
       "inputEvidence": {
         "home": {
-          "historyThrough": "2026-12-20",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        },
-        "away": {
-          "historyThrough": "2026-12-20",
-          "goalsSample": 10,
-          "shotsOnTargetSample": 10
-        }
-      },
-      "xgResearch": null,
-      "date": "2027-01-02",
-      "league": "İtalya Serie A",
-      "match": "Cagliari Calcio – Genoa CFC",
-      "eventId": "401875057",
-      "kickoff": "2027-01-02T11:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.481995+03:00",
-      "historyCutoffExclusive": "2027-01-02",
-      "expectedGoals": [
-        1.2067878087650228,
-        1.1506439658963898
-      ],
-      "researchML": {
-        "xgboost": [
-          1.4240670204162598,
-          1.2868664264678955
-        ],
-        "lightgbm": [
-          1.4302009884247457,
-          1.2788244060466818
-        ]
-      },
-      "hybridResearch": {
-        "model": "three_model_calibrated_mixture_v1",
-        "productionApproved": false,
-        "weights": {
-          "elo": 0.0,
-          "xgboost": 1.0,
-          "lightgbm": 0.0
-        },
-        "goalScales": [
-          1.0,
-          0.925
-        ],
-        "componentRates": [
-          [
-            1.2067878087650228,
-            1.0643456684541606
-          ],
-          [
-            1.3249272108078003,
-            1.1262003749608993
-          ],
-          [
-            1.3618514898092104,
-            1.1031405829735736
-          ]
-        ],
-        "expectedGoals": [
-          1.3249272108078003,
-          1.1262003749608993
-        ],
-        "markets": {
-          "over15": 0.7025254404201022,
-          "over25": 0.443590501725877,
-          "btts": 0.49611103407404183
-        },
-        "result": [
-          0.4119161567325166,
-          0.2715334317078998,
-          0.31655041155958374
-        ],
-        "topScores": [
-          {
-            "score": [
-              1,
-              1
-            ],
-            "probability": 0.12861644524676946
-          },
-          {
-            "score": [
-              1,
-              0
-            ],
-            "probability": 0.11420387357909993
-          },
-          {
-            "score": [
-              0,
-              1
-            ],
-            "probability": 0.0970743480831319
-          }
-        ],
-        "historicalHoldoutPassed": false,
-        "lightgbmCalibrated": {
-          "model": "lightgbm_rate_calibration_v1",
-          "productionApproved": false,
-          "expectedGoals": [
-            1.3810077309091597,
-            1.1493771483350825
-          ],
-          "scales": [
-            1.0140663216534962,
-            0.9637700567085568
-          ],
-          "markets": {
-            "over15": 0.7188812168960586,
-            "over25": 0.4639570658883302,
-            "btts": 0.5114691612575727
-          },
-          "result": [
-            0.42180513897984945,
-            0.2659603425880928,
-            0.3122345184320578
-          ],
-          "topScores": [
-            {
-              "score": [
-                1,
-                1
-              ],
-              "probability": 0.12639400574805015
-            },
-            {
-              "score": [
-                1,
-                0
-              ],
-              "probability": 0.10996739053942109
-            },
-            {
-              "score": [
-                0,
-                1
-              ],
-              "probability": 0.0915230254828777
-            }
-          ]
-        }
-      },
-      "topScores": [
-        {
-          "score": [
-            1,
-            1
-          ],
-          "probability": 0.13144748082095745
-        },
-        {
-          "score": [
-            1,
-            0
-          ],
-          "probability": 0.1142381872385308
-        },
-        {
-          "score": [
-            0,
-            1
-          ],
-          "probability": 0.10892344111055895
-        }
-      ]
-    },
-    {
-      "inputEvidence": {
-        "home": {
           "historyThrough": "2026-12-19",
           "goalsSample": 10,
           "shotsOnTargetSample": 10
@@ -5429,13 +5588,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.1588425306172114,
+          0.9476131568336252
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.10430265699210703
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09883857005842533
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09662831402741263
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İtalya Serie A",
       "match": "Como 1907 – US Lecce",
       "eventId": "401874830",
       "kickoff": "2027-01-03T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.483098+03:00",
+      "generatedAt": "2027-01-02T15:25:42.067079+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.739693911217966,
@@ -5598,13 +5788,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.5738019894983906,
+          1.6183853946986302
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.10463637226004471
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08467098830995264
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08233846541837629
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İtalya Serie A",
       "match": "ACF Fiorentina – SS Lazio",
       "eventId": "401875014",
       "kickoff": "2027-01-02T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.484214+03:00",
+      "generatedAt": "2027-01-02T15:25:42.068854+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2224386991605563,
@@ -5773,7 +5994,7 @@
       "match": "Frosinone Calcio – Bologna FC 1909",
       "eventId": "401875087",
       "kickoff": "2027-01-06T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.485311+03:00",
+      "generatedAt": "2027-01-02T15:25:42.070607+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.6282231273604486,
@@ -5942,7 +6163,7 @@
       "match": "Genoa CFC – AC Monza",
       "eventId": "401875126",
       "kickoff": "2027-01-05T17:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.486428+03:00",
+      "generatedAt": "2027-01-02T15:25:42.072125+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4532124326467988,
@@ -6105,13 +6326,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.2307309140761564,
+          1.0028549805659204
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09834991774519701
+          },
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.09806993000094315
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.08817730289619267
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İtalya Serie A",
       "match": "FC Internazionale Milano – US Sassuolo Calcio",
       "eventId": "401874793",
       "kickoff": "2027-01-03T11:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.487532+03:00",
+      "generatedAt": "2027-01-02T15:25:42.073662+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         2.4703945857533736,
@@ -6280,7 +6532,7 @@
       "match": "Juventus FC – Torino FC",
       "eventId": "401875070",
       "kickoff": "2027-01-06T11:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.488644+03:00",
+      "generatedAt": "2027-01-02T15:25:42.075429+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.658712901800932,
@@ -6449,7 +6701,7 @@
       "match": "SS Lazio – FC Internazionale Milano",
       "eventId": "401874778",
       "kickoff": "2027-01-06T19:45:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.489761+03:00",
+      "generatedAt": "2027-01-02T15:25:42.076919+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.6899398397999772,
@@ -6618,7 +6870,7 @@
       "match": "US Lecce – Parma Calcio 1913",
       "eventId": "401875033",
       "kickoff": "2027-01-06T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.490857+03:00",
+      "generatedAt": "2027-01-02T15:25:42.078428+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.402419329421871,
@@ -6781,13 +7033,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.3803883119421039,
+          1.4298423676188483
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11880145451377372
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.08606379341667193
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08493367649926856
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İtalya Serie A",
       "match": "AC Monza – AC Milan",
       "eventId": "401874986",
       "kickoff": "2027-01-02T19:45:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.491946+03:00",
+      "generatedAt": "2027-01-02T15:25:42.079912+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.1507701928818161,
@@ -6956,7 +7239,7 @@
       "match": "SSC Napoli – Cagliari Calcio",
       "eventId": "401874787",
       "kickoff": "2027-01-07T19:45:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.493050+03:00",
+      "generatedAt": "2027-01-02T15:25:42.081684+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.7115208998022262,
@@ -7119,13 +7402,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.218995902875365,
+          1.4514378472173068
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1224746049793737
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.10047171175102462
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.0888821384950261
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İtalya Serie A",
       "match": "Parma Calcio 1913 – SSC Napoli",
       "eventId": "401875020",
       "kickoff": "2027-01-03T17:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.494177+03:00",
+      "generatedAt": "2027-01-02T15:25:42.083192+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.0229637567339014,
@@ -7288,13 +7602,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.4253662422346065,
+          1.5565529026788094
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.0853813534675657
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.07040697770156128
+          },
+          {
+            "score": [
+              3,
+              1
+            ],
+            "probability": 0.06902701747217818
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İtalya Serie A",
       "match": "AS Roma – Frosinone Calcio",
       "eventId": "401875076",
       "kickoff": "2027-01-02T17:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.495280+03:00",
+      "generatedAt": "2027-01-02T15:25:42.084999+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         2.2312312021926712,
@@ -7463,7 +7808,7 @@
       "match": "US Sassuolo Calcio – Udinese Calcio",
       "eventId": "401874999",
       "kickoff": "2027-01-07T17:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.496387+03:00",
+      "generatedAt": "2027-01-02T15:25:42.086771+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.477845826102706,
@@ -7626,13 +7971,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.4625885125459062,
+          1.221463358512061
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12199265545792534
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09987418337831439
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08921252824386612
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İtalya Serie A",
       "match": "Torino FC – Venezia FC",
       "eventId": "401875042",
       "kickoff": "2027-01-02T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.497491+03:00",
+      "generatedAt": "2027-01-02T15:25:42.088328+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4966421683347122,
@@ -7795,13 +8171,44 @@
           "shotsOnTargetSample": 9
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.6304760511062584,
+          2.263480625285408
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08505778989249621
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.07515663173107219
+          },
+          {
+            "score": [
+              2,
+              2
+            ],
+            "probability": 0.06934234468987152
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İtalya Serie A",
       "match": "Udinese Calcio – Atalanta BC",
       "eventId": "401874770",
       "kickoff": "2027-01-03T14:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.498603+03:00",
+      "generatedAt": "2027-01-02T15:25:42.090204+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.30997317158332,
@@ -7970,7 +8377,7 @@
       "match": "Venezia FC – AS Roma",
       "eventId": "401875099",
       "kickoff": "2027-01-05T17:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.499706+03:00",
+      "generatedAt": "2027-01-02T15:25:42.091975+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.0869503909369898,
@@ -8139,7 +8546,7 @@
       "match": "FC Twente '65 – Fortuna Sittard",
       "eventId": "401875502",
       "kickoff": "2027-01-08T19:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.500802+03:00",
+      "generatedAt": "2027-01-02T15:25:42.093508+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.8755071261030536,
@@ -8302,13 +8709,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.5742138412409998,
+          1.1791811274805264
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11826602631947207
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.10029504676025709
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09308800779034265
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-04",
       "league": "Portekiz Primeira Liga",
       "match": "GD Estoril Praia – CS Marítimo",
       "eventId": "401885400",
       "kickoff": "2027-01-04T20:15:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.501926+03:00",
+      "generatedAt": "2027-01-02T15:25:42.095007+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4349841774238634,
@@ -8471,13 +8909,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.3421261504894146,
+          1.411368355603727
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12067192597501737
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.08991101613735311
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08549995151577473
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "Portekiz Primeira Liga",
       "match": "Moreirense FC – Académico de Viseu FC",
       "eventId": "401885353",
       "kickoff": "2027-01-03T15:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.503023+03:00",
+      "generatedAt": "2027-01-02T15:25:42.096755+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.3659002817683563,
@@ -8640,13 +9109,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.715621454745206,
+          1.399310477150938
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1065461607294268
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09139643963406788
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.0761419016502755
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "Portekiz Primeira Liga",
       "match": "Sporting Clube de Portugal – CD Santa Clara",
       "eventId": "401885340",
       "kickoff": "2027-01-02T20:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.504125+03:00",
+      "generatedAt": "2027-01-02T15:25:42.098513+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.526704772513093,
@@ -8809,13 +9309,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.7066900182310007,
+          1.2016710921346239
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11190644014026734
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09549480218157963
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09312568212111938
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "Portekiz Primeira Liga",
       "match": "Vitória Guimarães – Rio Ave FC",
       "eventId": "401885349",
       "kickoff": "2027-01-03T20:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.505225+03:00",
+      "generatedAt": "2027-01-02T15:25:42.100269+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.4820827264147138,
@@ -8984,7 +9515,7 @@
       "match": "Elche CF – Getafe CF",
       "eventId": "401882742",
       "kickoff": "2027-01-08T20:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.506399+03:00",
+      "generatedAt": "2027-01-02T15:25:42.102036+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.276295012042484,
@@ -9147,13 +9678,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.3962433667394039,
+          2.0950648866371044
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.09334051105824968
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.08910512667516977
+          },
+          {
+            "score": [
+              0,
+              2
+            ],
+            "probability": 0.0668511760068192
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İspanya La Liga",
       "match": "RCD Espanyol de Barcelona – FC Barcelona",
       "eventId": "401882754",
       "kickoff": "2027-01-02T20:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.507519+03:00",
+      "generatedAt": "2027-01-02T15:25:42.103564+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.0041126904874196,
@@ -9316,13 +9878,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.3335942564599241,
+          1.3644503074633816
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12252806466904773
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.0918780686670795
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08980031298965871
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İspanya La Liga",
       "match": "Levante UD – Valencia CF",
       "eventId": "401882753",
       "kickoff": "2027-01-02T15:15:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.508624+03:00",
+      "generatedAt": "2027-01-02T15:25:42.105358+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.3203888544791271,
@@ -9485,13 +10078,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.2716967164897917,
+          1.3953050398365328
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.12325046511040154
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.09691812797205639
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08833227257950775
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İspanya La Liga",
       "match": "Málaga CF – Elche CF",
       "eventId": "401882752",
       "kickoff": "2027-01-03T17:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.509753+03:00",
+      "generatedAt": "2027-01-02T15:25:42.107118+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2586767085519563,
@@ -9654,13 +10278,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.2869369739828966,
+          1.4810028118770961
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11967741122567398
+          },
+          {
+            "score": [
+              0,
+              1
+            ],
+            "probability": 0.0929939955453207
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08862129127169736
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İspanya La Liga",
       "match": "Real Racing Club de Santander – Athletic Club",
       "eventId": "401882751",
       "kickoff": "2027-01-03T17:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.510875+03:00",
+      "generatedAt": "2027-01-02T15:25:42.108898+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.440724252617866,
@@ -9823,13 +10478,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.5352048688908715,
+          1.4120440842420934
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11377337403872942
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08733271888719984
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.08057352833980154
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İspanya La Liga",
       "match": "Rayo Vallecano de Madrid – Club Atlético de Madrid",
       "eventId": "401882750",
       "kickoff": "2027-01-02T13:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.511975+03:00",
+      "generatedAt": "2027-01-02T15:25:42.110669+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.2482525435990788,
@@ -9992,13 +10678,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.562857589570248,
+          2.053404159495029
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.08857593849792346
+          },
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.086272288958162
+          },
+          {
+            "score": [
+              2,
+              2
+            ],
+            "probability": 0.0692157888673936
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-04",
       "league": "İspanya La Liga",
       "match": "Real Betis Balompié – Deportivo Alavés",
       "eventId": "401882756",
       "kickoff": "2027-01-04T20:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.513084+03:00",
+      "generatedAt": "2027-01-02T15:25:42.112442+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.7390911001606526,
@@ -10161,13 +10878,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          2.242139396495288,
+          0.7262536558760977
+        ],
+        "topScores": [
+          {
+            "score": [
+              2,
+              0
+            ],
+            "probability": 0.12916311224129734
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.11521416772141248
+          },
+          {
+            "score": [
+              3,
+              0
+            ],
+            "probability": 0.09653390084338519
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İspanya La Liga",
       "match": "Real Madrid CF – Getafe CF",
       "eventId": "401882749",
       "kickoff": "2027-01-03T15:15:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.514213+03:00",
+      "generatedAt": "2027-01-02T15:25:42.114231+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         2.3082777487061454,
@@ -10330,13 +11078,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.8786104721001187,
+          1.150540603598545
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.1045189629173715
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.09817520913480904
+          },
+          {
+            "score": [
+              1,
+              0
+            ],
+            "probability": 0.09084335015250015
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-02",
       "league": "İspanya La Liga",
       "match": "Real Sociedad de Fútbol – CA Osasuna",
       "eventId": "401882748",
       "kickoff": "2027-01-02T17:30:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.515325+03:00",
+      "generatedAt": "2027-01-02T15:25:42.116011+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.7394418730652885,
@@ -10499,13 +11278,44 @@
           "shotsOnTargetSample": 10
         }
       },
-      "xgResearch": null,
+      "xgResearch": {
+        "expectedGoals": [
+          1.5489648193168655,
+          1.4334069328630572
+        ],
+        "topScores": [
+          {
+            "score": [
+              1,
+              1
+            ],
+            "probability": 0.11250801430046534
+          },
+          {
+            "score": [
+              2,
+              1
+            ],
+            "probability": 0.08713547802130982
+          },
+          {
+            "score": [
+              1,
+              2
+            ],
+            "probability": 0.0806348838504715
+          }
+        ],
+        "source": "pitchapi_lightgbm_calibrated",
+        "candidateApproved": false,
+        "productionApproved": false
+      },
       "date": "2027-01-03",
       "league": "İspanya La Liga",
       "match": "Villarreal CF – Sevilla FC",
       "eventId": "401882747",
       "kickoff": "2027-01-03T13:00:00+00:00",
-      "generatedAt": "2027-01-02T01:49:27.516433+03:00",
+      "generatedAt": "2027-01-02T15:25:42.117785+03:00",
       "historyCutoffExclusive": "2027-01-02",
       "expectedGoals": [
         1.635346414553592,
