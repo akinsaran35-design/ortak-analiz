@@ -366,6 +366,10 @@ if __name__=="__main__":
                 prediction.update(productionApproved=False,trainingCount=n,leagueTrainingCount=local_n,leagueWeightShare=local_share,weights=dict(zip(keys,effective)))
                 models["adaptiveFour" if use_proxy else "adaptiveThree"]=prediction
                 models["adaptiveConsensus"]=prediction
+    paired_path=Path("htft_adaptive_paired_archive.json")
+    paired_old=json.loads(paired_path.read_text()) if paired_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
+    paired=merge(paired_old,[r for r in supplemental if all(k in r["halfResearch"] for k in ("adaptiveThree","adaptiveFour"))],stamp)
+    paired_path.write_text(json.dumps(paired,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     extra=merge(extra_old,supplemental,stamp)
     extra_path.write_text(json.dumps(extra,ensure_ascii=False,indent=2,sort_keys=True)+"\n")
     # Separate immutable capture for models introduced after the original fixture record.
