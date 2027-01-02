@@ -183,16 +183,18 @@ def half_model_challengers(preview,history,home,away):
     result["familyConsensus"]=tuple({k:sum(part[i][k] for part in families)/len(families) for k in base[i]} for i in range(2))
     return {k:{"htft":v[0],"goals":v[1],"productionApproved":False} for k,v in result.items()}
 
-def adaptive_family_weights(archive, report, now, use_xg):
+def adaptive_family_weights(archive, report, now, use_xg, use_proxy=False):
     """Fit only on already observed, pre-match frozen records; shrink small samples."""
     import math
     keys=["sameInputV2","stateAwareBlend","multiScaleXgBlend" if use_xg else "multiScaleHalfBlend"]
+    if use_proxy:keys.append("goalHistoryProxyBlend")
+    equal=[1/len(keys)]*len(keys)
     losses=[0.0]*len(keys)
     n=0
     if any(d.get("mode")!="research_only" or d.get("productionApproved") is not False for d in (archive,report)):
-        return keys,[1/3]*3,0
+        return keys,equal,0
     if not timestamp(report["updatedAt"])<=now:
-        return keys,[1/3]*3,0
+        return keys,equal,0
     outcomes={r["id"]:r for r in report.get("rows",[])}
     for ident,r in archive.get("records",{}).items():
         x=outcomes.get(ident,{})
@@ -213,10 +215,10 @@ def adaptive_family_weights(archive, report, now, use_xg):
             for i,p in enumerate(ps):losses[i]-=math.log(max(1e-12,p[actual]))
             n+=1
         except (KeyError,ValueError,TypeError,AttributeError):continue
-    if n<50:return keys,[1/3]*3,n
+    if n<50:return keys,equal,n
     scores=[math.exp(-2*(v-min(losses))/n) for v in losses]
     shrink=n/(n+100)
-    return keys,[(1-shrink)/3+shrink*v/sum(scores) for v in scores],n
+    return keys,[(1-shrink)/len(keys)+shrink*v/sum(scores) for v in scores],n
 
 def valid_preview_evidence(preview, cutoff):
     """Require actual recent pre-cutoff match evidence for both teams."""
@@ -344,10 +346,11 @@ if __name__=="__main__":
     report_path=Path("htft_v2_performance.json")
     report=json.loads(report_path.read_text()) if report_path.exists() else {}
     for use_xg in (False,True):
-        keys,weights,n=adaptive_family_weights(extra_old,report,stamp,use_xg)
+      for use_proxy in (False,True):
+        keys,weights,n=adaptive_family_weights(extra_old,report,stamp,use_xg,use_proxy)
         for r in supplemental:
             models=r["halfResearch"]
-            if ("multiScaleXgBlend" in models)!=use_xg or not all(k in models for k in keys):continue
+            if ("multiScaleXgBlend" in models)!=use_xg or ("goalHistoryProxyBlend" in models)!=use_proxy or not all(k in models for k in keys):continue
             parts=[models[k] for k in keys]
             models["adaptiveConsensus"]={field:{k:sum(w*m[field][k] for w,m in zip(weights,parts)) for k in parts[0][field]} for field in ("htft","goals")}
             models["adaptiveConsensus"].update(productionApproved=False,trainingCount=n,weights=dict(zip(keys,weights)))
