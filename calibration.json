@@ -81,5 +81,91 @@
   "status": "collecting_data",
   "modelCalibrated": false,
   "realBettingEnabled": false,
-  "updatedAt": "2027-01-02T12:17:13.111759+00:00"
+  "marketResearch": {
+    "1.5 \u00dcst": {
+      "tested": 331,
+      "train": 230,
+      "holdout": 71,
+      "cutoff": "2026-12-21",
+      "raw": {
+        "brier": 0.14518397143854458,
+        "logLoss": 0.4615819447643048
+      },
+      "calibrated": {
+        "brier": 0.14498885025752278,
+        "logLoss": 0.4604667938085962
+      },
+      "offsets": {
+        "8": 0.008206874421609252,
+        "7": 0.013503629000433469,
+        "6": 0.022955855912096874,
+        "9": 0.003341606724762625
+      },
+      "leagues": {},
+      "status": "collecting_or_no_improvement",
+      "productionApproved": false
+    },
+    "2.5 \u00dcst": {
+      "tested": 401,
+      "train": 268,
+      "holdout": 98,
+      "cutoff": "2026-12-20",
+      "raw": {
+        "brier": 0.24525359813999736,
+        "logLoss": 0.6842637507286025
+      },
+      "calibrated": {
+        "brier": 0.24624203236886003,
+        "logLoss": 0.6863101780164316
+      },
+      "offsets": {
+        "5": -0.06916854209974979,
+        "6": 0.01879050514048178,
+        "7": -0.042721032403095514,
+        "4": 0.031237215599378674,
+        "3": 0.009688584895765613
+      },
+      "leagues": {
+        "en.2": {
+          "train": 53,
+          "holdout": 36,
+          "global": {
+            "brier": 0.23984707518285786,
+            "logLoss": 0.6725822997247055
+          },
+          "local": {
+            "brier": 0.2390802380268377,
+            "logLoss": 0.6710386753728385
+          }
+        }
+      },
+      "status": "collecting_or_no_improvement",
+      "productionApproved": false
+    },
+    "KG Var": {
+      "tested": 331,
+      "train": 230,
+      "holdout": 71,
+      "cutoff": "2026-12-21",
+      "raw": {
+        "brier": 0.24843157236580524,
+        "logLoss": 0.6902852357329486
+      },
+      "calibrated": {
+        "brier": 0.24120124500017365,
+        "logLoss": 0.6752667249667327
+      },
+      "offsets": {
+        "6": -0.03966661273414988,
+        "5": 0.022520258568343735,
+        "4": 0.03869294789743922,
+        "7": -0.010559731837523085,
+        "3": -0.006871522764654543
+      },
+      "leagues": {},
+      "status": "collecting_or_no_improvement",
+      "productionApproved": false
+    }
+  },
+  "updatedAt": "2027-01-02T15:17:55.670310+00:00"
 }

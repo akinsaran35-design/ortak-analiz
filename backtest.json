@@ -147,6 +147,146 @@
       "errors": []
     }
   ],
+  "historicalCalibrationResearch": {
+    "1.5 Üst": {
+      "status": "research_only",
+      "productionApproved": false,
+      "train": 1579,
+      "tune": 342,
+      "holdout": 120,
+      "tuneStart": "2026-08-07",
+      "holdoutStart": "2026-09-20",
+      "selected": "platt",
+      "parameters": {
+        "platt": [
+          0.2500286594758819,
+          1.0421994510341626
+        ],
+        "beta": [
+          0.17951265154981516,
+          0.8925583136899228,
+          1.0735834230043686
+        ]
+      },
+      "tuneMetrics": {
+        "raw": {
+          "brier": 0.14310384974455018,
+          "logLoss": 0.45830967580668613
+        },
+        "platt": {
+          "brier": 0.14174704652534262,
+          "logLoss": 0.4542937547994074
+        },
+        "beta": {
+          "brier": 0.14177799135354405,
+          "logLoss": 0.4544344224486832
+        }
+      },
+      "holdoutMetrics": {
+        "raw": {
+          "brier": 0.15123502559105556,
+          "logLoss": 0.4767947693495434
+        },
+        "platt": {
+          "brier": 0.15014313661094147,
+          "logLoss": 0.4750065795391876
+        }
+      },
+      "improvesBoth": true
+    },
+    "2.5 Üst": {
+      "status": "research_only",
+      "productionApproved": false,
+      "train": 1579,
+      "tune": 342,
+      "holdout": 120,
+      "tuneStart": "2026-08-07",
+      "holdoutStart": "2026-09-20",
+      "selected": "beta",
+      "parameters": {
+        "platt": [
+          0.15729070056983263,
+          0.7181274735915029
+        ],
+        "beta": [
+          0.08290863491474675,
+          0.7778447615235042,
+          0.8642945065608154
+        ]
+      },
+      "tuneMetrics": {
+        "raw": {
+          "brier": 0.2339035846149505,
+          "logLoss": 0.660063787263466
+        },
+        "platt": {
+          "brier": 0.23001540201066295,
+          "logLoss": 0.6521358037383249
+        },
+        "beta": {
+          "brier": 0.22994748876360804,
+          "logLoss": 0.6518820638371495
+        }
+      },
+      "holdoutMetrics": {
+        "raw": {
+          "brier": 0.24199973523050294,
+          "logLoss": 0.6759181810938732
+        },
+        "beta": {
+          "brier": 0.23931492497862114,
+          "logLoss": 0.6704617984980982
+        }
+      },
+      "improvesBoth": true
+    },
+    "KG Var": {
+      "status": "research_only",
+      "productionApproved": false,
+      "train": 1579,
+      "tune": 342,
+      "holdout": 120,
+      "tuneStart": "2026-08-07",
+      "holdoutStart": "2026-09-20",
+      "selected": "platt",
+      "parameters": {
+        "platt": [
+          0.172669131729102,
+          0.8266770756116575
+        ],
+        "beta": [
+          0.08964951360453677,
+          0.8377581978031761,
+          0.9460148265636255
+        ]
+      },
+      "tuneMetrics": {
+        "raw": {
+          "brier": 0.23844458630426157,
+          "logLoss": 0.6695264774349133
+        },
+        "platt": {
+          "brier": 0.23661549653753197,
+          "logLoss": 0.6657635421462765
+        },
+        "beta": {
+          "brier": 0.23677661993092367,
+          "logLoss": 0.6660863402228411
+        }
+      },
+      "holdoutMetrics": {
+        "raw": {
+          "brier": 0.25411396432741207,
+          "logLoss": 0.7015560673479714
+        },
+        "platt": {
+          "brier": 0.2545223357651136,
+          "logLoss": 0.7025584814860608
+        }
+      },
+      "improvesBoth": false
+    }
+  },
   "experimentalV41": {
     "1.5 Üst": {
       "folds": [
