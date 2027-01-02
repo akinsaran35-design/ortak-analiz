@@ -591,7 +591,7 @@
   },
   "mode": "research_only",
   "productionApproved": false,
-  "updatedAt": "2027-01-02T15:25:42.433994+03:00",
+  "updatedAt": "2027-01-02T16:38:10.040639+03:00",
   "model": "elo_shots_poisson_frozen",
   "archived": 277,
   "verified": 213,
@@ -4152,6 +4152,106 @@
         },
         "clearImprovement": false,
         "productionApproved": false
+      },
+      "exactScoreCalibration": {
+        "productionApproved": false,
+        "raw": {
+          "elo": {
+            "matches": 1085,
+            "top1": 0.11244239631336406,
+            "top3": 0.2857142857142857,
+            "meanTop1Probability": 0.11418212130052957,
+            "ece": 0.005886097205693467,
+            "bins": {
+              "0": {
+                "matches": 181,
+                "meanProbability": 0.09467960519130385,
+                "actualRate": 0.0718232044198895
+              },
+              "1": {
+                "matches": 904,
+                "meanProbability": 0.11808693923832808,
+                "actualRate": 0.12057522123893805
+              }
+            }
+          },
+          "xgboost": {
+            "matches": 1085,
+            "top1": 0.12073732718894009,
+            "top3": 0.3105990783410138,
+            "meanTop1Probability": 0.1108978101605635,
+            "ece": 0.011271125416689792,
+            "bins": {
+              "0": {
+                "matches": 225,
+                "meanProbability": 0.09678510022515517,
+                "actualRate": 0.09333333333333334
+              },
+              "1": {
+                "matches": 860,
+                "meanProbability": 0.11459008892273428,
+                "actualRate": 0.12790697674418605
+              }
+            }
+          },
+          "lightgbm": {
+            "matches": 1085,
+            "top1": 0.11612903225806452,
+            "top3": 0.3096774193548387,
+            "meanTop1Probability": 0.11095789711581093,
+            "ece": 0.014414102244430255,
+            "bins": {
+              "1": {
+                "matches": 848,
+                "meanProbability": 0.11482901971429718,
+                "actualRate": 0.12735849056603774
+              },
+              "0": {
+                "matches": 237,
+                "meanProbability": 0.09710679178451835,
+                "actualRate": 0.0759493670886076
+              }
+            }
+          }
+        },
+        "mixture": {
+          "matches": 1085,
+          "top1": 0.1152073732718894,
+          "top3": 0.30230414746543777,
+          "meanTop1Probability": 0.11474240419969237,
+          "ece": 0.003795581611050125,
+          "bins": {
+            "1": {
+              "matches": 974,
+              "meanProbability": 0.11672346124675403,
+              "actualRate": 0.11909650924024641
+            },
+            "0": {
+              "matches": 111,
+              "meanProbability": 0.09735907479574599,
+              "actualRate": 0.08108108108108109
+            }
+          }
+        },
+        "lightgbmCalibrated": {
+          "matches": 1085,
+          "top1": 0.1152073732718894,
+          "top3": 0.30783410138248846,
+          "meanTop1Probability": 0.11197177743149288,
+          "ece": 0.0046730020411520825,
+          "bins": {
+            "1": {
+              "matches": 892,
+              "meanProbability": 0.11514527539154695,
+              "actualRate": 0.11995515695067265
+            },
+            "0": {
+              "matches": 193,
+              "meanProbability": 0.09730462623787507,
+              "actualRate": 0.09326424870466321
+            }
+          }
+        }
       }
     }
   },
