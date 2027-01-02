@@ -94,6 +94,45 @@ def weighted_predict(past,h,a):
     y=max(.15,min(4,(aws[0]+hs[1])/2))
     return [over(x+y,1),over(x+y,2),(1-math.exp(-x))*(1-math.exp(-y))]
 
+
+def calibration_holdout(rows):
+    """Select calibration on tune dates, evaluate once on later dates."""
+    days=sorted({d for d,p,y in rows})
+    if len(days)<30:return {"status":"insufficient_data"}
+    a,b=days[int(.6*len(days))],days[int(.8*len(days))]
+    train=[(p,y) for d,p,y in rows if d<a]
+    tune=[(p,y) for d,p,y in rows if a<=d<b]
+    test=[(p,y) for d,p,y in rows if d>=b]
+    if min(len(train),len(tune),len(test))<100:return {"status":"insufficient_data"}
+    def clip(p):return max(1e-6,min(1-1e-6,p))
+    def sigmoid(z):return 1/(1+math.exp(-max(-35,min(35,z))))
+    def features(p,kind):
+        p=clip(p)
+        return (1,math.log(p/(1-p))) if kind=="platt" else (1,math.log(p),-math.log1p(-p))
+    def fit(kind):
+        initial=[0.,1.] if kind=="platt" else [0.,1.,1.]
+        w=initial[:]
+        data=[(features(p,kind),y) for p,y in train]
+        for _ in range(300):
+            grad=[0.]*len(w)
+            for x,y in data:
+                error=sigmoid(sum(v*z for v,z in zip(w,x)))-y
+                for i,z in enumerate(x):grad[i]+=error*z
+            w=[v-.1*(g/len(data)+.02*(v-init)) for v,g,init in zip(w,grad,initial)]
+            for i in range(1,len(w)):w[i]=max(0.,w[i])
+        return w
+    params={k:fit(k) for k in ("platt","beta")}
+    def predict(p,k):
+        if k=="raw":return clip(p)
+        return sigmoid(sum(v*z for v,z in zip(params[k],features(p,k))))
+    def metrics(data,k):
+        pairs=[(clip(predict(p,k)),y) for p,y in data]
+        return {"brier":sum((p-y)**2 for p,y in pairs)/len(pairs),"logLoss":-sum(y*math.log(p)+(1-y)*math.log1p(-p) for p,y in pairs)/len(pairs)}
+    tuning={k:metrics(tune,k) for k in ("raw","platt","beta")}
+    selected=min(tuning,key=lambda k:tuning[k]["logLoss"])
+    held={k:metrics(test,k) for k in ("raw",selected)}
+    return {"status":"research_only","productionApproved":False,"train":len(train),"tune":len(tune),"holdout":len(test),"tuneStart":str(a),"holdoutStart":str(b),"selected":selected,"parameters":params,"tuneMetrics":tuning,"holdoutMetrics":held,"improvesBoth":selected!="raw" and all(held[selected][k]<held["raw"][k] for k in ("brier","logLoss"))}
+
 def main():
     experiments={m:[] for m in MARKETS}
 
@@ -215,6 +254,7 @@ def main():
             "status":"experimental_holdout"
         }
 
+    report["historicalCalibrationResearch"]={m:calibration_holdout(rows) for m,rows in results.items()}
     report["experimentalV41"]={}
     for market,rows in experiments.items():
         rows.sort()
