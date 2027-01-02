@@ -110,6 +110,23 @@ def fit_candidate(history,future,keys,vector,factories,elo_rates):
         p=[math.exp(-l)]
         for i in range(1,51):p.append(p[-1]*l/i)
         return np.asarray(p)
+    # Compare exact-score confidence on identical untouched matches.
+    def exact_score_metrics(rates, weights):
+        hits=[]; confidence=[]; losses=[]; bins={}
+        for components,y in zip(rates,yh):
+            grid=sum(weight*np.outer(pmf(h),pmf(a)) for weight,(h,a) in zip(weights,components))
+            grid/=grid.sum()
+            ranks=sorted(np.ndindex(grid.shape),key=lambda ij:(-grid[ij],ij))[:3]
+            actual=tuple(map(int,y))
+            p=float(grid[ranks[0]])
+            hit=int(actual==ranks[0])
+            hits.append((hit,int(actual in ranks)))
+            confidence.append(p)
+            bucket=bins.setdefault(str(min(9,int(p*10))),[])
+            bucket.append((p,hit))
+        n=len(hits)
+        return dict(matches=n,top1=sum(x[0] for x in hits)/n,top3=sum(x[1] for x in hits)/n,meanTop1Probability=sum(confidence)/n,ece=sum(abs(sum(p-y for p,y in b)) for b in bins.values())/n,bins={k:dict(matches=len(b),meanProbability=sum(p for p,y in b)/len(b),actualRate=sum(y for p,y in b)/len(b)) for k,b in bins.items()})
+    audit["exactScoreCalibration"]={"productionApproved":False,"raw":{name:exact_score_metrics(test_r,[int(i==j) for j in range(3)]) for i,name in enumerate(NAMES)},"mixture":exact_score_metrics(test_r*np.asarray(scales),w),"lightgbmCalibrated":exact_score_metrics(test_r*lg_scale,(0,0,1))}
     forecasts={}
     for r,components in zip(future,future_r):
         mu=components*np.asarray(scales)
