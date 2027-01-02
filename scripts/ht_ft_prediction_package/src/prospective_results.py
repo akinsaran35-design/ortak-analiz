@@ -245,10 +245,10 @@ if __name__=="__main__":
     proxy_path=Path("htft_goal_proxy_archive.json")
     proxy_archive=json.loads(proxy_path.read_text()) if proxy_path.exists() else {"mode":"research_only","productionApproved":False,"records":{}}
     proxy_report=report(proxy_archive,matches,datetime.now(timezone.utc))
-    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend","multiScaleHalfBlend","multiScaleXgBlend","goalHistoryProxyBlend","adaptiveConsensus"):
+    for name in ("recentVenue","xgRecentVenue","halfState","sameInputBlend","stateAwareBlend","multiScaleHalfBlend","multiScaleXgBlend","goalHistoryProxyBlend","adaptiveConsensus","adaptiveThree","adaptiveFour"):
         selected=triple_archive if name=="stateAwareBlend" else blend_archive if name=="sameInputBlend" else state_archive if name=="halfState" else research_archive
         selected_report=triple_report if name=="stateAwareBlend" else blend_report if name=="sameInputBlend" else state_report if name=="halfState" else research_report
-        if name in ("multiScaleHalfBlend","multiScaleXgBlend","adaptiveConsensus"):
+        if name in ("multiScaleHalfBlend","multiScaleXgBlend","adaptiveConsensus","adaptiveThree","adaptiveFour"):
             selected,selected_report=multiscale_archive,multiscale_report
         if name=="goalHistoryProxyBlend":selected,selected_report=proxy_archive,proxy_report
         for statuses,scope,destination in ((("verified",),"verified_only",half_comparison),(("verified","provisional"),"verified_and_single_source",observed_half_comparison)):
@@ -258,6 +258,7 @@ if __name__=="__main__":
                 row=selected["records"][ident]
                 candidate=row.get("halfResearch",{}).get(name)
                 if not isinstance(candidate,dict) or candidate.get("productionApproved") is not False:continue
+                if name in ("adaptiveThree","adaptiveFour") and not all(k in row.get("halfResearch",{}) for k in ("adaptiveThree","adaptiveFour")):continue
                 probs=candidate.get("htft",{});goals=candidate.get("goals",{})
                 if set(probs)!=set(row["htft"]) or set(goals)!=set(MARKETS):continue
                 if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in [*probs.values(),*goals.values()]):continue
