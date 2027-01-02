@@ -186,6 +186,45 @@ def report(archive,matches,now,reader=read):
                 bucket[k+"Rate"]=bucket[k+"Hits"]/bucket["verified"] if bucket["verified"] else None
     return {"mode":"research_only","productionApproved":False,"updatedAt":now.isoformat(),"archived":len(rows),"settled":n,"counts":dict(counts),"observedCompleted":observed_summary,"metrics":summary,"byModel":by_model,"rows":rows}
 
+
+def distribution_calibration(records, rows):
+    """Evaluate temperature scaling of frozen nine-way probabilities, by date."""
+    import math
+    data=[]
+    for item in rows:
+        if item.get("status")!="verified":continue
+        try:
+            r=records[item["id"]]
+            if timestamp(r["generatedAt"])>=timestamp(r["kickoff"]):continue
+            p=r["htft"]
+            if set(p)!={a+b for a in "HDA" for b in "HDA"} or any(not math.isfinite(v) or not 0<=v<=1 for v in p.values()) or abs(sum(p.values())-1)>1e-8:continue
+            actual,_=outcomes(item["ht"],item["ft"])
+            data.append((timestamp(r["kickoff"]),p,actual))
+        except (KeyError,ValueError,TypeError):continue
+    days=sorted({t.date() for t,_,_ in data})
+    if len(days)<2:return {"matches":len(data),"productionApproved":False,"status":"collecting_data"}
+    cutoff=days[max(1,int(.7*len(days)))]
+    train=[r for r in data if r[0].date()<cutoff-timedelta(days=1)]
+    test=[r for r in data if r[0].date()>=cutoff]
+    def scale(p,t):
+        q={k:max(v,1e-12)**(1/t) for k,v in p.items()}
+        return {k:v/sum(q.values()) for k,v in q.items()}
+    def loss(rows,t):
+        return -sum(math.log(scale(p,t)[y]) for _,p,y in rows)/len(rows) if rows else None
+    temp=min((.75,.9,1.,1.1,1.25,1.5,2.),key=lambda t:loss(train,t)) if train else 1.
+    def metrics(t):
+        groups={"HTFT":[],"1X2":[],"HT1X2":[],"1X":[],"X2":[],"12":[]}
+        for _,p,y in test:
+            q=scale(p,t)
+            groups["HTFT"].append((q,y))
+            for name,index in (("1X2",1),("HT1X2",0)):
+                groups[name].append(({k:sum(v for z,v in q.items() if z[index]==k) for k in "HDA"},y[index]))
+            for name,signs in (("1X","HD"),("X2","DA"),("12","HA")):
+                prob=sum(v for z,v in q.items() if z[1] in signs)
+                groups[name].append(({"yes":prob,"no":1-prob},"yes" if y[1] in signs else "no"))
+        return {name:{"brier":sum(sum((v-int(k==y))**2 for k,v in p.items()) for p,y in pairs)/len(pairs),"logLoss":-sum(math.log(max(p[y],1e-12)) for p,y in pairs)/len(pairs)} for name,pairs in groups.items() if pairs}
+    return {"matches":len(data),"train":len(train),"holdout":len(test),"cutoff":str(cutoff),"temperature":temp,"raw":metrics(1.),"calibrated":metrics(temp),"productionApproved":False,"status":"research_only"}
+
 if __name__=="__main__":
     p=Path("htft_prospective_archive.json")
     archive=json.loads(p.read_text())
@@ -285,6 +324,7 @@ if __name__=="__main__":
             settlement_counts=Counter(item["status"] for item in selected_report["rows"] if name in selected["records"][item["id"]].get("halfResearch",{}))
             settlement_counts["eligibleExcludedFromComparison"]=sum(settlement_counts[k] for k in statuses)-n
             destination[name]={"archived":sum(name in r.get("halfResearch",{}) for r in selected["records"].values()),"matches":n,"settlementScope":scope,"settlementCounts":dict(settlement_counts),"models":metrics,"productionApproved":False}
+    v2["distributionCalibration"]=distribution_calibration(v2archive,v2["rows"])
     v2["halfResearchObservedComparison"]=observed_half_comparison
     v2["halfResearchComparison"]=half_comparison
     v2["halfResearchArchived"]=len(research_archive["records"])
