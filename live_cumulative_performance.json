@@ -7,38 +7,38 @@
   "sourceTimestampVerified": false,
   "threshold": 0.5,
   "policy": "first_eligible_observation_per_event",
-  "updatedAt": "2027-01-02T04:10:58.601Z",
+  "updatedAt": "2027-01-02T11:27:13.785Z",
   "recorded": 690,
   "counts": {
-    "evaluated": 260,
-    "pending": 429,
+    "evaluated": 261,
+    "pending": 428,
     "conflict": 1,
     "invalid": 0
   },
   "markets": {
     "atLeastOne": {
-      "tested": 260,
-      "correct": 212,
+      "tested": 261,
+      "correct": 213,
       "incorrect": 48,
       "excludedAlreadyReached": 0,
-      "accuracy": 0.8153846153846154,
-      "brier": 0.14770071266941326
+      "accuracy": 0.8160919540229885,
+      "brier": 0.14780942852761186
     },
     "over15": {
       "tested": 193,
       "correct": 135,
       "incorrect": 58,
-      "excludedAlreadyReached": 67,
+      "excludedAlreadyReached": 68,
       "accuracy": 0.6994818652849741,
       "brier": 0.19250886456221622
     },
     "over25": {
-      "tested": 233,
-      "correct": 144,
+      "tested": 234,
+      "correct": 145,
       "incorrect": 89,
       "excludedAlreadyReached": 27,
-      "accuracy": 0.6180257510729614,
-      "brier": 0.24682686045348015
+      "accuracy": 0.6196581196581197,
+      "brier": 0.24652450443299198
     }
   },
   "rows": [
@@ -22218,7 +22218,30 @@
         "over15": 1,
         "over25": 0.5803864257924363
       },
-      "status": "pending"
+      "status": "evaluated",
+      "finalScore": [
+        4,
+        2
+      ],
+      "sources": [
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/scoreboard?dates=20270101",
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/ENG_2_championship/results_2627.csv"
+      ],
+      "evaluation": {
+        "atLeastOne": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5803864257924363
+        },
+        "over15": {
+          "status": "already_reached"
+        },
+        "over25": {
+          "status": "correct",
+          "outcome": true,
+          "probability": 0.5803864257924363
+        }
+      }
     }
   ]
 }
